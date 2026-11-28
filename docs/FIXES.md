@@ -55,7 +55,7 @@ WAITING FOR line (it needs a second player). Both are on the tracker for the own
 player does". Studio was booked, so each played by reading the code as its persona (every skip, every remote
 with hostile arguments, every button mashed, every moment to idle or quit at) and each finding was then read
 again against the code before anything was changed. Thirteen were real; they are listed by what a player
-would have seen.
+would have seen. The four reports as they came in are in `docs/PLAYTEST-FOUR-PLAYERS.md`.
 
 **Soulstones bought any area's crate.** `SoulstoneBuy("Crate", "4", 5)` opened Bogheart's crate, Mythic and
 all, for a player who had beaten nothing: `SoulstoneShopRules.offers` asked `EggRules.open` of an egg but

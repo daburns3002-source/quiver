@@ -64,7 +64,13 @@ function WindGusts.step(now: number, fighting: boolean)
 		local along = Vector3.new(side, 0, 0)
 		for _, session in RunSession.all() do
 			--[[ Colossus: nothing moves him, a gust neither. ]]
-			if session.alive and session.root and session.melee.colossus <= 0 then
+			if
+				session.alive
+				and session.root
+				and session.melee.colossus <= 0
+				-- nor anyone standing on Snowbud's packed snow
+				and not RunSession.footed(session)
+			then
 				playerShoved:FireClient(session.player, along, config.push)
 				CliffFalls.pushed(session, along, config.push)
 			end

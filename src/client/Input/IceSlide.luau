@@ -19,7 +19,9 @@
 	the room's own floor, `Remotes.IcePatch` for a stomp's patch.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local IceFloor = require(ReplicatedStorage.Shared.Util.IceFloor)
@@ -93,9 +95,30 @@ function IceSlide.addPatch(now: number, at: Vector3, radius: number, seconds: nu
 	})
 end
 
---[[ Whether the floor under `position` is ice. ]]
+--[[ Whether `position` is on this player's Snowbud's packed snow
+     (`RunSession.packSnow`: `PackedSnow` is its centre with the radius in
+     Y, `PackedSnowUntil` the server time it lasts to). ]]
+local function onPackedSnow(position: Vector3): boolean
+	local player = Players.LocalPlayer
+	local untilTime = player:GetAttribute("PackedSnowUntil")
+	local patch = player:GetAttribute("PackedSnow")
+	if type(untilTime) ~= "number" or typeof(patch) ~= "Vector3" then
+		return false
+	end
+	if Workspace:GetServerTimeNow() >= untilTime then
+		return false
+	end
+	local away = Vector3.new(position.X - patch.X, 0, position.Z - patch.Z)
+	return away.Magnitude <= patch.Y
+end
+
+--[[ Whether the floor under `position` is ice. Packed snow over it is
+     sure footing. ]]
 function IceSlide.onIce(now: number, position: Vector3): boolean
-	return IceFloor.on(Vector2.new(position.X, position.Z), rects, patches, now)
+	if not IceFloor.on(Vector2.new(position.X, position.Z), rects, patches, now) then
+		return false
+	end
+	return not onPackedSnow(position)
 end
 
 --[[ Whether a slide is carrying the body with the stick let go. ]]

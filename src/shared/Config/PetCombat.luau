@@ -200,6 +200,43 @@ export type Spec = {
 	--[[ The Zephyr Whale's Tailwind: every enemy within `range` of its
 	     owner is struck and blown back, `push` times its own knockback. ]]
 	gust: { push: number }?,
+	--[[ Frostpeak Pass's (docs/FROSTPEAK-PASS.md, "The pets"). ]]
+	--[[ The Snow Stoat's Snowball Skip: from its target the snowball skips
+	     on to `count` more, each within `reach` studs of the one before,
+	     each blow `share` of the last. ]]
+	skip: { count: number, share: number, reach: number }?,
+	--[[ The Floe Pup's Ice Slick: a slick `radius` studs round its target
+	     for `duration` seconds. Every enemy on it as it lands is hit; one
+	     that stands on it while it lasts slips, carried on the way it was
+	     facing, unable to turn or attack. Bosses do not slip. ]]
+	slick: { radius: number, duration: number }?,
+	--[[ Snowbud's Packed Snow: a patch `radius` studs round its owner for
+	     `duration` seconds. Standing on it they do not slide on ice, are
+	     not pushed or pulled by anything, and a chill wears off twice as
+	     fast. No damage of its own. ]]
+	footing: { radius: number, duration: number }?,
+	--[[ The Tuskling's Tusk Jab: each jab on the same enemy as the last
+	     hits `step` harder, up to `most` times the blow, until it changes
+	     target. ]]
+	ramp: { step: number, most: number }?,
+	--[[ The Mini Mammoth's Trunk Vacuum: every enemy within `radius` studs
+	     of its target is pulled onto the target's spot and hit. Bosses are
+	     hit, not moved. ]]
+	vacuum: { radius: number }?,
+	--[[ The Frost Wilf's Snow Skid: a lap round its target that hits it
+	     and everything within `radius` studs of it. ]]
+	lap: { radius: number }?,
+	--[[ What the Snow Skid leaves on each: its owner's next hit on it,
+	     inside `duration` seconds, does `scale` times its damage. One hit,
+	     then it is gone (a mark lasts its whole time, on every blow). ]]
+	expose: { scale: number, duration: number }?,
+	--[[ The Rimeling's Little Avalanche: along its line (`beam`) each enemy
+	     after the first is hit this much harder again than the one before
+	     it: the snowball grows as it rolls. ]]
+	grow: number?,
+	--[[ The Aurora Drake's Aurora Veil: every enemy within `range`, which
+	     is the whole room. ]]
+	sweep: boolean?,
 }
 
 local PetCombat: { damageScale: number, pets: { [string]: Spec } } = {
@@ -548,6 +585,51 @@ local PetCombat: { damageScale: number, pets: { [string]: Spec } } = {
 		--[[ Tailwind: everything within 12 of its owner struck and blown
 		     back. Credited two: 126 x 2 / 3 is 84. ]]
 		ZephyrWhale = { every = 3, range = 12, damage = 126, gust = { push = 2 } },
+
+		--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md, 2026-11-28), on area 6's
+		     bands (1.625x area 1's: Common 26, Rare 39, Epic 55, Legendary
+		     72, Mythic 91 a second; `Util/PetPower`). PLACEHOLDER NUMBERS
+		     until the owner plays them. The area is about footing, so the
+		     pets turn it on the enemies: they are the ones who slip. ]]
+		--[[ Snowball Skip: 45, then half, then half again, on up to three.
+		     45 x 1.75 / 3 is 26. ]]
+		SnowStoat = {
+			every = 3,
+			range = 60,
+			damage = 45,
+			skip = { count = 2, share = 0.5, reach = 8 },
+		},
+		--[[ Ice Slick: everything on the slick as it lands, and for three
+		     seconds whoever steps on it slips. Credited two: 52 x 2 / 4 is
+		     26. ]]
+		FloePup = { every = 4, range = 60, damage = 52, slick = { radius = 5, duration = 3 } },
+		--[[ Packed Snow: the egg's footing pet. No sliding, no being pushed
+		     or pulled, and half the chill, for 4 s every 10. ]]
+		Snowbud = { every = 10, range = 0, footing = { radius = 6, duration = 4 } },
+		--[[ Tusk Jab: an eighth harder each jab on the same enemy, up to
+		     half as much again. Credited at the middle of that: 62 x 1.25
+		     / 2 is 39. ]]
+		Tuskling = { every = 2, range = 60, damage = 62, ramp = { step = 0.125, most = 1.5 } },
+		--[[ Trunk Vacuum: everything within 10 of the nearest pulled onto
+		     it and hit. Credited two: 138 x 2 / 5 is 55. ]]
+		MiniMammoth = { every = 5, range = 60, damage = 138, vacuum = { radius = 10 } },
+		--[[ Snow Skid (docs/PETS-WILFS.md #6): a lap round the nearest, and
+		     its owner's next hit on each does 30% more. Credited two: 143 x
+		     2 / 4 is 72. ]]
+		FrostWilf = {
+			every = 4,
+			range = 60,
+			damage = 143,
+			lap = { radius = 4 },
+			expose = { scale = 1.3, duration = 4 },
+		},
+		--[[ Little Avalanche (heir to Rimeheart's Snowball Roll): down a
+		     line to the wall, 30% harder for each enemy it has rolled over.
+		     Credited two: 156 x 2.3 / 5 is 72. ]]
+		Rimeling = { every = 5, range = 60, damage = 156, beam = 4, grow = 0.3 },
+		--[[ Aurora Veil: every enemy in the room. Credited two: 182 x 2 / 4
+		     is 91. ]]
+		AuroraDrake = { every = 4, range = 90, damage = 182, sweep = true },
 	},
 }
 

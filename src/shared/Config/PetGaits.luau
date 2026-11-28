@@ -508,6 +508,68 @@ local Gaits: { [string]: Gait } = {
 		},
 		idle = { { axis = "Roll", wave = "Sine", amount = 4, rate = 0.2 } },
 	},
+	-- Frostpeak Pass
+	SnowStoat = { -- a low quick scurry, stopping to sit up and look
+		pace = { kind = "Steps", period = 0.55, from = 0.05, to = 0.6, reach = 2.6 },
+		turn = 14,
+		moving = { { axis = "Y", wave = "Bounce", amount = 0.1, rate = 2.4 } },
+		idle = { { axis = "Pitch", wave = "Snap", amount = -8, rate = 0.25 } },
+	},
+	FloePup = { -- humps along on its belly in little surges
+		pace = { kind = "Surge", rate = 4.5, beat = 1.1 },
+		turn = 8,
+		moving = { { axis = "Pitch", wave = "Saw", amount = 7, rate = 1.1 } },
+		idle = { { axis = "Roll", wave = "Sine", amount = 4, rate = 0.3 } },
+	},
+	Snowbud = { -- hops on its base, wobbling like a toy
+		pace = { kind = "Steps", period = 0.6, from = 0.1, to = 0.7, reach = 1.8 },
+		turn = 10,
+		moving = { { axis = "Roll", wave = "Sine", amount = 6, rate = 1.7 } },
+		idle = { { axis = "Roll", wave = "Wander", amount = 3, rate = 0.3 } },
+	},
+	Tuskling = { -- a heavy flipper shuffle, rocking side to side
+		pace = { kind = "Surge", rate = 4, beat = 1.3 },
+		turn = 7,
+		moving = {
+			{ axis = "Roll", wave = "Sine", amount = 8, rate = 1.3 },
+			{ axis = "Y", wave = "Saw", amount = 0.1, rate = 1.3 },
+		},
+		idle = { { axis = "Yaw", wave = "Pulse", amount = 6, rate = 0.25 } },
+	},
+	MiniMammoth = { -- a plodding trot that shakes the snow off its head
+		pace = { kind = "Chase", rate = 3.8 },
+		turn = 5,
+		moving = {
+			{ axis = "Y", wave = "Bounce", amount = 0.1, rate = 1.6 },
+			{ axis = "Roll", wave = "Saw", amount = 4, rate = 0.8 },
+		},
+		idle = { { axis = "Pitch", wave = "Snap", amount = 5, rate = 0.2 } },
+	},
+	FrostWilf = { -- a loping run that skids a little on every turn
+		pace = { kind = "Chase", rate = 5.5 },
+		turn = 6,
+		moving = {
+			{ axis = "Roll", wave = "Wander", amount = 6, rate = 0.6 },
+			{ axis = "Y", wave = "Bounce", amount = 0.08, rate = 1.6 },
+		},
+		idle = { { axis = "Yaw", wave = "Wander", amount = 7, rate = 0.25 } },
+	},
+	Rimeling = { -- a toddler's stomp, hugging its snowball
+		pace = { kind = "Steps", period = 0.5, from = 0.1, to = 0.75, reach = 1.7 },
+		turn = 11,
+		moving = { { axis = "Roll", wave = "Sine", amount = 7, rate = 2 } },
+		idle = { { axis = "Y", wave = "Snap", amount = 0.12, rate = 0.3 } },
+	},
+	AuroraDrake = { -- glides after its owner on slow wingbeats
+		pace = { kind = "Creep", speed = 6.5, leash = 12 },
+		turn = 3,
+		float = 1.2,
+		moving = {
+			{ axis = "Y", wave = "Sine", amount = 0.3, rate = 0.45 },
+			{ axis = "Roll", wave = "Wander", amount = 6, rate = 0.3 },
+		},
+		idle = { { axis = "Y", wave = "Sine", amount = 0.2, rate = 0.35 } },
+	},
 }
 
 return table.freeze(Gaits)

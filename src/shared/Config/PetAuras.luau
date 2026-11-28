@@ -66,6 +66,11 @@ local PetAuras = {
 		GaleWilf = "Legendary",
 		Rocling = "Legendary",
 		ZephyrWhale = "MythicSky",
+		-- Frostpeak Pass (docs/FROSTPEAK-PASS.md): the Wilf and the boss
+		-- heir in the gold; the Aurora Drake glows the northern lights
+		FrostWilf = "Legendary",
+		Rimeling = "Legendary",
+		AuroraDrake = "MythicAurora",
 	} :: { [string]: string },
 	looks = {
 		Mythic = {
@@ -135,6 +140,26 @@ local PetAuras = {
 				Color3.fromRGB(190, 240, 255),
 				Color3.fromRGB(120, 210, 250),
 				Color3.fromRGB(150, 180, 255),
+			},
+			fill = 0.72,
+			outline = 0.1,
+			lightRange = 10,
+			lightBrightness = 2.5,
+			sparkleRate = 18,
+			sparkleLife = 1.1,
+			sparkleSize = 0.32,
+			trail = 0.7,
+		},
+		--[[ The Aurora Drake's: the northern lights' green, cyan, pink and
+		     violet, not rainbow (a Mythic need not be, 2026-11-06). ]]
+		MythicAurora = {
+			rainbow = nil,
+			glow = Color3.fromRGB(140, 255, 200),
+			colours = {
+				Color3.fromRGB(130, 255, 190),
+				Color3.fromRGB(120, 225, 255),
+				Color3.fromRGB(255, 150, 225),
+				Color3.fromRGB(185, 145, 255),
 			},
 			fill = 0.72,
 			outline = 0.1,

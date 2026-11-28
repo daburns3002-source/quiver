@@ -80,6 +80,15 @@ local PetSounds: { [string]: { Cue } } = {
 	GaleWilf = { { sound = "pet_glowcap_wilf", at = 0.5 } },
 	Rocling = { { sound = "fx_chain_lightning", at = 0.4 } },
 	ZephyrWhale = { { sound = "fx_wind_gust", at = 0.45 } },
+	-- Frostpeak Pass: stand-ins until the area's own sounds
+	SnowStoat = { { sound = "pet_berry_mouse", at = 0.35 } },
+	FloePup = { { sound = "pet_slate_turtle", at = 0.4 } },
+	Snowbud = { { sound = "pet_toadstool_tot", at = 0.4 } },
+	Tuskling = { { sound = "pet_bark_hoglet", at = 0.3 } },
+	MiniMammoth = { { sound = "pet_bramble_bear", at = 0.45 } },
+	FrostWilf = { { sound = "pet_glowcap_wilf", at = 0.5 } },
+	Rimeling = { { sound = "pet_gulpling", at = 0.5 } },
+	AuroraDrake = { { sound = "pet_glimmerhorn", at = 0.45 } },
 }
 
 return table.freeze(PetSounds)

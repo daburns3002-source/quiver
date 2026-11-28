@@ -229,6 +229,16 @@ type Enemy = {
 	--[[ Its `shot` is only ever thrown by a lunge landing
 	     (`EnemyLunge.volley`). ]]
 	shotOnLanding: boolean,
+	--[[ The Floe Pup's Ice Slick (`EnemyManager.slip`): until `slipUntil`
+	     it is carried along `slipHeading` at its own pace and does nothing
+	     else. ]]
+	slipUntil: number,
+	slipHeading: Vector3,
+	--[[ The Frost Wilf's Snow Skid (`EnemyManager.expose`): the next hit a
+	     player lands on it before `exposeUntil` does `exposeScale` times
+	     its damage, once. ]]
+	exposeUntil: number,
+	exposeScale: number,
 	--[[ An imported model that plays its own clips without a boss's moves
 	     (Thornwood's enemies): its clip data, the clip it is showing, and
 	     where it stood last step, to tell walking from standing. ]]
@@ -740,6 +750,48 @@ function EnemyManager.lift(model: Model, seconds: number)
 	model:SetAttribute("LiftedUntil", Workspace:GetServerTimeNow() + seconds)
 end
 
+--[[ The Floe Pup's Ice Slick (`Config/PetCombat` `slick`): it slips for
+     `seconds`, carried on the way it was facing when it first lost its
+     feet, unable to turn or attack until it is off. Bosses, flyers and
+     anything that never walks do not slip. ]]
+function EnemyManager.slip(model: Model, seconds: number)
+	local enemy = enemies[model]
+	if
+		not enemy
+		or enemy.boss
+		or enemy.submerged
+		or enemy.config.flies
+		or enemy.config.moveSpeed <= 0
+		or seconds <= 0
+	then
+		return
+	end
+	local now = os.clock()
+	if now >= enemy.slipUntil then
+		local yaw = enemy.yaw or 0
+		enemy.slipHeading = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+	end
+	enemy.slipUntil = math.max(enemy.slipUntil, now + seconds)
+end
+
+--[[ Whether it is slipping now (for the specs). ]]
+function EnemyManager.slipping(model: Model): boolean
+	local enemy = enemies[model]
+	return enemy ~= nil and os.clock() < enemy.slipUntil
+end
+
+--[[ The Frost Wilf's Snow Skid (`expose`): the next hit a player lands on
+     it before `untilTime` does `scale` times its damage, and that is the
+     end of it. ]]
+function EnemyManager.expose(model: Model, scale: number, untilTime: number)
+	local enemy = enemies[model]
+	if not enemy then
+		return
+	end
+	enemy.exposeScale = scale
+	enemy.exposeUntil = untilTime
+end
+
 --[[ An enemy's health now (the Rocling picks the most). ]]
 function EnemyManager.healthOf(model: Model): number
 	local enemy = enemies[model]
@@ -1248,6 +1300,10 @@ function EnemyManager.spawn(
 		lungeHit = {},
 		lungeLandsAt = nil,
 		shotOnLanding = throwsOnLanding(config),
+		slipUntil = 0,
+		slipHeading = Vector3.zAxis,
+		exposeUntil = 0,
+		exposeScale = 1,
 		slideSign = nil,
 		rootedUntil = 0,
 		wakeTravelled = 0,
@@ -1664,6 +1720,12 @@ function EnemyManager.damage(
 	if (enemy.markUntil or 0) > os.clock() then
 		amount *= enemy.markScale or 1
 	end
+	--[[ Exposed by a Snow Skid: a player's next hit lands harder, once. A
+	     pet's own blows (no `by`) leave it for its owner. ]]
+	if by and enemy.exposeUntil > os.clock() then
+		amount *= enemy.exposeScale
+		enemy.exposeUntil = 0
+	end
 	--[[ Rimeheart's heart, open while his icicles fall. ]]
 	local bossState = enemy.boss
 	if bossState and bossState.open ~= 1 then
@@ -1979,6 +2041,10 @@ local function shove(session: RunSession.Session, direction: Vector3, distance: 
 	local along = Vector3.new(direction.X, 0, direction.Z)
 	--[[ Colossus: nothing moves him. ]]
 	if along.Magnitude < 1e-3 or distance <= 0 or session.melee.colossus > 0 then
+		return
+	end
+	--[[ On Snowbud's packed snow nothing moves them either. ]]
+	if RunSession.footed(session) then
 		return
 	end
 	playerShoved:FireClient(session.player, along.Unit, distance)
@@ -3238,6 +3304,20 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 	--[[ Just hit: it slides with the shove and nothing else, so a hit pushes
 	     it back even mid-charge (`Balance.Knockback.stagger`). ]]
 	if now < enemy.staggerUntil then
+		return
+	end
+
+	--[[ Slipping on a Floe Pup's slick: carried on the way it was facing at
+	     its own pace, and nothing else, until it is off the ice. Cover and
+	     walls stop it as they stop its walking. ]]
+	if now < enemy.slipUntil then
+		enemy.position = settle(
+			enemy.config,
+			enemy.position + enemy.slipHeading * enemy.config.moveSpeed * deltaTime,
+			enemy.yaw
+		)
+		positions[enemy.model] = enemy.position
+		placeHitbox(enemy)
 		return
 	end
 

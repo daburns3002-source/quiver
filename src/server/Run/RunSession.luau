@@ -147,6 +147,14 @@ export type Session = {
 	woolWallUntil: number,
 	woolWallDir: Vector3,
 	woolWallAngle: number,
+	--[[ Snowbud's Packed Snow (`Config/PetCombat` `footing`): until
+	     `footingUntil` (os.clock) the floor within `footingRadius` of
+	     `footingAt` is packed snow. On it the owner is not pushed or pulled
+	     (`RunSession.footed`) and a chill lasts half as long; the client
+	     does not slide there (the `PackedSnow` attributes). ]]
+	footingAt: Vector3,
+	footingRadius: number,
+	footingUntil: number,
 	--[[ `os.clock()` the owner last actually lost health, which is what
 	     arms the Buoy Puffer's Payback Puff (`Combat/PetCombat`). Set only
 	     where damage landed: a dodge, a guard and a shelter that took it
@@ -456,6 +464,9 @@ function RunSession.create(player: Player): Session
 		woolWallUntil = 0,
 		woolWallDir = Vector3.zAxis,
 		woolWallAngle = 0,
+		footingAt = Vector3.zero,
+		footingRadius = 0,
+		footingUntil = 0,
 		lastHurtAt = 0,
 		swingCount = 0,
 		battleCryStacks = 0,
@@ -1574,11 +1585,41 @@ function RunSession.newStage(session: Session)
 	session.stageStartedAt = os.clock()
 	session.invulnerableUntil = 0
 	session.untargetableUntil = 0
-	-- no chill is carried into a new stage
+	-- no chill is carried into a new stage, and no packed snow
 	session.player:SetAttribute("ChilledUntil", nil)
+	session.footingUntil = 0
+	session.player:SetAttribute("PackedSnowUntil", nil)
 	session.nextAttackHaste = 1
 	-- no streak rides on a stage until `RoomController` says one does
 	session.streak = 0
+end
+
+--[[ Snowbud's Packed Snow goes down under this player (`Config/PetCombat`
+     `footing`): for `seconds` the floor within `radius` of where they stand
+     is sure footing. The client is told where and until when (server
+     time), since the sliding is its own (`Input/IceSlide`). ]]
+function RunSession.packSnow(session: Session, radius: number, seconds: number)
+	local root = session.root
+	if not root or not session.alive then
+		return
+	end
+	session.footingAt = Vector3.new(root.Position.X, 0, root.Position.Z)
+	session.footingRadius = radius
+	session.footingUntil = os.clock() + seconds
+	session.player:SetAttribute("PackedSnow", Vector3.new(root.Position.X, radius, root.Position.Z))
+	session.player:SetAttribute("PackedSnowUntil", Workspace:GetServerTimeNow() + seconds)
+end
+
+--[[ Whether this player stands on their Snowbud's packed snow now: nothing
+     pushes or pulls them there. ]]
+function RunSession.footed(session: Session): boolean
+	local root = session.root
+	if not root or os.clock() >= session.footingUntil then
+		return false
+	end
+	local away =
+		Vector3.new(root.Position.X - session.footingAt.X, 0, root.Position.Z - session.footingAt.Z)
+	return away.Magnitude <= session.footingRadius
 end
 
 --[[ A chill (`Balance.Chill`; the Snow Sprite's snowflake, the Yeti's
@@ -1590,6 +1631,10 @@ end
 function RunSession.chill(session: Session, seconds: number)
 	if not session.alive or seconds <= 0 then
 		return
+	end
+	-- on Snowbud's packed snow a chill lasts half as long
+	if RunSession.footed(session) then
+		seconds /= 2
 	end
 	local untilTime = Workspace:GetServerTimeNow() + seconds
 	local current = session.player:GetAttribute("ChilledUntil")

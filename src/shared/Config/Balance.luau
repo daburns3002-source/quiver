@@ -438,6 +438,81 @@ export type BossRoc = {
 	storm: BossRocStorm,
 }
 
+--[[
+	Rimeheart's moves (`Enemies/RimeMoves`; docs/FROSTPEAK-PASS.md).
+	Distances in studs, times in seconds, damage before the stage's own
+	multiplier, as every boss's.
+]]
+export type BossRimeRoll = {
+	--[[ Packing the snowball behind a lane drawn through the player to the
+	     wall. ]]
+	windup: number,
+	--[[ The ball's width as it leaves his hands, and at the lane's end: it
+	     grows as it rolls. The lane is drawn at `grown`. ]]
+	width: number,
+	grown: number,
+	speed: number,
+	damage: number,
+	--[[ Whoever it rolls over is thrown this far out of the lane, sideways. ]]
+	shove: number,
+	--[[ Seconds the lane it rolled stays ice. ]]
+	ice: number,
+	recover: number,
+}
+export type BossRimePound = {
+	windup: number,
+	--[[ The ring round him: whoever is in it is hit, and its floor is ice
+	     for `ice` seconds. ]]
+	radius: number,
+	damage: number,
+	ice: number,
+	--[[ His fists stuck in the ground: the punish window. ]]
+	stuck: number,
+}
+export type BossRimeFist = {
+	windup: number,
+	--[[ The arc's length, and its full angle in degrees. ]]
+	reach: number,
+	angle: number,
+	damage: number,
+	--[[ Seconds whoever it hits stays chilled (`Balance.Chill`). ]]
+	chill: number,
+	shove: number,
+	recover: number,
+}
+export type BossRimeIcefall = {
+	--[[ His arms going up, before the first icicle is marked. ]]
+	raise: number,
+	--[[ Each icicle's ring is drawn this long before it lands. ]]
+	warn: number,
+	radius: number,
+	damage: number,
+	--[[ The pattern: a line of `line` through the player, then a ring of
+	     `ring` round them, then `chase` icicles each on where they stand,
+	     `every` apart. ]]
+	line: number,
+	spacing: number,
+	ring: number,
+	ringRadius: number,
+	chase: number,
+	every: number,
+	--[[ The ring's icicles stay standing as pillars this long: cover that
+	     stops shots both ways, `pillarSize` studs square, until it melts
+	     or his next Snowball Roll smashes it. ]]
+	pillar: number,
+	pillarSize: number,
+	--[[ While they fall his heart is open: every hit on him does this many
+	     times its damage. The phase's punish window. ]]
+	open: number,
+	recover: number,
+}
+export type BossRime = {
+	roll: BossRimeRoll,
+	pound: BossRimePound,
+	fist: BossRimeFist,
+	icefall: BossRimeIcefall,
+}
+
 export type EnemyBoss = {
 	--[[ What the boss bar calls it. ]]
 	title: string,
@@ -495,6 +570,10 @@ export type EnemyBoss = {
 	     WINDSWEPT-CLIFFS.md): Dive Line, Wing Gust, Talon Swipe and, from
 	     `enrageAt` down, the Storm. ]]
 	roc: BossRoc?,
+	--[[ Rimeheart's own fight (`Enemies/RimeMoves`, docs/
+	     FROSTPEAK-PASS.md): Snowball Roll, Ground Pound, Ice Fist and, from
+	     `enrageAt` down, the Icefall. ]]
+	rime: BossRime?,
 }
 
 --[[ Spore Spit: her throat swells for `swell` seconds while `globs`
@@ -2066,6 +2145,141 @@ local glacierGolem: EnemyConfig = {
 			inPlace = true,
 			ice = 6,
 			volley = true,
+		},
+	},
+}
+
+--[[
+	Rimeheart, the Yeti King, Frostpeak Pass's boss (docs/BOSSES.md §6,
+	docs/FROSTPEAK-PASS.md; his sheet `assets/concepts/blocky/frostpeak/
+	boss08_rimeheart_views.png`, a Claude Design model playing its own
+	clips). His fight is his own (`Enemies/RimeMoves`): the Snowball Roll
+	that grows down its lane and leaves it ice, the Ground Pound that
+	freezes the floor round him and leaves his fists stuck, the Ice Fist up
+	close, and below half his health the Icefall: icicles in a pattern, six
+	of them left standing as pillars, while his heart is open and every hit
+	on him does half as much again. He lumbers after the player between
+	moves. Snow Sprites come at half and at a quarter. PLACEHOLDER NUMBERS
+	until the owner plays him: a step up on the Tempest Roc.
+]]
+local rimeheart: EnemyConfig = {
+	displayName = "Rimeheart",
+	turnRate = 90,
+	health = 9800,
+	moveSpeed = 0,
+	attackRange = 0,
+	attackDamage = 0,
+	attackCooldown = 0,
+	knockback = 0,
+	--[[ Broad in the shoulders and as tall as Grandmother Gulp. ]]
+	hitboxSize = Vector3.new(11, 11, 8),
+	color = Color3.fromRGB(240, 244, 252),
+	xpReward = 150,
+	boss = {
+		title = "Rimeheart",
+		--[[ Never in his loop: every boss carries a bounce and a lash
+		     (`EnemyBoss`). ]]
+		bounce = {
+			bounces = 1,
+			windup = 1,
+			launch = 0.2,
+			air = 1,
+			recover = 0.5,
+			winded = 1,
+			height = 8,
+			maxRange = 15,
+			radius = 6,
+			damage = 50,
+			shove = 8,
+			shockRadius = 10,
+		},
+		lash = {
+			arms = {},
+			wind = 0.8,
+			track = 0.4,
+			strike = 0.16,
+			hold = 0.35,
+			retract = 0.4,
+			reach = 16,
+			minReach = 5,
+			width = 3.6,
+			damage = 46,
+			shove = 4,
+			pull = 0.35,
+			bump = 0.2,
+			bumpDamage = 34,
+			bumpShove = 9,
+			recover = 0.7,
+			stopDistance = 7,
+		},
+		restAfterBounce = 1.5,
+		restAfterLash = 1.1,
+		rime = {
+			roll = {
+				windup = 1,
+				width = 5,
+				grown = 10,
+				speed = 30,
+				damage = 60,
+				shove = 5,
+				ice = 6,
+				recover = 0.8,
+			},
+			pound = {
+				windup = 0.9,
+				radius = 12,
+				damage = 54,
+				ice = 8,
+				--[[ Two seconds with his fists in the ground: the Warden's
+				     moment (docs/BOSSES.md §6, class notes). ]]
+				stuck = 2,
+			},
+			fist = {
+				windup = 0.6,
+				reach = 9,
+				angle = 120,
+				damage = 48,
+				chill = 2,
+				shove = 4,
+				recover = 0.5,
+			},
+			icefall = {
+				raise = 0.9,
+				warn = 1,
+				radius = 4,
+				damage = 52,
+				line = 5,
+				spacing = 4.5,
+				ring = 6,
+				--[[ Seven studs out: six pillars with gaps a player walks
+				     through. ]]
+				ringRadius = 7,
+				chase = 3,
+				every = 0.7,
+				pillar = 10,
+				pillarSize = 2.6,
+				open = 1.5,
+				recover = 0.6,
+			},
+		},
+		restAfter = { Roll = 0.8, Pound = 0.4, Fist = 0.6, Icefall = 0.8 },
+		loop = { "Roll", "Pound", "Fist", "Roll", "Icefall" },
+		enrageAt = 0.5,
+		opening = 1.5,
+		--[[ Slow: a third of walking pace. He is a wall that comes at you,
+		     not a chaser; his pound's ring is what his walking sets up. ]]
+		chase = { speed = 4.5, stopDistance = 8, clip = "Walk" },
+		clips = {
+			idle = "Idle",
+			Bounce = {},
+			Lash = {},
+		},
+		summon = {
+			into = snowSprite,
+			count = 2,
+			atFractions = { 1 / 2, 1 / 4 },
+			clip = "",
+			windup = 1.2,
 		},
 	},
 }
@@ -16969,6 +17183,7 @@ local Balance = {
 		Yeti = yeti,
 		FrostGolem = frostGolem,
 		GlacierGolem = glacierGolem,
+		Rimeheart = rimeheart,
 	} :: { [string]: EnemyConfig },
 
 	--[[

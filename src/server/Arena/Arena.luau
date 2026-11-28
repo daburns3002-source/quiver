@@ -45,6 +45,10 @@ local boxes: { Box } = {}
 local edgesOn = false
 local voids: { CliffEdges.Void } = {}
 local halfSize = Vector2.zero
+--[[ Cover put up mid-fight (`Arena.addCover`, Rimeheart's ice pillars):
+     each one's box and its parts, by the handle the caller holds. ]]
+local raised: { [number]: { box: Box, parts: { BasePart } } } = {}
+local nextRaised = 0
 --[[ Bumped every time a room is built, so anything cached against the
      layout (`Enemies/Pathing`'s grids) knows to rebuild. ]]
 local layoutVersion = 0
@@ -805,6 +809,8 @@ function Arena.build(parent: Instance, obstacles: { Balance.Obstacle }, arena: s
 
 	halfSize = Vector2.new(config.size.X / 2, config.size.Z / 2)
 	boxes = made.boxes
+	-- a new room: the last one's raised cover went with its folder
+	table.clear(raised)
 	layoutVersion += 1
 	edgesOn = made.model ~= nil and made.model.edges == true
 	voids = {}
@@ -1033,6 +1039,64 @@ function Arena.deflectionNormal(from: Vector3, probe: Vector3, radius: number): 
 	end
 
 	return nil
+end
+
+--[[
+	Cover put up in the middle of a fight (Rimeheart's icicles standing as
+	ice pillars, docs/FROSTPEAK-PASS.md): a box `size` studs standing at
+	`centre` (X, Z) that blocks walking, enemies and every shot exactly as
+	the room's own cover does, drawn as the part it is, in `colour` with a
+	`cap` on top. Returns a handle for `Arena.removeCover`, or nil before a
+	room is up. Anything cached against the layout is told
+	(`layoutVersion`).
+]]
+function Arena.addCover(centre: Vector2, size: Vector3, colour: Color3, cap: Color3): number?
+	local blockers = blockersFolder
+	if not blockers or not blockers.Parent then
+		return nil
+	end
+	local part = makePart("Raised", size, Vector3.new(centre.X, size.Y / 2, centre.Y), colour)
+	part.Material = Enum.Material.Glass
+	part.Transparency = 0.15
+	part.Parent = blockers
+	local top = makePart(
+		"RaisedCap",
+		Vector3.new(size.X + 0.3, 0.5, size.Z + 0.3),
+		Vector3.new(centre.X, size.Y + 0.25, centre.Y),
+		cap
+	)
+	top.Material = Enum.Material.SmoothPlastic
+	top.CanCollide = false
+	top.CanQuery = false
+	top.Parent = part
+	local box: Box = {
+		centre = centre,
+		halfExtents = Vector2.new(size.X / 2, size.Z / 2),
+		height = size.Y,
+	}
+	table.insert(boxes, box)
+	nextRaised += 1
+	raised[nextRaised] = { box = box, parts = { part } }
+	layoutVersion += 1
+	return nextRaised
+end
+
+--[[ Takes down cover `Arena.addCover` put up. A handle from an earlier room
+     is nothing: that room's cover went with it. ]]
+function Arena.removeCover(handle: number)
+	local cover = raised[handle]
+	if not cover then
+		return
+	end
+	raised[handle] = nil
+	local index = table.find(boxes, cover.box)
+	if index then
+		table.remove(boxes, index)
+	end
+	for _, part in cover.parts do
+		part:Destroy()
+	end
+	layoutVersion += 1
 end
 
 --[[ Whether this room is a cliff top (`ArenaModels.edges`), its half size

@@ -73,8 +73,15 @@ end
 
 --[[ A patch of ice `radius` round `at` for `seconds`: a pale blue sheet on
      the floor with a bright rim, there at once and thinning away over its
-     last second. ]]
-function IceFx.patch(parent: Instance, at: Vector3, radius: number, seconds: number)
+     last second. `quiet` leaves out the burst of chips (a snowball's trail
+     is many patches in a row). ]]
+function IceFx.patch(
+	parent: Instance,
+	at: Vector3,
+	radius: number,
+	seconds: number,
+	quiet: boolean?
+)
 	local sheet = disc(parent, at, radius * 2, Balance.Ice.color)
 	sheet.Name = "IcePatch"
 	sheet.Material = Enum.Material.Glass
@@ -93,7 +100,112 @@ function IceFx.patch(parent: Instance, at: Vector3, radius: number, seconds: num
 	end)
 	Debris:AddItem(sheet, seconds + 0.05)
 	Debris:AddItem(rim, seconds + 0.05)
-	IceFx.burst(parent, at, radius, Balance.Ice.color)
+	if not quiet then
+		IceFx.burst(parent, at, radius, Balance.Ice.color)
+	end
+end
+
+--[[ Rimeheart's snowball: a white cube rolling from `from` down `lane` (the
+     whole way, not a unit vector) over `seconds`, growing from `width`
+     across to `grown`, tumbling as it goes and shedding snow. ]]
+function IceFx.roll(
+	parent: Instance,
+	from: Vector3,
+	lane: Vector3,
+	seconds: number,
+	width: number,
+	grown: number
+)
+	if seconds <= 0 then
+		return
+	end
+	local ball = cube(parent, Vector3.one * width, SNOW)
+	ball.Name = "RimeSnowball"
+	local along = if lane.Magnitude > 1e-3 then lane.Unit else Vector3.zAxis
+	local side = Vector3.new(-along.Z, 0, along.X)
+	local began = os.clock()
+	local shed = 0
+	local connection: RBXScriptConnection
+	connection = RunService.RenderStepped:Connect(function()
+		local t = math.clamp((os.clock() - began) / seconds, 0, 1)
+		local size = width + (grown - width) * t
+		local at = Vector3.new(from.X, size / 2, from.Z) + Vector3.new(lane.X, 0, lane.Z) * t
+		ball.Size = Vector3.one * size
+		ball.CFrame = CFrame.new(at) * CFrame.fromAxisAngle(side, t * lane.Magnitude / 2)
+		if t - shed > 0.08 then
+			shed = t
+			local puff = cube(parent, Vector3.one * 0.7, SNOW)
+			puff.Position = at - along * size * 0.4 + side * (math.random() - 0.5) * size
+			TweenService:Create(puff, TweenInfo.new(0.4), {
+				Position = puff.Position + Vector3.new(0, 1.5, 0),
+				Transparency = 1,
+			}):Play()
+			Debris:AddItem(puff, 0.45)
+		end
+		if t >= 1 then
+			connection:Disconnect()
+			ball:Destroy()
+		end
+	end)
+	Debris:AddItem(ball, seconds + 0.5)
+end
+
+--[[ An icicle falling onto its ring at `at` over `seconds` (the ring's own
+     warning is the slam's): a tall pale-blue spike with a bright core,
+     point down, from high over the room. ]]
+function IceFx.icicle(parent: Instance, at: Vector3, seconds: number, radius: number)
+	local tall = math.clamp(radius * 1.6, 4, 8)
+	local spike = cube(parent, Vector3.new(radius * 0.55, tall, radius * 0.55), Balance.Ice.color)
+	spike.Name = "Icicle"
+	spike.Material = Enum.Material.Glass
+	spike.Transparency = 0.1
+	local tip = cube(parent, Vector3.new(radius * 0.3, tall * 0.4, radius * 0.3), RIM, true)
+	local top = 34
+	local function place(height: number)
+		spike.Position = Vector3.new(at.X, height + tall / 2, at.Z)
+		tip.Position = Vector3.new(at.X, height - tall * 0.1, at.Z)
+	end
+	place(top)
+	local began = os.clock()
+	local connection: RBXScriptConnection
+	connection = RunService.RenderStepped:Connect(function()
+		local t = math.clamp((os.clock() - began) / seconds, 0, 1)
+		-- it hangs, then drops: most of the fall is in the last third
+		place(top * (1 - t * t * t))
+		if t >= 1 then
+			connection:Disconnect()
+			spike:Destroy()
+			tip:Destroy()
+		end
+	end)
+	Debris:AddItem(spike, seconds + 0.5)
+	Debris:AddItem(tip, seconds + 0.5)
+end
+
+--[[ Rimeheart's heart is open (`HeartOpen` on his model, `RimeMoves.open`):
+     his whole body is lit pale blue for as long as it is, so the window to
+     hit him is seen. ]]
+local function heartGlow()
+	local enemies = Workspace:FindFirstChild("Enemies")
+	if not enemies then
+		return
+	end
+	for _, model in enemies:GetChildren() do
+		local open = model:GetAttribute("HeartOpen") == true
+		local glow = model:FindFirstChild("HeartOpen")
+		if open and not glow then
+			local highlight = Instance.new("Highlight")
+			highlight.Name = "HeartOpen"
+			highlight.FillColor = Balance.Ice.color
+			highlight.FillTransparency = 0.55
+			highlight.OutlineColor = RIM
+			highlight.OutlineTransparency = 0
+			highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+			highlight.Parent = model
+		elseif glow and not open then
+			glow:Destroy()
+		end
+	end
 end
 
 --[[ A snowball thrown from `from` along `offset` (to its mark on the
@@ -158,6 +270,7 @@ function IceFx.start(parent: Instance)
 	task.spawn(function()
 		while parent.Parent do
 			chillFlakes(parent)
+			heartGlow()
 			task.wait(0.18)
 		end
 	end)

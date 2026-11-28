@@ -37,6 +37,7 @@ local ModelClip = require(ReplicatedStorage.Shared.Util.ModelClip)
 local Pathing = require(script.Parent.Pathing)
 local PetWake = require(ReplicatedStorage.Shared.Util.PetWake)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local RimeMoves = require(script.Parent.RimeMoves)
 local RocMoves = require(script.Parent.RocMoves)
 local RootHold = require(ReplicatedStorage.Shared.Util.RootHold)
 local RunSession = require(script.Parent.Parent.Run.RunSession)
@@ -103,6 +104,9 @@ type BossState = {
 	slideHit: { [Player]: boolean },
 	--[[ Big Gulp: whether the clients are being told to drag. ]]
 	dragging: boolean,
+	--[[ How many times its damage a hit on it does now (Rimeheart's open
+	     heart while his icicles fall, `RimeMoves.open`); 1 otherwise. ]]
+	open: number,
 }
 
 type Enemy = {
@@ -444,6 +448,15 @@ local flood: Flood? = nil
 --[[ Until when (os.clock) the run holds still for a boss's entry banner. ]]
 local introUntil = 0
 
+--[[ Rimeheart's ice pillars (docs/FROSTPEAK-PASS.md): the ring of his
+     Icefall left standing as cover (`Arena.addCover`) until each melts or
+     his snowball rolls through it. ]]
+type Pillar = { handle: number, at: Vector3, half: number, meltsAt: number }
+local pillars: { Pillar } = {}
+local PILLAR_HEIGHT = 6
+local PILLAR_ICE = Color3.fromRGB(120, 200, 255)
+local PILLAR_SNOW = Color3.fromRGB(246, 250, 255)
+
 function EnemyManager.init(parent: Instance)
 	local existing = parent:FindFirstChild("Enemies")
 	if existing then
@@ -458,6 +471,8 @@ function EnemyManager.init(parent: Instance)
 	table.clear(enemies)
 	table.clear(positions)
 	table.clear(clouds)
+	-- a new room: the last one's pillars went with its arena
+	table.clear(pillars)
 	table.clear(strips)
 	flood = nil
 	aliveCount = 0
@@ -1313,6 +1328,7 @@ function EnemyManager.spawn(
 			roarUntil = 0,
 			slideHit = {},
 			dragging = false,
+			open = 1,
 		}
 		--[[ For the client: the boss bar, and no hit squash on a body the
 		     server is posing. ]]
@@ -1647,6 +1663,11 @@ function EnemyManager.damage(
 
 	if (enemy.markUntil or 0) > os.clock() then
 		amount *= enemy.markScale or 1
+	end
+	--[[ Rimeheart's heart, open while his icicles fall. ]]
+	local bossState = enemy.boss
+	if bossState and bossState.open ~= 1 then
+		amount *= bossState.open
 	end
 	if (enemy.sunderUntil or 0) > os.clock() then
 		amount *= 1 + (enemy.sunder or 0)
@@ -2294,6 +2315,105 @@ local function resolveBossEvent(
 		end
 	elseif e.kind == "Scream" then
 		enemyTelegraph:FireAllClients(e.at, Vector3.zAxis, 0.6, "Shake", 0.6)
+	elseif e.kind == "RollBall" then
+		--[[ Rimeheart's snowball (`RimeMoves`, `Fx/IceFx`): `direction`
+		     carries the whole lane, `reach` its width leaving his hands
+		     and `width` its width at the lane's end. ]]
+		enemyTelegraph:FireAllClients(
+			e.at,
+			e.direction * e.length,
+			e.duration,
+			"RollBall",
+			e.width,
+			e.radius
+		)
+	elseif e.kind == "RollBurst" then
+		enemyTelegraph:FireAllClients(e.at, Vector3.zAxis, 0.4, "SnowBurst", e.radius * 2)
+	elseif e.kind == "Ice" then
+		--[[ The lane his snowball rolled, left as ice. ]]
+		IcePatches.add(e.at, e.radius, e.duration)
+		enemyTelegraph:FireAllClients(e.at, Vector3.zAxis, e.duration, "IceTrail", e.radius)
+	elseif e.kind == "Pound" then
+		local pound = (boss.rime :: Balance.BossRime).pound
+		IcePatches.add(e.at, e.radius, e.duration)
+		enemyTelegraph:FireAllClients(e.at, Vector3.zAxis, e.duration, "IceRing", e.radius)
+		for _, session in RunSession.all() do
+			local root = session.root
+			if not root or not session.alive then
+				continue
+			end
+			local away = Vector3.new(root.Position.X - e.at.X, 0, root.Position.Z - e.at.Z)
+			if away.Magnitude <= e.radius + PLAYER_REACH then
+				hurt(session, pound.damage * scale)
+			end
+		end
+	elseif e.kind == "Fist" then
+		local fist = (boss.rime :: Balance.BossRime).fist
+		enemyTelegraph:FireAllClients(e.at, e.direction, 0.3, "SwipeHit", e.length, e.width)
+		for _, session in RunSession.all() do
+			local root = session.root
+			if
+				root
+				and session.alive
+				and inCone(root.Position, e.at, e.direction, e.length + PLAYER_REACH, e.width)
+			then
+				local away = Vector3.new(root.Position.X - e.at.X, 0, root.Position.Z - e.at.Z)
+				if hurt(session, fist.damage * scale) and session.alive then
+					RunSession.chill(session, fist.chill)
+				end
+				shove(session, if away.Magnitude > 0.1 then away else e.direction, fist.shove)
+			end
+		end
+	elseif e.kind == "IcicleTell" then
+		enemyTelegraph:FireAllClients(e.at, Vector3.zAxis, e.duration, "IcicleTell", e.radius)
+	elseif e.kind == "Icicle" then
+		local icefall = (boss.rime :: Balance.BossRime).icefall
+		enemyTelegraph:FireAllClients(
+			e.at,
+			Vector3.zAxis,
+			Balance.Telegraph.shockDuration,
+			"Icicle",
+			e.radius
+		)
+		--[[ One of the ring's stays standing as a pillar, unless somebody
+		     is where it would stand: nobody is walled into the ice. ]]
+		local clear = e.duration > 0
+		for _, session in RunSession.all() do
+			local root = session.root
+			if not root or not session.alive then
+				continue
+			end
+			local away = Vector3.new(root.Position.X - e.at.X, 0, root.Position.Z - e.at.Z)
+			if away.Magnitude <= e.radius + PLAYER_REACH then
+				hurt(session, icefall.damage * scale)
+			end
+			if away.Magnitude <= e.width / 2 + PLAYER_REACH + 1 then
+				clear = false
+			end
+		end
+		for _, other in enemies do
+			local away = Vector3.new(other.position.X - e.at.X, 0, other.position.Z - e.at.Z)
+			local body = math.max(other.config.hitboxSize.X, other.config.hitboxSize.Z) / 2
+			if away.Magnitude <= body + e.width / 2 + 0.5 then
+				clear = false
+			end
+		end
+		if clear then
+			local handle = Arena.addCover(
+				Vector2.new(e.at.X, e.at.Z),
+				Vector3.new(e.width, PILLAR_HEIGHT, e.width),
+				PILLAR_ICE,
+				PILLAR_SNOW
+			)
+			if handle then
+				table.insert(pillars, {
+					handle = handle,
+					at = Vector3.new(e.at.X, 0, e.at.Z),
+					half = e.width / 2,
+					meltsAt = now + e.duration,
+				})
+			end
+		end
 	elseif e.kind == "EchoStrike" then
 		local echo = boss.echo :: Balance.BossEcho
 		enemyTelegraph:FireAllClients(
@@ -2403,6 +2523,53 @@ local function sweepRoc(boss: Balance.EnemyBoss, move: BossMoves.Move, now: numb
 		if damage then
 			hurt(session, damage * difficulty().damage)
 			shove(session, push, distance)
+		end
+	end
+end
+
+--[[ A pillar comes down: melted, or smashed (its burst is drawn). ]]
+local function dropPillar(index: number, smashed: boolean)
+	local pillar = pillars[index]
+	table.remove(pillars, index)
+	Arena.removeCover(pillar.handle)
+	if smashed then
+		enemyTelegraph:FireAllClients(pillar.at, Vector3.zAxis, 0.4, "SnowBurst", pillar.half * 3)
+	end
+end
+
+--[[ The pillars that have stood their time melt, whether or not he is
+     still alive to see it. ]]
+local function stepPillars(now: number)
+	for index = #pillars, 1, -1 do
+		if now >= pillars[index].meltsAt then
+			dropPillar(index, false)
+		end
+	end
+end
+
+--[[ Rimeheart's snowball rolling over the players (`RimeMoves.touch`): each
+     is hit once a roll and thrown out of the lane. Any pillar it reaches it
+     smashes. ]]
+local function sweepRime(boss: Balance.EnemyBoss, move: BossMoves.Move, now: number)
+	for _, session in RunSession.all() do
+		local root = session.root
+		if not root or not session.alive then
+			continue
+		end
+		local damage, push, distance =
+			RimeMoves.touch(move, boss, now, session.player, root.Position, PLAYER_REACH)
+		if damage then
+			hurt(session, damage * difficulty().damage)
+			shove(session, push, distance)
+		end
+	end
+	local ball, radius = RimeMoves.ball(move, boss, now)
+	if ball then
+		for index = #pillars, 1, -1 do
+			local pillar = pillars[index]
+			if (pillar.at - ball).Magnitude <= radius + pillar.half then
+				dropPillar(index, true)
+			end
 		end
 	end
 end
@@ -2569,7 +2736,27 @@ local function stepBoss(enemy: Enemy, state: BossState, now: number)
 			state.next = state.next % #loop + 1
 			kind = loop[(state.next - 1) % #loop + 1]
 		end
-		if RocMoves.owns(kind) then
+		--[[ Rimeheart's Icefall waits until he is enraged, and his Ice Fist
+		     for somebody within its reach: either gives way to the move
+		     after it. ]]
+		local rime = boss.rime
+		if rime then
+			local away = if targetRoot
+				then Vector3.new(targetRoot.Position.X - feet.X, 0, targetRoot.Position.Z - feet.Z).Magnitude
+				else math.huge
+			for _ = 1, #loop do
+				local skip = (kind == "Icefall" and not enraged)
+					or (kind == "Fist" and away > rime.fist.reach + 2)
+				if not skip then
+					break
+				end
+				state.next = state.next % #loop + 1
+				kind = loop[(state.next - 1) % #loop + 1]
+			end
+		end
+		if RimeMoves.owns(kind) then
+			move = RimeMoves.start(kind, now, feet, enemy.yaw or 0, enraged)
+		elseif RocMoves.owns(kind) then
 			move = RocMoves.start(kind, now, feet, enemy.yaw or 0, enraged)
 		elseif TollcrabMoves.owns(kind) then
 			--[[ Enraged from `enrageAt` of his health down (docs/BOSSES.md
@@ -2589,8 +2776,17 @@ local function stepBoss(enemy: Enemy, state: BossState, now: number)
 	end
 	local crab = TollcrabMoves.owns(move.kind)
 	local roc = RocMoves.owns(move.kind)
+	local rimeMove = RimeMoves.owns(move.kind)
 	local pose: BossMoves.Pose, events: { BossMoves.Event }, done: boolean
-	if roc then
+	if rimeMove then
+		--[[ His snowball's lane runs to the room's walls, through any
+		     cover: it smashes what stands in it. ]]
+		local function walls(point: Vector3): Vector3
+			local kept = Arena.clampToWalls(Vector3.new(point.X, half, point.Z), 1)
+			return Vector3.new(kept.X, 0, kept.Z)
+		end
+		pose, events, done = RimeMoves.step(move, boss, now, target, walls)
+	elseif roc then
 		pose, events, done = RocMoves.step(move, boss, now, target, clamp)
 	elseif crab then
 		pose, events, done = TollcrabMoves.step(move, boss, now, target, clamp)
@@ -2616,6 +2812,15 @@ local function stepBoss(enemy: Enemy, state: BossState, now: number)
 		sweepCrab(boss, move, now)
 	elseif roc then
 		sweepRoc(boss, move, now)
+	elseif rimeMove then
+		sweepRime(boss, move, now)
+	end
+	--[[ His heart, open while his icicles fall: hits do more, and the
+	     client lights it (`HeartOpen`). ]]
+	local open = if rimeMove and not done then RimeMoves.open(move, boss) else 1
+	if open ~= state.open then
+		state.open = open
+		enemy.model:SetAttribute("HeartOpen", if open ~= 1 then true else nil)
 	end
 	--[[ Belly Slide: her body hurts whoever it touches on the way, once a
 	     slide, and shoves them out to the side. ]]
@@ -2675,6 +2880,8 @@ local function stepBoss(enemy: Enemy, state: BossState, now: number)
 	local clip, clipAt, span
 	if roc then
 		clip, clipAt, span = RocMoves.clip(move)
+	elseif rimeMove then
+		clip, clipAt, span = RimeMoves.clip(move)
 	else
 		clip, clipAt, span = BossMoves.clip(move, boss)
 	end
@@ -3712,6 +3919,7 @@ end
 
 function EnemyManager.step(deltaTime: number, now: number)
 	CliffFalls.step(now)
+	stepPillars(now)
 	stepClouds(now)
 	stepBogHazards(now)
 	for _, enemy in enemies do

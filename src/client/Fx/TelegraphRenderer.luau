@@ -438,6 +438,24 @@ function TelegraphRenderer.onTelegraph(
 		elseif tell == "SnowBurst" then
 			IceFx.burst(parent, origin, reach)
 			return
+		elseif tell == "IceTrail" then
+			-- the lane Rimeheart's snowball rolled, left as ice
+			IceFx.patch(parent, origin, reach, duration, true)
+			return
+		elseif tell == "RollBall" then
+			-- `direction` is the whole lane; `reach` and `width` the ball's
+			-- width at its start and its end
+			IceFx.roll(parent, origin, direction, duration, reach, width or reach * 2)
+			return
+		elseif tell == "IcicleTell" then
+			BossFx.slamWarning(parent, origin, duration, reach)
+			IceFx.icicle(parent, origin, duration, reach)
+			return
+		elseif tell == "Icicle" then
+			IceFx.burst(parent, origin, reach * 1.4, Balance.Ice.color)
+			drawShockwave(origin, duration, reach, Balance.Ice.color)
+			TopDownCamera.shake(0.3, 0.2)
+			return
 		elseif tell == "SlamImpact" then
 			BossFx.slamImpact(parent, origin, duration, reach, width or reach * 0.6)
 			return

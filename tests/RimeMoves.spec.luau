@@ -73,11 +73,12 @@ return function(t: TestRunner.Helper)
 		end
 		t.isFalse(RimeMoves.owns("Dive"), "a Tempest Roc move")
 		t.notNil(boss.enrageAt, "he enrages")
-		local loop = boss.loop or {}
+		local loop: { string } = boss.loop or {}
+		local rests: { [string]: number } = boss.restAfter or {}
 		t.isTrue(table.find(loop, "Icefall") ~= nil, "the icefall is in his loop")
 		for _, kind in loop do
 			t.isTrue(RimeMoves.owns(kind), `{kind} is one of his`)
-			t.notNil((boss.restAfter or {})[kind], `{kind} has its rest`)
+			t.notNil(rests[kind], `{kind} has its rest`)
 		end
 	end)
 

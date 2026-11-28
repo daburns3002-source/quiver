@@ -19,7 +19,7 @@ Plain flat light-grey background, no scenery, no ground, no shadow, no text, no 
 E
   gen "$out.png" "$out.txt" -i "$STYLE"
 }
-sheet 01_snow_stoat_views "SNOW STOAT (Common): a small snow-white cube stoat standing on four short legs, a long low body, a long tail with a black tip, tiny round ears, small black eyes, a pink nose, and a pair of red earmuffs on its head." &
+sheet 01_snow_stoat_views "SNOW STOAT (Common): a small snow-white cube stoat, a weasel and NOT a cat: a long, low, slender body like a ferret, twice as long as it is tall, on four very short legs, a small flat head with a pointed wedge snout, tiny low rounded ears on the sides of its head (no tall pointed ears), small round black bead eyes, a small black nose, a long straight tail with a black tip, and a pair of red earmuffs over its head." &
 sheet 02_floe_pup_views "FLOE PUP (Common): a round chunky snow-white cube seal pup lying on its belly, big round black eyes, a small black nose with whisker dots, two short grey front flippers and a grey tail flipper, and a small pale-blue ice cube balanced on its nose." &
 sheet 03_snowbud_views "SNOWBUD (Uncommon): a tiny living snowman made of two stacked white cubes, a cube head with coal-black eyes and smile, an orange carrot nose, two brown twig arms, a blue bucket hat, red mittens on the twig hands and a short red scarf." &
 sheet 04_tuskling_views "TUSKLING (Rare): a chubby grey-brown cube walrus pup sitting up on its front flippers, a wide cream whisker muzzle with dark whisker dots, two big ivory tusks pointing down, small dark eyes, a short tail flipper, and a knitted pale-blue bobble hat with a white bobble." &

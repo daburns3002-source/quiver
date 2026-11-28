@@ -1,0 +1,9 @@
+Generate ONE square image at the highest resolution available and save it in the current directory as 06_frost_wilf_glowcap.png
+
+Image 1 is our GLOWCAP WILF pet. Draw exactly the same blocky wolf pup: same shape, proportions, pose, view and style, same big head with tall wedge ears, same stepped mask band across the eyes, same spiky cheek ruff and square muzzle, same eyes, same gold collar and gold leaf tag, same chunky body and L-shaped upturned tail, same toe-lined paws, and the same Wilf marking (its FRONT RIGHT leg, on the LEFT of the picture, has a long light sock up to the body; the front left leg only a short light paw). Only recolour it and swap the back decoration, as the FROST WILF:
+- the bog-purple fur becomes ice blue (#8FCBF5); the cream parts become snow white (#F7FBFF);
+- the moss-green mask band, ear insides and back-leg feet become: pale icy cyan (#CFF1FF) mask band and ear insides, snow-white back feet; the tail tip becomes snow white;
+- no moss and no mushrooms: instead a small crown of three pale-blue ice crystals on top of its head between the ears, a thick snow-white fur ruff round its neck, and a red knitted scarf tied over the collar with one end hanging at its chest;
+- eyes bright blue.
+Mouth closed in a small happy smile, no breath puffs.
+View: three-quarter front view, straight-on camera height, centred, filling about 85 percent of the image. This image will be turned into a 3D model, so keep everything attached to the body and nothing floating. Plain flat light-grey background, no ground, no shadow, no text, no glow outline around the body. Even soft lighting.

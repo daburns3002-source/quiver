@@ -89,6 +89,8 @@ local function release(volley: EnemyManager.Volley, specs: { Types.ShotSpec }, n
 			reel = volley.shot.reel,
 			-- the Gust Shaman's gust pushes on along it (`EnemyShot.push`)
 			push = volley.shot.push,
+			-- the Snow Sprite's snowflake chills (`EnemyShot.chill`)
+			chill = volley.shot.chill,
 		})
 	end
 

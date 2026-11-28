@@ -1,0 +1,6 @@
+Generate ONE wide 16:9 image at the highest resolution available and save it in the current directory as boss08_rimeheart_views.png
+
+Image 1 is our boss RIMEHEART, THE YETI KING, a massive blocky voxel yeti. Image 2 shows the layout we want for a boss character sheet (NOT its character or colours).
+Draw Rimeheart exactly as in image 1: same blocky stepped-cube style, same snow-white blocky fur, slate blue-grey face, fists and toes, two small ivory tusks, glowing pale-blue eyes under a heavy white brow, a gold crown set with tall pale-blue ice crystals, gold pauldrons, bracers and belt with ice-crystal studs and a dark-blue loincloth hung with ice crystals, and a big glowing blue ice heart set in the middle of his chest inside a ring of small crystals. He stands upright on two thick legs with both arms hanging at his sides, fists closed, NO snowball in his hands.
+Lay it out as a model sheet: a large three-quarter front view on the left, and smaller FRONT, SIDE (facing right), BACK and TOP views on the right, all the same pose and size, plus a small palette row.
+Plain flat light-grey background, no scenery, no snow, no ground, no shadow, no text, no labels. Even soft lighting.

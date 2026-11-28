@@ -310,6 +310,65 @@ local looks: { [string]: Look } = {
 			rise = 0,
 		},
 	},
+	--[[ The Snow Sprite's snowflake (docs/FROSTPEAK-PASS.md): a flat white
+	     six-armed flake turning slowly on its line, a pale-blue crystal at
+	     its heart, shedding small flakes that sink; it bursts in a soft
+	     white ring, because what it does is chill. ]]
+	Snowflake = {
+		shape = "Block",
+		scale = Vector3.new(0.5, 0.5, 0.5),
+		colour = rgb(170, 226, 255),
+		material = "Neon",
+		spin = Vector3.new(0, 0, 3),
+		arms = {
+			{ scale = Vector3.new(1.5, 0.2, 0.2), angles = Vector3.zero },
+			{ scale = Vector3.new(1.5, 0.2, 0.2), angles = Vector3.new(0, 0, 60) },
+			{ scale = Vector3.new(1.5, 0.2, 0.2), angles = Vector3.new(0, 0, 120) },
+		},
+		armColour = rgb(246, 250, 255),
+		sparkle = {
+			colour = rgb(246, 250, 255),
+			size = 0.22,
+			speed = 0.8,
+			lifetime = 0.5,
+			rate = 1,
+			rise = -3,
+		},
+		trail = 0.35,
+		trailWidth = 0.6,
+		trailColour = rgb(214, 240, 255),
+		impact = {
+			colour = rgb(214, 240, 255),
+			ring = 3,
+			rings = 1,
+			chips = 6,
+			chip = Vector3.new(0.25, 0.25, 0.25),
+			neon = false,
+			rise = -1,
+		},
+	},
+	--[[ The Glacier Golem's shard: a long bright-blue crystal splinter,
+	     point first, with a pale edge and a short cold trail. ]]
+	IceShard = {
+		shape = "Wedge",
+		scale = Vector3.new(0.3, 0.45, 1.8),
+		colour = rgb(84, 190, 255),
+		material = "Neon",
+		spin = Vector3.zero,
+		outline = rgb(214, 240, 255),
+		trail = 0.25,
+		trailWidth = 0.4,
+		trailColour = rgb(150, 214, 255),
+		impact = {
+			colour = rgb(150, 214, 255),
+			ring = 2,
+			rings = 1,
+			chips = 6,
+			chip = Vector3.new(0.15, 0.15, 0.5),
+			neon = true,
+			rise = 0,
+		},
+	},
 }
 
 local EnemyShots = {

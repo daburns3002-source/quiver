@@ -64,6 +64,7 @@ local FallRescue = require(script.Parent.FallRescue)
 local FirstEgg = require(ReplicatedStorage.Shared.Util.FirstEgg)
 local HardRules = require(ReplicatedStorage.Shared.Util.HardRules)
 local Hatchery = require(script.Parent.Parent.Data.Hatchery)
+local IcePatches = require(script.Parent.Parent.Arena.IcePatches)
 local IdlePick = require(ReplicatedStorage.Shared.Util.IdlePick)
 local LaunchLocks = require(ReplicatedStorage.Shared.Util.LaunchLocks)
 local LevelUnlocks = require(ReplicatedStorage.Shared.Util.LevelUnlocks)
@@ -312,12 +313,15 @@ local function clearFight()
 	AssassinUpgrades.clear()
 	Pickups.clear()
 	WindGusts.stop()
+	IcePatches.stop()
 	collectAt = nil
 end
 
 local function buildArena(layout: Balance.RoomConfig)
 	Arena.build(workspace, layout.obstacles, layout.arena)
 	clearFight()
+	-- its ice floor, if it is a Frostpeak room (`RoomConfig.ice`)
+	IcePatches.start(layout.ice)
 	ProjectileSystem.refreshFilters()
 
 	--[[ Players are put back at the start. Without this they would begin the

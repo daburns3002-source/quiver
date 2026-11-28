@@ -125,6 +125,9 @@ type Projectile = {
 	--[[ Studs a struck player is pushed on along this line, away from the
 	     shooter (`Balance.EnemyShot.push`, the Gust Shaman's gust). ]]
 	push: number,
+	--[[ Seconds a struck player stays chilled (`Balance.EnemyShot.chill`,
+	     the Snow Sprite's snowflake). 0 chills nobody. ]]
+	chill: number,
 	--[[ Split Shot: splinters sent on from an enemy this kills (0 none). ]]
 	split: number,
 	--[[ Wind Arrows: extra knockback on a hit, as a share of the hit's own,
@@ -323,6 +326,9 @@ export type SpawnParams = {
 	--[[ Studs a struck player is pushed on along this line
 	     (`Balance.EnemyShot.push`). Omitted means none. ]]
 	push: number?,
+	--[[ Seconds a struck player stays chilled (`Balance.EnemyShot.chill`).
+	     Omitted means none. ]]
+	chill: number?,
 	--[[ Split Shot's splinters and Wind Arrows' gust (`Combat/ClassUpgrades`
 	     `dress`). Omitted means none. ]]
 	split: number?,
@@ -407,6 +413,7 @@ function ProjectileSystem.spawn(params: SpawnParams)
 		look = params.look,
 		reel = params.reel or 0,
 		push = params.push or 0,
+		chill = params.chill or 0,
 		split = params.split or 0,
 		gust = params.gust or 0,
 		shards = params.shards or 0,
@@ -1011,6 +1018,11 @@ local function applyHit(projectile: Projectile, model: Model): boolean
 	--[[ A gust pushes on along its line instead (`Balance.EnemyShot.push`). ]]
 	if projectile.push > 0 and session.alive and session.health < before then
 		EnemyManager.shovePlayer(session, projectile.direction, projectile.push)
+	end
+	--[[ A snowflake chills whoever it hit (`Balance.EnemyShot.chill`), on a
+	     hit that landed. ]]
+	if projectile.chill > 0 and session.alive and session.health < before then
+		RunSession.chill(session, projectile.chill)
 	end
 	return true
 end

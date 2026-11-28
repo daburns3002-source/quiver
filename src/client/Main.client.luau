@@ -63,6 +63,8 @@ local HatcheryPointer = require(script.Parent.Fx.HatcheryPointer)
 local HealthBar = require(script.Parent.UI.HealthBar)
 local HitFeedback = require(script.Parent.Fx.HitFeedback)
 local HitSquash = require(script.Parent.Fx.HitSquash)
+local IceFx = require(script.Parent.Fx.IceFx)
+local IceSlide = require(script.Parent.Input.IceSlide)
 local IdleClock = require(script.Parent.UI.IdleClock)
 local IntroCutscene = require(script.Parent.UI.IntroCutscene)
 local LobbyHud = require(script.Parent.UI.LobbyHud)
@@ -458,6 +460,28 @@ FirstTips.start()
 PickupFx.start(Workspace)
 CombatMarkers.start(Workspace)
 TelegraphRenderer.start(Workspace)
+IceFx.start(Workspace)
+--[[ Frostpeak Pass's ice (`Input/IceSlide`): the room's own floor is the
+     arena's `Ice` attribute, read whenever a room is put up or stamped. ]]
+do
+	local function follow(arena: Instance)
+		IceSlide.setRoom(arena:GetAttribute("Ice") :: string?)
+		arena:GetAttributeChangedSignal("Ice"):Connect(function()
+			if arena.Parent == Workspace then
+				IceSlide.setRoom(arena:GetAttribute("Ice") :: string?)
+			end
+		end)
+	end
+	Workspace.ChildAdded:Connect(function(child: Instance)
+		if child.Name == "Arena" and child:IsA("Folder") then
+			follow(child)
+		end
+	end)
+	local standing = Workspace:FindFirstChild("Arena")
+	if standing and standing:IsA("Folder") then
+		follow(standing)
+	end
+end
 TopDownCamera.start(currentRoot)
 LocalFiring.start()
 WeaponPose.start(function()
@@ -576,6 +600,12 @@ end)
 Remotes.event(Remotes.WindGust).OnClientEvent:Connect(function(direction, warn)
 	if typeof(direction) == "Vector3" and type(warn) == "number" then
 		WindGustFx.show(direction, warn)
+	end
+end)
+-- a stomp left a patch of ice (`Arena/IcePatches`); `IceFx` draws it
+Remotes.event(Remotes.IcePatch).OnClientEvent:Connect(function(at, radius, seconds)
+	if typeof(at) == "Vector3" and type(radius) == "number" and type(seconds) == "number" then
+		IceSlide.addPatch(os.clock(), at, radius, seconds)
 	end
 end)
 Remotes.event(Remotes.PlayerFell).OnClientEvent:Connect(function(who, landing)

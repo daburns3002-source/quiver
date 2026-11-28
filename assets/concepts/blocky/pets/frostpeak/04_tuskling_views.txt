@@ -1,0 +1,6 @@
+Generate ONE wide 16:9 image at the highest resolution available and save it in the current directory as 04_tuskling_views.png
+
+Image 1 is a style and layout reference for our game's pet model sheets: match its blocky voxel style, chunky cube proportions, cute face and finish, and its layout (one big three-quarter view on the left, smaller FRONT, SIDE and BACK views on the right, all the same pose and size, and a small palette row), but NOT its animal or colours. Draw a new pet: TUSKLING (Rare): a chubby grey-brown cube walrus pup sitting up on its front flippers, a wide cream whisker muzzle with dark whisker dots, two big ivory tusks pointing down, small dark eyes, a short tail flipper, and a knitted pale-blue bobble hat with a white bobble.
+It lives in Frostpeak Pass: a frozen mountain pass of pale-blue ice and white snow, walls of ice blocks capped with snow, snow-capped grey rocks, glowing ice crystals, dark wooden gates with blue roofs and warm lanterns.
+Every limb clearly separate from the body, everything attached, nothing floating except what is listed. This sheet will be turned into a 3D model.
+Plain flat light-grey background, no scenery, no ground, no shadow, no text, no labels. Even soft lighting.

@@ -1,0 +1,6 @@
+Generate ONE wide 16:9 image at the highest resolution available and save it in the current directory as glacier_golem_views.png
+
+Image 1 is our enemy the FROST GOLEM, a blocky voxel stone golem grown over with ice crystals. Draw its bigger elite cousin, the GLACIER GOLEM, in exactly the same blocky stepped-cube style and layout: the same pale periwinkle blue-grey stone blocks with darker blue joints, the same white-glowing square eyes in dark sockets and the same bright sky-blue ice crystals, but taller and broader in the shoulders, with a crown of three tall pale-blue ice crystals on its head, a whole ridge of big ice crystals down its back and over both shoulders, thicker crystal-plated forearms and fists, and frost-white snow caps on its shoulders and feet.
+Lay it out as a model sheet: a large three-quarter front view on the left, and smaller FRONT, SIDE (facing right) and BACK views on the right, all the same pose and size, plus a small palette row.
+Every limb clearly separate from the body, everything attached, nothing floating. This sheet will be turned into a 3D model.
+Plain flat light-grey background, no scenery, no snow, no ground, no shadow, no text, no labels. Even soft lighting.

@@ -544,6 +544,12 @@ Remotes.PlayerFell = "PlayerFell"
      the way it blows (a flat unit vector) and the seconds until it pushes. ]]
 Remotes.WindGust = "WindGust"
 
+--[[ Server → all clients. A patch of floor is ice for a while
+     (`Arena/IcePatches`, the Frost Golem's stomp): its centre, its radius
+     in studs and the seconds it lasts. The room's own ice is the arena's
+     `Ice` attribute instead (`Shared/Util/IceFloor`). ]]
+Remotes.IcePatch = "IcePatch"
+
 --[[ Server → one client. A boss holds this player still for the given
      seconds (the Slime Lash's grab); 0 lets go. Time-limited, so a boss
      that dies mid-grab cannot leave anyone stuck. ]]

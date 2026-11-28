@@ -34,6 +34,7 @@ local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local Dash = require(script.Parent.Dash)
 local DashButton = require(script.Parent.DashButton)
 local Haptics = require(script.Parent.Parent.Fx.Haptics)
+local IceSlide = require(script.Parent.IceSlide)
 local LobbyButtons = require(script.Parent.LobbyButtons)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local PlayerStats = require(script.Parent.Parent.PlayerStats)
@@ -237,7 +238,7 @@ local function pressAction()
 	end
 end
 
-local function step()
+local function step(deltaTime: number)
 	local character = player.Character
 	if not character then
 		return
@@ -269,6 +270,7 @@ local function step()
 		is actively told to stop instead of coasting on its last direction.
 	]]
 	if RunPaused.get() or player:GetAttribute("ClassSelecting") == true then
+		IceSlide.reset()
 		humanoid.WalkSpeed = PlayerStats.get().moveSpeed
 		humanoid:Move(Vector3.zero, false)
 		return
@@ -279,11 +281,13 @@ local function step()
 	     Driven through the Humanoid like the dash, so walls still stop it. ]]
 	local now = os.clock()
 	if Shove.isHeld(now) then
+		IceSlide.reset()
 		humanoid:Move(Vector3.zero, false)
 		return
 	end
 	local pushed, pushSpeed = Shove.current(now)
 	if pushed then
+		IceSlide.reset()
 		humanoid.WalkSpeed = pushSpeed
 		humanoid:Move(pushed, false)
 		return
@@ -303,6 +307,8 @@ local function step()
 		being taught about dashing.
 	]]
 	if heading then
+		-- a dash is not slowed by ice and does not slide (`Balance.Ice`)
+		IceSlide.reset()
 		humanoid.WalkSpeed = speed
 		humanoid:Move(heading, false)
 		return
@@ -326,15 +332,37 @@ local function step()
 		stats.windrunner,
 		if type(stacks) == "number" then stacks else 0
 	) * rush
+	--[[ Chilled (`RunSession.chill`, `Balance.Chill`): slower until the
+	     server's time passes the mark it set. ]]
+	local chilledUntil = player:GetAttribute("ChilledUntil")
+	if type(chilledUntil) == "number" and Workspace:GetServerTimeNow() < chilledUntil then
+		humanoid.WalkSpeed *= Balance.Chill.slow
+	end
 
 	--[[ Big Gulp's drag is added to walking, not put in its place: walking
 	     straight away is slowed, walking sideways out of the cone works. ]]
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local drag = if root then Shove.dragVelocity(now, root.Position) else Vector3.zero
 	if drag.Magnitude > 1e-3 then
+		IceSlide.reset()
 		local velocity = desiredDirection() * humanoid.WalkSpeed + drag
 		humanoid.WalkSpeed = velocity.Magnitude
 		humanoid:Move(if velocity.Magnitude > 1e-3 then velocity.Unit else Vector3.zero, false)
+		return
+	end
+
+	--[[ On Frostpeak Pass's ice the feet do not grip (`Input/IceSlide`):
+	     the walk glides toward what is asked, and letting go slides on while
+	     the Humanoid stands, so firing still starts the frame the stick is
+	     released. Off the ice this is the plain walk it always was. ]]
+	if root and not lobby then
+		local direction, pace =
+			IceSlide.step(now, deltaTime, root, desiredDirection() * humanoid.WalkSpeed)
+		if direction.Magnitude > 0 then
+			humanoid.WalkSpeed = pace
+		end
+		-- World space, not camera-relative: the second argument must stay false.
+		humanoid:Move(direction, false)
 		return
 	end
 
@@ -377,6 +405,7 @@ function MoveController.start()
 		player.CharacterAdded:Connect(function()
 			Dash.reset()
 			Shove.reset()
+			IceSlide.reset()
 		end)
 	)
 
@@ -451,6 +480,7 @@ function MoveController.stop()
 	LobbyButtons.stop()
 	Dash.reset()
 	Shove.reset()
+	IceSlide.reset()
 	releaseAll()
 end
 

@@ -1,0 +1,7 @@
+Generate ONE square image at the highest resolution available and save it in the current directory as shardheart_staff.png
+
+Image 1 is a style reference for our game's items like this (a magic staff): match its blocky voxel style, chunky proportions and finish, but NOT its design or colours. Image 2 is the area this one belongs to: match its palette and materials, not its shapes.
+Draw a magic staff from our children's blocky voxel game for Frostpeak Pass: a frozen mountain pass. Pale ice blue, snow white, slate blue-grey stone, dark wood, royal blue, and the Yeti King's gold with glowing pale-blue ice crystals.
+SHARDHEART STAFF (Epic): a slate blue-grey stone shaft whose stone fingers grip a glowing blue ice heart at the top, small ice crystals growing up the shaft.
+View: ONE single staff only, shown flat side-on, upright, its head at the top and its foot at the bottom, straight-on camera, no perspective, centred, filling about 85 percent of the image. Simple chunky blocks, no fine filigree. No hands, no character. This image is the item's in-game picture and will be turned into a 3D model.
+Plain flat light-grey background, no scenery, no ground, no shadow, no text, no labels, no particles. Even soft lighting.

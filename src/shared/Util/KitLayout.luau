@@ -61,7 +61,7 @@ export type Placement = {
 
 --[[ A flat patch of floor: a lawn tile, water or its bank. ]]
 export type Patch = {
-	kind: "Tile" | "Water" | "Bank" | "Dirt" | "Moss" | "Reed",
+	kind: "Tile" | "Water" | "Bank" | "Dirt" | "Moss" | "Reed" | "Ice",
 	centre: Vector3,
 	size: Vector3,
 	colour: Color3,
@@ -78,6 +78,10 @@ export type Room = {
 	spawn: Vector3,
 	--[[ The exit gate's full width in the north wall. ]]
 	gateWidth: number,
+	--[[ Its ice (`Balance.RoomConfig.ice`): each rectangle is tiled in
+	     the kit's `ice` shades, edge to edge, so what is drawn is
+	     exactly what slides. ]]
+	ice: { { offset: Vector2, size: Vector2 } }?,
 }
 
 --[[ What a flat, low cover box is in this room. ]]
@@ -423,6 +427,31 @@ function KitLayout.build(
 				size = Vector3.new(tw, 0.5, td),
 				colour = kit.lawn[rng:NextInteger(1, #kit.lawn)],
 			})
+		end
+	end
+
+	--[[ The ice, a hair above the lawn it lies on: square tiles fitted
+	     to each rectangle, so its edge is the rectangle's own. ]]
+	local shades = kit.ice
+	if shades and room.ice then
+		for _, rect in room.ice do
+			local wide = math.max(1, math.floor(rect.size.X / kit.tile + 0.5))
+			local long = math.max(1, math.floor(rect.size.Y / kit.tile + 0.5))
+			local iw, id = rect.size.X / wide, rect.size.Y / long
+			for i = 0, wide - 1 do
+				for j = 0, long - 1 do
+					table.insert(patches, {
+						kind = "Ice",
+						centre = Vector3.new(
+							rect.offset.X - rect.size.X / 2 + iw * (i + 0.5),
+							-0.24,
+							rect.offset.Y - rect.size.Y / 2 + id * (j + 0.5)
+						),
+						size = Vector3.new(iw, 0.5, id),
+						colour = shades[rng:NextInteger(1, #shades)],
+					})
+				end
+			end
 		end
 	end
 

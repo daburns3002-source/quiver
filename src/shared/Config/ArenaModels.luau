@@ -186,6 +186,8 @@ local WindsweptForest = require(script.Parent.WindsweptForest)
 local DROWNED_OUTER: { ArenaPart } = outer("Drowned", DrownedForest)
 local BOGHEART_OUTER: { ArenaPart } = outer("Bogheart", BogheartForest)
 local WINDSWEPT_OUTER: { ArenaPart } = outer("Windswept", WindsweptForest)
+local FrostpeakForest = require(script.Parent.FrostpeakForest)
+local FROSTPEAK_OUTER: { ArenaPart } = outer("Frostpeak", FrostpeakForest)
 
 --[[ Act 1, area 3: the Drowned Village, built from the owner's kit
      (`Config/ArenaKits.Drowned`), inside its own outer flood
@@ -267,6 +269,32 @@ local function cliffs(): ArenaModel
 	}
 end
 
+--[[ Act 3, area 6: Frostpeak Pass (`Config/ArenaKits.Frostpeak`,
+     docs/FROSTPEAK-PASS.md), the floor of a mountain pass
+     (`Config/FrostpeakForest`, built by outer6_build.py): deep snow, the
+     ice lane running on out of both gates, ridges of ice behind the
+     side walls, mountains either hand, snow falling
+     (`Balance.Ambience.Frostpeak`). Its low boxes are banks of snow.
+     Past it all, the snow's own white. A cold bright day. ]]
+local SNOWFIELD = Color3.fromRGB(240, 241, 251)
+local function frostpeak(): ArenaModel
+	return {
+		parts = FROSTPEAK_OUTER,
+		outsideColor = SNOWFIELD,
+		ambience = "Frostpeak",
+		kit = "Frostpeak",
+		lowCover = "Thicket",
+		outerShade = OUTER_SHADE,
+		outerGlow = OUTER_GLOW,
+		lighting = {
+			brightness = 1.5,
+			ambient = Color3.fromRGB(124, 134, 156),
+			outdoorAmbient = Color3.fromRGB(142, 152, 176),
+			gradeBrightness = 0,
+		},
+	}
+end
+
 local ArenaModels = {
 	GladeLogs = glade("Thicket"),
 	--[[ Was the pond, until the owner took the water out of the Mossy Glade
@@ -300,6 +328,13 @@ local ArenaModels = {
 	CliffsBridge = cliffs(),
 	CliffsLedge = cliffs(),
 	CliffsBoss = cliffs(),
+	--[[ Frostpeak Pass: the frozen lake (ice wall to wall), the pass
+	     (a lane of ice up the middle), the gorge (ice in the gaps
+	     between its cover), and Rimeheart's hall. ]]
+	FrostLake = frostpeak(),
+	FrostPass = frostpeak(),
+	FrostGorge = frostpeak(),
+	FrostBoss = frostpeak(),
 }
 
 return table.freeze(ArenaModels)

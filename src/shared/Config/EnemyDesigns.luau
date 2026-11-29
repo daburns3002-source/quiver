@@ -784,6 +784,12 @@ local EnemyDesigns = {
 			eyeSurface = "eye_glow",
 			eyeColor = EYE_ICE,
 		},
+		GlacierGolem = {
+			model = "GlacierGolem",
+			clips = "GlacierGolem",
+			eyes = "^eye_glow$",
+			eyeColor = EYE_ICE,
+		},
 		Rimeheart = {
 			model = "Rimeheart",
 			clips = "Rimeheart",

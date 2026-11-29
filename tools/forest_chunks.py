@@ -71,6 +71,11 @@ FORESTS = {
         "config": "src/shared/Config/WindsweptForest.luau",
         "glb": "assets/models/arenas/windswept_cliffs_outer_arena_roblox.glb",
     },
+    "frostpeak": {
+        "key": "Frostpeak",
+        "config": "src/shared/Config/FrostpeakForest.luau",
+        "glb": "assets/models/arenas/frostpeak_pass_outer_arena_roblox.glb",
+    },
 }
 
 MAX_TRIS = 19000

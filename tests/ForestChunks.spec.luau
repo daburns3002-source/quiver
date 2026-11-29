@@ -19,6 +19,7 @@ local LAYOUTS: { [string]: { ArenaModels.ArenaPart } } = {
 	Drowned = require(ReplicatedStorage.Shared.Config.DrownedForest),
 	Bogheart = require(ReplicatedStorage.Shared.Config.BogheartForest),
 	Windswept = require(ReplicatedStorage.Shared.Config.WindsweptForest),
+	Frostpeak = require(ReplicatedStorage.Shared.Config.FrostpeakForest),
 }
 
 -- A Roblox mesh holds 20,000 triangles; the most chunks a forest may take.

@@ -114,6 +114,24 @@ FORESTS = {
         "matte": ("CloudNW", "CloudNE", "CloudSW", "CloudSE"),
         "separate": False,
     },
+    "frostpeak": {
+        "source": "assets/models/arenas/frostpeak_pass_outer_ids.json",
+        "target": "src/shared/Config/FrostpeakForest.luau",
+        "about": [
+            "Frostpeak Pass round the room as Claude uploaded it",
+            "(assets/concepts/blocky/arenas/area06_frostpeak_pass.jpg, built by",
+            "assets/models/arenas/outer6_build.py): deep snow, the ice lane",
+            "running on out of both gates, a ridge of snow-capped ice blocks",
+            "behind each side wall, drifts, snow-capped rocks, glowing ice",
+            "crystals, lantern posts by the gates and grey mountains with",
+            "white tops on either hand, with a hole where the room goes.",
+        ],
+        # Crystals and lantern lights, drawn white in the GLB for the game
+        # to tint.
+        "glow": {"Crystal": (150, 225, 255), "Lantern": (255, 197, 82)},
+        "matte": ("Ground", "Drifts"),
+        "separate": False,
+    },
 }
 FOREST = FORESTS[sys.argv[1] if len(sys.argv) > 1 else "glade"]
 SOURCE = ROOT / FOREST["source"]

@@ -320,7 +320,7 @@ local function clearFight()
 end
 
 local function buildArena(layout: Balance.RoomConfig)
-	Arena.build(workspace, layout.obstacles, layout.arena)
+	Arena.build(workspace, layout.obstacles, layout.arena, layout.ice)
 	clearFight()
 	-- its ice floor, if it is a Frostpeak room (`RoomConfig.ice`)
 	IcePatches.start(layout.ice)
@@ -380,7 +380,14 @@ local function prepareNext(position: number)
 		end
 		local began = os.clock()
 		local names = rosterNames(nextRoom)
-		Arena.prepare(nextRoom.obstacles, nextRoom.arena, names, nil, EnemyModel.meshesFor(names))
+		Arena.prepare(
+			nextRoom.obstacles,
+			nextRoom.arena,
+			names,
+			nil,
+			EnemyModel.meshesFor(names),
+			nextRoom.ice
+		)
 		log.info(
 			"prepared room %d (%s) in %.1f ms",
 			position + 1,
@@ -685,7 +692,7 @@ function RoomController.prepareFirstRoom(index: number): boolean
 		return false
 	end
 	local names = if room.roster then rosterNames(room) else {}
-	Arena.prepare(room.obstacles, room.arena, names, nil, EnemyModel.meshesFor(names))
+	Arena.prepare(room.obstacles, room.arena, names, nil, EnemyModel.meshesFor(names), room.ice)
 	return true
 end
 

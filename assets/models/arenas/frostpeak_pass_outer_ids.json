@@ -1,0 +1,962 @@
+[
+ {
+  "name": "CrystalFoot_001",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://76694104824395",
+  "size": [
+   2.4,
+   0.8,
+   2.0
+  ],
+  "offset": [
+   10.0,
+   0.2,
+   41.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_002",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://101389876896207",
+  "size": [
+   2.88,
+   0.8,
+   2.4
+  ],
+  "offset": [
+   -10.0,
+   0.2,
+   43.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_003",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://72650301574775",
+  "size": [
+   2.64,
+   0.8,
+   2.2
+  ],
+  "offset": [
+   10.0,
+   0.2,
+   -41.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_004",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://76694104824395",
+  "size": [
+   2.4,
+   0.8,
+   2.0
+  ],
+  "offset": [
+   -10.0,
+   0.2,
+   -43.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_005",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://124083385499094",
+  "size": [
+   3.6,
+   0.8,
+   3.0
+  ],
+  "offset": [
+   36.0,
+   0.2,
+   8.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_006",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://94662393326503",
+  "size": [
+   3.36,
+   0.8,
+   2.8
+  ],
+  "offset": [
+   -36.0,
+   0.2,
+   -14.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_007",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://77908048213379",
+  "size": [
+   2.88,
+   0.8,
+   2.4
+  ],
+  "offset": [
+   34.0,
+   0.2,
+   -34.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_008",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://139732676922854",
+  "size": [
+   3.12,
+   0.8,
+   2.6
+  ],
+  "offset": [
+   -35.0,
+   0.2,
+   38.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_009",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://84672380977743",
+  "size": [
+   3.84,
+   0.8,
+   3.2
+  ],
+  "offset": [
+   54.0,
+   0.2,
+   -50.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_010",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://139725814532006",
+  "size": [
+   3.6,
+   0.8,
+   3.0
+  ],
+  "offset": [
+   -54.0,
+   0.2,
+   -46.0
+  ]
+ },
+ {
+  "name": "CrystalFoot_011",
+  "group": "CrystalFoot",
+  "meshId": "rbxassetid://108617163350454",
+  "size": [
+   3.36,
+   0.8,
+   2.8
+  ],
+  "offset": [
+   -0.0,
+   0.2,
+   54.0
+  ]
+ },
+ {
+  "name": "Crystal_001",
+  "group": "Crystal",
+  "meshId": "rbxassetid://136853643652232",
+  "size": [
+   2.25,
+   3.44171,
+   1.575
+  ],
+  "offset": [
+   10.025,
+   2.32085,
+   40.8125
+  ]
+ },
+ {
+  "name": "Crystal_002",
+  "group": "Crystal",
+  "meshId": "rbxassetid://102791031495931",
+  "size": [
+   2.7,
+   3.89708,
+   1.89
+  ],
+  "offset": [
+   -9.97,
+   2.54854,
+   42.775
+  ]
+ },
+ {
+  "name": "Crystal_003",
+  "group": "Crystal",
+  "meshId": "rbxassetid://132879713034250",
+  "size": [
+   2.475,
+   3.43575,
+   1.7325
+  ],
+  "offset": [
+   10.0275,
+   2.31787,
+   -41.20625
+  ]
+ },
+ {
+  "name": "Crystal_004",
+  "group": "Crystal",
+  "meshId": "rbxassetid://127094659099547",
+  "size": [
+   2.25,
+   3.71112,
+   1.575
+  ],
+  "offset": [
+   -9.975,
+   2.45556,
+   -43.1875
+  ]
+ },
+ {
+  "name": "Crystal_005",
+  "group": "Crystal",
+  "meshId": "rbxassetid://92370515799668",
+  "size": [
+   3.375,
+   4.46354,
+   2.3625
+  ],
+  "offset": [
+   36.0375,
+   2.83177,
+   7.71875
+  ]
+ },
+ {
+  "name": "Crystal_006",
+  "group": "Crystal",
+  "meshId": "rbxassetid://123700622535222",
+  "size": [
+   3.15,
+   4.64635,
+   2.205
+  ],
+  "offset": [
+   -35.965,
+   2.92318,
+   -14.2625
+  ]
+ },
+ {
+  "name": "Crystal_007",
+  "group": "Crystal",
+  "meshId": "rbxassetid://125033018302602",
+  "size": [
+   2.7,
+   4.03021,
+   1.89
+  ],
+  "offset": [
+   34.03,
+   2.6151,
+   -34.225
+  ]
+ },
+ {
+  "name": "Crystal_008",
+  "group": "Crystal",
+  "meshId": "rbxassetid://115647985273591",
+  "size": [
+   2.925,
+   4.53731,
+   2.0475
+  ],
+  "offset": [
+   -34.9675,
+   2.86866,
+   37.75625
+  ]
+ },
+ {
+  "name": "Crystal_009",
+  "group": "Crystal",
+  "meshId": "rbxassetid://96020638508216",
+  "size": [
+   3.6,
+   5.2589,
+   2.52
+  ],
+  "offset": [
+   54.04,
+   3.22945,
+   -50.3
+  ]
+ },
+ {
+  "name": "Crystal_010",
+  "group": "Crystal",
+  "meshId": "rbxassetid://88861174454789",
+  "size": [
+   3.375,
+   4.3459,
+   2.3625
+  ],
+  "offset": [
+   -53.9625,
+   2.77295,
+   -46.28125
+  ]
+ },
+ {
+  "name": "Crystal_011",
+  "group": "Crystal",
+  "meshId": "rbxassetid://98565904004156",
+  "size": [
+   3.15,
+   4.5271,
+   2.205
+  ],
+  "offset": [
+   0.035,
+   2.86355,
+   53.7375
+  ]
+ },
+ {
+  "name": "Drifts_001",
+  "group": "Drifts",
+  "meshId": "rbxassetid://117507761549719",
+  "size": [
+   137.31567,
+   1.6,
+   101.10815
+  ],
+  "offset": [
+   2.02948,
+   0.6,
+   -5.60471
+  ]
+ },
+ {
+  "name": "Ground_NE",
+  "group": "Ground_NE",
+  "meshId": "rbxassetid://124550923804812",
+  "size": [
+   78.0,
+   1.0,
+   60.00001
+  ],
+  "offset": [
+   -37.5,
+   -0.7,
+   31.0
+  ]
+ },
+ {
+  "name": "Ground_NW",
+  "group": "Ground_NW",
+  "meshId": "rbxassetid://86085450844164",
+  "size": [
+   75.0,
+   1.0,
+   60.00001
+  ],
+  "offset": [
+   39.0,
+   -0.7,
+   31.0
+  ]
+ },
+ {
+  "name": "Ground_SE",
+  "group": "Ground_SE",
+  "meshId": "rbxassetid://106377446104026",
+  "size": [
+   78.0,
+   1.0,
+   60.00001
+  ],
+  "offset": [
+   -37.5,
+   -0.7,
+   -29.0
+  ]
+ },
+ {
+  "name": "Ground_SW",
+  "group": "Ground_SW",
+  "meshId": "rbxassetid://115521180186304",
+  "size": [
+   75.0,
+   1.0,
+   60.00001
+  ],
+  "offset": [
+   39.0,
+   -0.7,
+   -29.0
+  ]
+ },
+ {
+  "name": "Lantern_001",
+  "group": "Lantern",
+  "meshId": "rbxassetid://78804160895445",
+  "size": [
+   0.5,
+   0.7,
+   0.5
+  ],
+  "offset": [
+   7.55,
+   2.75,
+   36.5
+  ]
+ },
+ {
+  "name": "Lantern_002",
+  "group": "Lantern",
+  "meshId": "rbxassetid://78804160895445",
+  "size": [
+   0.5,
+   0.7,
+   0.5
+  ],
+  "offset": [
+   -8.45,
+   2.75,
+   36.5
+  ]
+ },
+ {
+  "name": "Lantern_003",
+  "group": "Lantern",
+  "meshId": "rbxassetid://78804160895445",
+  "size": [
+   0.5,
+   0.7,
+   0.5
+  ],
+  "offset": [
+   7.55,
+   2.75,
+   -36.5
+  ]
+ },
+ {
+  "name": "Lantern_004",
+  "group": "Lantern",
+  "meshId": "rbxassetid://78804160895445",
+  "size": [
+   0.5,
+   0.7,
+   0.5
+  ],
+  "offset": [
+   -8.45,
+   2.75,
+   -36.5
+  ]
+ },
+ {
+  "name": "Peak_001",
+  "group": "Peak",
+  "meshId": "rbxassetid://98593155141196",
+  "size": [
+   28.08,
+   30.0,
+   24.0
+  ],
+  "offset": [
+   63.04,
+   14.8,
+   40.0
+  ]
+ },
+ {
+  "name": "Peak_002",
+  "group": "Peak",
+  "meshId": "rbxassetid://73390407039681",
+  "size": [
+   23.76,
+   34.0,
+   26.0
+  ],
+  "offset": [
+   66.88,
+   16.8,
+   6.0
+  ]
+ },
+ {
+  "name": "Peak_003",
+  "group": "Peak",
+  "meshId": "rbxassetid://136952509496901",
+  "size": [
+   26.55553,
+   26.0,
+   24.0
+  ],
+  "offset": [
+   60.27776,
+   12.8,
+   -30.0
+  ]
+ },
+ {
+  "name": "Peak_004",
+  "group": "Peak",
+  "meshId": "rbxassetid://117441065330371",
+  "size": [
+   21.6,
+   20.0,
+   14.0
+  ],
+  "offset": [
+   44.8,
+   9.8,
+   52.0
+  ]
+ },
+ {
+  "name": "Peak_005",
+  "group": "Peak",
+  "meshId": "rbxassetid://94173335254863",
+  "size": [
+   26.0,
+   32.0,
+   22.0
+  ],
+  "offset": [
+   -62.0,
+   15.8,
+   42.0
+  ]
+ },
+ {
+  "name": "Peak_006",
+  "group": "Peak",
+  "meshId": "rbxassetid://71036259602781",
+  "size": [
+   22.64236,
+   30.0,
+   26.0
+  ],
+  "offset": [
+   -65.67882,
+   14.8,
+   8.0
+  ]
+ },
+ {
+  "name": "Peak_007",
+  "group": "Peak",
+  "meshId": "rbxassetid://119221961343166",
+  "size": [
+   26.5312,
+   28.0,
+   24.0
+  ],
+  "offset": [
+   -59.7344,
+   13.8,
+   -28.0
+  ]
+ },
+ {
+  "name": "Peak_008",
+  "group": "Peak",
+  "meshId": "rbxassetid://132756024377360",
+  "size": [
+   20.65783,
+   22.0,
+   14.0
+  ],
+  "offset": [
+   -43.67108,
+   10.8,
+   52.0
+  ]
+ },
+ {
+  "name": "Peak_009",
+  "group": "Peak",
+  "meshId": "rbxassetid://100246761674677",
+  "size": [
+   12.96,
+   13.0,
+   14.0
+  ],
+  "offset": [
+   46.48,
+   6.3,
+   -12.0
+  ]
+ },
+ {
+  "name": "Peak_010",
+  "group": "Peak",
+  "meshId": "rbxassetid://114494419119632",
+  "size": [
+   12.96,
+   14.0,
+   14.0
+  ],
+  "offset": [
+   -45.52,
+   6.8,
+   -4.0
+  ]
+ },
+ {
+  "name": "Peak_011",
+  "group": "Peak",
+  "meshId": "rbxassetid://84451731537852",
+  "size": [
+   10.8,
+   11.0,
+   12.0
+  ],
+  "offset": [
+   42.4,
+   5.3,
+   24.0
+  ]
+ },
+ {
+  "name": "Peak_012",
+  "group": "Peak",
+  "meshId": "rbxassetid://114044375971067",
+  "size": [
+   12.96,
+   12.0,
+   12.0
+  ],
+  "offset": [
+   -43.52,
+   5.8,
+   26.0
+  ]
+ },
+ {
+  "name": "Peak_013",
+  "group": "Peak",
+  "meshId": "rbxassetid://103589335601891",
+  "size": [
+   14.0,
+   10.0,
+   12.0
+  ],
+  "offset": [
+   40.0,
+   4.8,
+   -46.0
+  ]
+ },
+ {
+  "name": "Peak_014",
+  "group": "Peak",
+  "meshId": "rbxassetid://81415233392168",
+  "size": [
+   15.12,
+   11.0,
+   12.0
+  ],
+  "offset": [
+   -39.44,
+   5.3,
+   -48.0
+  ]
+ },
+ {
+  "name": "Peak_015",
+  "group": "Peak",
+  "meshId": "rbxassetid://132645601358065",
+  "size": [
+   12.28975,
+   14.0,
+   10.0
+  ],
+  "offset": [
+   22.14488,
+   6.8,
+   52.0
+  ]
+ },
+ {
+  "name": "Peak_016",
+  "group": "Peak",
+  "meshId": "rbxassetid://79158023711097",
+  "size": [
+   12.96,
+   13.0,
+   10.0
+  ],
+  "offset": [
+   -21.52,
+   6.3,
+   53.0
+  ]
+ },
+ {
+  "name": "Post_001",
+  "group": "Post",
+  "meshId": "rbxassetid://129445471581782",
+  "size": [
+   1.3,
+   4.0,
+   0.7
+  ],
+  "offset": [
+   8.0,
+   1.8,
+   36.5
+  ]
+ },
+ {
+  "name": "Post_002",
+  "group": "Post",
+  "meshId": "rbxassetid://107048144576077",
+  "size": [
+   1.3,
+   4.0,
+   0.7
+  ],
+  "offset": [
+   -8.0,
+   1.8,
+   36.5
+  ]
+ },
+ {
+  "name": "Post_003",
+  "group": "Post",
+  "meshId": "rbxassetid://135017381660087",
+  "size": [
+   1.3,
+   4.0,
+   0.7
+  ],
+  "offset": [
+   8.0,
+   1.8,
+   -36.5
+  ]
+ },
+ {
+  "name": "Post_004",
+  "group": "Post",
+  "meshId": "rbxassetid://91812825984599",
+  "size": [
+   1.3,
+   4.0,
+   0.7
+  ],
+  "offset": [
+   -8.0,
+   1.8,
+   -36.5
+  ]
+ },
+ {
+  "name": "Ridge_001",
+  "group": "Ridge",
+  "meshId": "rbxassetid://101352022846043",
+  "size": [
+   6.93785,
+   10.38393,
+   13.30303
+  ],
+  "offset": [
+   24.33021,
+   4.99196,
+   26.44848
+  ]
+ },
+ {
+  "name": "Ridge_002",
+  "group": "Ridge",
+  "meshId": "rbxassetid://131227338413205",
+  "size": [
+   6.88034,
+   9.06971,
+   13.29634
+  ],
+  "offset": [
+   24.38758,
+   4.33486,
+   13.3488
+  ]
+ },
+ {
+  "name": "Ridge_003",
+  "group": "Ridge",
+  "meshId": "rbxassetid://133387125026124",
+  "size": [
+   6.87493,
+   9.77612,
+   13.21409
+  ],
+  "offset": [
+   24.37283,
+   4.68806,
+   0.29358
+  ]
+ },
+ {
+  "name": "Ridge_004",
+  "group": "Ridge",
+  "meshId": "rbxassetid://121614047124701",
+  "size": [
+   6.91354,
+   9.21859,
+   12.95671
+  ],
+  "offset": [
+   24.38682,
+   4.4093,
+   -12.59182
+  ]
+ },
+ {
+  "name": "Ridge_005",
+  "group": "Ridge",
+  "meshId": "rbxassetid://140722121831766",
+  "size": [
+   6.76713,
+   10.13003,
+   12.10531
+  ],
+  "offset": [
+   24.46032,
+   4.86501,
+   -24.92283
+  ]
+ },
+ {
+  "name": "Ridge_006",
+  "group": "Ridge",
+  "meshId": "rbxassetid://120843697482444",
+  "size": [
+   6.67377,
+   8.28533,
+   3.54927
+  ],
+  "offset": [
+   24.44003,
+   3.94267,
+   -32.55012
+  ]
+ },
+ {
+  "name": "Ridge_007",
+  "group": "Ridge",
+  "meshId": "rbxassetid://118037078784810",
+  "size": [
+   6.89918,
+   11.00373,
+   13.01216
+  ],
+  "offset": [
+   -24.35856,
+   5.30187,
+   26.59392
+  ]
+ },
+ {
+  "name": "Ridge_008",
+  "group": "Ridge",
+  "meshId": "rbxassetid://72173244915484",
+  "size": [
+   6.78003,
+   9.87191,
+   12.97693
+  ],
+  "offset": [
+   -24.4035,
+   4.73596,
+   13.79937
+  ]
+ },
+ {
+  "name": "Ridge_009",
+  "group": "Ridge",
+  "meshId": "rbxassetid://87444254634206",
+  "size": [
+   6.88353,
+   10.86867,
+   12.25824
+  ],
+  "offset": [
+   -24.39647,
+   5.23433,
+   1.38179
+  ]
+ },
+ {
+  "name": "Ridge_010",
+  "group": "Ridge",
+  "meshId": "rbxassetid://94906491087542",
+  "size": [
+   6.74103,
+   9.15751,
+   13.0236
+  ],
+  "offset": [
+   -24.37311,
+   4.37876,
+   -11.05914
+  ]
+ },
+ {
+  "name": "Ridge_011",
+  "group": "Ridge",
+  "meshId": "rbxassetid://83902742875198",
+  "size": [
+   6.80796,
+   10.955,
+   12.08662
+  ],
+  "offset": [
+   -24.2573,
+   5.2775,
+   -23.41425
+  ]
+ },
+ {
+  "name": "Ridge_012",
+  "group": "Ridge",
+  "meshId": "rbxassetid://136976727122540",
+  "size": [
+   6.56441,
+   8.41057,
+   6.62974
+  ],
+  "offset": [
+   -24.43301,
+   4.00529,
+   -32.57243
+  ]
+ },
+ {
+  "name": "Rocks_001",
+  "group": "Rocks",
+  "meshId": "rbxassetid://89037582775022",
+  "size": [
+   146.15445,
+   4.25134,
+   97.24905
+  ],
+  "offset": [
+   0.67254,
+   1.92567,
+   4.96397
+  ]
+ }
+]

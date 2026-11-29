@@ -714,5 +714,13 @@
   "moving": [
    "Attack"
   ]
+ },
+ "GlacierGolem": {
+  "glb": "assets/models/enemies/frostpeak/glacier_golem.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
  }
 }

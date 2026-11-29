@@ -1,0 +1,173 @@
+{
+ "key": "Frostpeak",
+ "chunks": [
+  {
+   "name": "FrostpeakGlow_1",
+   "glow": true,
+   "matte": false,
+   "tint": [
+    150,
+    225,
+    255
+   ],
+   "centre": [
+    -0.05999946594238281,
+    2.8292245280444623,
+    -1.9000015258789062
+   ],
+   "size": [
+    111.71999740600586,
+    6.0584490829110145,
+    107.0
+   ],
+   "tris": 792,
+   "members": [
+    "CrystalFoot_001",
+    "CrystalFoot_002",
+    "CrystalFoot_003",
+    "CrystalFoot_004",
+    "CrystalFoot_005",
+    "CrystalFoot_006",
+    "CrystalFoot_007",
+    "CrystalFoot_008",
+    "CrystalFoot_009",
+    "CrystalFoot_010",
+    "CrystalFoot_011",
+    "Crystal_001",
+    "Crystal_002",
+    "Crystal_003",
+    "Crystal_004",
+    "Crystal_005",
+    "Crystal_006",
+    "Crystal_007",
+    "Crystal_008",
+    "Crystal_009",
+    "Crystal_010",
+    "Crystal_011"
+   ]
+  },
+  {
+   "name": "FrostpeakGlow2_1",
+   "glow": true,
+   "matte": false,
+   "tint": [
+    255,
+    197,
+    82
+   ],
+   "centre": [
+    0.44999999999999973,
+    2.75,
+    0.0
+   ],
+   "size": [
+    16.5,
+    0.6999998092651367,
+    73.5
+   ],
+   "tris": 48,
+   "members": [
+    "Lantern_001",
+    "Lantern_002",
+    "Lantern_003",
+    "Lantern_004"
+   ]
+  },
+  {
+   "name": "FrostpeakMatte_1",
+   "glow": false,
+   "matte": true,
+   "tint": null,
+   "centre": [
+    -4.935581542968748,
+    0.09999998360872275,
+    -1.0
+   ],
+   "size": [
+    143.1288369140625,
+    2.6000000119209288,
+    120.0
+   ],
+   "tris": 10980,
+   "members": [
+    "Ground_NW",
+    "Ground_SW",
+    "Drifts_001"
+   ]
+  },
+  {
+   "name": "FrostpeakMatte_2",
+   "glow": false,
+   "matte": true,
+   "tint": null,
+   "centre": [
+    37.5,
+    -0.7,
+    -1.0
+   ],
+   "size": [
+    78.0,
+    1.0000000447034836,
+    120.0
+   ],
+   "tris": 10716,
+   "members": [
+    "Ground_NE",
+    "Ground_SE"
+   ]
+  },
+  {
+   "name": "FrostpeakPlain_1",
+   "glow": false,
+   "matte": false,
+   "tint": null,
+   "centre": [
+    -0.8799094085693326,
+    16.79974906539917,
+    -2.5
+   ],
+   "size": [
+    155.7601833190918,
+    34.000501109242435,
+    113.0
+   ],
+   "tris": 7980,
+   "members": [
+    "Peak_001",
+    "Peak_002",
+    "Peak_003",
+    "Peak_004",
+    "Peak_005",
+    "Peak_006",
+    "Peak_007",
+    "Peak_008",
+    "Peak_009",
+    "Peak_010",
+    "Peak_011",
+    "Peak_012",
+    "Peak_013",
+    "Peak_014",
+    "Peak_015",
+    "Peak_016",
+    "Post_001",
+    "Post_002",
+    "Post_003",
+    "Post_004",
+    "Ridge_001",
+    "Ridge_002",
+    "Ridge_003",
+    "Ridge_004",
+    "Ridge_005",
+    "Ridge_006",
+    "Ridge_007",
+    "Ridge_008",
+    "Ridge_009",
+    "Ridge_010",
+    "Ridge_011",
+    "Ridge_012",
+    "Rocks_001"
+   ]
+  }
+ ],
+ "crowns": []
+}

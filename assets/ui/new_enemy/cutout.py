@@ -30,9 +30,14 @@ from scipy import ndimage
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 RAW = ROOT / "assets/concepts/blocky/ui/new_enemy"
 OUT = pathlib.Path(__file__).resolve().parent / "art"
-AREAS = ["mossy_glade", "thornwood", "drowned_village", "bogheart_caverns", "windswept_cliffs"]
+AREAS = [
+    "mossy_glade", "thornwood", "drowned_village", "bogheart_caverns", "windswept_cliffs", "frostpeak_pass",
+]
 # drawn on blue, because their own colours are magenta-pink
 BLUE = {"burr_thistle", "bramble_lurker", "spore_puff", "harpy"}
+# loose pieces that are part of the creature (the Snow Sprite's trail of ice
+# cubes): the smallest speck kept, as a share of the picture
+LOOSE = {"snow_sprite": 0.0002}
 SIZE = 512
 PAD = 0.03
 # the card's border: sheet pixels thick, the sheets' own ink
@@ -121,7 +126,7 @@ def main() -> None:
         print(f"sheet_{area}: top and bottom")
     for path in sorted((RAW / "enemies").glob("*_raw.png")):
         name = path.name.removesuffix("_raw.png")
-        img = drop_specks(key_out(Image.open(path), name in BLUE))
+        img = drop_specks(key_out(Image.open(path), name in BLUE), LOOSE.get(name, 0.002))
         # how wide the creature is against how tall, for `Config/NewEnemies`
         box = img.getbbox()
         stand(img).save(OUT / f"{name}.png")

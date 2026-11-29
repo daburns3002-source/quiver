@@ -760,5 +760,15 @@
   "moving": [
    "Attack"
   ]
+ },
+ "Rimeling": {
+  "glb": "assets/models/pets/frostpeak/rimeling.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

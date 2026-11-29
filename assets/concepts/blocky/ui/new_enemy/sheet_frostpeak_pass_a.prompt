@@ -1,0 +1,21 @@
+Use your image generation tool to make ONE image, 1024 x 1536 (portrait), a finished game UI design sheet for a Roblox game called Arrow Legends.
+
+What it is: the "NEW ENEMY!" screen that pops up over the game the first time the player meets a new kind of enemy. It must look like it belongs to the same set as the FIRST reference image (the game's VICTORY screen): exactly the same blocky pixel-art UI language - chunky stair-stepped panel edges with stepped corners, flat 2-3 tone shading, thick near-black (#1B1B2B) ink outlines, a big ribbon banner across the top with folded tails, bold chunky white pixel lettering with dark outline, small square rivets, floating voxel cubes as decoration, a dark backdrop around the panel. Same proportions and polish as that screen. No smooth gradients, no blur.
+
+Layout, top to bottom:
+1. A big ribbon banner across the top with folded tails, reading exactly "NEW ENEMY!" in big chunky white pixel letters with a dark outline. The banner is themed to the AREA (see below) - its colours, its material and the little decorations growing on or hanging from it come from that area.
+2. Under it a small plaque reading exactly the AREA NAME given below, in small pixel capitals.
+3. A big picture window in the middle of the panel showing the ENEMY (see below) as a 2D blocky pixel-art picture, drawn faithfully from its reference image (same shape, colours, face and details), seen from the front three-quarter view, big and centred, on a scenic backdrop of the area (simple, flat, pixel style) with light rays behind it.
+4. A name plate under the picture reading exactly the ENEMY NAME given below, in big chunky pixel capitals.
+5. A description box under the name, with exactly the DESCRIPTION text given below in small clean white pixel letters, on two or three lines.
+6. At the bottom a big chunky button reading exactly "GOT IT!".
+
+Spell every word exactly as given. No other text anywhere. The whole panel's colours (frame, boxes, button) follow the area theme, not the blue of the reference.
+
+
+AREA: "FROSTPEAK PASS" - a frozen mountain pass: a pale-blue ice floor between white snow banks, walls of ice blocks capped with snow, snow-capped grey rocks, glowing ice crystals, a dark wooden gate with a blue tiled roof and warm lanterns. The banner is dark wood under a royal-blue tiled roof with snow lying on it and icicles hanging from it, a warm lantern at each end; the frame is ice-blue blocks capped with white snow and small ice crystals. Second reference image: the Frostpeak Pass area.
+ENEMY: the Snow Sprite - third reference image (its model sheet): a floating snow-white voxel cube with six stepped snowflake arms, a bright blue diamond crystal in each arm tip, big square dark-blue eyes with glowing pale-blue centres, a tiny frown, three small blue diamonds on its forehead and a short tail of loose ice cubes. Draw it faithfully, in the blocky style, floating.
+ENEMY NAME: "SNOW SPRITE"
+DESCRIPTION: "Its snowflakes chill you. A chilled hero walks slower!"
+
+Save the image in the current directory as sheet_frostpeak_pass_a.png

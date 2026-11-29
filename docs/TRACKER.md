@@ -24,6 +24,7 @@ before this one.
 
 ## Waiting on the owner - a decision
 
+- **Frostpeak Pass (area 6), in flight since 2026-11-28** (`docs/FROSTPEAK-PASS.md`, branch `phase-11/frostpeak-enemies`, nothing merged yet). Built on the branch: the ice and the chill, the four enemies, Rimeheart's fight, the Icefall rooms, the eight pets' attacks, the level generator's area 6. Probed in Studio once, unwatched (the doc says what was and was not seen). In Claude Design: the four enemies, Rimeheart, the arena kit and the first three pets. **Waiting on you:** (1) a look at the twenty weapon pictures (`assets/concepts/blocky/weapons/skins/frostpeak/_contact.jpg`) before about 1,135 Tripo credits are spent; (2) a yes to downloading the finished GLBs from Claude Design and Tripo into Downloads; (3) Studio and Chrome on screen, with you out of a match, so the ice slide can be watched and the models compared with their sheets.
 - **The rename to Arrowborne (2026-11-04), the part only you can do:** on the Creator Dashboard, the experience and place name and description, the group if it carries the old name, and the icon and thumbnails.
 
 Nothing moves on these until you answer, so they keep their full detail.

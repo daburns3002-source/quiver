@@ -722,5 +722,23 @@
    "Move"
   ],
   "moving": []
+ },
+ "FrostGolem": {
+  "glb": "assets/models/enemies/frostpeak/frost_golem.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Tuskling": {
+  "glb": "assets/models/pets/frostpeak/tuskling.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

@@ -62,8 +62,14 @@ local StoryBeats = {}
 
 --[[ The areas in story order, the order beats play in when more than one is
      owed at once. ]]
-StoryBeats.order =
-	{ "MossyGlade", "Thornwood", "DrownedVillage", "BogheartCaverns", "WindsweptCliffs" }
+StoryBeats.order = {
+	"MossyGlade",
+	"Thornwood",
+	"DrownedVillage",
+	"BogheartCaverns",
+	"WindsweptCliffs",
+	"FrostpeakPass",
+}
 
 --[[ Seconds: black before the first still, a still dissolving into the
      next, the words coming up after their still, the black after the last. ]]
@@ -113,6 +119,11 @@ StoryBeats.pictures = {
 	b5b = { left = "rbxassetid://90659247795315", right = "rbxassetid://82660565267978" },
 	b5c = { left = "rbxassetid://83211541394967", right = "rbxassetid://120632893141591" },
 	b5d = { left = "rbxassetid://135938713408422", right = "rbxassetid://107459413929187" },
+	-- Frostpeak Pass's (2026-11-28, assets/ui/story/beats/b6*.jpg)
+	b6a = { left = "rbxassetid://105753173420599", right = "rbxassetid://72399619563646" },
+	b6b = { left = "rbxassetid://93710525729195", right = "rbxassetid://137486129080975" },
+	b6c = { left = "rbxassetid://126322421736431", right = "rbxassetid://136103564058160" },
+	b6d = { left = "rbxassetid://86344465528035", right = "rbxassetid://102741800718732" },
 } :: { [string]: { left: string, right: string } }
 
 local glade: Beat = {
@@ -302,11 +313,51 @@ local cliffs: Beat = {
 		{
 			picture = "b5d",
 			words = "WANTED: RIMEHEART, THE YETI KING",
-			sub = "To be continued...",
+			sub = "His avalanches bury the pass.",
 			poster = true,
 			hold = 4.2,
 			from = WIDE,
 			to = { zoom = 1.14, x = 0.5, y = 0.44 },
+			sound = "new_item",
+		},
+	},
+}
+
+--[[ Frostpeak Pass (2026-11-28, docs/FROSTPEAK-PASS.md): the pass opens,
+     and smoke rises from the mines below. ]]
+local pass: Beat = {
+	boss = "Rimeheart",
+	stills = {
+		{
+			picture = "b6a",
+			words = "Rimeheart falls and drops a Frozen Heart!",
+			hold = 3.4,
+			from = WIDE,
+			to = { zoom = 1.12, x = 0.5, y = 0.5 },
+			sound = "reveal_glitter",
+		},
+		{
+			picture = "b6b",
+			words = "The snow stops, and the pass lies open.",
+			hold = 3.6,
+			from = { zoom = 1.2, x = 0.42, y = 0.5 },
+			to = { zoom = 1.2, x = 0.58, y = 0.5 },
+		},
+		{
+			picture = "b6c",
+			words = "But smoke is rising from the mountain below...",
+			hold = 3.2,
+			from = WIDE,
+			to = { zoom = 1.1, x = 0.5, y = 0.46 },
+		},
+		{
+			picture = "b6d",
+			words = "WANTED: CINDERTUSK",
+			sub = "To be continued...",
+			poster = true,
+			hold = 4.2,
+			from = WIDE,
+			to = { zoom = 1.14, x = 0.62, y = 0.44 },
 			sound = "new_item",
 		},
 	},
@@ -319,6 +370,7 @@ StoryBeats.beats = {
 	DrownedVillage = village,
 	BogheartCaverns = caverns,
 	WindsweptCliffs = cliffs,
+	FrostpeakPass = pass,
 } :: { [string]: Beat }
 
 return table.freeze(StoryBeats)

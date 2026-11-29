@@ -280,7 +280,13 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         prims = primitives(ROOT / rel)
         names = {q["node"] for q in prims}
-        scene = max(dump, key=lambda s: len(names & {p["name"] for p in dump[s]["parts"]}))
+        # Two models can share every part name (the Frost Golem's are all the
+        # Glacier Golem's too): of the imports that share as many, an Open
+        # Cloud upload under this model's own key wins.
+        scene = max(
+            dump,
+            key=lambda s: (len(names & {p["name"] for p in dump[s]["parts"]}), s == f"OC#{key}"),
+        )
         parts = dump[scene]["parts"]
         if not names & {p["name"] for p in parts} or len(parts) > len(prims):
             print(f"skipped {key}: no import of {rel} ({len(prims)} meshes) in the dump")

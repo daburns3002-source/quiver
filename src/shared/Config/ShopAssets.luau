@@ -36,6 +36,8 @@ local ShopAssets = {
 		BogPearl = "rbxassetid://91760436326016",
 		-- the Tempest Roc's (assets/ui/shop/icons/StormFeather.png, 2026-11-26)
 		StormFeather = "rbxassetid://125127338283880",
+		-- Rimeheart's (assets/ui/shop/icons/FrozenHeart.png, 2026-11-28)
+		FrozenHeart = "rbxassetid://97380959518488",
 	} :: { [string]: string },
 	weapons = {
 		TwigBow = "rbxassetid://138984353895385",

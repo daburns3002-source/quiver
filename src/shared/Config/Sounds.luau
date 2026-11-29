@@ -80,9 +80,9 @@ local ATTACK_SPRITE = "rbxassetid://132901474260509"
      Pass, which both opened on borrowed sounds): the owner's picks joined
      into one sprite (`assets/audio/final/heights_sprite_r36.mp3`, regions
      in its .json; made by `assets/audio/heights_synth.py`), and with them
-     every area's footsteps (`assets/audio/footsteps_synth.py`). Not
-     uploaded yet, so "" and silent. ]]
-local HEIGHTS_SPRITE = ""
+     the footsteps of every area but the Drowned Village
+     (`assets/audio/footsteps_synth.py`). Uploaded 2026-11-29. ]]
+local HEIGHTS_SPRITE = "rbxassetid://79493316827415"
 
 local Sounds: { [string]: Sound } = {
 	--[[ Footsteps in the Drowned Village's shallow water (`Fx/Footsteps`;
@@ -91,24 +91,31 @@ local Sounds: { [string]: Sound } = {
 	     published on Roblox, so no upload: three synthesised sets did not
 	     read as water to the owner (2026-11-29: "LOOK ON ROBLOX FOR ALREADY
 	     PUBLISHED ONES"). "Puddle Impact Small Footsteps 1, 2, 3 (SFX)" by
-	     ProSoundEffects, the library Roblox licenses for every experience. ]]
+	     ProSoundEffects, the library Roblox licenses for every experience.
+	     Each is over a second long and a stride comes every 0.19 s, so each
+	     has its whole length as its `region`: a sound with a region plays
+	     on its one instance and starts over, where one without is laid
+	     over itself by every stride (`Fx/SoundFx`). ]]
 	water_step_1 = {
 		id = "rbxassetid://9117942768",
-		volume = 0.4,
+		volume = 0.35,
 		pitchJitter = 0.08,
 		minGap = 0.1,
+		region = { 0, 1.24 },
 	},
 	water_step_2 = {
 		id = "rbxassetid://9117943121",
-		volume = 0.4,
+		volume = 0.35,
 		pitchJitter = 0.08,
 		minGap = 0.1,
+		region = { 0, 1.44 },
 	},
 	water_step_3 = {
 		id = "rbxassetid://9117943083",
-		volume = 0.4,
+		volume = 0.35,
 		pitchJitter = 0.08,
 		minGap = 0.1,
+		region = { 0, 1.45 },
 	},
 	--[[ The Ranger's every arrow (`Config/Weapons.TwigBow.fireSound`). ]]
 	arrow_fire = {

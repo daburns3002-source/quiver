@@ -222,8 +222,9 @@ Drawn with the boss's icicles.
   (`b6a..b6d`, Codex stills): *Rimeheart falls and drops a Frozen Heart!* /
   *The snow stops, and the pass lies open.* / *But smoke is rising from the
   mountain below...* / *WANTED: CINDERTUSK* (*To be continued...*).
-- **Sounds**: one sprite for areas 5 and 6 together (area 5's was approved
-  and never uploaded): one audio upload, 15 to 14.
+- **Sounds**: built (round 36, 2026-11-29): one sprite for areas 5 and 6
+  together (`assets/audio/final/heights_sprite_r36.mp3`, one upload, 15 to
+  14), and five areas' footsteps with it.
 
 ## Build order and state
 
@@ -235,7 +236,7 @@ Drawn with the boss's icicles.
 | Pets and egg | the opening PR | the eight attacks; seven Claude Design models with clips and the Tripo Frost Wilf; the Frostpeak Egg (20,000). Their attack pieces are borrowed from earlier pets until the area has snow and ice ones of its own |
 | Arena (kit, three layouts) | the opening PR | `ArenaKits.Frostpeak` (ten Design pieces, seven used), the room's ice tiled edge to edge in the sheet's blues, the outer pass (`outer6_build.py`, five merged chunks), snowfall (`Balance.Ambience.Frostpeak`) |
 | Levels, Icefall rooms, portal, economy, crate, story | the opening PR | 6-1..6-10 (155 rooms), portal 6 opened by the Tempest Roc, 115 coins a kill, the Frozen Heart, crate stocked, Rimeheart's badge, the story beat `b6a..b6d` |
-| Sounds | not done | every enemy, the boss and the pets play stand-ins from earlier areas (`Config/EnemySounds`, `Config/PetSounds`). The one sprite for areas 5 and 6 (one upload, 15 to 14) is still to make and audition |
+| Sounds | built | round 36 (2026-11-29, the owner's picks): the area's 22 sounds are in the one sprite it shares with the Windswept Cliffs (`assets/audio/final/heights_sprite_r36.mp3`, `rbxassetid://79493316827415`): the Snow Sprite's shot, the Yeti's lob and burst, the golems' stomps and shards, the ice patch, the chill, an icicle, Rimeheart's roar, roll, pound, fist and icefall (`Config/EnemySounds`) and the eight pets (`Config/PetSounds`). Its snow footsteps ride in the same sprite (`Fx/Footsteps`). In Studio the shot, the chill, both stomps, the shards, the ice patch, Rimeheart's pound and the footsteps fired; the Yeti's two, the icicle and Rimeheart's other four were not seen (the spec covers their wiring) |
 
 **Checked in Studio (2026-11-28), the code only, by probe.** Studio was
 unfocused (15 frames a second) and nothing was watched on screen; the

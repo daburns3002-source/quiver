@@ -1574,9 +1574,28 @@ function RunSession.newStage(session: Session)
 	session.stageStartedAt = os.clock()
 	session.invulnerableUntil = 0
 	session.untargetableUntil = 0
+	-- no chill is carried into a new stage
+	session.player:SetAttribute("ChilledUntil", nil)
 	session.nextAttackHaste = 1
 	-- no streak rides on a stage until `RoomController` says one does
 	session.streak = 0
+end
+
+--[[ A chill (`Balance.Chill`; the Snow Sprite's snowflake, the Yeti's
+     snowball, Rimeheart's fist): this player walks slower for `seconds`.
+     The client does the walking, so it is told when the chill ends
+     (`ChilledUntil`, server time, on the player), as Windrunner's stacks
+     are. A new chill starts the time again and never stacks; a shorter one
+     never cuts a longer one short. ]]
+function RunSession.chill(session: Session, seconds: number)
+	if not session.alive or seconds <= 0 then
+		return
+	end
+	local untilTime = Workspace:GetServerTimeNow() + seconds
+	local current = session.player:GetAttribute("ChilledUntil")
+	if type(current) ~= "number" or untilTime > current then
+		session.player:SetAttribute("ChilledUntil", untilTime)
+	end
 end
 
 --[[ Whether nothing can hurt this player right now: a revive's shield, or

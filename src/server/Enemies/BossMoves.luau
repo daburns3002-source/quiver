@@ -68,6 +68,10 @@ export type Kind =
 	| "Gust"
 	| "Swipe"
 	| "Storm"
+	| "Roll"
+	| "Pound"
+	| "Fist"
+	| "Icefall"
 
 --[[ The order the moves loop in, unless the boss names its own. ]]
 BossMoves.LOOP = { "Bounce", "Lash" } :: { Kind }

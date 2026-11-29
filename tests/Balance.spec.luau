@@ -275,7 +275,9 @@ return function(t: TestRunner.Helper)
 
 	--[[ A flyer's attacks are its dives: it has no bite, so every lunge it
 	     has marks a spot, and the ring it marks is one a player can step out
-	     of in its wind-up (`Balance.EnemyLunge.spot`). ]]
+	     of in its wind-up (`Balance.EnemyLunge.spot`). A body on the ground
+	     never flies to a mark: its spot is thrown (`lob`) or round its own
+	     feet (`inPlace`). ]]
 	t.test("a flyer only dives, at a ring it marks first", function()
 		local flyers = 0
 		local all: { Balance.EnemyConfig } = {}
@@ -288,7 +290,12 @@ return function(t: TestRunner.Helper)
 		for _, config in all do
 			if not config.flies then
 				for _, lunge in config.lunges or {} :: { Balance.EnemyLunge } do
-					t.isNil(lunge.spot, `{config.displayName} dives but does not fly`)
+					if lunge.spot then
+						t.isTrue(
+							lunge.lob ~= nil or lunge.inPlace == true,
+							`{config.displayName} dives but does not fly`
+						)
+					end
 				end
 				continue
 			end
@@ -544,6 +551,72 @@ return function(t: TestRunner.Helper)
 		makes weight legible: nothing bigger turns faster than something
 		smaller.
 	]]
+	--[[ Frostpeak Pass's marks (docs/FROSTPEAK-PASS.md): the Yeti's
+	     snowball is thrown at a ring under the player, the Golems' stomp
+	     lands in a ring round their own feet. Either is a promise the
+	     player can keep: the ring is down long enough to walk out of, even
+	     chilled, and whatever a landing leaves belongs to a ring. ]]
+	t.test("a thrown or stomped mark can be walked out of", function()
+		local marks = 0
+		local all: { Balance.EnemyConfig } = {}
+		for _, config in (Balance.Enemies :: any) :: { [string]: Balance.EnemyConfig } do
+			table.insert(all, config)
+		end
+		for _, config in Balance.Benched do
+			table.insert(all, config)
+		end
+		local pace = Balance.Player.moveSpeed * Balance.Chill.slow
+		for _, config in all do
+			local name = config.displayName
+			local body = math.max(config.hitboxSize.X, config.hitboxSize.Z) / 2
+			for _, lunge in config.lunges or {} :: { Balance.EnemyLunge } do
+				local spot = lunge.spot
+				if lunge.ice or lunge.lob or lunge.inPlace then
+					t.notNil(spot, `{name} leaves ice or throws, but marks nothing`)
+				end
+				if lunge.volley then
+					t.notNil(config.shot, `{name} has no shot to throw`)
+				end
+				if lunge.ice then
+					t.isTrue(lunge.ice > 0 and lunge.ice <= 10, `{name}'s ice stays for ever`)
+				end
+				if lunge.chill then
+					t.isTrue(lunge.chill > 0 and lunge.chill <= 4, `{name}'s chill`)
+				end
+				if not spot or config.flies then
+					continue
+				end
+				marks += 1
+				t.isFalse(
+					lunge.lob ~= nil and lunge.inPlace == true,
+					`{name} throws at its own feet`
+				)
+				if lunge.lob then
+					t.isTrue(lunge.lob > 0, name)
+					-- from the middle of the ring to its edge, before it lands
+					t.isTrue(
+						spot / pace < lunge.telegraph + lunge.lob,
+						`{name}'s snowball lands before anyone can step off its mark`
+					)
+					t.isTrue(lunge.maxRange > spot, `{name} throws no further than its own ring`)
+				else
+					-- from beside its body to the ring's edge, in the wind-up
+					t.isTrue(spot > body, `{name}'s ring is inside its own body`)
+					t.isTrue(
+						(spot - body + 1) / pace < lunge.telegraph,
+						`{name} stomps before anyone beside it can leave its ring`
+					)
+					t.isTrue(lunge.maxRange <= spot, `{name} stomps at players outside its ring`)
+				end
+			end
+			local shot = config.shot
+			if shot and shot.chill then
+				t.isTrue(shot.chill > 0 and shot.chill <= 4, `{name}'s chill`)
+			end
+		end
+		t.isTrue(marks > 0, "something throws or stomps")
+	end)
+
 	t.test("every enemy turns, and none instantly", function()
 		for _, value in Balance.Enemies do
 			local config = value :: Balance.EnemyConfig

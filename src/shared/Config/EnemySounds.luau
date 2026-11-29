@@ -85,6 +85,11 @@ EnemySounds.attacks = {
 	-- the Windswept Cliffs' flyers land their dives (stand-ins)
 	Harpy = "fx_shadow_dash",
 	StormRoc = "fx_shadow_dash",
+	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md): a snowball landing, a
+	     stomp. Stand-ins until the area's sprite. ]]
+	Yeti = "enemy_shellback_bash",
+	FrostGolem = "fx_titan_slam",
+	GlacierGolem = "fx_titan_slam",
 } :: { [string]: string }
 
 --[[ A volley leaving (`ShotAt`), timed to the shots: the Burr Thistle's
@@ -99,6 +104,9 @@ EnemySounds.shots = {
 	-- the Windswept Cliffs (stand-ins)
 	GustShaman = "fx_wind_gust",
 	StormRoc = "fx_wind_gust",
+	-- Frostpeak Pass (stand-ins)
+	SnowSprite = "enemy_spitter_spit",
+	GlacierGolem = "fx_split_shot",
 } :: { [string]: string }
 
 --[[ Arriving (Targetable true) and diving (false). ]]
@@ -133,6 +141,11 @@ EnemySounds.tells = {
 	-- the Tempest Roc (stand-ins until the area's sprite)
 	GustBlow = { boss = "TempestRoc", sound = "fx_wind_gust" },
 	Bolt = { boss = "TempestRoc", sound = "fx_chain_lightning" },
+	-- Rimeheart (stand-ins until the area's sprite): his snowball leaving,
+	-- his pound landing, each icicle shattering
+	RollBall = { boss = "Rimeheart", sound = "boss_gulp_slide" },
+	IceRing = { boss = "Rimeheart", sound = "boss_king_bounce_slam" },
+	Icicle = { boss = "Rimeheart", sound = "fx_meteor" },
 } :: { [string]: Tell }
 
 --[[ Seconds after a telegraph of `kind` that its sound plays: 0 but for a

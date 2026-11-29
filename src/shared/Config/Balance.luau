@@ -152,6 +152,10 @@ export type EnemyShot = {
 		Nil aims at the target, which is every other shot in the game.
 	]]
 	spin: number?,
+	--[[ Seconds a shot that lands leaves whoever it hit chilled
+	     (`Balance.Chill`, the Snow Sprite's snowflake; docs/FROSTPEAK-PASS.md).
+	     Nil chills nobody. ]]
+	chill: number?,
 }
 
 --[[
@@ -434,6 +438,81 @@ export type BossRoc = {
 	storm: BossRocStorm,
 }
 
+--[[
+	Rimeheart's moves (`Enemies/RimeMoves`; docs/FROSTPEAK-PASS.md).
+	Distances in studs, times in seconds, damage before the stage's own
+	multiplier, as every boss's.
+]]
+export type BossRimeRoll = {
+	--[[ Packing the snowball behind a lane drawn through the player to the
+	     wall. ]]
+	windup: number,
+	--[[ The ball's width as it leaves his hands, and at the lane's end: it
+	     grows as it rolls. The lane is drawn at `grown`. ]]
+	width: number,
+	grown: number,
+	speed: number,
+	damage: number,
+	--[[ Whoever it rolls over is thrown this far out of the lane, sideways. ]]
+	shove: number,
+	--[[ Seconds the lane it rolled stays ice. ]]
+	ice: number,
+	recover: number,
+}
+export type BossRimePound = {
+	windup: number,
+	--[[ The ring round him: whoever is in it is hit, and its floor is ice
+	     for `ice` seconds. ]]
+	radius: number,
+	damage: number,
+	ice: number,
+	--[[ His fists stuck in the ground: the punish window. ]]
+	stuck: number,
+}
+export type BossRimeFist = {
+	windup: number,
+	--[[ The arc's length, and its full angle in degrees. ]]
+	reach: number,
+	angle: number,
+	damage: number,
+	--[[ Seconds whoever it hits stays chilled (`Balance.Chill`). ]]
+	chill: number,
+	shove: number,
+	recover: number,
+}
+export type BossRimeIcefall = {
+	--[[ His arms going up, before the first icicle is marked. ]]
+	raise: number,
+	--[[ Each icicle's ring is drawn this long before it lands. ]]
+	warn: number,
+	radius: number,
+	damage: number,
+	--[[ The pattern: a line of `line` through the player, then a ring of
+	     `ring` round them, then `chase` icicles each on where they stand,
+	     `every` apart. ]]
+	line: number,
+	spacing: number,
+	ring: number,
+	ringRadius: number,
+	chase: number,
+	every: number,
+	--[[ The ring's icicles stay standing as pillars this long: cover that
+	     stops shots both ways, `pillarSize` studs square, until it melts
+	     or his next Snowball Roll smashes it. ]]
+	pillar: number,
+	pillarSize: number,
+	--[[ While they fall his heart is open: every hit on him does this many
+	     times its damage. The phase's punish window. ]]
+	open: number,
+	recover: number,
+}
+export type BossRime = {
+	roll: BossRimeRoll,
+	pound: BossRimePound,
+	fist: BossRimeFist,
+	icefall: BossRimeIcefall,
+}
+
 export type EnemyBoss = {
 	--[[ What the boss bar calls it. ]]
 	title: string,
@@ -491,6 +570,10 @@ export type EnemyBoss = {
 	     WINDSWEPT-CLIFFS.md): Dive Line, Wing Gust, Talon Swipe and, from
 	     `enrageAt` down, the Storm. ]]
 	roc: BossRoc?,
+	--[[ Rimeheart's own fight (`Enemies/RimeMoves`, docs/
+	     FROSTPEAK-PASS.md): Snowball Roll, Ground Pound, Ice Fist and, from
+	     `enrageAt` down, the Icefall. ]]
+	rime: BossRime?,
 }
 
 --[[ Spore Spit: her throat swells for `swell` seconds while `globs`
@@ -630,6 +713,20 @@ export type EnemyLunge = {
 	--[[ It fires its archetype's `shot` from where the dive lands (the
 	     Storm Roc's fan of feathers). ]]
 	volley: boolean?,
+	--[[ A `spot` that is thrown, not flown to (the Yeti's snowball, docs/
+	     FROSTPEAK-PASS.md): it stays where it stands, and the hit lands on
+	     the mark this many seconds after the wind-up ends, the time the
+	     snowball is in the air. The mark stays down until it lands. ]]
+	lob: number?,
+	--[[ A `spot` round its own feet (the Frost Golem's stomp): the ring is
+	     marked where it stands, and it lands there without moving. ]]
+	inPlace: boolean?,
+	--[[ Seconds the floor inside a landed `spot` stays ice
+	     (`Arena/IcePatches`, `Balance.Ice`). Nil leaves the floor alone. ]]
+	ice: number?,
+	--[[ Seconds whoever a landed `spot` hits stays chilled
+	     (`Balance.Chill`). Nil chills nobody. ]]
+	chill: number?,
 }
 
 export type EnemyConfig = {
@@ -1876,6 +1973,318 @@ local tempestRoc: EnemyConfig = {
 }
 
 --[[
+	Act 3, area 6: Frostpeak Pass (docs/FROSTPEAK-PASS.md; their Claude
+	Design models from the blocky sheets in
+	`assets/concepts/blocky/enemies/act3/` and
+	`assets/concepts/blocky/frostpeak/`). The area is about footing: ice
+	that carries you on after you let go (`Balance.Ice`), and a chill that
+	slows you (`Balance.Chill`). A step past the Cliffs' numbers, against
+	the area's own stage multipliers. PLACEHOLDER NUMBERS until the owner
+	plays them.
+
+	The Snow Sprite: the Spitter as a floating snowflake. It keeps its
+	distance and lobs one slow snowflake that chills whoever it hits, so the
+	next thing to come at them is harder to step away from.
+]]
+local snowSprite: EnemyConfig = {
+	displayName = "SnowSprite",
+	--[[ Between the Spitter's 360 and the Bramble Boar's 240, as its size
+	     is (`Balance.spec`: nothing bigger turns faster). ]]
+	turnRate = 300,
+	health = 300,
+	moveSpeed = 5.2,
+	attackRange = 16,
+	attackDamage = 55,
+	attackCooldown = 2.4,
+	--[[ Light: a hit sends it drifting back. ]]
+	knockback = 3,
+	--[[ Its arms spread side to side; thin front to back. It floats, so the
+	     box starts at the floor and the model hovers in its top
+	     (`EnemyDesigns` lift). ]]
+	hitboxSize = Vector3.new(3.2, 3.8, 2.4),
+	color = Color3.fromRGB(214, 236, 255),
+	xpReward = 18,
+	shot = {
+		look = "Snowflake",
+		count = 1,
+		spread = 0,
+		--[[ Slow, as a Spitter's seed: it is seen coming and walked round. ]]
+		speed = 15,
+		lifetime = 40 / 15,
+		telegraph = 0.45,
+		tell = "Flash",
+		locksAim = false,
+		--[[ Fires from most of the room's length, and holds at 16. ]]
+		range = 30,
+		--[[ Two seconds at `Balance.Chill.slow`. ]]
+		chill = 2,
+	},
+}
+
+--[[ The Yeti: the Bulwark that throws. From range it lifts a big snowball
+     over a circle marked under you, then lobs it in an arc: step off the
+     circle while it is in the air. It lands with a chill. Up close it swats
+     instead. ]]
+local yeti: EnemyConfig = {
+	displayName = "Yeti",
+	--[[ The Shellback's size, and its turn (`Balance.spec`). ]]
+	turnRate = 220,
+	health = 820,
+	moveSpeed = 3.6,
+	--[[ It closes to here, throwing as it comes. ]]
+	attackRange = 6,
+	attackDamage = 82,
+	attackCooldown = 3.5,
+	knockback = 1.2,
+	hitboxSize = Vector3.new(5, 5.4, 4.4),
+	color = Color3.fromRGB(240, 244, 250),
+	xpReward = 26,
+	shot = nil,
+	lunges = {
+		--[[ Up close, a swat with the back of its hand. ]]
+		{
+			minRange = 0,
+			maxRange = 6,
+			telegraph = 0.5,
+			tell = "Flash" :: EnemyTell,
+			distance = 3,
+			speed = 18,
+			damageScale = 1,
+		},
+		--[[ The snowball: a 4.5-stud circle marked under the player for the
+		     lift and the flight, 1.5 s in all. ]]
+		{
+			minRange = 6,
+			maxRange = 26,
+			telegraph = 0.8,
+			tell = "Flash" :: EnemyTell,
+			distance = 26,
+			speed = 0,
+			damageScale = 0.75,
+			spot = 4.5,
+			lob = 0.7,
+			chill = 2,
+		},
+	},
+}
+
+--[[ The Frost Golem: the Bulwark that makes ice. It walks at you, raises a
+     foot over a ring marked round itself, and stomps: whoever is still in
+     the ring is hurt, and the floor inside it is ice for six seconds. It
+     stands a second after (its cooldown): hit it then. ]]
+local frostGolem: EnemyConfig = {
+	displayName = "FrostGolem",
+	--[[ The Tank's width, so no faster than the Shellback (`Balance.spec`);
+	     ponderous, as a golem should be. ]]
+	turnRate = 120,
+	health = 950,
+	moveSpeed = 3.4,
+	attackRange = 5,
+	attackDamage = 86,
+	attackCooldown = 3,
+	knockback = 0.9,
+	hitboxSize = Vector3.new(6, 5.8, 4.6),
+	color = Color3.fromRGB(150, 172, 226),
+	xpReward = 28,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 7,
+			telegraph = 0.7,
+			tell = "Flash" :: EnemyTell,
+			distance = 0,
+			speed = 0,
+			--[[ 70 of its 86: the ice it leaves is the rest of the hit. ]]
+			damageScale = 0.81,
+			spot = 8,
+			inPlace = true,
+			ice = 6,
+		},
+	},
+}
+
+--[[ The Glacier Golem, the area's elite: a bigger Frost Golem whose stomp
+     throws eight ice shards out from where it lands. ]]
+local glacierGolem: EnemyConfig = {
+	displayName = "GlacierGolem",
+	turnRate = 90,
+	health = 1500,
+	moveSpeed = 3,
+	--[[ It stomps from here: inside its own ring (`Balance.spec` wants
+	     anything with a shot to stand off a little). ]]
+	attackRange = 9,
+	attackDamage = 90,
+	attackCooldown = 3.6,
+	knockback = 0.6,
+	hitboxSize = Vector3.new(7.6, 7.8, 5.8),
+	color = Color3.fromRGB(120, 150, 220),
+	xpReward = 60,
+	--[[ Fired only as a stomp lands (`EnemyLunge.volley`), never on its own
+	     cooldown: the ring is its warning. Eight, evenly round. ]]
+	shot = {
+		look = "IceShard",
+		count = 8,
+		spread = math.rad(45),
+		speed = 18,
+		lifetime = 26 / 18,
+		telegraph = 0.2,
+		tell = "Flash",
+		locksAim = false,
+	},
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 11,
+			telegraph = 0.9,
+			tell = "Flash" :: EnemyTell,
+			distance = 0,
+			speed = 0,
+			damageScale = 1,
+			spot = 11,
+			inPlace = true,
+			ice = 6,
+			volley = true,
+		},
+	},
+}
+
+--[[
+	Rimeheart, the Yeti King, Frostpeak Pass's boss (docs/BOSSES.md §6,
+	docs/FROSTPEAK-PASS.md; his sheet `assets/concepts/blocky/frostpeak/
+	boss08_rimeheart_views.png`, a Claude Design model playing its own
+	clips). His fight is his own (`Enemies/RimeMoves`): the Snowball Roll
+	that grows down its lane and leaves it ice, the Ground Pound that
+	freezes the floor round him and leaves his fists stuck, the Ice Fist up
+	close, and below half his health the Icefall: icicles in a pattern, six
+	of them left standing as pillars, while his heart is open and every hit
+	on him does half as much again. He lumbers after the player between
+	moves. Snow Sprites come at half and at a quarter. PLACEHOLDER NUMBERS
+	until the owner plays him: a step up on the Tempest Roc.
+]]
+local rimeheart: EnemyConfig = {
+	displayName = "Rimeheart",
+	turnRate = 90,
+	health = 9800,
+	moveSpeed = 0,
+	attackRange = 0,
+	attackDamage = 0,
+	attackCooldown = 0,
+	knockback = 0,
+	--[[ Broad in the shoulders and as tall as Grandmother Gulp. ]]
+	hitboxSize = Vector3.new(11, 11, 8),
+	color = Color3.fromRGB(240, 244, 252),
+	xpReward = 150,
+	boss = {
+		title = "Rimeheart",
+		--[[ Never in his loop: every boss carries a bounce and a lash
+		     (`EnemyBoss`). ]]
+		bounce = {
+			bounces = 1,
+			windup = 1,
+			launch = 0.2,
+			air = 1,
+			recover = 0.5,
+			winded = 1,
+			height = 8,
+			maxRange = 15,
+			radius = 6,
+			damage = 50,
+			shove = 8,
+			shockRadius = 10,
+		},
+		lash = {
+			arms = {},
+			wind = 0.8,
+			track = 0.4,
+			strike = 0.16,
+			hold = 0.35,
+			retract = 0.4,
+			reach = 16,
+			minReach = 5,
+			width = 3.6,
+			damage = 46,
+			shove = 4,
+			pull = 0.35,
+			bump = 0.2,
+			bumpDamage = 34,
+			bumpShove = 9,
+			recover = 0.7,
+			stopDistance = 7,
+		},
+		restAfterBounce = 1.5,
+		restAfterLash = 1.1,
+		rime = {
+			roll = {
+				windup = 1,
+				width = 5,
+				grown = 10,
+				speed = 30,
+				damage = 60,
+				shove = 5,
+				ice = 6,
+				recover = 0.8,
+			},
+			pound = {
+				windup = 0.9,
+				radius = 12,
+				damage = 54,
+				ice = 8,
+				--[[ Two seconds with his fists in the ground: the Warden's
+				     moment (docs/BOSSES.md §6, class notes). ]]
+				stuck = 2,
+			},
+			fist = {
+				windup = 0.6,
+				reach = 9,
+				angle = 120,
+				damage = 48,
+				chill = 2,
+				shove = 4,
+				recover = 0.5,
+			},
+			icefall = {
+				raise = 0.9,
+				warn = 1,
+				radius = 4,
+				damage = 52,
+				line = 5,
+				spacing = 4.5,
+				ring = 6,
+				--[[ Seven studs out: six pillars with gaps a player walks
+				     through. ]]
+				ringRadius = 7,
+				chase = 3,
+				every = 0.7,
+				pillar = 10,
+				pillarSize = 2.6,
+				open = 1.5,
+				recover = 0.6,
+			},
+		},
+		restAfter = { Roll = 0.8, Pound = 0.4, Fist = 0.6, Icefall = 0.8 },
+		loop = { "Roll", "Pound", "Fist", "Roll", "Icefall" },
+		enrageAt = 0.5,
+		opening = 1.5,
+		--[[ Slow: a third of walking pace. He is a wall that comes at you,
+		     not a chaser; his pound's ring is what his walking sets up. ]]
+		chase = { speed = 4.5, stopDistance = 8, clip = "Walk" },
+		clips = {
+			idle = "Idle",
+			Bounce = {},
+			Lash = {},
+		},
+		summon = {
+			into = snowSprite,
+			count = 2,
+			atFractions = { 1 / 2, 1 / 4 },
+			clip = "",
+			windup = 1.2,
+		},
+	},
+}
+
+--[[
 	Grandmother Gulp, Bogheart Caverns' boss (docs/BOSSES.md §4; her sheets
 	`assets/concepts/blocky/boss06_grandmother_gulp.jpg` and the Tripo
 	`ref_gulp_views.png`). Alone in the caverns' last room. One textured
@@ -2180,6 +2589,13 @@ export type Obstacle = {
 	void: boolean?,
 }
 
+--[[ A rectangle of ice floor: its centre (X, Z) and its size across and
+     deep (`Shared/Util/IceFloor.Rect`). ]]
+export type IceRect = {
+	offset: Vector2,
+	size: Vector2,
+}
+
 --[[
 	One room: what it is shaped like and what is in it.
 
@@ -2358,6 +2774,15 @@ export type RoomConfig = {
 	     in three): a gust crosses it every `WindGust.every` seconds
 	     (`Arena/WindGusts`). Written by `tools/area_levels.py`. ]]
 	gust: boolean?,
+	--[[ The parts of this room's floor that are ice (Frostpeak Pass, docs/
+	     FROSTPEAK-PASS.md): rectangles by centre and size, on the floor. A
+	     player on one slides (`Balance.Ice`, `Arena/IcePatches`). Written
+	     by `tools/area_levels.py`. ]]
+	ice: { IceRect }?,
+	--[[ An Icefall room (Frostpeak Pass from 6-6 on, one fight in three):
+	     icicles fall on marked rings every `Icefall.every` seconds
+	     (`Arena/Icefall`). Written by `tools/area_levels.py`. ]]
+	icefall: boolean?,
 	--[[
 		Which archetypes this room draws from, cycled to fill `enemyCount`.
 
@@ -16757,6 +17182,12 @@ local Balance = {
 	]]
 	Benched = {
 		Lancer = _lineSniper,
+		-- Frostpeak Pass (docs/FROSTPEAK-PASS.md), until its portal opens
+		SnowSprite = snowSprite,
+		Yeti = yeti,
+		FrostGolem = frostGolem,
+		GlacierGolem = glacierGolem,
+		Rimeheart = rimeheart,
 	} :: { [string]: EnemyConfig },
 
 	--[[
@@ -16799,6 +17230,45 @@ local Balance = {
 		every = 8,
 		warn = 1.5,
 		push = 4,
+	},
+
+	--[[ Frostpeak Pass's ice (docs/FROSTPEAK-PASS.md, "The ice"): a floor
+	     the room is built with (`RoomConfig.ice`) or one a stomp leaves for
+	     a few seconds (`EnemyLunge.ice`, `Arena/IcePatches`). On it a
+	     player's feet do not grip: they speed up and slow down at `grip`
+	     studs a second each second in place of at once, so letting go
+	     carries them on (`Input/IceSlide`). From walking speed that is
+	     speed squared over twice the grip: about 3 studs, in under half a
+	     second. They shoot from the moment they let go, as on any floor
+	     (non-negotiable 6). A dash is not slowed and does not slide. ]]
+	Ice = {
+		grip = 30,
+		--[[ Under this speed a slide has stopped. ]]
+		rest = 0.6,
+		--[[ What a patch a stomp leaves is drawn as (`Fx/IceFx`). ]]
+		color = Color3.fromRGB(150, 214, 255),
+	},
+
+	--[[ Frostpeak Pass's Icefall rooms (docs/FROSTPEAK-PASS.md, Levels;
+	     `RoomConfig.icefall`, `Arena/Icefall`): every `every` seconds
+	     `count` icicles fall, one of them on a player, each a ring `radius`
+	     studs round on the floor for `warn` seconds before it lands for
+	     `damage`. Enemies are not hurt. ]]
+	Icefall = {
+		every = 6,
+		warn = 1,
+		radius = 4,
+		damage = 40,
+		count = 3,
+	},
+
+	--[[ A chill (the Snow Sprite's snowflake, the Yeti's snowball,
+	     Rimeheart's fist): the player walks at `slow` of their speed until
+	     it wears off. A new chill starts the time again; they never stack.
+	     A dash is not slowed. ]]
+	Chill = {
+		slow = 0.7,
+		color = Color3.fromRGB(170, 226, 255),
 	},
 
 	Telegraph = {

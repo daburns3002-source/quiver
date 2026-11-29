@@ -23,6 +23,7 @@ local BroodWheelFx = require(script.Parent.BroodWheelFx)
 local Device = require(script.Parent.Parent.Device)
 local FxEvents = require(script.Parent.Upgrades.FxEvents)
 local GulpFx = require(script.Parent.GulpFx)
+local IceFx = require(script.Parent.IceFx)
 local MythicFx = require(script.Parent.MythicFx)
 local RocFx = require(script.Parent.RocFx)
 local SplitFx = require(script.Parent.SplitFx)
@@ -422,6 +423,38 @@ function TelegraphRenderer.onTelegraph(
 		-- a bolt's ring (the Tempest Roc's storm) warns as a slam does
 		if tell == "Slam" or tell == "BoltTell" then
 			BossFx.slamWarning(parent, origin, duration, reach)
+			return
+		elseif tell == "IceRing" then
+			-- a stomp's ice (Frostpeak Pass): `reach` its radius, there for
+			-- `duration`
+			IceFx.patch(parent, origin, reach, duration)
+			TopDownCamera.shake(0.3, 0.2)
+			return
+		elseif tell == "Lob" then
+			-- a snowball in the air: `direction` is the whole throw, not a
+			-- unit vector
+			IceFx.lob(parent, origin, direction, duration, reach)
+			return
+		elseif tell == "SnowBurst" then
+			IceFx.burst(parent, origin, reach)
+			return
+		elseif tell == "IceTrail" then
+			-- the lane Rimeheart's snowball rolled, left as ice
+			IceFx.patch(parent, origin, reach, duration, true)
+			return
+		elseif tell == "RollBall" then
+			-- `direction` is the whole lane; `reach` and `width` the ball's
+			-- width at its start and its end
+			IceFx.roll(parent, origin, direction, duration, reach, width or reach * 2)
+			return
+		elseif tell == "IcicleTell" then
+			BossFx.slamWarning(parent, origin, duration, reach)
+			IceFx.icicle(parent, origin, duration, reach)
+			return
+		elseif tell == "Icicle" then
+			IceFx.burst(parent, origin, reach * 1.4, Balance.Ice.color)
+			drawShockwave(origin, duration, reach, Balance.Ice.color)
+			TopDownCamera.shake(0.3, 0.2)
 			return
 		elseif tell == "SlamImpact" then
 			BossFx.slamImpact(parent, origin, duration, reach, width or reach * 0.6)

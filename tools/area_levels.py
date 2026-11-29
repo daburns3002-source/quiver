@@ -50,6 +50,7 @@ def _load(name):
 thorn = _load("thornwood_rooms")
 a34 = _load("area34_rooms")
 a5 = _load("area5_rooms")
+a6 = _load("area6_rooms")
 
 SEED = 2026_11_13
 ROOMS_BEGIN = "--[[ BEGIN areaLevelRooms"
@@ -183,6 +184,41 @@ AREAS = [
         "damage": (1.16, 1.2),
         "counts": ((3, 5), (5, 8)),
     },
+    #: Frostpeak Pass 6-1..6-10 (docs/FROSTPEAK-PASS.md, 2026-11-28): ten
+    #: levels (the owner's yes to the plan as shown), its own layouts with
+    #: their ice floors (`tools/area6_rooms.py`), the Glacier Golem in the
+    #: last room of 6-5 and in the heart of 6-10, and Rimeheart alone in
+    #: 6-10's last room. A step past the Cliffs' stage numbers.
+    {
+        "key": "frostpeak",
+        "area": "FrostpeakPass",
+        "title": "Frostpeak Pass",
+        "prefix": "6",
+        "rooms": [10, 10, 10, 15, 15, 15, 15, 20, 20, 25],
+        "layout": lambda rng, n: a6.LAYOUTS[n % len(a6.LAYOUTS)],
+        "angel": lambda rng: a6.ANGEL,
+        "heart": ("Frozen Lake", a6.HEART[0], a6.HEART[1], a6.HEART[2]),
+        "boss": ("Rimeheart's Lake", "rimeheart"),
+        "elite": {4: "glacierGolem, snowSprite, snowSprite"},
+        #: a room in the heart of a level that the elite leads
+        "mid": {(9, 13): "glacierGolem, yeti, snowSprite, snowSprite"},
+        #: Icefall rooms: from 6-6 on, every third fight icicles fall
+        #: (`RoomConfig.icefall`, `Arena/Icefall`).
+        "icefall": {"from": 6, "every": 3},
+        "mixes": [
+            ("snowSprite", "snowSprite, yeti"),
+            ("yeti, snowSprite, snowSprite", "frostGolem, snowSprite"),
+            ("yeti, frostGolem, snowSprite", "snowSprite, yeti, frostGolem, snowSprite"),
+            ("frostGolem, yeti, snowSprite", "yeti, yeti, snowSprite, frostGolem"),
+            (
+                "frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti",
+                "yeti, frostGolem, snowSprite, frostGolem",
+            ),
+        ],
+        "health": (2.37, 2.6),
+        "damage": (1.21, 1.25),
+        "counts": ((3, 5), (5, 8)),
+    },
 ]
 
 
@@ -206,9 +242,11 @@ def obstacles(arena, pieces):
     return "\t\tobstacles = {\n" + "\n".join(rows) + "\n\t\t},\n"
 
 
-def row(name, arena, pieces, count, who, encounter=None, gust=False):
+def row(name, arena, pieces, count, who, encounter=None, gust=False, ice=None, icefall=False):
     assert (
-        a34.walkable(pieces) if arena.startswith(("Drowned", "Bogheart", "Cliffs")) else thorn.walkable(pieces)
+        a34.walkable(pieces)
+        if arena.startswith(("Drowned", "Bogheart", "Cliffs", "Frost"))
+        else thorn.walkable(pieces)
     ), name
     return (
         "\t{\n"
@@ -219,6 +257,8 @@ def row(name, arena, pieces, count, who, encounter=None, gust=False):
         f"\t\troster = {{ {who} }},\n"
         + (f'\t\tencounter = "{encounter}",\n' if encounter else "")
         + ("\t\tgust = true,\n" if gust else "")
+        + a6.ice_lua(ice)
+        + ("\t\ticefall = true,\n" if icefall else "")
         + "\t},\n"
     )
 
@@ -240,25 +280,41 @@ def area_rooms(rng, spec):
         rows, count = [], 0
         for n in range(1, rooms + 1):
             if n < rooms and n % BLOCK == ANGEL_AT:
-                arena, pieces = spec["angel"](rng)
-                rows.append(row(f"{spec['title']} Angel {level}", arena, pieces, 0, "", encounter="Angel"))
+                arena, pieces, *rest = spec["angel"](rng)
+                ice = rest[0] if rest else None
+                rows.append(
+                    row(f"{spec['title']} Angel {level}", arena, pieces, 0, "", encounter="Angel", ice=ice)
+                )
             elif n < rooms:
                 count = max(count, round(lerp(first, last, (n - 1) / max(1, rooms - 2))))
-                arena, pieces = spec["layout"](rng, n)
+                arena, pieces, *rest = spec["layout"](rng, n)
+                ice = rest[0] if rest else None
                 gust = spec.get("gust")
                 windy = bool(gust) and li + 1 >= gust["from"] and n % gust["every"] == 0
-                rows.append(row(f"{spec['title']} {level}", arena, pieces, count, who, gust=windy))
+                fall = spec.get("icefall")
+                icy = bool(fall) and li + 1 >= fall["from"] and n % fall["every"] == 0
+                #: a room in a level's heart that the area's elite leads
+                led = spec.get("mid", {}).get((li, n))
+                if led:
+                    rows.append(
+                        row(f"{spec['title']} {level}", arena, pieces, len(led.split(",")), led, ice=ice)
+                    )
+                else:
+                    rows.append(
+                        row(f"{spec['title']} {level}", arena, pieces, count, who, gust=windy, ice=ice, icefall=icy)
+                    )
             elif final:
                 name, boss = spec["boss"]
-                _, arena, pieces = spec["heart"]
-                rows.append(row(name, arena, pieces, 1, boss))
+                _, arena, pieces, *rest = spec["heart"]
+                rows.append(row(name, arena, pieces, 1, boss, ice=rest[0] if rest else None))
             else:
-                name, arena, pieces = spec["heart"]
+                name, arena, pieces, *rest = spec["heart"]
+                ice = rest[0] if rest else None
                 elite = spec.get("elite", {}).get(li)
                 if elite:
-                    rows.append(row(f"{name} {level}", arena, pieces, len(elite.split(",")), elite))
+                    rows.append(row(f"{name} {level}", arena, pieces, len(elite.split(",")), elite, ice=ice))
                 else:
-                    rows.append(row(f"{name} {level}", arena, pieces, count + 1, who))
+                    rows.append(row(f"{name} {level}", arena, pieces, count + 1, who, ice=ice))
         out.append(rows)
         health = round(lerp(*spec["health"], t), 2)
         damage = round(lerp(*spec["damage"], t), 2)

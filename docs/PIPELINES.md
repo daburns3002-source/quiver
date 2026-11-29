@@ -177,6 +177,9 @@ Claude Design's 3D models carry their clips (Idle, Hop, Follow, an attack…) in
 - **A re-export can regroup nodes** (the Glade Fox's runes moved under its tail joint) without moving anything. Parts are paired with nodes by name where the name is unique on both sides, checked by size; only the rest are paired by place. A re-export that adds meshes (open mouths) builds without them until the owner imports it again; the script names what is missing.
 - A looping clip read at exactly its length is back at its start (`pose` wraps).
 - A turn about an axis through a joint has no travel, so test travel with a lift, not a turn.
+- **No Studio import is needed** (since 2026-11-27; all of Frostpeak Pass, 2026-11-28): upload the GLB as a Model through Open Cloud from `~/Downloads` (Studio MCP `open_cloud_invoke`, POST `/assets/v1/assets`), read its MeshParts back with `tools/studio/dump_assets.luau` (`InsertService:LoadAsset`, Edit or Server datamodel), `python -I tools/assets_to_imports.py <dump>` and then `tools/imports_to_luau.py` as above. The upload's key (`OC#<Name>`) wins when two models share every part name (the Frost Golem's are all the Glacier Golem's too).
+- **Eyes that are one material of a bigger mesh** (the Yeti's) have no part name to find them by: `EnemyDesigns.Imported.<Name>.eyeSurface` names the GLB material instead.
+- **Claude Design, Opus 5.5 at effort Extra, can end a turn with no reply** (seen 2026-11-28 on five of twelve chats; one showed "can't help with this... [reasoning_extraction]"). Set the effort to Medium (Change model, Effort) or use Sonnet 5.5 for clip work, and check the chat's tail for a reply before counting a request as started.
 
 ## 11. Measuring what it costs (performance)
 

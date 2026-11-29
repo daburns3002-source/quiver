@@ -229,12 +229,13 @@ Drawn with the boss's icicles.
 
 | Stage | PR | State |
 |---|---|---|
-| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | first PR (`phase-11/frostpeak-ice`, 2026-11-28) | code and specs in main, **benched**: nothing spawns them and no room has ice yet. Models built in Design with their clips; they wait on the owner's yes to download them. NEW ENEMY sheet and four cards uploaded (benched; the sheet's boxes are measured, not yet seen in game) |
-| Rimeheart | first PR | his four moves and their spec in main, benched. Model built in Design (Fable 5.2), ten clips, one fix round out for raised arms that clipped his shoulder crystals |
-| Weapons | not shipped | all 21 Tripo jobs queued 2026-11-28 (20 weapons at 8K, the Frost Wilf at 2K: 1,135 credits, 630 left; `assets/models/weapons/blocky/frostpeak/tripo_jobs.json`). The twenty shop pictures are uploaded (`assets/ui/frostpeak_image_ids.json`). Waits on the download |
-| Pets and egg | not shipped | the eight attacks, sounds, auras, gaits, card lines and pictures on branch `phase-11/frostpeak-enemies`. In Design: Snow Stoat, Floe Pup, Snowbud built and being animated; Tuskling, Mini Mammoth, Rimeling, Aurora Drake (Fable 5.2) building. No egg yet |
-| Arena (kit, three layouts) | not shipped | kit's first build done in Design, five of its ten pieces checked against the sheet; layouts and ice floors in `tools/area6_rooms.py` |
-| Levels, Icefall rooms, portal, economy, crate, story | first PR holds the Icefall hazard and the generator's area 6 | nothing generated: no stage, portal, crate or story line exists yet |
+| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | #707 (code, benched), then the opening PR | in the game on their Claude Design models and clips (uploaded through Open Cloud, `assets/models/frostpeak_model_assets.json`). The Frost Golem's clips are Sonnet 5.5's, the rest Opus 5.5's |
+| Rimeheart | #707, then the opening PR | his four moves on his model (Fable 5.2, ten clips; a clip fix round cleared his raised arms off his shoulder crystals). Hitbox fitted to the model: 11 x 9 x 6 |
+| Weapons | the opening PR | all twenty: Tripo models (1,135 credits with the Frost Wilf; 630 left), uploaded through Open Cloud, grips measured (four handles set from their pictures), stats at `areaScale` 1.625, their own shots and cleaves, shop pictures. Not looked at in hand in Studio |
+| Pets and egg | the opening PR | the eight attacks; seven Claude Design models with clips and the Tripo Frost Wilf; the Frostpeak Egg (20,000). Their attack pieces are borrowed from earlier pets until the area has snow and ice ones of its own |
+| Arena (kit, three layouts) | the opening PR | `ArenaKits.Frostpeak` (ten Design pieces, seven used), the room's ice tiled edge to edge in the sheet's blues, the outer pass (`outer6_build.py`, five merged chunks), snowfall (`Balance.Ambience.Frostpeak`) |
+| Levels, Icefall rooms, portal, economy, crate, story | the opening PR | 6-1..6-10 (155 rooms), portal 6 opened by the Tempest Roc, 115 coins a kill, the Frozen Heart, crate stocked, Rimeheart's badge, the story beat `b6a..b6d` |
+| Sounds | not done | every enemy, the boss and the pets play stand-ins from earlier areas (`Config/EnemySounds`, `Config/PetSounds`). The one sprite for areas 5 and 6 (one upload, 15 to 14) is still to make and audition |
 
 **Checked in Studio (2026-11-28), the code only, by probe.** Studio was
 unfocused (15 frames a second) and nothing was watched on screen; the

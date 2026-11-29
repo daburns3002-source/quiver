@@ -24,7 +24,6 @@ before this one.
 
 ## Waiting on the owner - a decision
 
-- **Frostpeak Pass (area 6), in flight since 2026-11-28** (`docs/FROSTPEAK-PASS.md`, its "Build order and state" table). **In main, benched** (first PR, `phase-11/frostpeak-ice`): the ice and the chill, the four enemies, Rimeheart's fight, the Icefall hazard, the level generator's area 6, the NEW ENEMY cards. Nothing spawns any of it yet: the area is not open. On branch `phase-11/frostpeak-enemies`: the eight pets' attacks and pictures. Checked in Studio twice (the doc says what was and was not seen). In Claude Design: the four enemies and Rimeheart with clips, the arena kit, all seven Design pets. In Tripo: all twenty weapons and the Frost Wilf, queued (1,135 credits spent, 630 left). **Waiting on you:** a yes to downloading the finished GLBs from Claude Design (about 22 files) and Tripo (21 files) into Downloads. Every model, the arena, the weapons, the egg and so the area's opening wait on that one answer.
 - **The rename to Arrowborne (2026-11-04), the part only you can do:** on the Creator Dashboard, the experience and place name and description, the group if it carries the old name, and the icon and thumbnails.
 
 Nothing moves on these until you answer, so they keep their full detail.

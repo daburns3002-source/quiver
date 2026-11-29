@@ -396,6 +396,47 @@ local forests: { [string]: Forest } = {
 		},
 		crowns = {},
 	},
+	Frostpeak = {
+		parts = {
+			{
+				name = "FrostpeakGlow_1",
+				meshId = "rbxassetid://137418879320385",
+				size = Vector3.new(111.720, 6.058, 107.000),
+				offset = Vector3.new(-0.060, 2.829, -1.900),
+				glow = true,
+				tint = Color3.fromRGB(150, 225, 255),
+			},
+			{
+				name = "FrostpeakGlow2_1",
+				meshId = "rbxassetid://139140551526926",
+				size = Vector3.new(16.500, 0.700, 73.500),
+				offset = Vector3.new(0.450, 2.750, 0.000),
+				glow = true,
+				tint = Color3.fromRGB(255, 197, 82),
+			},
+			{
+				name = "FrostpeakMatte_1",
+				meshId = "rbxassetid://140377564092531",
+				size = Vector3.new(143.129, 2.600, 120.000),
+				offset = Vector3.new(-4.936, 0.100, -1.000),
+				matte = true,
+			},
+			{
+				name = "FrostpeakMatte_2",
+				meshId = "rbxassetid://118528721946286",
+				size = Vector3.new(78.000, 1.000, 120.000),
+				offset = Vector3.new(37.500, -0.700, -1.000),
+				matte = true,
+			},
+			{
+				name = "FrostpeakPlain_1",
+				meshId = "rbxassetid://73533107176757",
+				size = Vector3.new(155.760, 34.001, 113.000),
+				offset = Vector3.new(-0.880, 16.800, -2.500),
+			},
+		},
+		crowns = {},
+	},
 }
 
 return table.freeze(forests)

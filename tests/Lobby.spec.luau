@@ -173,7 +173,7 @@ return function(t: TestRunner.Helper)
 		t.equal(bobbing[1], "EggHatchery.FloatingEgg", "which piece bobs")
 	end)
 
-	t.test("the working portals are the first five areas and Endless", function()
+	t.test("the working portals are the first six areas and Endless", function()
 		local open = {}
 		for _, portal in LobbyConfig.portals do
 			if portal.levels then
@@ -192,7 +192,7 @@ return function(t: TestRunner.Helper)
 		end
 		t.equal(
 			table.concat(open, ","),
-			"Mossy Glade,Thornwood,Drowned Village,Bogheart Caverns,Windswept Cliffs,Endless"
+			"Mossy Glade,Thornwood,Drowned Village,Bogheart Caverns,Windswept Cliffs,Frostpeak Pass,Endless"
 		)
 	end)
 

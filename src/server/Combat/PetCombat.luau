@@ -50,6 +50,10 @@ local log = Log.forTag("PetCombat")
 
 local PetCombat = {}
 
+--[[ The floor effects two of Frostpeak's pets leave are drawn through the
+     same channel an enemy's are (`Fx/TelegraphRenderer`, `Fx/IceFx`). ]]
+local floorFx = Remotes.event(Remotes.EnemyTelegraph)
+
 type State = {
 	pet: string,
 	nextAt: number,
@@ -66,6 +70,13 @@ type State = {
 	     has already answered, so one puff answers one run of damage rather
 	     than firing again every cooldown for the rest of the room. ]]
 	paidFor: number,
+	--[[ The Floe Pup's slicks still on the floor: where, how wide, and
+	     when each melts. ]]
+	slicks: { { at: Vector3, radius: number, untilTime: number } },
+	--[[ The Tuskling's Tusk Jab: the enemy it jabbed last, and how many
+	     jabs running it has taken. ]]
+	rampOn: Model?,
+	rampCount: number,
 }
 
 --[[ Each player's pets, by slot. ]]
@@ -223,6 +234,9 @@ local function afflict(
 	if spec.lift then
 		EnemyManager.lift(model, spec.lift)
 	end
+	if spec.expose then
+		EnemyManager.expose(model, spec.expose.scale, now + spec.expose.duration)
+	end
 end
 
 --[[ A piece leaves the pet for `model`, and its blow lands when it gets
@@ -300,7 +314,9 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 			reach = math.min(reach, flat.Magnitude + spec.past)
 		end
 		struck = inLine(origin, nearest.position, spec.beam, reach)
-		if spec.targets then
+		--[[ Nearest first, for a line that takes only the first few and
+		     for the Rimeling's snowball, which grows as it goes. ]]
+		if spec.targets or spec.grow then
 			local seen = EnemyManager.positions()
 			local function away(model: Model): number
 				local at = seen[model]
@@ -309,14 +325,69 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 			table.sort(struck, function(a, b)
 				return away(a) < away(b)
 			end)
-			while #struck > spec.targets do
+			while spec.targets and #struck > spec.targets do
 				table.remove(struck)
 			end
 		end
-	elseif spec.gust then
-		--[[ The Zephyr Whale's Tailwind: everything within reach. ]]
+	elseif spec.gust or spec.sweep then
+		--[[ The Zephyr Whale's Tailwind: everything within reach. The
+		     Aurora Drake's veil reaches the whole room. ]]
 		for _, target in targets do
 			table.insert(struck, target.model)
+		end
+	elseif (spec.slick or spec.lap or spec.vacuum) and nearest then
+		--[[ The Floe Pup's slick, the Frost Wilf's lap and the Mini
+		     Mammoth's vacuum all take the nearest enemy and everything
+		     within their radius of it. The vacuum pulls the rest onto its
+		     spot first; a boss is hit where it stands. ]]
+		local slick, lap, vacuum = spec.slick, spec.lap, spec.vacuum
+		local radius = if slick
+			then slick.radius
+			elseif lap then lap.radius
+			elseif vacuum then vacuum.radius
+			else 0
+		table.insert(struck, nearest.model)
+		for _, other in
+			PetCrowd.around(inRange(origin, math.huge), nearest.position, radius, nearest.model)
+		do
+			table.insert(struck, other.model)
+			if vacuum then
+				EnemyManager.pull(other.model, nearest.position, radius, 1.5)
+			end
+		end
+		if slick then
+			table.insert(state.slicks, {
+				at = Vector3.new(nearest.position.X, 0, nearest.position.Z),
+				radius = slick.radius,
+				untilTime = now + slick.duration,
+			})
+			floorFx:FireAllClients(
+				nearest.position,
+				Vector3.zAxis,
+				slick.duration,
+				"PetSlick",
+				slick.radius
+			)
+		end
+	elseif spec.skip and nearest then
+		--[[ The Snow Stoat's snowball: the nearest, then on to whoever is
+		     nearest to each one it lands on, never the same enemy twice. ]]
+		local skip = spec.skip
+		table.insert(struck, nearest.model)
+		local at = nearest.position
+		for _ = 1, skip.count do
+			local nextOne: { model: Model, position: Vector3 }? = nil
+			for _, candidate in inRange(at, skip.reach) do
+				if not table.find(struck, candidate.model) then
+					nextOne = candidate
+					break
+				end
+			end
+			if not nextOne then
+				break
+			end
+			table.insert(struck, nextOne.model)
+			at = nextOne.position
 		end
 	elseif cone and nearest then
 		--[[ The Glowcap Wilf's Spore Sneeze: the whole wedge toward the
@@ -397,6 +468,34 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 		end
 	end
 
+	--[[ Snowbud packs the snow under its owner: sure footing for a while
+	     (`RunSession.packSnow`). It hits nothing. ]]
+	local footing = spec.footing
+	if footing then
+		RunSession.packSnow(session, footing.radius, footing.duration)
+		floorFx:FireAllClients(
+			origin,
+			Vector3.zAxis,
+			footing.duration,
+			"PackedSnow",
+			footing.radius
+		)
+	end
+
+	--[[ The Tuskling's jabs climb while it keeps to one enemy. ]]
+	local ramp = spec.ramp
+	local rampScale = 1
+	if ramp then
+		local target = struck[1]
+		if target and target == state.rampOn then
+			state.rampCount += 1
+		else
+			state.rampOn = target
+			state.rampCount = 0
+		end
+		rampScale = math.min(1 + ramp.step * state.rampCount, ramp.most)
+	end
+
 	--[[ The Buoy Puffer's spine is the only blow in the game worth more
 	     than its own number, and only because it cost its owner health to
 	     earn (`payback`, armed in `stepPet`). ]]
@@ -440,6 +539,15 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 			else 0
 		if payback then
 			amount *= payback.scale
+		end
+		amount *= rampScale
+		--[[ The Snow Stoat's snowball loses `share` each skip; the
+		     Rimeling's gains `grow` for each enemy it has rolled over. ]]
+		if spec.skip then
+			amount *= spec.skip.share ^ (index - 1)
+		end
+		if spec.grow then
+			amount *= 1 + spec.grow * (index - 1)
 		end
 		--[[ The Whistle Marmot cuts a wind-up short, and that one takes more;
 		     the Cliff Puffin's pebble hits anything in the air harder. ]]
@@ -618,7 +726,7 @@ end
      supports its owner without one. ]]
 local function hasWork(spec: Spec, origin: Vector3): boolean
 	--[[ A shelter needs nobody to be in range: it is cast on its owner. ]]
-	if spec.heal or spec.magnet or spec.shelter or spec.coat then
+	if spec.heal or spec.magnet or spec.shelter or spec.coat or spec.footing then
 		return true
 	end
 	return #inRange(origin, spec.range) > 0
@@ -656,6 +764,19 @@ local function stepPet(
 		     affliction for exactly that reason. ]]
 		for _, target in inRange(origin, aura.radius) do
 			hit(session, target.model, aura.damage * tierScale(session.player, state.pet), origin)
+		end
+	end
+
+	--[[ The Floe Pup's slicks: whoever stands on one slips, for as long as
+	     they are on it and a moment after (`EnemyManager.slip`). ]]
+	for index = #state.slicks, 1, -1 do
+		local slick = state.slicks[index]
+		if now >= slick.untilTime then
+			table.remove(state.slicks, index)
+			continue
+		end
+		for _, target in inRange(slick.at, slick.radius) do
+			EnemyManager.slip(target.model, 0.25)
 		end
 	end
 
@@ -744,6 +865,9 @@ function PetCombat.step(deltaTime: number, now: number)
 					auraUntil = 0,
 					auraBiteAt = 0,
 					paidFor = 0,
+					slicks = {},
+					rampOn = nil,
+					rampCount = 0,
 				}
 				mine[slot] = state
 				-- a guard pet joins with its shell up for this room

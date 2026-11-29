@@ -39,5 +39,29 @@
     "glacier_golem": "rbxassetid://75794516920429",
     "sheet_frostpeak_pass_top": "rbxassetid://122761864465854",
     "sheet_frostpeak_pass_bottom": "rbxassetid://129196927808884"
+  },
+  "items": {
+    "FrozenHeart": "rbxassetid://97380959518488"
+  },
+  "badge": {
+    "FrostpeakPass": "rbxassetid://76837467592603"
+  },
+  "story": {
+    "b6a": {
+      "left": "rbxassetid://105753173420599",
+      "right": "rbxassetid://72399619563646"
+    },
+    "b6b": {
+      "left": "rbxassetid://93710525729195",
+      "right": "rbxassetid://137486129080975"
+    },
+    "b6c": {
+      "left": "rbxassetid://126322421736431",
+      "right": "rbxassetid://136103564058160"
+    },
+    "b6d": {
+      "left": "rbxassetid://86344465528035",
+      "right": "rbxassetid://102741800718732"
+    }
   }
 }

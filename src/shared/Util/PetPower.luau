@@ -85,7 +85,16 @@ function PetPower.dps(spec: PetCombat.Spec): number
 	if spec.beam then
 		targets = LINE
 	end
-	if spec.cone or spec.flop or spec.burst or spec.gust then
+	if
+		spec.cone
+		or spec.flop
+		or spec.burst
+		or spec.gust
+		or spec.slick
+		or spec.vacuum
+		or spec.lap
+		or spec.sweep
+	then
 		targets = CROWD
 	end
 
@@ -113,6 +122,27 @@ function PetPower.dps(spec: PetCombat.Spec): number
 		local split = spec.split
 		if split then
 			hit *= 1 + split.share * math.min(split.shards, CROWD)
+		end
+		--[[ A skipping snowball's later blows, each `share` of the last. ]]
+		local skip = spec.skip
+		if skip then
+			local total, blow = 1, 1
+			for _ = 1, skip.count do
+				blow *= skip.share
+				total += blow
+			end
+			hit *= total
+		end
+		--[[ A ramp is credited at the middle of its climb. ]]
+		local ramp = spec.ramp
+		if ramp then
+			hit *= (1 + ramp.most) / 2
+		end
+		--[[ A growing snowball's later blows: the second on the line is
+		     `grow` harder, the third twice that. ]]
+		local grow = spec.grow
+		if grow then
+			hit *= 1 + grow * (targets - 1) / 2
 		end
 		out += hit / every
 	end

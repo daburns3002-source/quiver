@@ -58,7 +58,14 @@ return function(t: TestRunner.Helper)
 	t.test("each area's levels, in its portal's order, area after area", function()
 		local position = 0
 		for portal, area in
-			{ "MossyGlade", "Thornwood", "DrownedVillage", "BogheartCaverns", "WindsweptCliffs" }
+			{
+				"MossyGlade",
+				"Thornwood",
+				"DrownedVillage",
+				"BogheartCaverns",
+				"WindsweptCliffs",
+				"FrostpeakPass",
+			}
 		do
 			for _, index in LobbyConfig.portals[portal].levels :: { number } do
 				position += 1
@@ -67,6 +74,6 @@ return function(t: TestRunner.Helper)
 			end
 		end
 		t.equal(#Balance.campaign, position)
-		t.equal(position, 10 + 10 + 15 + 15 + 15)
+		t.equal(position, 10 + 10 + 15 + 15 + 15 + 10)
 	end)
 end

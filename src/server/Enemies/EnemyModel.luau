@@ -200,6 +200,7 @@ function EnemyModel.importedDesign(
 		local size = Vector3.new(row.size[1], row.size[2], row.size[3]) * scale
 		local rx, ry, rz = cf:ToEulerAnglesXYZ()
 		local eye = string.match(row.name, imported.eyes) ~= nil
+			or (imported.eyeSurface ~= nil and row.surface == imported.eyeSurface)
 		--[[ A part the GLB rests tucked away (a lash link at a thousandth of
 		     its size) imports its mesh at that size, and Roblox keeps too
 		     little of it: scaled back up, King Bloblin's links drew as pale

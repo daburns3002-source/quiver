@@ -24,7 +24,6 @@ before this one.
 
 ## Waiting on the owner - a decision
 
-- **Frostpeak Pass (area 6), in flight since 2026-11-28** (`docs/FROSTPEAK-PASS.md`, its "Build order and state" table). **In main, benched** (first PR, `phase-11/frostpeak-ice`): the ice and the chill, the four enemies, Rimeheart's fight, the Icefall hazard, the level generator's area 6, the NEW ENEMY cards. Nothing spawns any of it yet: the area is not open. On branch `phase-11/frostpeak-enemies`: the eight pets' attacks and pictures. Checked in Studio twice (the doc says what was and was not seen). In Claude Design: the four enemies and Rimeheart with clips, the arena kit, all seven Design pets. In Tripo: all twenty weapons and the Frost Wilf, queued (1,135 credits spent, 630 left). **Waiting on you:** a yes to downloading the finished GLBs from Claude Design (about 22 files) and Tripo (21 files) into Downloads. Every model, the arena, the weapons, the egg and so the area's opening wait on that one answer.
 - **The rename to Arrowborne (2026-11-04), the part only you can do:** on the Creator Dashboard, the experience and place name and description, the group if it carries the old name, and the icon and thumbnails.
 
 Nothing moves on these until you answer, so they keep their full detail.
@@ -86,6 +85,13 @@ Nothing moves on these until you answer, so they keep their full detail.
 Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
+
+### In Frostpeak Pass (area 6, 2026-11-28: #707 and the opening PR)
+
+- **The whole area** (`docs/FROSTPEAK-PASS.md`): the portal opens once the Tempest Roc is beaten. Play 6-1 for the room's look against its sheet (snow floor, ice walls, crystal marks, the ice you slide on) and the chill of a Snow Sprite's or a Yeti's hit; the eight pets (Frostpeak Egg, 20,000) and the twenty weapons (`FROSTPEAK PASS` crate); 6-5 for the Glacier Golem; 6-6 on for the Icefall rooms; 6-10 for Rimeheart on his frozen lake, then the story beat after him. A bot won all ten in Studio (damage x5, kept alive) and the suite passes; nobody has played them, and every number is a placeholder.
+- **To judge while there:** the Snow Sprite (a flat snowflake, thin under the top-down camera; it stands 4.76 tall because two specs set its box, and that size was not looked at); a weapon in hand (grips are measured, four handles set from their pictures); the dex's pets and weapons pages now pay 150 gems an area, 825 in all (the spec held them to a flat 800).
+- **Left for later:** the sound sprite for areas 5 and 6 (one upload, 15 to 14; stand-ins play until then), the pets' own snow and ice attack pieces, trails.
+- **Not published.** Claude was not given Studio's window on 2026-11-28, so File, then Publish, is the owner's.
 
 ### In the Windswept Cliffs (area 5, 2026-11-28: #689, #699, #700, #701 and the levels PR)
 
@@ -241,7 +247,7 @@ a backlog. What is genuinely not built is the last three.
 - The other bosses of Acts 1–3 (`docs/BOSSES.md`; the Slime King is built, and areas 2-5's bosses, the Tempest Roc last, 2026-11-28). Acts 4–5's are on hold.
 - Thornwood's rest (Level 2 is built, 2026-10-25: forty generated rooms (`tools/thornwood_rooms.py`), the four enemies on their own models and clips, the Broodmother on Web Walker and the Slime King's pull, with her own clips): the Thistle's burr (it fires the Spitter's seed), thorn trees mid-wall. Level 2 is `Balance.Stages[4]`, and runs open on it (2026-10-25).
 - ~~Wave 2 of the Warden's and the Arcanist's cards~~ - built 2026-11-26: the last five (Echo Slash, Riposte, Split Orb, Gravity Well, Orbiting Orb), the owner's "As written (B)", pools within three (`docs/CLASS-CARDS.md`). Their four sounds are silent hooks until an audition round.
-- The Wilf pets of areas 4-6 (`docs/PETS-WILFS.md`): area 5's Gale Wilf is built (#700); area 6's is design only. Areas 1-3's pets, eggs and weapon skins are all built and in the game.
+- The Wilf pets of areas 4-6 (`docs/PETS-WILFS.md`): area 5's Gale Wilf is built (#700) and area 6's Frost Wilf with its area (2026-11-28). Areas 1-3's pets, eggs and weapon skins are all built and in the game.
 
 ## Known rough edges
 

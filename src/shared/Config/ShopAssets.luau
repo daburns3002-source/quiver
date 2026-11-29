@@ -36,6 +36,8 @@ local ShopAssets = {
 		BogPearl = "rbxassetid://91760436326016",
 		-- the Tempest Roc's (assets/ui/shop/icons/StormFeather.png, 2026-11-26)
 		StormFeather = "rbxassetid://125127338283880",
+		-- Rimeheart's (assets/ui/shop/icons/FrozenHeart.png, 2026-11-28)
+		FrozenHeart = "rbxassetid://97380959518488",
 	} :: { [string]: string },
 	weapons = {
 		TwigBow = "rbxassetid://138984353895385",
@@ -197,6 +199,28 @@ local ShopAssets = {
 		StormQuill = "rbxassetid://136521562218402",
 		ThunderbeakDagger = "rbxassetid://106782679292573",
 		ZephyrFang = "rbxassetid://75217226709521",
+		--[[ Frostpeak Pass (area 6): the same, by
+		     `assets/ui/shop/frostpeak_icons.py`. ]]
+		SnowpineBow = "rbxassetid://137950115273054",
+		SnowspriteBow = "rbxassetid://92618607166399",
+		GlacierLongbow = "rbxassetid://81960611173641",
+		YetiKingsBow = "rbxassetid://115479308395736",
+		AuroraBow = "rbxassetid://72479633669071",
+		IcicleStaff = "rbxassetid://123479171838232",
+		FlurryStaff = "rbxassetid://105364233365181",
+		ShardheartStaff = "rbxassetid://115845162305712",
+		FrozenHeartStaff = "rbxassetid://134833864037599",
+		NorthernLight = "rbxassetid://104166748200658",
+		FrostbittenBlade = "rbxassetid://93727183610437",
+		YetiCleaver = "rbxassetid://85473770762367",
+		GolemshardBlade = "rbxassetid://126703312389828",
+		AvalancheBlade = "rbxassetid://139504260079447",
+		Glacierbreaker = "rbxassetid://82682819311764",
+		IcePick = "rbxassetid://129829412173712",
+		YetiClaw = "rbxassetid://105363623605778",
+		IcicleFang = "rbxassetid://98188830041621",
+		CrownshardDagger = "rbxassetid://112746277318429",
+		BorealisFang = "rbxassetid://120934859254279",
 	} :: { [string]: string },
 }
 

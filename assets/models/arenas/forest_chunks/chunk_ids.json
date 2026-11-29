@@ -1,4 +1,9 @@
 {
+ "FrostpeakGlow2_1": ["rbxassetid://139140551526926", [16.500, 0.700, 73.500]],
+ "FrostpeakGlow_1": ["rbxassetid://137418879320385", [111.720, 6.058, 107.000]],
+ "FrostpeakMatte_1": ["rbxassetid://140377564092531", [143.129, 2.600, 120.000]],
+ "FrostpeakMatte_2": ["rbxassetid://118528721946286", [78.000, 1.000, 120.000]],
+ "FrostpeakPlain_1": ["rbxassetid://73533107176757", [155.760, 34.001, 113.000]],
  "ThornwoodPlain_10": ["rbxassetid://104521577655514", [72.444, 15.180, 61.391]],
  "ThornwoodGlow_1": ["rbxassetid://80323973758674", [129.790, 1.100, 94.854]],
  "ThornwoodPlain_5": ["rbxassetid://125106252179526", [70.328, 16.189, 61.754]],

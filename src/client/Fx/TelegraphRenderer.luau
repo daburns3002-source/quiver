@@ -438,6 +438,14 @@ function TelegraphRenderer.onTelegraph(
 		elseif tell == "SnowBurst" then
 			IceFx.burst(parent, origin, reach)
 			return
+		elseif tell == "PetSlick" then
+			-- the Floe Pup's slick: enemies slip on it, players do not
+			IceFx.patch(parent, origin, reach, duration, false, IceFx.SLICK)
+			return
+		elseif tell == "PackedSnow" then
+			-- Snowbud's packed snow under its owner: sure footing
+			IceFx.patch(parent, origin, reach, duration, true, IceFx.SNOW)
+			return
 		elseif tell == "IceTrail" then
 			-- the lane Rimeheart's snowball rolled, left as ice
 			IceFx.patch(parent, origin, reach, duration, true)

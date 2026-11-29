@@ -34,6 +34,8 @@ local BossBadges = {
 		{ area = "BogheartCaverns", image = "rbxassetid://129454169242172" },
 		-- the Tempest Roc (2026-11-27, assets/ui/badges/WindsweptCliffs.png)
 		{ area = "WindsweptCliffs", image = "rbxassetid://123285732917821" },
+		-- Rimeheart (2026-11-28, assets/ui/badges/FrostpeakPass.png)
+		{ area = "FrostpeakPass", image = "rbxassetid://76837467592603" },
 	} :: { Badge },
 }
 

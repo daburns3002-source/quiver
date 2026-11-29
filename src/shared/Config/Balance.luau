@@ -1998,10 +1998,14 @@ local snowSprite: EnemyConfig = {
 	attackCooldown = 2.4,
 	--[[ Light: a hit sends it drifting back. ]]
 	knockback = 3,
-	--[[ Its arms spread side to side; thin front to back. It floats, so the
-	     box starts at the floor and the model hovers in its top
-	     (`EnemyDesigns` lift). ]]
-	hitboxSize = Vector3.new(3.2, 3.8, 2.4),
+	--[[ Its arms spread side to side; thin front to back, as a snowflake
+	     is. Two rules set its size between them (seen failing in Studio,
+	     2026-11-28): the outer arrow of a full volley has to hit the
+	     narrowest box in the game, so no box is under 1.85 deep
+	     (`AbilityEffects.spec`, as the Thornling's), and a body fills
+	     six tenths of its box (`EnemyDesigns.spec`). Its model is 0.23
+	     as deep as it is tall, so a body 1.12 deep stands 4.76 tall. ]]
+	hitboxSize = Vector3.new(3.2, 4.76, 1.85),
 	color = Color3.fromRGB(214, 236, 255),
 	xpReward = 18,
 	shot = {
@@ -2171,8 +2175,8 @@ local rimeheart: EnemyConfig = {
 	attackDamage = 0,
 	attackCooldown = 0,
 	knockback = 0,
-	--[[ Broad in the shoulders and as tall as Grandmother Gulp. ]]
-	hitboxSize = Vector3.new(11, 11, 8),
+	--[[ Broad in the shoulders; fitted to his model (11 wide, 8.8 tall). ]]
+	hitboxSize = Vector3.new(11, 9, 6),
 	color = Color3.fromRGB(240, 244, 252),
 	xpReward = 150,
 	boss = {
@@ -4184,8 +4188,8 @@ local bogheartRooms: { RoomConfig } = {
 -- END area34Rooms
 
 --[[ BEGIN areaLevelRooms (2026-11-13): Thornwood 2-1..2-10's, the Drowned
-     Village 3-1..3-15's, Bogheart Caverns 4-1..4-15's and the Windswept
-     Cliffs 5-1..5-15's rooms, generated
+     Village 3-1..3-15's, Bogheart Caverns 4-1..4-15's the Windswept
+     Cliffs 5-1..5-15's and Frostpeak Pass 6-1..6-10's rooms, generated
      by `tools/area_levels.py` (owner: "10 for area 2, 15 for 3, 15 for 4",
      "bosses should be in the last room of the last level"). Each area's
      levels in order; every level ends in its boss's arena, and only its
@@ -15314,6 +15318,2065 @@ local windsweptLevelRooms: { RoomConfig } = {
 		roster = { tempestRoc },
 	},
 }
+local frostpeakLevelRooms: { RoomConfig } = {
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 3,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 3,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-1",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-1",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frozen Lake 6-1",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 3,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 3,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-2",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-2",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frozen Lake 6-2",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 3,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 4,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-3",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-3",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frozen Lake 6-3",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 4,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 4,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-4",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-4",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frozen Lake 6-4",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 4,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 4,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-5",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-5",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frozen Lake 6-5",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { glacierGolem, frostGolem, yeti, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 4,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-6",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-6",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frozen Lake 6-6",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { snowSprite, yeti, frostGolem, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 4,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-7",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-7",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frozen Lake 6-7",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { frostGolem, yeti, snowSprite },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-8",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 7,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-8",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass Angel 6-8",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frozen Lake 6-8",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { yeti, yeti, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 5,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-9",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 7,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-9",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass Angel 6-9",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frozen Lake 6-9",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 9,
+		roster = { frostGolem, snowSprite, yeti, frostGolem, snowSprite, yeti },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 5,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass Angel 6-10",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 6,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { glacierGolem, frostGolem, yeti, yeti, snowSprite, snowSprite, snowSprite },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass Angel 6-10",
+		arena = "FrostPass",
+		obstacles = {},
+		enemyCount = 0,
+		roster = {},
+		encounter = "Angel",
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostGorge",
+		obstacles = {
+			{ offset = Vector2.new(-14, -2), size = Vector3.new(7, 4.5, 34) },
+			{ offset = Vector2.new(14, -2), size = Vector3.new(7, 4.5, 34) },
+		},
+		enemyCount = 7,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(20, 46) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(-9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, 14), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+		},
+		enemyCount = 8,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostPass",
+		obstacles = {
+			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
+			{ offset = Vector2.new(-9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+			{ offset = Vector2.new(9.5, -17), size = Vector3.new(3.6, 2.9, 3.6) },
+		},
+		enemyCount = 8,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
+			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
+		},
+	},
+	{
+		name = "Frostpeak Pass 6-10",
+		arena = "FrostLake",
+		obstacles = {},
+		enemyCount = 8,
+		roster = { yeti, frostGolem, snowSprite, frostGolem },
+		ice = {
+			{ offset = Vector2.new(0, -1), size = Vector2.new(17, 44) },
+		},
+		icefall = true,
+	},
+	{
+		name = "Rimeheart's Lake",
+		arena = "FrostBoss",
+		obstacles = {},
+		enemyCount = 1,
+		roster = { rimeheart },
+		ice = {
+			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
+		},
+	},
+}
 -- END areaLevelRooms
 
 --[[ Studs either side of an encounter room's door line that stay clear of
@@ -16315,6 +18378,7 @@ local THORN_LEVEL_BASE = BOGHEART_BASE + #bogheartRooms
 local DROWNED_LEVEL_BASE = THORN_LEVEL_BASE + #thornLevelRooms
 local BOGHEART_LEVEL_BASE = DROWNED_LEVEL_BASE + #drownedLevelRooms
 local WINDSWEPT_LEVEL_BASE = BOGHEART_LEVEL_BASE + #bogheartLevelRooms
+local FROSTPEAK_LEVEL_BASE = WINDSWEPT_LEVEL_BASE + #windsweptLevelRooms
 
 local function roomsAfter(base: number, count: number): { number }
 	local list = {}
@@ -17162,6 +19226,12 @@ local Balance = {
 		CliffGoat = cliffGoat,
 		StormRoc = stormRoc,
 		TempestRoc = tempestRoc,
+		-- Frostpeak Pass (docs/FROSTPEAK-PASS.md)
+		SnowSprite = snowSprite,
+		Yeti = yeti,
+		FrostGolem = frostGolem,
+		GlacierGolem = glacierGolem,
+		Rimeheart = rimeheart,
 	},
 
 	--[[
@@ -17182,12 +19252,6 @@ local Balance = {
 	]]
 	Benched = {
 		Lancer = _lineSniper,
-		-- Frostpeak Pass (docs/FROSTPEAK-PASS.md), until its portal opens
-		SnowSprite = snowSprite,
-		Yeti = yeti,
-		FrostGolem = frostGolem,
-		GlacierGolem = glacierGolem,
-		Rimeheart = rimeheart,
 	} :: { [string]: EnemyConfig },
 
 	--[[
@@ -17485,6 +19549,7 @@ local Balance = {
 				drownedLevelRooms,
 				bogheartLevelRooms,
 				windsweptLevelRooms,
+				frostpeakLevelRooms,
 			}
 		do
 			for _, room in list do
@@ -17969,8 +20034,8 @@ local Balance = {
 			area = "BogheartCaverns",
 		},
 		--[[ BEGIN areaLevelStages (2026-11-13): Thornwood 2-1..2-10, the Drowned
-		     Village 3-1..3-15, Bogheart Caverns 4-1..4-15 and the Windswept
-		     Cliffs 5-1..5-15, from
+		     Village 3-1..3-15, Bogheart Caverns 4-1..4-15 the Windswept
+		     Cliffs 5-1..5-15 and Frostpeak Pass 6-1..6-10, from
 		     `tools/area_levels.py`. Each behind its area's portal
 		     (`Config/Lobby`), opened by beating the one before; the boss only
 		     in the last room of the last. Edit the script, not these. ]]
@@ -18469,6 +20534,96 @@ local Balance = {
 			enemyHealth = 2.35,
 			area = "WindsweptCliffs",
 		},
+		{
+			name = "Frostpeak Pass 6-1",
+			level = "6-1",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 0, 10),
+			enemyDamage = 1.21,
+			enemyHealth = 2.37,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-2",
+			level = "6-2",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 10, 10),
+			enemyDamage = 1.21,
+			enemyHealth = 2.4,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-3",
+			level = "6-3",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 20, 10),
+			enemyDamage = 1.22,
+			enemyHealth = 2.42,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-4",
+			level = "6-4",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 30, 15),
+			enemyDamage = 1.22,
+			enemyHealth = 2.45,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-5",
+			level = "6-5",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 45, 15),
+			enemyDamage = 1.23,
+			enemyHealth = 2.47,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-6",
+			level = "6-6",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 60, 15),
+			enemyDamage = 1.23,
+			enemyHealth = 2.5,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-7",
+			level = "6-7",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 75, 15),
+			enemyDamage = 1.24,
+			enemyHealth = 2.52,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-8",
+			level = "6-8",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 90, 20),
+			enemyDamage = 1.24,
+			enemyHealth = 2.55,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-9",
+			level = "6-9",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 110, 20),
+			enemyDamage = 1.25,
+			enemyHealth = 2.57,
+			area = "FrostpeakPass",
+		},
+		{
+			name = "Frostpeak Pass 6-10",
+			level = "6-10",
+			mode = "Rooms",
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 130, 25),
+			enemyDamage = 1.25,
+			enemyHealth = 2.6,
+			area = "FrostpeakPass",
+		},
 		-- END areaLevelStages
 	} :: { StageConfig },
 
@@ -18504,9 +20659,10 @@ local Balance = {
 	campaign = (function(): { number }
 		-- Mossy Glade 1-1..1-10, then Thornwood 2-1..2-10, the Drowned
 		-- Village 3-1..3-15 and Bogheart Caverns 4-1..4-15 (2026-11-13),
-		-- then the Windswept Cliffs 5-1..5-15 (2026-11-27)
+		-- then the Windswept Cliffs 5-1..5-15 (2026-11-27) and Frostpeak
+		-- Pass 6-1..6-10 (2026-11-28)
 		local list = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 }
-		for index = 20, 74 do
+		for index = 20, 84 do
 			table.insert(list, index)
 		end
 		return list
@@ -19432,6 +21588,43 @@ local Balance = {
 			lightShafts = 2,
 			shaftColor = Color3.fromRGB(255, 250, 230),
 			shaftTransparency = 0.88,
+		},
+		--[[ Frostpeak Pass (2026-11-28): snow falling steadily where
+		     other areas drop leaves, a thin cold mist, no fireflies,
+		     butterflies or birds; pale light between the peaks. ]]
+		Frostpeak = {
+			gap = 3,
+			reach = 46,
+			ends = 16,
+			leafFrom = { 10, 16 },
+			canopy = { 0, 0.2 },
+			hover = 3,
+			clearance = 1.5,
+			leavesPerSecond = 5,
+			leafPool = 70,
+			leafFall = { 0.12, 0.22 },
+			leafRest = 0.4,
+			leafFade = 0.8,
+			leafColors = {
+				Color3.fromRGB(255, 255, 255),
+				Color3.fromRGB(226, 240, 255),
+			},
+			gustSpeed = 0.5,
+			fireflyDensity = 0,
+			fireflyMax = 0,
+			mistDensity = 0.8,
+			fireflyColor = Color3.fromRGB(255, 255, 255),
+			mistColor = Color3.fromRGB(232, 240, 252),
+			butterflies = 0,
+			butterflyColors = { Color3.fromRGB(245, 245, 255) },
+			birds = 0,
+			birdGap = { 12, 22 },
+			birdHeight = 24,
+			birdSpeed = 22,
+			birdColor = Color3.fromRGB(60, 66, 90),
+			lightShafts = 2,
+			shaftColor = Color3.fromRGB(230, 244, 255),
+			shaftTransparency = 0.9,
 		},
 	},
 

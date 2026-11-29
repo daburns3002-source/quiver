@@ -66,6 +66,16 @@ local Eggs = {
 			price = 10000,
 			atLaunch = "BogheartCaverns",
 		},
+		--[[ Frostpeak Pass, area 6 (2026-11-28, docs/FROSTPEAK-PASS.md):
+		     its eight pets, priced as its crate (`Config/Shop`). At launch
+		     it waits on the Cliffs' boss. ]]
+		{
+			key = "FrostpeakEgg",
+			name = "FROSTPEAK EGG",
+			area = "FrostpeakPass",
+			price = 20000,
+			atLaunch = "WindsweptCliffs",
+		},
 	} :: { Egg },
 
 	--[[ An egg's odds, by rarity (weights out of 100, shared evenly by the

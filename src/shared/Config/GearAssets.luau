@@ -140,6 +140,15 @@ local GearAssets = {
 		GaleWilf = "rbxassetid://102532808548815",
 		Rocling = "rbxassetid://104279710130426",
 		ZephyrWhale = "rbxassetid://122070078709772",
+		-- Frostpeak Pass: the same, cut by assets/ui/pets/frostpeak_icons.py
+		SnowStoat = "rbxassetid://73262591817889",
+		FloePup = "rbxassetid://111772161590410",
+		Snowbud = "rbxassetid://128647395688932",
+		Tuskling = "rbxassetid://101966640493315",
+		MiniMammoth = "rbxassetid://96600205141388",
+		FrostWilf = "rbxassetid://132737042297216",
+		Rimeling = "rbxassetid://114904198762929",
+		AuroraDrake = "rbxassetid://111581505205696",
 	} :: { [string]: string },
 	crates = {
 		MossyGlade = {

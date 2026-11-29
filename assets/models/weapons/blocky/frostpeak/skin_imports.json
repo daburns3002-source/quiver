@@ -1,0 +1,482 @@
+{
+ "AuroraBow": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://123018484388233",
+    "name": "Blade",
+    "size": [
+     0.335,
+     1.0,
+     0.16
+    ],
+    "textureId": "rbxassetid://107209762935402"
+   }
+  ],
+  "size": [
+   0.335,
+   1.0,
+   0.16
+  ]
+ },
+ "AvalancheBlade": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://114380398794446",
+    "name": "Blade",
+    "size": [
+     0.36,
+     1.0,
+     0.166
+    ],
+    "textureId": "rbxassetid://108165350724303"
+   }
+  ],
+  "size": [
+   0.36,
+   1.0,
+   0.166
+  ]
+ },
+ "BorealisFang": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://101239455790352",
+    "name": "Blade",
+    "size": [
+     0.299,
+     1.0,
+     0.277
+    ],
+    "textureId": "rbxassetid://78885079329064"
+   }
+  ],
+  "size": [
+   0.299,
+   1.0,
+   0.277
+  ]
+ },
+ "CrownshardDagger": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://116612134130588",
+    "name": "Blade",
+    "size": [
+     0.351,
+     1.0,
+     0.187
+    ],
+    "textureId": "rbxassetid://109825451717663"
+   }
+  ],
+  "size": [
+   0.351,
+   1.0,
+   0.187
+  ]
+ },
+ "FlurryStaff": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://112793806167673",
+    "name": "Blade",
+    "size": [
+     0.407,
+     1.0,
+     0.163
+    ],
+    "textureId": "rbxassetid://88343484558428"
+   }
+  ],
+  "size": [
+   0.407,
+   1.0,
+   0.163
+  ]
+ },
+ "FrostbittenBlade": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://107995608112150",
+    "name": "Blade",
+    "size": [
+     0.41,
+     1.0,
+     0.176
+    ],
+    "textureId": "rbxassetid://129531447762909"
+   }
+  ],
+  "size": [
+   0.41,
+   1.0,
+   0.176
+  ]
+ },
+ "FrozenHeartStaff": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://106298845805685",
+    "name": "Blade",
+    "size": [
+     0.328,
+     1.0,
+     0.269
+    ],
+    "textureId": "rbxassetid://123188069094339"
+   }
+  ],
+  "size": [
+   0.328,
+   1.0,
+   0.269
+  ]
+ },
+ "GlacierLongbow": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://136150037955530",
+    "name": "Blade",
+    "size": [
+     0.318,
+     1.0,
+     0.224
+    ],
+    "textureId": "rbxassetid://74031323187218"
+   }
+  ],
+  "size": [
+   0.318,
+   1.0,
+   0.224
+  ]
+ },
+ "Glacierbreaker": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://123748067647713",
+    "name": "Blade",
+    "size": [
+     0.441,
+     1.0,
+     0.217
+    ],
+    "textureId": "rbxassetid://95451846496717"
+   }
+  ],
+  "size": [
+   0.441,
+   1.0,
+   0.217
+  ]
+ },
+ "GolemshardBlade": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://102447664069485",
+    "name": "Blade",
+    "size": [
+     0.422,
+     1.0,
+     0.207
+    ],
+    "textureId": "rbxassetid://81463254186929"
+   }
+  ],
+  "size": [
+   0.422,
+   1.0,
+   0.207
+  ]
+ },
+ "IcePick": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://104719842923167",
+    "name": "Blade",
+    "size": [
+     0.303,
+     1.0,
+     0.267
+    ],
+    "textureId": "rbxassetid://103759631808882"
+   }
+  ],
+  "size": [
+   0.303,
+   1.0,
+   0.267
+  ]
+ },
+ "IcicleFang": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://124248617665700",
+    "name": "Blade",
+    "size": [
+     0.351,
+     1.0,
+     0.191
+    ],
+    "textureId": "rbxassetid://77780006132451"
+   }
+  ],
+  "size": [
+   0.351,
+   1.0,
+   0.191
+  ]
+ },
+ "IcicleStaff": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://90148921192711",
+    "name": "Blade",
+    "size": [
+     0.203,
+     1.0,
+     0.16
+    ],
+    "textureId": "rbxassetid://77219925892835"
+   }
+  ],
+  "size": [
+   0.203,
+   1.0,
+   0.16
+  ]
+ },
+ "NorthernLight": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://104819168824740",
+    "name": "Blade",
+    "size": [
+     0.298,
+     1.0,
+     0.205
+    ],
+    "textureId": "rbxassetid://130633453578161"
+   }
+  ],
+  "size": [
+   0.298,
+   1.0,
+   0.205
+  ]
+ },
+ "ShardheartStaff": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://89686574062568",
+    "name": "Blade",
+    "size": [
+     0.368,
+     1.0,
+     0.215
+    ],
+    "textureId": "rbxassetid://101527735441993"
+   }
+  ],
+  "size": [
+   0.368,
+   1.0,
+   0.215
+  ]
+ },
+ "SnowpineBow": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://79580600530705",
+    "name": "Blade",
+    "size": [
+     0.269,
+     1.0,
+     0.15
+    ],
+    "textureId": "rbxassetid://114807373444996"
+   }
+  ],
+  "size": [
+   0.269,
+   1.0,
+   0.15
+  ]
+ },
+ "SnowspriteBow": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://76991580947772",
+    "name": "Blade",
+    "size": [
+     0.362,
+     1.0,
+     0.116
+    ],
+    "textureId": "rbxassetid://88310447423190"
+   }
+  ],
+  "size": [
+   0.362,
+   1.0,
+   0.116
+  ]
+ },
+ "YetiClaw": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://73332651955469",
+    "name": "Blade",
+    "size": [
+     0.349,
+     1.0,
+     0.248
+    ],
+    "textureId": "rbxassetid://128598430234881"
+   }
+  ],
+  "size": [
+   0.349,
+   1.0,
+   0.248
+  ]
+ },
+ "YetiCleaver": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://133583504212412",
+    "name": "Blade",
+    "size": [
+     0.497,
+     1.0,
+     0.246
+    ],
+    "textureId": "rbxassetid://70520423938369"
+   }
+  ],
+  "size": [
+   0.497,
+   1.0,
+   0.246
+  ]
+ },
+ "YetiKingsBow": {
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "meshId": "rbxassetid://70595978079236",
+    "name": "Blade",
+    "size": [
+     0.342,
+     1.0,
+     0.142
+    ],
+    "textureId": "rbxassetid://98325490956939"
+   }
+  ],
+  "size": [
+   0.342,
+   1.0,
+   0.142
+  ]
+ }
+}

@@ -659,5 +659,116 @@
   "moving": [
    "Attack"
   ]
+ },
+ "SnowSprite": {
+  "glb": "assets/models/enemies/frostpeak/snow_sprite.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Yeti": {
+  "glb": "assets/models/enemies/frostpeak/yeti.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Rimeheart": {
+  "glb": "assets/models/enemies/frostpeak/rimeheart.glb",
+  "loops": [
+   "Idle",
+   "Walk",
+   "Arms_Up"
+  ],
+  "moving": []
+ },
+ "SnowStoat": {
+  "glb": "assets/models/pets/frostpeak/snow_stoat.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "FloePup": {
+  "glb": "assets/models/pets/frostpeak/floe_pup.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "Snowbud": {
+  "glb": "assets/models/pets/frostpeak/snowbud.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "GlacierGolem": {
+  "glb": "assets/models/enemies/frostpeak/glacier_golem.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "FrostGolem": {
+  "glb": "assets/models/enemies/frostpeak/frost_golem.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Tuskling": {
+  "glb": "assets/models/pets/frostpeak/tuskling.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "MiniMammoth": {
+  "glb": "assets/models/pets/frostpeak/mini_mammoth.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "AuroraDrake": {
+  "glb": "assets/models/pets/frostpeak/aurora_drake.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "Rimeling": {
+  "glb": "assets/models/pets/frostpeak/rimeling.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

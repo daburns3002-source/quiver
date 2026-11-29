@@ -465,6 +465,70 @@ function PetBlurb.lines(key: string): { string }
 			)
 		)
 	end
+	--[[ Frostpeak Pass's (docs/FROSTPEAK-PASS.md). ]]
+	local skip = spec.skip
+	if skip then
+		add(
+			string.format(
+				"Snowball Skip: skips on to %d more enemies, each blow %d%% of the last.",
+				skip.count,
+				math.floor(skip.share * 100 + 0.5)
+			)
+		)
+	end
+	local slick = spec.slick
+	if slick then
+		add(
+			string.format(
+				"Ice Slick: a slick for %g seconds. Enemies on it slip: they cannot turn or attack.",
+				slick.duration
+			)
+		)
+	end
+	local footing = spec.footing
+	if footing then
+		add(
+			string.format(
+				"Packed Snow: every %g seconds, %g seconds of sure footing under you: no sliding, no being pushed, and chills wear off twice as fast.",
+				spec.every,
+				footing.duration
+			)
+		)
+	end
+	local ramp = spec.ramp
+	if ramp then
+		add(
+			string.format("Tusk Jab: each jab on the same enemy hits harder, up to %gx.", ramp.most)
+		)
+	end
+	if spec.vacuum then
+		add(
+			string.format(
+				"Trunk Vacuum: pulls every enemy within %g studs of its target together.",
+				spec.vacuum.radius
+			)
+		)
+	end
+	local expose = spec.expose
+	if spec.lap and expose then
+		add(
+			string.format(
+				"Snow Skid: skids a lap round its target, and your next hit on each enemy it struck does %d%% more.",
+				math.floor((expose.scale - 1) * 100 + 0.5)
+			)
+		)
+	end
+	if spec.grow then
+		add(
+			string.format(
+				"Little Avalanche: a snowball down a line, %d%% harder for each enemy it rolls over.",
+				math.floor(spec.grow * 100 + 0.5)
+			)
+		)
+	end
+	if spec.sweep then
+		add("Aurora Veil: a curtain of light sweeps the room and strikes every enemy in it.")
+	end
 
 	return out
 end

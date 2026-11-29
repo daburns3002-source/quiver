@@ -645,6 +645,90 @@ local PetAttacks: { [string]: { Shot } } = {
 			life = 0.8,
 		},
 	},
+	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md, 2026-11-28): pieces the
+	     game already has, until the area's own snow and ice ones are
+	     made. The floor each attack leaves (a slick, packed snow) is
+	     drawn by `Fx/TelegraphRenderer`, not here. ]]
+	--[[ Snowball Skip: a snowball lobbed from its paws. ]]
+	SnowStoat = {
+		{
+			effect = "FxPetAcornPellet",
+			clip = "Spin",
+			kind = "Projectile",
+			at = 0.3,
+			speed = 34,
+			arc = 2,
+			homing = true,
+		},
+	},
+	--[[ Ice Slick: the slap of its flippers where the slick lands. ]]
+	FloePup = {
+		{
+			effect = "FxPetFlopSplash",
+			clip = "Play",
+			kind = "Ground",
+			at = 0.3,
+			life = 0.6,
+		},
+	},
+	--[[ Packed Snow: a ripple out from its owner's feet as it pats. ]]
+	Snowbud = {
+		{
+			effect = "FxPetTremorRipple",
+			clip = "Play",
+			kind = "Owner",
+			at = 0.35,
+			life = 0.8,
+		},
+	},
+	--[[ Tusk Jab: the gouge its tusks leave. ]]
+	Tuskling = {
+		{
+			effect = "FxPetTuskGouge",
+			clip = "Slash",
+			kind = "Ground",
+			at = 0.25,
+		},
+	},
+	--[[ Trunk Pull: the stomp that lands where it has pulled them. ]]
+	MiniMammoth = {
+		{
+			effect = "FxPetCrownShockwave",
+			clip = "Play",
+			kind = "Ground",
+			at = 0.4,
+		},
+	},
+	--[[ Frost Lap: the family's slash, on the floor where it skids. ]]
+	FrostWilf = {
+		{
+			effect = "FxPetLeafSlash",
+			clip = "Slash",
+			kind = "Ground",
+			at = 0.45,
+		},
+	},
+	--[[ Snowball Roll: a ball that bounces down its lane. ]]
+	Rimeling = {
+		{
+			effect = "FxPetMiniSlime",
+			clip = "Bounce",
+			kind = "Projectile",
+			at = 0.3,
+			speed = 28,
+		},
+	},
+	--[[ Aurora Sweep: a beam of every colour swept across the room. ]]
+	AuroraDrake = {
+		{
+			effect = "FxPetPrismBeam",
+			clip = "Fire",
+			kind = "Reach",
+			at = 0.4,
+			life = 0.5,
+			sweep = 60,
+		},
+	},
 }
 
 return table.freeze(PetAttacks)

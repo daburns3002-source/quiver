@@ -94,6 +94,9 @@ export type Kit = {
 	bridgeFlatten: number?,
 	--[[ The floor shines a little, as water does. ]]
 	wetFloor: boolean?,
+	--[[ A room's ice (`Balance.RoomConfig.ice`) is tiled in these
+	     shades over the lawn (Frostpeak Pass's lane). ]]
+	ice: { Color3 }?,
 	--[[ Moss in staircase runs of squares this many studs across. ]]
 	moss: { colours: { Color3 }, count: number, size: number }?,
 	--[[ Reed clumps at the corners, and this many more along the side
@@ -602,6 +605,109 @@ local ArenaKits: { [string]: Kit } = {
 		pathSway = 0.5,
 		edgeDepth = 2.4,
 		plants = { GrassTuft = 3, FlagPost = 1, WindStreak = 2 },
+		thicketSpacing = 2.4,
+		southGate = true,
+	},
+	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md, 2026-11-28): walls of ice
+	     blocks capped with snow, snow-capped grey rocks and a snowdrift
+	     for cover, snow clumps along the walls and for low cover,
+	     glowing ice-crystal marks up the middle of the lane, a dark wood
+	     gate with a blue roof and two lanterns. The floor is snow, with
+	     the room's ice tiled over it in the sheet's blues (`ice`).
+	     Claude Design, one GLB a piece (`frostpeak_kit/`), bundled by
+	     kit_bundle.py, uploaded through Open Cloud. ]]
+	Frostpeak = {
+		scale = 3,
+		pieces = {
+			IceWall = {
+				meshId = "rbxassetid://79141512456082",
+				size = Vector3.new(1.3, 1.5, 0.7),
+				centre = Vector3.new(0, 0.75, 0),
+			},
+			CornerPillar = {
+				meshId = "rbxassetid://124249898664109",
+				size = Vector3.new(0.8, 2, 0.8),
+				centre = Vector3.new(0, 1, 0),
+			},
+			SnowRock = {
+				meshId = "rbxassetid://104256411132550",
+				size = Vector3.new(1.4, 1.1, 1.17),
+				centre = Vector3.new(0, 0.55, 0),
+			},
+			SnowDrift = {
+				meshId = "rbxassetid://119126376747530",
+				size = Vector3.new(1.6, 0.5, 1),
+				centre = Vector3.new(0, 0.25, 0),
+			},
+			SnowClump = {
+				meshId = "rbxassetid://127043172364766",
+				size = Vector3.new(0.5, 0.3, 0.32),
+				centre = Vector3.new(0, 0.15, 0),
+			},
+			--[[ A ring of pale ice set in the lane with a crystal standing
+			     in it, the crystal all glow. ]]
+			IceCrystalMark = {
+				meshId = "rbxassetid://82986388489218",
+				size = Vector3.new(1.2, 0.03, 1.2),
+				centre = Vector3.new(0, 0.015, 0),
+				glow = {
+					meshId = "rbxassetid://129022245633050",
+					size = Vector3.new(0.3111, 0.5, 0.3111),
+					centre = Vector3.new(0, 0.28, 0),
+					tint = Color3.fromRGB(170, 230, 255),
+					light = Color3.fromRGB(150, 214, 255),
+					lightRange = 9,
+				},
+			},
+			PassGate = {
+				meshId = "rbxassetid://88592351202956",
+				size = Vector3.new(2.6, 2.2, 0.84),
+				centre = Vector3.new(0, 1.1, 0),
+				glow = {
+					meshId = "rbxassetid://90840199971319",
+					size = Vector3.new(1.66, 0.28, 0.17),
+					centre = Vector3.new(0, 1.2, -0.235),
+					tint = Color3.fromRGB(255, 197, 82),
+					light = Color3.fromRGB(255, 197, 82),
+					lightRange = 14,
+				},
+			},
+		},
+		roles = {
+			WallBlock = "IceWall",
+			TallCover = "SnowRock",
+			TreeStump = "SnowRock",
+			FallenLog = "SnowDrift",
+			FernBush = "SnowClump",
+			SteppingStone = "IceCrystalMark",
+			Door = "PassGate",
+		},
+		keepShape = { TallCover = true },
+		tile = 3.5,
+		--[[ The sheet's snow, white with a breath of lilac. ]]
+		lawn = {
+			Color3.fromRGB(244, 245, 252),
+			Color3.fromRGB(238, 239, 250),
+			Color3.fromRGB(248, 249, 253),
+			Color3.fromRGB(232, 230, 248),
+		},
+		--[[ Its ice lane: mostly the one bright blue, with paler and
+		     deeper squares, as the sheet checkers it. ]]
+		ice = {
+			Color3.fromRGB(56, 166, 242),
+			Color3.fromRGB(56, 166, 242),
+			Color3.fromRGB(72, 176, 245),
+			Color3.fromRGB(72, 176, 245),
+			Color3.fromRGB(142, 210, 251),
+			Color3.fromRGB(34, 132, 216),
+		},
+		water = Color3.fromRGB(56, 166, 242),
+		bank = Color3.fromRGB(208, 204, 235),
+		--[[ Two or three crystal marks up the lane, as the sheet has. ]]
+		pathSpacing = 13,
+		pathSway = 0,
+		edgeDepth = 2.4,
+		plants = { SnowClump = 4 },
 		thicketSpacing = 2.4,
 		southGate = true,
 	},

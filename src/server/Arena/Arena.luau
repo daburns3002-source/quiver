@@ -304,7 +304,8 @@ local function placeKit(
 	kitName: string,
 	obstacles: { Balance.Obstacle },
 	lowCover: KitLayout.LowCover,
-	seed: number
+	seed: number,
+	ice: { Balance.IceRect }?
 )
 	local config = Balance.Arena
 	local kit = ArenaKits[kitName]
@@ -313,6 +314,7 @@ local function placeKit(
 		wallThickness = config.wallThickness,
 		spawn = config.spawnPosition,
 		gateWidth = Balance.Run.gate.width + Balance.Run.gate.pillarWidth * 2,
+		ice = ice,
 	}, obstacles, lowCover, seed)
 
 	for _, patch in layout.patches do
@@ -327,7 +329,12 @@ local function placeKit(
 		part.Position = patch.centre
 		part.Color = patch.colour
 		part.Material = Enum.Material.Fabric
-		if patch.kind == "Tile" and kit.wetFloor then
+		if patch.kind == "Ice" then
+			--[[ Polished: smooth with a shine, so the lane reads as ice
+			     beside the matte snow. ]]
+			part.Material = Enum.Material.SmoothPlastic
+			part.Reflectance = 0.14
+		elseif patch.kind == "Tile" and kit.wetFloor then
 			--[[ Flood water: smooth, with a little shine. ]]
 			part.Material = Enum.Material.SmoothPlastic
 			part.Reflectance = 0.06
@@ -418,7 +425,8 @@ local function placeModel(
 	root: Instance,
 	model: ArenaModels.ArenaModel,
 	obstacles: { Balance.Obstacle },
-	seed: number
+	seed: number,
+	ice: { Balance.IceRect }?
 )
 	local folder = Instance.new("Folder")
 	folder.Name = "Model"
@@ -532,7 +540,7 @@ local function placeModel(
 
 	local kit = model.kit
 	if kit and ArenaKits[kit] then
-		placeKit(folder, kit, obstacles, model.lowCover or "Thicket", seed)
+		placeKit(folder, kit, obstacles, model.lowCover or "Thicket", seed, ice)
 	end
 
 	--[[ The forest again to either side, so it runs past the screen's edges. ]]
@@ -582,7 +590,11 @@ local prepared: Prepared? = nil
 --[[ Everything of a room but the live state: built unparented, touching
      nothing the current room uses, so it can be made while that room is
      being played. ]]
-local function construct(obstacles: { Balance.Obstacle }, arena: string?): Prepared
+local function construct(
+	obstacles: { Balance.Obstacle },
+	arena: string?,
+	ice: { Balance.IceRect }?
+): Prepared
 	local config = Balance.Arena
 
 	local root = Instance.new("Folder")
@@ -692,7 +704,7 @@ local function construct(obstacles: { Balance.Obstacle }, arena: string?): Prepa
 				part.Transparency = 1
 			end
 		end
-		placeModel(root, model, obstacles, KitLayout.roomSeed(arena or "", obstacles))
+		placeModel(root, model, obstacles, KitLayout.roomSeed(arena or "", obstacles), ice)
 		--[[ The client draws the scenery's life from this
 		     (`Fx/ForestAmbience`). ]]
 		root:SetAttribute("Ambience", model.ambience)
@@ -739,7 +751,8 @@ function Arena.prepare(
 	arena: string?,
 	roster: { string }?,
 	park: Instance?,
-	preloads: { Instance }?
+	preloads: { Instance }?,
+	ice: { Balance.IceRect }?
 )
 	local current = prepared
 	if current and current.obstacles == obstacles and current.arena == arena then
@@ -747,7 +760,7 @@ function Arena.prepare(
 	end
 	dropPrepared()
 
-	local made = construct(obstacles, arena)
+	local made = construct(obstacles, arena, ice)
 	made.root:SetAttribute("Roster", table.concat(roster or {}, ","))
 	--[[ Unseen copies of the room's enemy meshes, so a client fetches them with
 	     the room; `Arena.build` drops them before the room is shown. ]]
@@ -783,7 +796,12 @@ end
 --[[ `arena` names the `ArenaModels` entry that dresses the room; nil, or a
      name with no model, is the grey box. A room `Arena.prepare` already
      built is swapped in rather than built again. ]]
-function Arena.build(parent: Instance, obstacles: { Balance.Obstacle }, arena: string?): Folder
+function Arena.build(
+	parent: Instance,
+	obstacles: { Balance.Obstacle },
+	arena: string?,
+	ice: { Balance.IceRect }?
+): Folder
 	local config = Balance.Arena
 
 	local existing = parent:FindFirstChild("Arena")
@@ -804,7 +822,7 @@ function Arena.build(parent: Instance, obstacles: { Balance.Obstacle }, arena: s
 		end
 	else
 		dropPrepared()
-		made = construct(obstacles, arena)
+		made = construct(obstacles, arena, ice)
 	end
 
 	halfSize = Vector2.new(config.size.X / 2, config.size.Z / 2)

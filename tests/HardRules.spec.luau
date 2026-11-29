@@ -108,6 +108,7 @@ return function(t: TestRunner.Helper)
 				DrownedVillage = true,
 				BogheartCaverns = true,
 				WindsweptCliffs = true,
+				FrostpeakPass = true,
 			}
 			local without = table.clone(bosses)
 			without[a.area] = nil

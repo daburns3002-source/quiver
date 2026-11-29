@@ -97,11 +97,19 @@ return function(t: TestRunner.Helper)
 	end)
 
 	t.test("the sets pay the big gifts, and only a little gems", function()
-		local gems = 0
+		local gems, areas = 0, 0
 		for _, page in PageRules.pages(SaveSchema.default()) do
 			gems += page.prize.gems or 0
+			-- an area of the campaign has a page of enemies; a themed set has none
+			if page.book == "Enemies" then
+				areas += 1
+			end
 		end
-		t.isTrue(gems <= 800, gems .. " gems for every page there is")
+		--[[ A little an area: an area's pets page and its weapons page pay
+		     75 each, so the bound grows with the areas (it was a flat 800
+		     until the sixth area opened at 825). A themed set's page that
+		     paid gems would still break it. ]]
+		t.isTrue(gems <= 150 * areas, gems .. " gems for every page there is")
 		t.isTrue((Rewards.pages.Pets.eggs or 0) >= 5)
 		t.isTrue((Rewards.pages.Weapons.crates or 0) >= 5)
 		t.equal(Rewards.pages.Enemies.gems, nil, "a page of enemies pays no gems")

@@ -193,6 +193,7 @@ local PURPLE = Color3.fromRGB(140, 60, 235)
 local CYAN = Color3.fromRGB(70, 220, 224)
 local BLUE = Color3.fromRGB(60, 150, 235)
 local SKY = Color3.fromRGB(120, 196, 255)
+local ICE = Color3.fromRGB(176, 232, 255)
 
 local Lobby = {
 	--[[ Which way a building faces, and where a thing placed in front of
@@ -284,7 +285,15 @@ local Lobby = {
 			tint = SKY,
 			atLaunch = { boss = "BogheartCaverns" },
 		},
-		{ name = "Frostpeak Pass" },
+		--[[ Frostpeak Pass (2026-11-28, docs/FROSTPEAK-PASS.md): 6-1..6-10,
+		     Rimeheart only at the end of 6-10, opened at launch by the
+		     Tempest Roc's fall. ]]
+		{
+			name = "Frostpeak Pass",
+			levels = stageRun(75, 10),
+			tint = ICE,
+			atLaunch = { boss = "WindsweptCliffs" },
+		},
 		{ name = "Ember Mines" },
 		{ name = "Obsidian Forge" },
 		{ name = "Shattered Kingdom" },

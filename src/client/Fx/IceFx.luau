@@ -22,6 +22,10 @@ local Device = require(script.Parent.Parent.Device)
 local IceFx = {}
 
 local SNOW = Color3.fromRGB(246, 250, 255)
+IceFx.SNOW = SNOW
+--[[ A pet's slick: frost white with a mint cast, so it is not taken for
+     the ice a player slides on. ]]
+IceFx.SLICK = Color3.fromRGB(206, 250, 236)
 local RIM = Color3.fromRGB(226, 246, 255)
 
 local function cube(parent: Instance, size: Vector3, colour: Color3, neon: boolean?): Part
@@ -80,9 +84,11 @@ function IceFx.patch(
 	at: Vector3,
 	radius: number,
 	seconds: number,
-	quiet: boolean?
+	quiet: boolean?,
+	colour: Color3?
 )
-	local sheet = disc(parent, at, radius * 2, Balance.Ice.color)
+	local tint = colour or Balance.Ice.color
+	local sheet = disc(parent, at, radius * 2, tint)
 	sheet.Name = "IcePatch"
 	sheet.Material = Enum.Material.Glass
 	sheet.Transparency = 0.25
@@ -101,7 +107,7 @@ function IceFx.patch(
 	Debris:AddItem(sheet, seconds + 0.05)
 	Debris:AddItem(rim, seconds + 0.05)
 	if not quiet then
-		IceFx.burst(parent, at, radius, Balance.Ice.color)
+		IceFx.burst(parent, at, radius, tint)
 	end
 end
 

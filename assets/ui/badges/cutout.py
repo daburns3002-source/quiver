@@ -21,7 +21,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RAW = ROOT / "assets/concepts/blocky/ui/badges/badges_a_faces_raw.png"
 AREAS = ["MossyGlade", "Thornwood", "DrownedVillage", "BogheartCaverns"]
-SINGLES = {"WindsweptCliffs": ROOT / "assets/concepts/blocky/ui/badges/badge5_roc_raw.png"}
+SINGLES = {
+    "WindsweptCliffs": ROOT / "assets/concepts/blocky/ui/badges/badge5_roc_raw.png",
+    "FrostpeakPass": ROOT / "assets/concepts/blocky/ui/badges/badge6_rimeheart_raw.png",
+}
 
 spec = importlib.util.spec_from_file_location("banner", ROOT / "assets/ui/boss_banner/cutout.py")
 banner = importlib.util.module_from_spec(spec)

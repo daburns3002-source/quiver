@@ -227,6 +227,48 @@ local Pets: { [string]: Pet } = {
 		area = "WindsweptCliffs",
 		egg = "WindsweptEgg",
 	},
+	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md, 2026-11-28): eight, the
+	     owner's rule, with the Frost Wilf, the Rimeling (Rimeheart's heir)
+	     and the Aurora Drake among them. Out of their egg (no `egg` yet)
+	     until their models and pictures are in. ]]
+	SnowStoat = {
+		name = "SNOW STOAT",
+		rarity = "Common",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
+	FloePup = { name = "FLOE PUP", rarity = "Common", area = "FrostpeakPass", egg = "FrostpeakEgg" },
+	Snowbud = {
+		name = "SNOWBUD",
+		rarity = "Uncommon",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
+	Tuskling = { name = "TUSKLING", rarity = "Rare", area = "FrostpeakPass", egg = "FrostpeakEgg" },
+	MiniMammoth = {
+		name = "MINI MAMMOTH",
+		rarity = "Epic",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
+	FrostWilf = {
+		name = "FROST WILF",
+		rarity = "Legendary",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
+	Rimeling = {
+		name = "RIMELING",
+		rarity = "Legendary",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
+	AuroraDrake = {
+		name = "AURORA DRAKE",
+		rarity = "Mythic",
+		area = "FrostpeakPass",
+		egg = "FrostpeakEgg",
+	},
 }
 
 return table.freeze(Pets)

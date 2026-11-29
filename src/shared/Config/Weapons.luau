@@ -2724,6 +2724,347 @@ local skins: { [string]: any } = {
 		aura = Color3.fromRGB(150, 240, 255),
 		trailGlow = Color3.fromRGB(150, 240, 255),
 	},
+	SnowpineBow = {
+		-- `SnowpineBow`, held as the TwigBow is, playing its kit until it has its own
+		kit = "TwigBow",
+		skinOf = "TwigBow",
+		scale = 4.248,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://79580600530705",
+				size = Vector3.new(0.269, 1, 0.15),
+				offset = Vector3.new(0.0001, 0, -0.0617),
+				turned = true,
+				yaw = -math.pi / 2,
+				textureId = "rbxassetid://114807373444996",
+			},
+		} :: { WeaponPart },
+	},
+	SnowspriteBow = {
+		-- `SnowspriteBow`, held as the TwigBow is, playing its kit until it has its own
+		kit = "TwigBow",
+		skinOf = "TwigBow",
+		scale = 4.248,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://76991580947772",
+				size = Vector3.new(0.362, 1, 0.116),
+				offset = Vector3.new(-0.0002, 0, -0.0667),
+				turned = true,
+				yaw = -math.pi / 2,
+				textureId = "rbxassetid://88310447423190",
+			},
+		} :: { WeaponPart },
+	},
+	GlacierLongbow = {
+		-- `GlacierLongbow`, held as the TwigBow is, playing its kit until it has its own
+		kit = "TwigBow",
+		skinOf = "TwigBow",
+		scale = 4.248,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://136150037955530",
+				size = Vector3.new(0.318, 1, 0.224),
+				offset = Vector3.new(0.0004, 0, -0.0855),
+				turned = true,
+				yaw = -math.pi / 2,
+				textureId = "rbxassetid://74031323187218",
+			},
+		} :: { WeaponPart },
+	},
+	YetiKingsBow = {
+		-- `YetiKingsBow`, held as the TwigBow is, playing its kit until it has its own
+		kit = "TwigBow",
+		skinOf = "TwigBow",
+		scale = 4.248,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://70595978079236",
+				size = Vector3.new(0.342, 1, 0.142),
+				offset = Vector3.new(0.0003, 0, -0.0794),
+				turned = true,
+				yaw = -math.pi / 2,
+				textureId = "rbxassetid://98325490956939",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(255, 214, 96),
+		shotGlow = Color3.fromRGB(255, 214, 96),
+	},
+	AuroraBow = {
+		-- `AuroraBow`, held as the TwigBow is, playing its kit until it has its own
+		kit = "TwigBow",
+		skinOf = "TwigBow",
+		scale = 4.248,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://123018484388233",
+				size = Vector3.new(0.335, 1, 0.16),
+				offset = Vector3.new(-0.0004, 0, -0.0772),
+				turned = true,
+				yaw = -math.pi / 2,
+				textureId = "rbxassetid://107209762935402",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(120, 255, 190),
+		shotGlow = Color3.fromRGB(120, 255, 190),
+	},
+	IcicleStaff = {
+		-- `IcicleStaff`, held as the BranchStaff is, playing its kit until it has its own
+		kit = "BranchStaff",
+		skinOf = "BranchStaff",
+		scale = 4.488,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://90148921192711",
+				size = Vector3.new(0.203, 1, 0.16),
+				offset = Vector3.new(0.0001, 0.07, 0),
+				turned = true,
+				textureId = "rbxassetid://77219925892835",
+			},
+		} :: { WeaponPart },
+	},
+	FlurryStaff = {
+		-- `FlurryStaff`, held as the BranchStaff is, playing its kit until it has its own
+		kit = "BranchStaff",
+		skinOf = "BranchStaff",
+		scale = 4.488,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://112793806167673",
+				size = Vector3.new(0.407, 1, 0.163),
+				offset = Vector3.new(-0.0005, 0.07, 0.0001),
+				turned = true,
+				textureId = "rbxassetid://88343484558428",
+			},
+		} :: { WeaponPart },
+	},
+	ShardheartStaff = {
+		-- `ShardheartStaff`, held as the BranchStaff is, playing its kit until it has its own
+		kit = "BranchStaff",
+		skinOf = "BranchStaff",
+		scale = 4.488,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://89686574062568",
+				size = Vector3.new(0.368, 1, 0.215),
+				offset = Vector3.new(0.0094, 0.07, 0.0024),
+				turned = true,
+				textureId = "rbxassetid://101527735441993",
+			},
+		} :: { WeaponPart },
+	},
+	FrozenHeartStaff = {
+		-- `FrozenHeartStaff`, held as the BranchStaff is, playing its kit until it has its own
+		kit = "BranchStaff",
+		skinOf = "BranchStaff",
+		scale = 4.488,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://106298845805685",
+				size = Vector3.new(0.328, 1, 0.269),
+				offset = Vector3.new(-0.0003, 0.07, -0.0007),
+				turned = true,
+				textureId = "rbxassetid://123188069094339",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(255, 214, 96),
+		shotGlow = Color3.fromRGB(255, 214, 96),
+	},
+	NorthernLight = {
+		-- `NorthernLight`, held as the BranchStaff is, playing its kit until it has its own
+		kit = "BranchStaff",
+		skinOf = "BranchStaff",
+		scale = 4.488,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://104819168824740",
+				size = Vector3.new(0.298, 1, 0.205),
+				offset = Vector3.new(-0.0005, 0.07, -0.0001),
+				turned = true,
+				textureId = "rbxassetid://130633453578161",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(120, 255, 190),
+		shotGlow = Color3.fromRGB(120, 255, 190),
+	},
+	FrostbittenBlade = {
+		-- `FrostbittenBlade`, held as the TimberBlade is, playing its kit until it has its own
+		kit = "TimberBlade",
+		skinOf = "TimberBlade",
+		scale = 4.788,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://107995608112150",
+				size = Vector3.new(0.41, 1, 0.176),
+				offset = Vector3.new(0.0002, 0.3, -0.0013),
+				turned = true,
+				textureId = "rbxassetid://129531447762909",
+			},
+		} :: { WeaponPart },
+	},
+	YetiCleaver = {
+		-- `YetiCleaver`, held as the TimberBlade is, playing its kit until it has its own
+		kit = "TimberBlade",
+		skinOf = "TimberBlade",
+		scale = 4.788,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://133583504212412",
+				size = Vector3.new(0.497, 1, 0.246),
+				offset = Vector3.new(0.0023, 0.28, -0.0001),
+				turned = true,
+				textureId = "rbxassetid://70520423938369",
+			},
+		} :: { WeaponPart },
+	},
+	GolemshardBlade = {
+		-- `GolemshardBlade`, held as the TimberBlade is, playing its kit until it has its own
+		kit = "TimberBlade",
+		skinOf = "TimberBlade",
+		scale = 4.788,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://102447664069485",
+				size = Vector3.new(0.422, 1, 0.207),
+				offset = Vector3.new(0.0005, 0.29, -0.0004),
+				turned = true,
+				textureId = "rbxassetid://81463254186929",
+			},
+		} :: { WeaponPart },
+	},
+	AvalancheBlade = {
+		-- `AvalancheBlade`, held as the TimberBlade is, playing its kit until it has its own
+		kit = "TimberBlade",
+		skinOf = "TimberBlade",
+		scale = 4.788,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://114380398794446",
+				size = Vector3.new(0.36, 1, 0.166),
+				offset = Vector3.new(0.0005, 0.29, 0),
+				turned = true,
+				textureId = "rbxassetid://108165350724303",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(255, 214, 96),
+		trailGlow = Color3.fromRGB(255, 214, 96),
+	},
+	Glacierbreaker = {
+		-- `Glacierbreaker`, held as the TimberBlade is, playing its kit until it has its own
+		kit = "TimberBlade",
+		skinOf = "TimberBlade",
+		scale = 4.788,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://123748067647713",
+				size = Vector3.new(0.441, 1, 0.217),
+				offset = Vector3.new(0, 0.29, -0.005),
+				turned = true,
+				textureId = "rbxassetid://95451846496717",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(150, 230, 255),
+		trailGlow = Color3.fromRGB(150, 230, 255),
+	},
+	IcePick = {
+		-- `IcePick`, held as the SplinterDaggers is, playing its kit until it has its own
+		kit = "SplinterDaggers",
+		skinOf = "SplinterDaggers",
+		scale = 1.9054,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://104719842923167",
+				size = Vector3.new(0.303, 1, 0.267),
+				offset = Vector3.new(-0.001, 0.31, -0.0002),
+				turned = true,
+				textureId = "rbxassetid://103759631808882",
+			},
+		} :: { WeaponPart },
+	},
+	YetiClaw = {
+		-- `YetiClaw`, held as the SplinterDaggers is, playing its kit until it has its own
+		kit = "SplinterDaggers",
+		skinOf = "SplinterDaggers",
+		scale = 1.9054,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://73332651955469",
+				size = Vector3.new(0.349, 1, 0.248),
+				offset = Vector3.new(-0.0039, 0.25, 0.0004),
+				turned = true,
+				textureId = "rbxassetid://128598430234881",
+			},
+		} :: { WeaponPart },
+	},
+	IcicleFang = {
+		-- `IcicleFang`, held as the SplinterDaggers is, playing its kit until it has its own
+		kit = "SplinterDaggers",
+		skinOf = "SplinterDaggers",
+		scale = 1.9054,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://124248617665700",
+				size = Vector3.new(0.351, 1, 0.191),
+				offset = Vector3.new(0.0002, 0.27, 0.0001),
+				turned = true,
+				textureId = "rbxassetid://77780006132451",
+			},
+		} :: { WeaponPart },
+	},
+	CrownshardDagger = {
+		-- `CrownshardDagger`, held as the SplinterDaggers is, playing its kit until it has its own
+		kit = "SplinterDaggers",
+		skinOf = "SplinterDaggers",
+		scale = 1.9054,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://116612134130588",
+				size = Vector3.new(0.351, 1, 0.187),
+				offset = Vector3.new(0, 0.24, -0.0013),
+				turned = true,
+				textureId = "rbxassetid://109825451717663",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(255, 214, 96),
+		trailGlow = Color3.fromRGB(255, 214, 96),
+	},
+	BorealisFang = {
+		-- `BorealisFang`, held as the SplinterDaggers is, playing its kit until it has its own
+		kit = "SplinterDaggers",
+		skinOf = "SplinterDaggers",
+		scale = 1.9054,
+		parts = {
+			{
+				name = "Blade",
+				meshId = "rbxassetid://101239455790352",
+				size = Vector3.new(0.299, 1, 0.277),
+				offset = Vector3.new(0.0003, 0.27, -0.0004),
+				turned = true,
+				textureId = "rbxassetid://78885079329064",
+			},
+		} :: { WeaponPart },
+		aura = Color3.fromRGB(120, 255, 190),
+		trailGlow = Color3.fromRGB(120, 255, 190),
+	},
 	-- SKINS END
 }
 for key, skin in skins do

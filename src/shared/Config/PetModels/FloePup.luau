@@ -1,0 +1,133 @@
+--!strict
+--[[
+	FloePup as the owner imported it (OC#FloePup, a baked import). Generated
+	by tools/imports_to_luau.py from tools/studio/dump_models.luau's output
+	and the GLB; regenerate after a re-import, never hand-edit.
+
+	Each part: its GLB node's name (which Config/ModelClips keys on), mesh
+	and texture ids, colour, material, transparency, size, and its rest
+	place relative to the model's pivot (12 CFrame components).
+]]
+
+return table.freeze({
+	{
+		name = "body_mesh",
+		meshId = "rbxassetid://128349859118814",
+		textureId = "",
+		color = { 0.82353, 0.83529, 0.8549 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.46, 0.055, 0.24 },
+		cframe = { 0, 0.0275, 0.12, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "body_mesh",
+		meshId = "rbxassetid://131119409846590",
+		textureId = "",
+		color = { 0.94902, 0.9451, 0.93333 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.46, 0.325, 0.24 },
+		cframe = { 0, 0.2175, 0.12, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "flipper_L_mesh",
+		meshId = "rbxassetid://109913199014554",
+		textureId = "",
+		color = { 0.5451, 0.55686, 0.58431 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.18331, 0.09, 0.26077 },
+		cframe = { 0.39166, 0.045, -0.30648, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "flipper_R_mesh",
+		meshId = "rbxassetid://103558224849456",
+		textureId = "",
+		color = { 0.5451, 0.55686, 0.58431 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.18331, 0.09, 0.26077 },
+		cframe = { -0.39166, 0.045, -0.30648, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "head_mesh",
+		meshId = "rbxassetid://76565629299755",
+		textureId = "",
+		color = { 0.23137, 0.24314, 0.27451 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.415, 0.145, 0.009 },
+		cframe = { 0, 0.272, -0.4445, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "head_mesh",
+		meshId = "rbxassetid://117434874512462",
+		textureId = "",
+		color = { 0.82353, 0.83529, 0.8549 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.6, 0.055, 0.44 },
+		cframe = { 0, 0.0275, -0.22, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "head_mesh",
+		meshId = "rbxassetid://106434505756301",
+		textureId = "",
+		color = { 0.94902, 0.9451, 0.93333 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.6, 0.445, 0.538 },
+		cframe = { 0, 0.2775, -0.269, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "head_mesh",
+		meshId = "rbxassetid://129463588708886",
+		textureId = "",
+		color = { 0.05882, 0.06275, 0.07451 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.423, 0.2175, 0.095 },
+		cframe = { 0, 0.22125, -0.4875, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "hips_mesh",
+		meshId = "rbxassetid://137938385017957",
+		textureId = "",
+		color = { 0.94902, 0.9451, 0.93333 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.33, 0.195, 0.24 },
+		cframe = { 0, 0.1525, 0.36, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "hips_mesh",
+		meshId = "rbxassetid://132188916899270",
+		textureId = "",
+		color = { 0.82353, 0.83529, 0.8549 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.33, 0.055, 0.24 },
+		cframe = { 0, 0.0275, 0.36, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "ice_cube_mesh",
+		meshId = "rbxassetid://133935368854711",
+		textureId = "",
+		color = { 0.6681, 0.86862, 1 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.085, 0.085, 0.085 },
+		cframe = { 0, 0.2325, -0.4875, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+	{
+		name = "tail_flipper_mesh",
+		meshId = "rbxassetid://83437195873009",
+		textureId = "",
+		color = { 0.5451, 0.55686, 0.58431 },
+		material = "SmoothPlastic",
+		transparency = 0,
+		size = { 0.39167, 0.16958, 0.21587 },
+		cframe = { 0, 0.09203, 0.58794, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+	},
+})

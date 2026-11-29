@@ -425,7 +425,7 @@ ROUND_36 = [
     ("Round 36 · footsteps, one set for each area, remade lighter (each take plays six strides at your running pace, at about the level it has in the game; the game plays its three steps in turn at random)", {
         "steps_grass": ("Mossy Glade · grass", "Your own steps on the glade's lawn, in place of Roblox's own footsteps.", None),
         "steps_leaf": ("Thornwood · dry leaves", "Your steps on the wood's leaf litter.", None),
-        "steps_water": ("Drowned Village · shallow water", "Your steps in the flood, with the splash and rings already in the game. Take C is the set made on 5 November, cut short and softened.", None),
+        "steps_water": ("Drowned Village · shallow water", "Your steps in the flood, with the splash and rings already in the game. Remade with no bubble noise: splash and spray only.", None),
         "steps_bog": ("Bogheart Caverns · bog", "Your steps on the cavern's wet moss and mud.", None),
         "steps_stone": ("Windswept Cliffs · rock", "Your steps on the cliff top's bare rock.", None),
         "steps_snow": ("Frostpeak Pass · snow", "Your steps on the pass's packed snow.", None),

@@ -23,7 +23,6 @@ from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import synth as s  # noqa: E402
-import water_step_synth as water  # noqa: E402
 
 SR = s.SR
 FF = os.environ.get("FFMPEG", "ffmpeg")
@@ -122,20 +121,18 @@ def leaf_c(r, j, k):
     return s.mix((grains(r, 0.1 * k, 1100 * j, 4000, 3000, decay=6), 0.8), (pat(r, j), 0.3))
 
 
+# Water is noise only: no bubble chirps (owner, 2026-11-29: "THEY SHOULDNT
+# HAVE THAT BUBBLE NOISE", of the 2026-11-05 set and the takes built on it).
 def water_a(r, j, k):
-    drops = [(s.at(bubble(0.035, f), 0.02 + 0.035 * i), 0.3) for i, f in enumerate(r.uniform(700, 1100, 2))]
-    return s.mix((air(r, 0.14 * k, 1500 * j, 7000, attack=0.004, decay=9), 0.7), *drops)
+    return air(r, 0.13 * k, 1500 * j, 7000, attack=0.004, decay=9)
 
 
 def water_b(r, j, k):
-    drops = [(s.at(bubble(0.035, f), 0.035 * i), 0.7) for i, f in enumerate(r.uniform(800, 1400, 3))]
-    return s.mix((air(r, 0.1 * k, 3000, 8000, attack=0.01, decay=8), 0.25), *drops)
+    return s.mix((air(r, 0.15 * k, 500 * j, 2500, attack=0.008, decay=7), 0.9), (s.at(air(r, 0.1, 2500, 7000, attack=0.01, decay=8), 0.01), 0.2))
 
 
 def water_c(r, j, k):
-    """The set made on 2026-11-05, cut short and softened."""
-    x = water.take(1 + int(r.integers(0, 3)))[: n_of(0.24 * k)]
-    return s.lowpass(x, 5000) * np.exp(-np.arange(len(x)) / SR * 9)
+    return s.mix((pat(r, j, 0.06 * k), 0.8), (s.at(air(r, 0.11 * k, 2000 * j, 7000, attack=0.01, decay=8), 0.008), 0.45))
 
 
 def bog_a(r, j, k):
@@ -177,7 +174,7 @@ def snow_c(r, j, k):
 FLOORS = {
     "grass": [("a soft brush of grass", grass_a), ("a lighter swish, barely there", grass_b), ("a soft pat on moss", grass_c)],
     "leaf": [("a light rustle of dry leaves", leaf_a), ("a rustle and a tiny twig tick", leaf_b), ("softer leaf litter", leaf_c)],
-    "water": [("a light splish", water_a), ("two or three droplets: plip", water_b), ("the set made on 5 November, cut short and softened", water_c)],
+    "water": [("a light splish, no bubbles", water_a), ("a softer, rounder slosh", water_b), ("a soft pat with a little spray", water_c)],
     "bog": [("a small wet squish", bog_a), ("a soft, sticky pull", bog_b), ("a light plip in mud", bog_c)],
     "stone": [("a light tap on rock", stone_a), ("a soft scuff of grit", stone_b), ("a softer, rounder tap", stone_c)],
     "snow": [("a light, crisp crunch", snow_a), ("a soft squeak of cold snow", snow_b), ("a soft press into powder", snow_c)],

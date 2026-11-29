@@ -740,5 +740,25 @@
   "moving": [
    "Attack"
   ]
+ },
+ "MiniMammoth": {
+  "glb": "assets/models/pets/frostpeak/mini_mammoth.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "AuroraDrake": {
+  "glb": "assets/models/pets/frostpeak/aurora_drake.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

@@ -128,13 +128,13 @@ lift, flag spiral, glide line, most-health strike, blow back).
 
 | # | Pet | Rarity | Look | Attack |
 |---|---|---|---|---|
-| 1 | **Snow Stoat** | Common | a white cube stoat with a black tail tip, tiny round ears under red earmuffs | **Snowball Skip**: every 3 s throws a snowball at the nearest enemy for 78 that **skips on to two more** within 8 studs, half as hard each skip. 26/s on one |
-| 2 | **Floe Pup** | Common | a round white seal pup with big black eyes, grey flippers and an ice cube balanced on its nose | **Ice Slick**: every 4 s slaps down a 5-stud slick under the nearest enemy for 3 s: 104 to enemies on it, and an enemy that steps on it **slips** (keeps going the way it was heading, cannot turn or attack until it is off; bosses do not slip). 26/s |
-| 3 | **Snowbud** | Uncommon | a tiny living snowman: carrot nose, twig arms, a blue bucket hat, red mittens | **Packed Snow**: every 10 s lays a 6-stud patch of packed snow under its owner for 4 s: no sliding on it, and a chill wears off twice as fast. No damage of its own (the egg's footing pet) |
-| 4 | **Tuskling** | Rare | a chubby grey-brown walrus pup with two big ivory tusks, a whisker block and a knitted blue hat | **Tusk Jab**: every 2 s jabs the nearest enemy for 52; each jab on the **same enemy hits 25% harder**, up to double, until it changes target. 39/s on a fresh target |
-| 5 | **Mini Mammoth** | Epic | a shaggy chestnut cube mammoth with curled ivory tusks, snow on its head and a blue snowflake blanket | **Trunk Vacuum**: every 5 s **pulls every enemy within 10 studs of the nearest one together** onto one spot and hits each for 137 (bosses are hit, not moved). 55/s credited on two |
-| 6 | **Frost Wilf** | Legendary | the Glowcap Wilf's shape in ice blue and snow white, a snow ruff, an ice-crystal crown, a red scarf; golden glow | **Snow Skid** (`PETS-WILFS.md` #6): every 4 s skids a lap round the nearest enemy: 144 to it and to everything within 4 studs of it, and its owner's next hit on each does 30% more. 72/s credited on two |
-| 7 | **Rimeling** | Legendary | a round baby yeti: white fluff, a tiny gold crown with one ice crystal, a small glowing ice heart on its chest, hugging a snowball; golden glow | **Little Avalanche** (heir to the Roll): every 5 s rolls a snowball down a 4-stud line through the nearest enemy to the wall; it **grows as it rolls: 30% harder for each enemy it has rolled over** (180, 234, 288...). 72/s credited on two |
+| 1 | **Snow Stoat** | Common | a white cube stoat with a black tail tip, tiny round ears under red earmuffs | **Snowball Skip**: every 3 s throws a snowball at the nearest enemy for 45 that **skips on to two more** within 8 studs, half as hard each skip (45, 22, 11). 26/s over the three |
+| 2 | **Floe Pup** | Common | a round white seal pup with big black eyes, grey flippers and an ice cube balanced on its nose | **Ice Slick**: every 4 s slaps down a 5-stud slick under the nearest enemy for 3 s: 52 to enemies on it as it lands, and an enemy that stands on it **slips** (carried on the way it was facing, cannot turn or attack until it is off; bosses, flyers and turrets do not slip). 26/s credited on two |
+| 3 | **Snowbud** | Uncommon | a tiny living snowman: carrot nose, twig arms, a blue bucket hat, red mittens | **Packed Snow**: every 10 s lays a 6-stud patch of packed snow under its owner for 4 s: no sliding on it, nothing pushes or pulls them off it (a gust, a charge, a hook), and a chill lasts half as long. No damage of its own (the egg's footing pet) |
+| 4 | **Tuskling** | Rare | a chubby grey-brown walrus pup with two big ivory tusks, a whisker block and a knitted blue hat | **Tusk Jab**: every 2 s jabs the nearest enemy for 62; each jab on the **same enemy hits an eighth harder**, up to half as much again, until it changes target. 39/s credited at the middle of the climb |
+| 5 | **Mini Mammoth** | Epic | a shaggy chestnut cube mammoth with curled ivory tusks, snow on its head and a blue snowflake blanket | **Trunk Vacuum**: every 5 s **pulls every enemy within 10 studs of the nearest one together** onto its spot and hits each for 138 (bosses are hit, not moved). 55/s credited on two |
+| 6 | **Frost Wilf** | Legendary | the Glowcap Wilf's shape in ice blue and snow white, a snow ruff, an ice-crystal crown, a red scarf; golden glow | **Snow Skid** (`PETS-WILFS.md` #6): every 4 s skids a lap round the nearest enemy: 143 to it and to everything within 4 studs of it, and its owner's next hit on each (inside 4 s) does 30% more. 72/s credited on two |
+| 7 | **Rimeling** | Legendary | a round baby yeti: white fluff, a tiny gold crown with one ice crystal, a small glowing ice heart on its chest, hugging a snowball; golden glow | **Little Avalanche** (heir to the Roll): every 5 s rolls a snowball down a 4-stud line through the nearest enemy to the wall; it **grows as it rolls: 30% harder for each enemy it has rolled over** (156, 203, 250...). 72/s credited on two |
 | 8 | **Aurora Drake** | Mythic | a small crystal-ice dragon in white and ice blue, wing skins of aurora green, pink and violet, glowing rune stripes, a little star of light between its horns; glows `MythicAurora` (shifting green to pink, not rainbow) | **Aurora Veil**: every 4 s a curtain of northern light sweeps the room from wall to wall and **hits every enemy in it** for 182. 91/s credited on two |
 
 The two Legendaries glow gold, the Mythic `MythicAurora`. Every pet but the
@@ -229,9 +229,9 @@ Drawn with the boss's icicles.
 
 | Stage | PR | State |
 |---|---|---|
-| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | this PR | code and specs; models to come |
-| Rimeheart | | |
-| Weapons | | |
-| Pets and egg | | |
-| Arena (kit, three layouts) | | |
-| Levels, Icefall rooms, portal, economy, crate, story | | |
+| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | not shipped | code and specs on the branch; models building in Design; not yet played in Studio |
+| Rimeheart | not shipped | his four moves and their spec on the branch; model in Design (Fable 5.2) |
+| Weapons | not started in Tripo | the twenty pictures and icons are drawn; Tripo waits on the owner's look |
+| Pets and egg | not shipped | the eight attacks, sounds, auras, gaits and card lines on the branch; references and icons drawn; models not started |
+| Arena (kit, three layouts) | not shipped | kit building in Design; layouts and ice floors in `tools/area6_rooms.py` |
+| Levels, Icefall rooms, portal, economy, crate, story | not shipped | Icefall rooms and the generator's area 6 written; nothing generated yet |

@@ -235,3 +235,31 @@ Drawn with the boss's icicles.
 | Pets and egg | not shipped | the eight attacks, sounds, auras, gaits and card lines on the branch; references and icons drawn; models not started |
 | Arena (kit, three layouts) | not shipped | kit building in Design; layouts and ice floors in `tools/area6_rooms.py` |
 | Levels, Icefall rooms, portal, economy, crate, story | not shipped | Icefall rooms and the generator's area 6 written; nothing generated yet |
+
+**Checked in Studio (2026-11-28), the code only, by probe.** Studio was
+unfocused (15 frames a second) and nothing was watched on screen; the
+enemies had no models yet (grey boxes), spawned into Mossy Glade 1-1 with
+`DebugSpawnEnemy`.
+- In-Roblox suite: 1475 pass, 4 fail. All four are the benched pets waiting
+  on their models, pictures and Dex page (`ItemIcons`, `DexBook`, two in
+  `PetGaits`); the pets' commit stays out of the first PR for that reason.
+- **Ice:** with the room's floor marked ice, holding a key ramped walking
+  speed 2, 4, 6 ... 13.5 over 0.45 s; letting go set `MoveDirection` to zero
+  on that frame (so the weapon fires at once) and the body slid on 2.6 studs
+  in about 0.4 s. No client errors.
+- **Yeti:** a 4.5-stud ring under the player for 1.5 s, the snowball's 0.7 s
+  flight, damage and a 2 s chill on a player who stood in it.
+- **Frost Golem, Glacier Golem:** an 8-stud ring for 0.7 s and an 11-stud
+  ring for 0.9 s round themselves, damage, and an ice patch for 6 s told to
+  the client. The Glacier Golem's eight shards were not counted.
+- **Rimeheart, phase 1:** Roll (lane 1 s, ball, hit, twelve ice patches down
+  the lane, a burst at the wall), Pound (12-stud ring 0.9 s, ice 8 s, hit),
+  Fist (0.6 s arc, hit, chill), walking after the player between moves, the
+  Fist skipped out of reach and the Icefall skipped above half health.
+- **Rimeheart, phase 2** (forced for the check by a test-only config, not
+  committed): 14 icicles each with its 1 s ring, six pillars standing as
+  cover in the room, his heart open for the 5.3 s they fell, then a roll
+  that took a pillar with it.
+- **Not seen:** any of it drawn (the ice patches, the snowball, the icicles,
+  the pillars, the heart's glow), the Snow Sprite's shot, the Icefall rooms,
+  the pets' attacks, and how any of it feels to play.

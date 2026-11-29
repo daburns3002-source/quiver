@@ -65,6 +65,7 @@ local FirstEgg = require(ReplicatedStorage.Shared.Util.FirstEgg)
 local HardRules = require(ReplicatedStorage.Shared.Util.HardRules)
 local Hatchery = require(script.Parent.Parent.Data.Hatchery)
 local IcePatches = require(script.Parent.Parent.Arena.IcePatches)
+local Icefall = require(script.Parent.Parent.Arena.Icefall)
 local IdlePick = require(ReplicatedStorage.Shared.Util.IdlePick)
 local LaunchLocks = require(ReplicatedStorage.Shared.Util.LaunchLocks)
 local LevelUnlocks = require(ReplicatedStorage.Shared.Util.LevelUnlocks)
@@ -314,6 +315,7 @@ local function clearFight()
 	Pickups.clear()
 	WindGusts.stop()
 	IcePatches.stop()
+	Icefall.stop()
 	collectAt = nil
 end
 
@@ -438,6 +440,7 @@ local function enterRoom(position: number)
 	local began = os.clock()
 	buildArena(room)
 	WindGusts.start(room.gust == true, began)
+	Icefall.start(room.icefall == true, began)
 	RunSession.setRoom(position)
 	Arena.setDoorLabel(if position < total() then tostring(position + 1) else "")
 	setCombatEncounter(position)
@@ -1827,6 +1830,7 @@ function RoomController.step(now: number)
 
 	--[[ A Wind Tunnel room's gusts, while its fight is on. ]]
 	WindGusts.step(now, state == "Fighting")
+	Icefall.step(now, state == "Fighting")
 
 	--[[ And an Endless checkpoint waits on its screen, not on a clock, so
 	     the run stands still until every living player has picked

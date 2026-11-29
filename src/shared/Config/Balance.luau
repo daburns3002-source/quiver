@@ -2779,6 +2779,10 @@ export type RoomConfig = {
 	     player on one slides (`Balance.Ice`, `Arena/IcePatches`). Written
 	     by `tools/area_levels.py`. ]]
 	ice: { IceRect }?,
+	--[[ An Icefall room (Frostpeak Pass from 6-6 on, one fight in three):
+	     icicles fall on marked rings every `Icefall.every` seconds
+	     (`Arena/Icefall`). Written by `tools/area_levels.py`. ]]
+	icefall: boolean?,
 	--[[
 		Which archetypes this room draws from, cycled to fill `enemyCount`.
 
@@ -17243,6 +17247,19 @@ local Balance = {
 		rest = 0.6,
 		--[[ What a patch a stomp leaves is drawn as (`Fx/IceFx`). ]]
 		color = Color3.fromRGB(150, 214, 255),
+	},
+
+	--[[ Frostpeak Pass's Icefall rooms (docs/FROSTPEAK-PASS.md, Levels;
+	     `RoomConfig.icefall`, `Arena/Icefall`): every `every` seconds
+	     `count` icicles fall, one of them on a player, each a ring `radius`
+	     studs round on the floor for `warn` seconds before it lands for
+	     `damage`. Enemies are not hurt. ]]
+	Icefall = {
+		every = 6,
+		warn = 1,
+		radius = 4,
+		damage = 40,
+		count = 3,
 	},
 
 	--[[ A chill (the Snow Sprite's snowflake, the Yeti's snowball,

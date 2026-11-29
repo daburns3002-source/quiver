@@ -77,9 +77,14 @@ export type ArenaModel = {
 	outerShade: number?,
 	outerGlow: number?,
 	--[[ The floor is shallow water: every step splashes and leaves a ring
-	     (`Fx/WaterSteps`; owner, 2026-11-05: "the footsteps in the shallow
+	     (`Fx/Footsteps`; owner, 2026-11-05: "the footsteps in the shallow
 	     water need to be emphasized"). ]]
 	shallowWater: boolean?,
+	--[[ What the floor sounds like underfoot: the local player's every
+	     stride plays one of `Config/Sounds`' `<steps>_step_1..3` in place
+	     of Roblox's own footsteps (`Fx/Footsteps`; owner, 2026-11-29: "i do
+	     want footstep noises for each area as well"). ]]
+	steps: string?,
 	--[[ The room is a cliff top: its walls and void strips are drops, and a
 	     push over one is a fall (`Shared/Util/CliffEdges`; the Windswept
 	     Cliffs, owner 2026-11-26). ]]
@@ -135,6 +140,7 @@ local function glade(lowCover: "Water" | "Thicket"): ArenaModel
 		parts = GLADE_FOREST,
 		outsideColor = GLADE_FLOOR,
 		ambience = "Forest",
+		steps = "grass",
 		forest = "Glade",
 		kit = "Mossy",
 		lowCover = lowCover,
@@ -160,6 +166,7 @@ local function thornwood(): ArenaModel
 		parts = THORNWOOD_FOREST,
 		outsideColor = THORNWOOD_FLOOR,
 		ambience = "Thornwood",
+		steps = "leaf",
 		forest = "Thornwood",
 		kit = "Thornwood",
 		lowCover = "Thicket",
@@ -195,7 +202,7 @@ local FROSTPEAK_OUTER: { ArenaPart } = outer("Frostpeak", FrostpeakForest)
      the toll gate, dead trees with nets, boats and reeds, with its own life
      (`Balance.Ambience.Drowned`). Past that, the deep flood water, the
      sheet's darkest teal. Its floor is shallow water, so
-     `Fx/WaterSteps` splashes and rings under every step (`shallowWater`).
+     `Fx/Footsteps` splashes and rings under every step (`shallowWater`).
      Its low cover would be water, though no room has any. ]]
 local DROWNED_FLOOD = Color3.fromRGB(0, 110, 118)
 local function drowned(): ArenaModel
@@ -209,6 +216,7 @@ local function drowned(): ArenaModel
 		outerShade = OUTER_SHADE,
 		outerGlow = OUTER_GLOW,
 		shallowWater = true,
+		steps = "water",
 	}
 end
 
@@ -224,6 +232,7 @@ local function bogheart(): ArenaModel
 		parts = BOGHEART_OUTER,
 		outsideColor = CAVERN_ROCK,
 		ambience = "Bogheart",
+		steps = "bog",
 		forest = "Bogheart",
 		kit = "Bogheart",
 		lowCover = "Water",
@@ -255,6 +264,7 @@ local function cliffs(): ArenaModel
 		parts = WINDSWEPT_OUTER,
 		outsideColor = CLOUD_SEA,
 		ambience = "Windswept",
+		steps = "stone",
 		kit = "Windswept",
 		lowCover = "Water",
 		outerShade = OUTER_SHADE,
@@ -282,6 +292,7 @@ local function frostpeak(): ArenaModel
 		parts = FROSTPEAK_OUTER,
 		outsideColor = SNOWFIELD,
 		ambience = "Frostpeak",
+		steps = "snow",
 		kit = "Frostpeak",
 		lowCover = "Thicket",
 		outerShade = OUTER_SHADE,

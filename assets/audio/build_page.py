@@ -422,6 +422,14 @@ ROUND_36 = [
         "pet_rimeling": ("Rimeling · Little Avalanche (Legendary)", "Rolls a snowball down a line that grows as it goes.", None),
         "pet_aurora_drake": ("Aurora Drake · Aurora Veil (Mythic)", "A curtain of northern light sweeps the whole room, every 4 s.", (4.0, 3)),
     }),
+    ("Round 36 · footsteps, one set for each area (each take plays six strides at your running pace; the game plays its three steps in turn at random)", {
+        "steps_grass": ("Mossy Glade · grass", "Your own steps on the glade's lawn, in place of Roblox's own footsteps.", None),
+        "steps_leaf": ("Thornwood · dry leaves", "Your steps on the wood's leaf litter.", None),
+        "steps_water": ("Drowned Village · shallow water", "Your steps in the flood, with the splash and rings already in the game. Take A is the set made on 5 November, never uploaded.", None),
+        "steps_bog": ("Bogheart Caverns · bog", "Your steps on the cavern's wet moss and mud.", None),
+        "steps_stone": ("Windswept Cliffs · rock", "Your steps on the cliff top's bare rock.", None),
+        "steps_snow": ("Frostpeak Pass · snow", "Your steps on the pass's packed snow.", None),
+    }),
 ]
 
 # page: (rounds, picks collection, sounds already chosen, shown for context)

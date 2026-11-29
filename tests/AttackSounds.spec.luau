@@ -10,11 +10,13 @@
 	Round 36 (2026-11-29) gave the Windswept Cliffs and Frostpeak Pass
 	their own, in place of the stand-ins both opened on: no pet borrows
 	another's sound, and the areas' own rules (a Wind Tunnel's gust, an edge
-	fall, a chill) sound too.
+	fall, a chill) sound too. Every area's floor got its footsteps with
+	them (`ArenaModels.steps`, `Fx/Footsteps`).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArenaModels = require(ReplicatedStorage.Shared.Config.ArenaModels)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local EnemySounds = require(ReplicatedStorage.Shared.Config.EnemySounds)
 local PetAttacks = require(ReplicatedStorage.Shared.Config.PetAttacks)
@@ -196,6 +198,29 @@ return function(t: TestRunner.Helper)
 			t.equal((roc.region :: { number })[1], (harpy.region :: { number })[1])
 			t.isTrue((roc.speed or 1) < (harpy.speed or 1), `{pair[1]} is not deeper`)
 		end
+	end)
+
+	t.test("every area's floor has its three footsteps", function()
+		local floors: { [string]: boolean } = {}
+		for name, model in ArenaModels :: { [string]: ArenaModels.ArenaModel } do
+			local steps = model.steps
+			t.isTrue(steps ~= nil, `{name}'s floor has no footsteps`)
+			if steps then
+				floors[steps] = true
+				for index = 1, 3 do
+					t.isTrue(
+						(Sounds :: { [string]: Sounds.Sound })[`{steps}_step_{index}`] ~= nil,
+						`{name}: {steps}_step_{index} is not a sound`
+					)
+				end
+			end
+		end
+		-- one floor an area: glade, wood, flood, bog, rock, snow
+		local count = 0
+		for _ in floors do
+			count += 1
+		end
+		t.equal(count, 6)
 	end)
 
 	t.test("a sprite's sounds do not run into each other", function()

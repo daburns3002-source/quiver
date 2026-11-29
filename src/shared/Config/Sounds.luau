@@ -70,10 +70,6 @@ local ASSASSIN_SPRITE = "rbxassetid://113750353487297"
      made by `assets/audio/daggers_synth.py`). Uploaded 2026-11-19. ]]
 local DAGGER_SPRITE = "rbxassetid://110974097332957"
 
---[[ The Drowned Village's water footsteps (`final/water_step_sprite.mp3`):
-     not uploaded yet, so "" and silent. ]]
-local WATER_SPRITE = ""
-
 --[[ Round 35's attack sounds for the pets and enemies that had none, the
      owner's picks of 2026-11-26 joined into one sprite
      (`assets/audio/final/attack_sprite_r35.mp3`, regions in its .json;
@@ -83,37 +79,12 @@ local ATTACK_SPRITE = "rbxassetid://132901474260509"
 --[[ Round 36's sounds for the Heights (the Windswept Cliffs and Frostpeak
      Pass, which both opened on borrowed sounds): the owner's picks joined
      into one sprite (`assets/audio/final/heights_sprite_r36.mp3`, regions
-     in its .json; made by `assets/audio/heights_synth.py`). Not uploaded
-     yet, so "" and silent. ]]
+     in its .json; made by `assets/audio/heights_synth.py`), and with them
+     every area's footsteps (`assets/audio/footsteps_synth.py`). Not
+     uploaded yet, so "" and silent. ]]
 local HEIGHTS_SPRITE = ""
 
 local Sounds: { [string]: Sound } = {
-	--[[ Footsteps in the Drowned Village's shallow water (`Fx/WaterSteps`;
-	     owner, 2026-11-05: "the footsteps in the shallow water need to be
-	     emphasized"): three takes from `assets/audio/water_step_synth.py`,
-	     one sprite (`final/water_step_sprite.mp3`, one upload), played in
-	     turn at random. Silent until it is uploaded and `WATER_SPRITE` set. ]]
-	water_step_1 = {
-		id = WATER_SPRITE,
-		volume = 0.55,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-		region = { 0, 0.48 },
-	},
-	water_step_2 = {
-		id = WATER_SPRITE,
-		volume = 0.55,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-		region = { 0.92, 0.48 },
-	},
-	water_step_3 = {
-		id = WATER_SPRITE,
-		volume = 0.55,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-		region = { 1.84, 0.48 },
-	},
 	--[[ The Ranger's every arrow (`Config/Weapons.TwigBow.fireSound`). ]]
 	arrow_fire = {
 		id = "rbxassetid://87054967937419",
@@ -1823,6 +1794,139 @@ local Sounds: { [string]: Sound } = {
 		region = { 44.88, 0.98 },
 		volume = 0.55,
 		pitchJitter = 0.04,
+		minGap = 0.1,
+	},
+	--[[ Every area's footsteps, three steps a floor played in turn at random
+	     (`Fx/Footsteps`, by `ArenaModels.steps`; owner, 2026-11-29: "i do
+	     want footstep noises for each area as well";
+	     `assets/audio/footsteps_synth.py`): the Mossy Glade's grass,
+	     Thornwood's leaves, the Drowned Village's water (owner, 2026-11-05:
+	     "the footsteps in the shallow water need to be emphasized"),
+	     Bogheart's bog, the Cliffs' rock and Frostpeak's snow. ]]
+	grass_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 46.3, 0.185 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	grass_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 46.925, 0.184 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	grass_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 47.549, 0.186 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	leaf_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 48.175, 0.225 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	leaf_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 48.84, 0.204 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	leaf_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 49.484, 0.218 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	water_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 50.142, 0.48 },
+		volume = 0.55,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	water_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 51.062, 0.48 },
+		volume = 0.55,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	water_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 51.982, 0.48 },
+		volume = 0.55,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	bog_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 52.902, 0.235 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	bog_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 53.577, 0.218 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	bog_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 54.235, 0.225 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	stone_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 54.9, 0.13 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	stone_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 55.47, 0.11 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	stone_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 56.019, 0.119 },
+		volume = 0.3,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	snow_step_1 = {
+		id = HEIGHTS_SPRITE,
+		region = { 56.578, 0.233 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	snow_step_2 = {
+		id = HEIGHTS_SPRITE,
+		region = { 57.251, 0.232 },
+		volume = 0.35,
+		pitchJitter = 0.1,
+		minGap = 0.1,
+	},
+	snow_step_3 = {
+		id = HEIGHTS_SPRITE,
+		region = { 57.923, 0.223 },
+		volume = 0.35,
+		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 }

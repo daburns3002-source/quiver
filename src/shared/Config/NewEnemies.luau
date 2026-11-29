@@ -22,7 +22,7 @@
 
 	Keyed by the kind's `EnemyConfig.displayName`. The sheet is the stage's
 	area's (`Balance.Stages` `area`), or the enemy's own `area` in a stage
-	with none. Areas 1-4; Drowned Village's four wait for their enemies.
+	with none. Areas 1-6; Frostpeak Pass's four wait for its stages.
 ]]
 
 export type Box = { x: number, y: number, w: number, h: number }
@@ -147,6 +147,18 @@ local NewEnemies = {
 			name = { x = 260, y = 1030, w = 504, h = 90 },
 			description = { x = 125, y = 1150, w = 774, h = 128 },
 			button = { x = 215, y = 1320, w = 595, h = 130 },
+			text = WHITE,
+		},
+		--[[ Frostpeak Pass (Codex, 2026-11-28,
+		     `sheet_frostpeak_pass_a.png`): ice blocks under snow, the pass
+		     gate in the window. ]]
+		FrostpeakPass = {
+			top = "rbxassetid://122761864465854",
+			bottom = "rbxassetid://129196927808884",
+			picture = { x = 262, y = 425, w = 500, h = 500 },
+			name = { x = 215, y = 984, w = 594, h = 80 },
+			description = { x = 175, y = 1145, w = 674, h = 150 },
+			button = { x = 255, y = 1360, w = 510, h = 150 },
 			text = WHITE,
 		},
 	} :: { [string]: Sheet },
@@ -281,6 +293,36 @@ local NewEnemies = {
 			description = "A big storm bird. Each dive throws a fan of feathers - keep moving!",
 			picture = "rbxassetid://111678427402048",
 			area = "WindsweptCliffs",
+		},
+		--[[ Frostpeak Pass: benched until its stages are in
+		     (`docs/FROSTPEAK-PASS.md`). ]]
+		SnowSprite = {
+			name = "SNOW SPRITE",
+			description = "Drifts about throwing snowflakes that chill you. A chill slows your feet!",
+			picture = "rbxassetid://101446941383888",
+			area = "FrostpeakPass",
+			benched = true,
+		},
+		Yeti = {
+			name = "YETI",
+			description = "Lobs a snowball where you stand and swats up close. Step off the mark!",
+			picture = "rbxassetid://114139642117372",
+			area = "FrostpeakPass",
+			benched = true,
+		},
+		FrostGolem = {
+			name = "FROST GOLEM",
+			description = "Slow and heavy. Its stomp hits all round it and leaves ice - back away!",
+			picture = "rbxassetid://97072833133079",
+			area = "FrostpeakPass",
+			benched = true,
+		},
+		GlacierGolem = {
+			name = "GLACIER GOLEM",
+			description = "A giant of blue ice. Its stomp throws shards every way and freezes the floor!",
+			picture = "rbxassetid://75794516920429",
+			area = "FrostpeakPass",
+			benched = true,
 		},
 	} :: { [string]: Enemy },
 }

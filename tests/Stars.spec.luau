@@ -126,12 +126,16 @@ return function(t: TestRunner.Helper)
 	end)
 
 	t.test("the chests pay eggs and crates, and only a little gems", function()
-		local gems = 0
+		local gems, count = 0, 0
 		for _, chest in StarRules.chests(SaveSchema.default()) do
+			count += 1
 			gems += chest.prize.gems or 0
 			t.isTrue((chest.prize.eggs or 0) + (chest.prize.crates or 0) > 0, chest.key)
 		end
-		t.isTrue(gems <= 400, gems .. " gems for every star chest there is")
+		--[[ A little an area: every area with levels has the same chests,
+		     so the bound grows with them (80 an area; 75 today). ]]
+		local areas = count / #Rewards.stars.chests
+		t.isTrue(gems <= 80 * areas, gems .. " gems for every star chest there is")
 		local last = 0
 		for _, chest in Rewards.stars.chests do
 			t.isTrue(chest.stars > last, "the chests rise")

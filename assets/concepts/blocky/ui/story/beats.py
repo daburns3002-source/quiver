@@ -42,6 +42,10 @@ CLIFFS = ARENAS / "area05_windswept_cliffs.jpg"
 FROST = ARENAS / "area06_frostpeak_pass.jpg"
 RIME = ASSETS / "concepts" / "blocky" / "boss08_rimeheart.jpg"
 FEATHER = ITEMS / "StormFeather.png"
+RIME_ICON = ICONS / "boss06_rimeheart.png"
+HEART = ITEMS / "FrozenHeart.png"
+EMBER = ARENAS / "area07_ember_mines.jpg"
+TUSK = ASSETS / "concepts" / "blocky" / "boss10_cindertusk.jpg"
 
 STYLE = """Style: exactly the 2D blocky pixel-art look of the FIRST attached image (a frame of the game's opening cutscene): chunky pixels, flat 2-3 tone shading, thick near-black ink outlines, bright saturated colours, cube-shaped leaves, blocks and stones. No smooth gradients, no blur, no 3D rendering, no photo look.
 
@@ -171,6 +175,27 @@ STILLS = {
         [BEHIND, RIME, FROST],
         "a frame of the opening cutscene (the style and the three heroes seen from behind), RIMEHEART the Yeti King (concept art), Frostpeak Pass.",
         "The three HEROES seen from behind, standing in the snow at the foot of FROSTPEAK PASS, looking at a WANTED POSTER frozen onto a frosty signpost. The poster shows RIMEHEART's face (a massive white yeti with an ice crown and a glowing frozen heart, as in the attached picture), drawn as a 2D pixel icon. The snowy pass climbs ahead under a pale sky, snowflakes falling. Breath puffs in the cold.",
+    ),
+    # 6 Frostpeak Pass: Rimeheart beaten (2026-11-28)
+    "b6a": still(
+        [CHEST, RIME_ICON, HEART],
+        "a frame of the opening cutscene (the style), RIMEHEART's face icon, the FROZEN HEART icon.",
+        "RIMEHEART the Yeti King, beaten, sitting down hard in the snow on a frozen lake in a burst of powder snow: the massive white yeti with a slate blue-grey face, two ivory tusks and a gold crown of ice crystals knocked crooked, his eyes dizzy swirls, the ice crystals on his shoulders cracked. One big glowing pale-blue FROZEN HEART (drawn like the attached icon) floats up in front of him, sparkling.",
+    ),
+    "b6b": still(
+        [CHEST, FROST],
+        "a frame of the opening cutscene (the style), Frostpeak Pass.",
+        "THE SNOW STOPS over Frostpeak Pass, the same pass as the attached picture: the clouds part and sunbeams fall on the walls of ice blocks and the bright blue ice lane between white snow banks; the dark wooden gate with the blue roof stands open, its two lanterns glowing; the last snowflakes drift down and the ice crystals sparkle. Peaceful and bright.",
+    ),
+    "b6c": still(
+        [CHEST, FROST, EMBER],
+        "a frame of the opening cutscene (the style), Frostpeak Pass, the Ember Mines.",
+        "SMOKE FROM THE MOUNTAIN: seen from the top of the snowy pass looking down the far side, a dark mountain below with glowing orange cracks and mine tunnels, as in the attached Ember Mines picture; thick grey smoke rises from it and drifts across the pale sky, and the snow at the edge of the pass is melting into drips. A single cream parchment poster flutters up on the warm air toward the viewer.",
+    ),
+    "b6d": still(
+        [BEHIND, TUSK, EMBER],
+        "a frame of the opening cutscene (the style and the three heroes seen from behind), CINDERTUSK (concept art), the Ember Mines.",
+        "The three HEROES seen from behind, standing at a dark mine entrance at the foot of the smoking mountain, looking at a WANTED POSTER nailed to one of its wooden support beams. The poster shows CINDERTUSK's face (a giant armoured mole miner with a drill arm and glowing lava cracks in its hide, as in the attached picture), drawn as a 2D pixel icon. Mine cart rails run into the dark tunnel, lit orange from within; embers float in the air and the last snow melts round their boots.",
     ),
 }
 

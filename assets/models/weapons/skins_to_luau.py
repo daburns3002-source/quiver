@@ -237,6 +237,39 @@ WINDSWEPT = [
 ]
 
 
+# Area 6, Frostpeak Pass (docs/FROSTPEAK-PASS.md, 2026-11-28): Tripo models
+# of the Codex front views in assets/concepts/blocky/weapons/skins/frostpeak,
+# uploaded through Open Cloud (blocky/frostpeak/model_assets.json) and read
+# back in Studio into blocky/frostpeak/skin_imports.json under their keys.
+# One textured mesh each, so a Legendary's or Mythic's glow is an `aura`:
+# Rimeheart's gold on the Legendaries, the aurora's green and the glacier's
+# blue on the Mythics. Grips and the bows' turns measured by
+# blocky/frostpeak/measure_grips.py.
+FROSTPEAK_IMPORTS = HERE / "blocky" / "frostpeak" / "skin_imports.json"
+FROSTPEAK = [
+    ("SnowpineBow", "SNOWPINE BOW", "Ranger", "SnowpineBow", None, None, 1),
+    ("SnowspriteBow", "SNOWSPRITE BOW", "Ranger", "SnowspriteBow", None, None, 2),
+    ("GlacierLongbow", "GLACIER LONGBOW", "Ranger", "GlacierLongbow", None, None, 3),
+    ("YetiKingsBow", "YETI KING'S BOW", "Ranger", "YetiKingsBow", None, (255, 214, 96), 4),
+    ("AuroraBow", "AURORA BOW", "Ranger", "AuroraBow", None, (120, 255, 190), 5),
+    ("IcicleStaff", "ICICLE STAFF", "Arcanist", "IcicleStaff", None, None, 1),
+    ("FlurryStaff", "FLURRY STAFF", "Arcanist", "FlurryStaff", None, None, 2),
+    ("ShardheartStaff", "SHARDHEART STAFF", "Arcanist", "ShardheartStaff", None, None, 3),
+    ("FrozenHeartStaff", "FROZEN HEART STAFF", "Arcanist", "FrozenHeartStaff", None, (255, 214, 96), 4),
+    ("NorthernLight", "NORTHERN LIGHT", "Arcanist", "NorthernLight", None, (120, 255, 190), 5),
+    ("FrostbittenBlade", "FROSTBITTEN BLADE", "Warden", "FrostbittenBlade", None, None, 1),
+    ("YetiCleaver", "YETI CLEAVER", "Warden", "YetiCleaver", None, None, 2),
+    ("GolemshardBlade", "GOLEMSHARD BLADE", "Warden", "GolemshardBlade", None, None, 3),
+    ("AvalancheBlade", "AVALANCHE BLADE", "Warden", "AvalancheBlade", None, (255, 214, 96), 4),
+    ("Glacierbreaker", "GLACIERBREAKER", "Warden", "Glacierbreaker", None, (150, 230, 255), 5),
+    ("IcePick", "ICE PICK", "Assassin", "IcePick", None, None, 1),
+    ("YetiClaw", "YETI CLAW", "Assassin", "YetiClaw", None, None, 2),
+    ("IcicleFang", "ICICLE FANG", "Assassin", "IcicleFang", None, None, 3),
+    ("CrownshardDagger", "CROWNSHARD DAGGER", "Assassin", "CrownshardDagger", None, (255, 214, 96), 4),
+    ("BorealisFang", "BOREALIS FANG", "Assassin", "BorealisFang", None, (120, 255, 190), 5),
+]
+
+
 def themed_rows():
     """(key, label, class, import, projectile, glow colour, tier) for every set weapon in sets.py."""
     import importlib.util
@@ -294,6 +327,12 @@ YAW = {
     "GalestringLongbow": "-math.pi / 2",
     "RocsWingBow": "-math.pi / 2",
     "SkyrenderBow": "-math.pi / 2",
+    # Frostpeak Pass's five, every riser on -X (frostpeak/measure_grips.py)
+    "SnowpineBow": "-math.pi / 2",
+    "SnowspriteBow": "-math.pi / 2",
+    "GlacierLongbow": "-math.pi / 2",
+    "YetiKingsBow": "-math.pi / 2",
+    "AuroraBow": "-math.pi / 2",
 }
 YAW_RADIANS = {"math.pi / 2": math.pi / 2, "-math.pi / 2": -math.pi / 2, "math.pi": math.pi}
 # Where the hand closes on each one-mesh model, measured from its mesh's cross
@@ -326,6 +365,30 @@ GRIPS = {
     "StormQuill": (-0.0011, 0.22, -0.0009),
     "ThunderbeakDagger": (-0.0176, 0.24, 0.0006),
     "ZephyrFang": (-0.0012, 0.22, 0.0),
+    # Frostpeak Pass's twenty (frostpeak/measure_grips.py); the Avalanche
+    # Blade's, Yeti Claw's, Crownshard Dagger's and Borealis Fang's handles
+    # set from their pictures, the measure taking each pommel's waist for
+    # the guard
+    "SnowpineBow": (-0.0617, 0.5, -0.0001),
+    "SnowspriteBow": (-0.0667, 0.5, 0.0002),
+    "GlacierLongbow": (-0.0855, 0.5, -0.0004),
+    "YetiKingsBow": (-0.0794, 0.5, -0.0003),
+    "AuroraBow": (-0.0772, 0.5, 0.0004),
+    "IcicleStaff": (0.0001, 0.43, 0.0),
+    "FlurryStaff": (-0.0005, 0.43, 0.0001),
+    "ShardheartStaff": (0.0094, 0.43, 0.0024),
+    "FrozenHeartStaff": (-0.0003, 0.43, -0.0007),
+    "NorthernLight": (-0.0005, 0.43, -0.0001),
+    "FrostbittenBlade": (0.0002, 0.2, -0.0013),
+    "YetiCleaver": (0.0023, 0.22, -0.0001),
+    "GolemshardBlade": (0.0005, 0.21, -0.0004),
+    "AvalancheBlade": (0.0005, 0.21, 0.0),
+    "Glacierbreaker": (0.0, 0.21, -0.005),
+    "IcePick": (-0.001, 0.19, -0.0002),
+    "YetiClaw": (-0.0039, 0.25, 0.0004),
+    "IcicleFang": (0.0002, 0.23, 0.0001),
+    "CrownshardDagger": (0.0, 0.26, -0.0013),
+    "BorealisFang": (0.0003, 0.23, -0.0004),
     "AcornBow": (0.0377, 0.5, 0.0),
     "FireflyBow": (-0.066, 0.5, -0.0003),
     "MossSlimeBow": (-0.0258, 0.5, 0.1123),
@@ -588,6 +651,10 @@ def main():
         windswept = json.loads(WINDSWEPT_IMPORTS.read_text(encoding="utf-8"))
         rows += [(windswept, k, c, n, p, g, t, True) for k, _, c, n, p, g, t in WINDSWEPT]
         listed = listed + WINDSWEPT
+    if FROSTPEAK_IMPORTS.exists():
+        frostpeak = json.loads(FROSTPEAK_IMPORTS.read_text(encoding="utf-8"))
+        rows += [(frostpeak, k, c, n, p, g, t, True) for k, _, c, n, p, g, t in FROSTPEAK]
+        listed = listed + FROSTPEAK
     skins = chr(10).join(entry(*r) for r in rows) + chr(10)
     splice(WEAPONS, skins, "\t--[[ SKINS GO HERE ]]\n")
     menu = "".join(f'\t\t{{ weapon = "{k}", class = "{c}", label = "{l}" }},\n' for k, l, c, *_ in listed)

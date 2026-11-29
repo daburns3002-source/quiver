@@ -174,6 +174,17 @@ local Dex = {
 			accent = Color3.fromRGB(190, 236, 255),
 			scene = { x = 150, y = 380, w = 730, h = 388 },
 		},
+		--[[ Frostpeak Pass (2026-11-28): its sheet's pale sky and ice, the
+		     dark wood of its gate and the blue of its roof. ]]
+		FrostpeakPass = {
+			name = "FROSTPEAK PASS",
+			groundTop = Color3.fromRGB(118, 190, 236),
+			groundBottom = Color3.fromRGB(30, 70, 130),
+			trim = Color3.fromRGB(108, 62, 35),
+			plate = Color3.fromRGB(31, 79, 214),
+			accent = Color3.fromRGB(200, 238, 255),
+			scene = { x = 113, y = 407, w = 794, h = 361 },
+		},
 		--[[ A themed weapon set's page in the weapon book (`Config/Shop.sets`,
 		     docs/WEAPONS-THEMED.md), keyed by its set: its own colours, and
 		     no scenery, since a set belongs to no area and has no NEW

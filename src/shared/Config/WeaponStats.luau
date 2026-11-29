@@ -84,7 +84,7 @@ local WeaponStats = {
 		`tests/ConfigConsistency.spec` now holds to areas that have stages
 		to earn them in.
 	]]
-	areaScale = { 1, 1.125, 1.25, 1.375, 1.5 } :: { number },
+	areaScale = { 1, 1.125, 1.25, 1.375, 1.5, 1.625 } :: { number },
 
 	weapons = {
 		-- The classes' own (area 1, Common).
@@ -482,6 +482,75 @@ local WeaponStats = {
 			area = 5,
 			innate = { VengefulSpirit = 1 },
 			effect = "Zephyr: a fan of feathers flies with your strikes.",
+		},
+
+		--[[ Frostpeak Pass, area 6 (docs/FROSTPEAK-PASS.md, owner's yes
+		     2026-11-28): Tripo models of Codex's front views
+		     (`assets/concepts/blocky/weapons/skins/frostpeak/`), one dagger
+		     each. Each Legendary's and Mythic's effect is a card its own
+		     class can draw. ]]
+		SnowpineBow = { rarity = "Uncommon", area = 6 },
+		SnowspriteBow = { rarity = "Rare", area = 6 },
+		GlacierLongbow = { rarity = "Epic", area = 6 },
+		YetiKingsBow = {
+			rarity = "Legendary",
+			area = 6,
+			innate = { PinDown = 1 },
+			effect = "Frostbite: arrows freeze what they hit to the spot, each enemy once every 3 s.",
+		},
+		AuroraBow = {
+			rarity = "Mythic",
+			area = 6,
+			innate = { GhostQuiver = 1 },
+			effect = "Aurora: an archer of northern light behind you copies every shot.",
+		},
+
+		IcicleStaff = { rarity = "Uncommon", area = 6 },
+		FlurryStaff = { rarity = "Rare", area = 6 },
+		ShardheartStaff = { rarity = "Epic", area = 6 },
+		FrozenHeartStaff = {
+			rarity = "Legendary",
+			area = 6,
+			innate = { FrostOrb = 1 },
+			effect = "Frozen heart: your orbs chill what they hit.",
+		},
+		NorthernLight = {
+			rarity = "Mythic",
+			area = 6,
+			innate = { PrismaticBurst = 1 },
+			effect = "Northern light: an orb that kills bursts into seeking shards.",
+		},
+
+		FrostbittenBlade = { rarity = "Uncommon", area = 6 },
+		YetiCleaver = { rarity = "Rare", area = 6 },
+		GolemshardBlade = { rarity = "Epic", area = 6 },
+		AvalancheBlade = {
+			rarity = "Legendary",
+			area = 6,
+			innate = { BullRush = 1 },
+			effect = "Avalanche: your dash runs enemies down and scatters them.",
+		},
+		Glacierbreaker = {
+			rarity = "Mythic",
+			area = 6,
+			innate = { TitansGrip = 1 },
+			effect = "Glacierbreaker: your sword doubles in size; every slam shakes the room.",
+		},
+
+		IcePick = { rarity = "Uncommon", area = 6 },
+		YetiClaw = { rarity = "Rare", area = 6 },
+		IcicleFang = { rarity = "Epic", area = 6 },
+		CrownshardDagger = {
+			rarity = "Legendary",
+			area = 6,
+			innate = { GraveChains = 1 },
+			effect = "Crownshard: your combo's last blow freezes what it hits to the ground.",
+		},
+		BorealisFang = {
+			rarity = "Mythic",
+			area = 6,
+			innate = { Starfall = 1 },
+			effect = "Borealis: stars of northern light fall on the enemies nearest you.",
 		},
 
 		--[[ Neon Circuit (owner, 2026-11-18; docs/WEAPONS-THEMED.md): a themed

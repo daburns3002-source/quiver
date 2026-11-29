@@ -105,7 +105,14 @@ local Shop = {
 			stocked = true,
 			atLaunch = "BogheartCaverns",
 		},
-		{ area = "FrostpeakPass", name = "FROSTPEAK PASS", price = 20000 },
+		-- stocked with its levels (2026-11-28, docs/FROSTPEAK-PASS.md)
+		{
+			area = "FrostpeakPass",
+			name = "FROSTPEAK PASS",
+			price = 20000,
+			stocked = true,
+			atLaunch = "WindsweptCliffs",
+		},
 	} :: { Crate },
 
 	--[[ The themed sets, in the order the SETS shelf and the Dex show them.

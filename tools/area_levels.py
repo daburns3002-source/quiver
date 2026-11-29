@@ -1,5 +1,6 @@
 """Generate Thornwood 2-1..2-10, the Drowned Village 3-1..3-15 and Bogheart
-Caverns 4-1..4-15 (and the Windswept Cliffs 5-1..5-15) into src/shared/Config/Balance.luau: their rooms between
+Caverns 4-1..4-15 (and the Windswept Cliffs 5-1..5-15 and Frostpeak Pass
+6-1..6-10) into src/shared/Config/Balance.luau: their rooms between
 the `BEGIN areaLevelRooms` and `END areaLevelRooms` marks, and their stages
 between `BEGIN areaLevelStages` and `END areaLevelStages`.
 
@@ -330,8 +331,8 @@ def main():
     rng = random.Random(SEED)
     rooms_block = [
         ROOMS_BEGIN + " (2026-11-13): Thornwood 2-1..2-10's, the Drowned\n"
-        "     Village 3-1..3-15's, Bogheart Caverns 4-1..4-15's and the Windswept\n"
-        "     Cliffs 5-1..5-15's rooms, generated\n"
+        "     Village 3-1..3-15's, Bogheart Caverns 4-1..4-15's the Windswept\n"
+        "     Cliffs 5-1..5-15's and Frostpeak Pass 6-1..6-10's rooms, generated\n"
         "     by `tools/area_levels.py` (owner: \"10 for area 2, 15 for 3, 15 for 4\",\n"
         "     \"bosses should be in the last room of the last level\"). Each area's\n"
         "     levels in order; every level ends in its boss's arena, and only its\n"
@@ -340,8 +341,8 @@ def main():
     ]
     stages = [
         STAGES_BEGIN + " (2026-11-13): Thornwood 2-1..2-10, the Drowned\n"
-        "\t\t     Village 3-1..3-15, Bogheart Caverns 4-1..4-15 and the Windswept\n"
-        "\t\t     Cliffs 5-1..5-15, from\n"
+        "\t\t     Village 3-1..3-15, Bogheart Caverns 4-1..4-15 the Windswept\n"
+        "\t\t     Cliffs 5-1..5-15 and Frostpeak Pass 6-1..6-10, from\n"
         "\t\t     `tools/area_levels.py`. Each behind its area's portal\n"
         "\t\t     (`Config/Lobby`), opened by beating the one before; the boss only\n"
         "\t\t     in the last room of the last. Edit the script, not these. ]]\n"

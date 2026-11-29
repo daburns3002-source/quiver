@@ -22,7 +22,7 @@
 
 	Keyed by the kind's `EnemyConfig.displayName`. The sheet is the stage's
 	area's (`Balance.Stages` `area`), or the enemy's own `area` in a stage
-	with none. Areas 1-6; Frostpeak Pass's four wait for its stages.
+	with none. Areas 1-6.
 ]]
 
 export type Box = { x: number, y: number, w: number, h: number }
@@ -294,35 +294,30 @@ local NewEnemies = {
 			picture = "rbxassetid://111678427402048",
 			area = "WindsweptCliffs",
 		},
-		--[[ Frostpeak Pass: benched until its stages are in
-		     (`docs/FROSTPEAK-PASS.md`). ]]
+		-- Frostpeak Pass
 		SnowSprite = {
 			name = "SNOW SPRITE",
 			description = "Drifts about throwing snowflakes that chill you. A chill slows your feet!",
 			picture = "rbxassetid://101446941383888",
 			area = "FrostpeakPass",
-			benched = true,
 		},
 		Yeti = {
 			name = "YETI",
 			description = "Lobs a snowball where you stand and swats up close. Step off the mark!",
 			picture = "rbxassetid://114139642117372",
 			area = "FrostpeakPass",
-			benched = true,
 		},
 		FrostGolem = {
 			name = "FROST GOLEM",
 			description = "Slow and heavy. Its stomp hits all round it and leaves ice - back away!",
 			picture = "rbxassetid://97072833133079",
 			area = "FrostpeakPass",
-			benched = true,
 		},
 		GlacierGolem = {
 			name = "GLACIER GOLEM",
 			description = "A giant of blue ice. Its stomp throws shards every way and freezes the floor!",
 			picture = "rbxassetid://75794516920429",
 			area = "FrostpeakPass",
-			benched = true,
 		},
 	} :: { [string]: Enemy },
 }

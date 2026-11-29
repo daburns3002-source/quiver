@@ -91,6 +91,16 @@ local Economy = {
 			bossGems = 30,
 			firstClearEgg = "WindsweptEgg",
 		},
+		--[[ Frostpeak Pass (2026-11-28, docs/FROSTPEAK-PASS.md): the next
+		     step of the curve, and the FROZEN HEART from Rimeheart. ]]
+		FrostpeakPass = {
+			killCoins = 115,
+			clearCoins = 3000,
+			bossItem = "FrozenHeart",
+			firstBossGems = 190,
+			bossGems = 35,
+			firstClearEgg = "FrostpeakEgg",
+		},
 	} :: { [string]: Area },
 
 	items = {
@@ -103,6 +113,7 @@ local Economy = {
 			boss = "The Tempest Roc",
 			area = "WindsweptCliffs",
 		},
+		FrozenHeart = { name = "FROZEN HEART", boss = "Rimeheart", area = "FrostpeakPass" },
 	} :: { [string]: Item },
 }
 

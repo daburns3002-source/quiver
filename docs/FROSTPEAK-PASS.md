@@ -229,7 +229,7 @@ Drawn with the boss's icicles.
 
 | Stage | PR | State |
 |---|---|---|
-| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | #707 (code, benched), then the opening PR | in the game on their Claude Design models and clips (uploaded through Open Cloud, `assets/models/frostpeak_model_assets.json`). The Frost Golem's clips are Sonnet 5.5's, the rest Opus 5.5's |
+| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | #707 (code, benched), then the opening PR | in the game on their Claude Design models and clips (uploaded through Open Cloud, `assets/models/frostpeak_model_assets.json`). The Frost Golem's clips are Sonnet 5.5's, the rest Opus 5.5's. The Snow Sprite's box is 3.2 x 4.76 x 1.85: no box may be under 1.85 deep (a full volley's outer arrow has to hit it) and a body fills six tenths of its box, so a snowflake that thin stands 4.76 tall |
 | Rimeheart | #707, then the opening PR | his four moves on his model (Fable 5.2, ten clips; a clip fix round cleared his raised arms off his shoulder crystals). Hitbox fitted to the model: 11 x 9 x 6 |
 | Weapons | the opening PR | all twenty: Tripo models (1,135 credits with the Frost Wilf; 630 left), uploaded through Open Cloud, grips measured (four handles set from their pictures), stats at `areaScale` 1.625, their own shots and cleaves, shop pictures. Not looked at in hand in Studio |
 | Pets and egg | the opening PR | the eight attacks; seven Claude Design models with clips and the Tripo Frost Wilf; the Frostpeak Egg (20,000). Their attack pieces are borrowed from earlier pets until the area has snow and ice ones of its own |
@@ -283,3 +283,41 @@ tool, grey boxes still:
 - **Still not seen:** the snowball in flight, Rimeheart's ball, icicles,
   pillars and open heart on screen, the Snow Sprite's shot, an Icefall
   room, the chill's flakes, and the feel of a whole level on ice.
+
+**Third check (2026-11-28, night), the opening PR's branch: the whole area
+on its models**, Studio drawing, played by the balance bot (its L6 loadout:
+damage x5, area 5's pets, kept alive, so nothing here says the numbers are
+fair). Area 6 was opened for Studio's made-up profile by a test-only line in
+`Config/Sandbox`, not committed.
+- **In-Roblox suite on the final code: 1481 pass, 0 fail.** The run before
+  it found four, all fixed in this PR: the Snow Sprite's box was thinner
+  than the arrow lane allows and its body filled 55% of it (now 3.2 x 4.76 x
+  1.85); the Frostpeak Egg had no keeper (the Snowbud's packed snow is the
+  fifth kind, `PetGuard.spec`); the dex pages' gems were held to a flat 800
+  and the sixth area brings them to 825 (now 150 an area, `Gifts.spec`).
+- **All ten levels won**, in seconds: 178, 154, 148, 225, 212, 204, 273,
+  296, 297 and 567 (6-10, Rimeheart's Lake 25 of 25). The log: "beat
+  FrostpeakPass's boss: 190 gems and a FrozenHeart", "beat level 6-10".
+- **Told to the client over 6-6..6-10:** 126 flashes, 64 lobs, 94 slams, 41
+  snow bursts, 30 icicles each with its ring, Rimeheart's lane and ball once,
+  4 ice patches. Rimeheart fell in 12 s to that loadout, so his second
+  phase was not watched.
+- **Seen in captures:** 6-1's room (snow floor, ice patches, ice walls,
+  crystal marks, the gate), "CLEARED! TAKE THE EXIT", 6-4's VICTORY with
+  "YOU CAN HATCH AN EGG!", a Yeti with its lob mark in 6-5, Rimeheart on his
+  frozen lake with the boss tip, 6-10's VICTORY (145 enemies, 09:26, FROZEN
+  HEART x1; its gems read 158 against the log's 190, taken to be the counter
+  still ticking and not checked), and the lobby with the FROSTPEAK PASS
+  portal open in the second row.
+- **Weapons and pets:** all twenty weapons equipped through `DebugWeapon`
+  with no error; the server built all eight pets from their meshes (13 to 45
+  parts each, the Frost Wilf one textured mesh).
+- **One jam, the bot's:** in 6-10 room 8 its straight walk to the gate
+  caught on the long snow banks; turned into the lane by hand it went on.
+- **Not seen:** the Snow Sprite at its new size (the box was changed after
+  the playthrough; only its numbers were read back), a weapon in hand, a
+  pet's attack, the story beat `b6a..b6d` playing, an Icefall room at a
+  player's pace, a phone, and how any of it feels. The Snow Sprite is a flat
+  snowflake and reads thin under the top-down camera.
+- **Not published:** Claude was not given Studio's window tonight, so File,
+  then Publish, is the owner's.

@@ -86,6 +86,13 @@ Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
 
+### In Frostpeak Pass (area 6, 2026-11-28: #707 and the opening PR)
+
+- **The whole area** (`docs/FROSTPEAK-PASS.md`): the portal opens once the Tempest Roc is beaten. Play 6-1 for the room's look against its sheet (snow floor, ice walls, crystal marks, the ice you slide on) and the chill of a Snow Sprite's or a Yeti's hit; the eight pets (Frostpeak Egg, 20,000) and the twenty weapons (`FROSTPEAK PASS` crate); 6-5 for the Glacier Golem; 6-6 on for the Icefall rooms; 6-10 for Rimeheart on his frozen lake, then the story beat after him. A bot won all ten in Studio (damage x5, kept alive) and the suite passes; nobody has played them, and every number is a placeholder.
+- **To judge while there:** the Snow Sprite (a flat snowflake, thin under the top-down camera; it stands 4.76 tall because two specs set its box, and that size was not looked at); a weapon in hand (grips are measured, four handles set from their pictures); the dex's pets and weapons pages now pay 150 gems an area, 825 in all (the spec held them to a flat 800).
+- **Left for later:** the sound sprite for areas 5 and 6 (one upload, 15 to 14; stand-ins play until then), the pets' own snow and ice attack pieces, trails.
+- **Not published.** Claude was not given Studio's window on 2026-11-28, so File, then Publish, is the owner's.
+
 ### In the Windswept Cliffs (area 5, 2026-11-28: #689, #699, #700, #701 and the levels PR)
 
 - **The whole area** (`docs/WINDSWEPT-CLIFFS.md`): the portal opens once Bogheart's boss is beaten. Play 5-1 for the room's look against its sheet (slate floor, boulders, prayer flags, the plank bridge over the cloud drop), a push over an edge (12% health), the eight pets (Windswept Egg) and the twenty weapons (`WINDSWEPT CLIFFS` crate); 5-6 on for the Wind Tunnel's gusts; 5-15 for the Tempest Roc. A bot won all fifteen in Studio; nobody has looked at them. Left for later: the pets' own attack pieces, the area's sound sprite (one upload), its trails.
@@ -240,7 +247,7 @@ a backlog. What is genuinely not built is the last three.
 - The other bosses of Acts 1–3 (`docs/BOSSES.md`; the Slime King is built, and areas 2-5's bosses, the Tempest Roc last, 2026-11-28). Acts 4–5's are on hold.
 - Thornwood's rest (Level 2 is built, 2026-10-25: forty generated rooms (`tools/thornwood_rooms.py`), the four enemies on their own models and clips, the Broodmother on Web Walker and the Slime King's pull, with her own clips): the Thistle's burr (it fires the Spitter's seed), thorn trees mid-wall. Level 2 is `Balance.Stages[4]`, and runs open on it (2026-10-25).
 - ~~Wave 2 of the Warden's and the Arcanist's cards~~ - built 2026-11-26: the last five (Echo Slash, Riposte, Split Orb, Gravity Well, Orbiting Orb), the owner's "As written (B)", pools within three (`docs/CLASS-CARDS.md`). Their four sounds are silent hooks until an audition round.
-- The Wilf pets of areas 4-6 (`docs/PETS-WILFS.md`): area 5's Gale Wilf is built (#700); area 6's is design only. Areas 1-3's pets, eggs and weapon skins are all built and in the game.
+- The Wilf pets of areas 4-6 (`docs/PETS-WILFS.md`): area 5's Gale Wilf is built (#700) and area 6's Frost Wilf with its area (2026-11-28). Areas 1-3's pets, eggs and weapon skins are all built and in the game.
 
 ## Known rough edges
 

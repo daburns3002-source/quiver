@@ -28,6 +28,11 @@
 	and a coat (`coat`). An egg holds exactly one pet with any of them, and
 	it is the egg's Uncommon.
 
+	The Windswept Egg's is the Woolly Alpaca's wall (`wall`), and the
+	Frostpeak Egg's (2026-11-28) the Snowbud's packed snow (`footing`):
+	nothing slides, pushes or pulls its owner off it, and a chill lasts
+	half as long. That is the harm its area does, so it is the fifth kind.
+
 	Driven on a session of the test's own, as `Revive.spec` is; the player's
 	`Pet` attribute is put back afterwards.
 ]]
@@ -44,10 +49,16 @@ local RunSession = require(ServerScriptService.Server.Run.RunSession)
 local TestRunner = require(script.Parent.TestRunner)
 
 --[[ Whether a pet's whole job is keeping its owner from harm: a shell, a
-     shelter, a coat or a wall. ]]
+     shelter, a coat, a wall or footing. ]]
 local function protects(spec: any): boolean
 	return spec ~= nil
-		and (spec.guard == true or spec.shelter ~= nil or spec.coat ~= nil or spec.wall ~= nil)
+		and (
+			spec.guard == true
+			or spec.shelter ~= nil
+			or spec.coat ~= nil
+			or spec.wall ~= nil
+			or spec.footing ~= nil
+		)
 end
 
 return function(t: TestRunner.Helper)
@@ -72,7 +83,13 @@ return function(t: TestRunner.Helper)
 		for key, spec in PetCombatConfig.pets do
 			local ways = 0
 			for _, has in
-				{ spec.guard == true, spec.shelter ~= nil, spec.coat ~= nil, spec.wall ~= nil }
+				{
+					spec.guard == true,
+					spec.shelter ~= nil,
+					spec.coat ~= nil,
+					spec.wall ~= nil,
+					spec.footing ~= nil,
+				}
 			do
 				if has then
 					ways += 1

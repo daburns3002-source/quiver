@@ -1998,10 +1998,14 @@ local snowSprite: EnemyConfig = {
 	attackCooldown = 2.4,
 	--[[ Light: a hit sends it drifting back. ]]
 	knockback = 3,
-	--[[ Its arms spread side to side; thin front to back. It floats, so the
-	     box starts at the floor and the model hovers in its top
-	     (`EnemyDesigns` lift). ]]
-	hitboxSize = Vector3.new(3.2, 3.8, 1.6),
+	--[[ Its arms spread side to side; thin front to back, as a snowflake
+	     is. Two rules set its size between them (seen failing in Studio,
+	     2026-11-28): the outer arrow of a full volley has to hit the
+	     narrowest box in the game, so no box is under 1.85 deep
+	     (`AbilityEffects.spec`, as the Thornling's), and a body fills
+	     six tenths of its box (`EnemyDesigns.spec`). Its model is 0.23
+	     as deep as it is tall, so a body 1.12 deep stands 4.76 tall. ]]
+	hitboxSize = Vector3.new(3.2, 4.76, 1.85),
 	color = Color3.fromRGB(214, 236, 255),
 	xpReward = 18,
 	shot = {

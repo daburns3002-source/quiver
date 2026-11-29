@@ -80,6 +80,13 @@ local WATER_SPRITE = ""
      made by `assets/audio/attack_synth.py`). Uploaded 2026-11-26. ]]
 local ATTACK_SPRITE = "rbxassetid://132901474260509"
 
+--[[ Round 36's sounds for the Heights (the Windswept Cliffs and Frostpeak
+     Pass, which both opened on borrowed sounds): the owner's picks joined
+     into one sprite (`assets/audio/final/heights_sprite_r36.mp3`, regions
+     in its .json; made by `assets/audio/heights_synth.py`). Not uploaded
+     yet, so "" and silent. ]]
+local HEIGHTS_SPRITE = ""
+
 local Sounds: { [string]: Sound } = {
 	--[[ Footsteps in the Drowned Village's shallow water (`Fx/WaterSteps`;
 	     owner, 2026-11-05: "the footsteps in the shallow water need to be
@@ -1483,6 +1490,340 @@ local Sounds: { [string]: Sound } = {
 		volume = 0.8,
 		pitchJitter = 0.02,
 		minGap = 1.0,
+	},
+	--[[ Round 36 (2026-11-29): the Heights' own sounds, for the Windswept
+	     Cliffs and Frostpeak Pass, `assets/audio/heights_synth.py`. Enemies,
+	     the two bosses and the areas' rules play from `Config/EnemySounds`,
+	     pets cue from `Config/PetSounds`. ]]
+	--[[ The Windswept Cliffs' enemies. ]]
+	enemy_harpy_screech = {
+		id = HEIGHTS_SPRITE,
+		region = { 0, 0.463 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.25,
+	},
+	enemy_harpy_dive = {
+		id = HEIGHTS_SPRITE,
+		region = { 0.903, 0.207 },
+		volume = 0.6,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	--[[ The Storm Roc cries and lands with the Harpy's own two, deeper:
+	     the same slices of the sprite, played slower. ]]
+	enemy_storm_roc_screech = {
+		id = HEIGHTS_SPRITE,
+		region = { 0, 0.463 },
+		volume = 0.6,
+		speed = 0.8,
+		pitchJitter = 0.04,
+		minGap = 0.25,
+	},
+	enemy_storm_roc_dive = {
+		id = HEIGHTS_SPRITE,
+		region = { 0.903, 0.207 },
+		volume = 0.7,
+		speed = 0.8,
+		pitchJitter = 0.04,
+		minGap = 0.1,
+	},
+	enemy_shaman_gust = {
+		id = HEIGHTS_SPRITE,
+		region = { 1.549, 0.416 },
+		volume = 0.55,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	enemy_goat_bleat = {
+		id = HEIGHTS_SPRITE,
+		region = { 2.406, 0.57 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.2,
+	},
+	enemy_goat_charge = {
+		id = HEIGHTS_SPRITE,
+		region = { 3.416, 0.69 },
+		volume = 0.6,
+		pitchJitter = 0.05,
+		minGap = 0.2,
+	},
+	enemy_storm_roc_feathers = {
+		id = HEIGHTS_SPRITE,
+		region = { 4.546, 0.284 },
+		volume = 0.55,
+		pitchJitter = 0.05,
+		minGap = 0.1,
+	},
+	--[[ The Tempest Roc's moves. Its bolts land 0.35 s apart down a line,
+	     so thunder's `minGap` is short. ]]
+	boss_roc_scream = {
+		id = HEIGHTS_SPRITE,
+		region = { 5.27, 1.008 },
+		volume = 0.8,
+		pitchJitter = 0.02,
+		minGap = 1,
+	},
+	boss_roc_dive = {
+		id = HEIGHTS_SPRITE,
+		region = { 6.718, 0.97 },
+		volume = 0.75,
+		pitchJitter = 0.03,
+		minGap = 0.5,
+	},
+	boss_roc_gust = {
+		id = HEIGHTS_SPRITE,
+		region = { 8.128, 1.26 },
+		volume = 0.75,
+		pitchJitter = 0.03,
+		minGap = 0.5,
+	},
+	boss_roc_swipe = {
+		id = HEIGHTS_SPRITE,
+		region = { 9.827, 0.249 },
+		volume = 0.75,
+		pitchJitter = 0.04,
+		minGap = 0.2,
+	},
+	boss_roc_thunder = {
+		id = HEIGHTS_SPRITE,
+		region = { 10.517, 0.66 },
+		volume = 0.7,
+		pitchJitter = 0.08,
+		minGap = 0.08,
+	},
+	--[[ The Cliffs' own rules: a fall over an edge, a Wind Tunnel's gust
+	     (it peaks 1.5 s in, `EnemySounds.arena.windGustPeak`). ]]
+	fx_edge_fall = {
+		id = HEIGHTS_SPRITE,
+		region = { 11.617, 0.63 },
+		volume = 0.65,
+		pitchJitter = 0.03,
+		minGap = 0.5,
+	},
+	fx_wind_tunnel = {
+		id = HEIGHTS_SPRITE,
+		region = { 12.687, 2.143 },
+		volume = 0.6,
+		pitchJitter = 0.02,
+		minGap = 1,
+	},
+	--[[ The Cliffs' pets. ]]
+	pet_whistle_marmot = {
+		id = HEIGHTS_SPRITE,
+		region = { 15.27, 0.26 },
+		volume = 0.4,
+		pitchJitter = 0.05,
+		minGap = 0.1,
+	},
+	pet_cliff_puffin = {
+		id = HEIGHTS_SPRITE,
+		region = { 15.97, 0.318 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_woolly_alpaca = {
+		id = HEIGHTS_SPRITE,
+		region = { 16.728, 0.49 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_gale_glider = {
+		id = HEIGHTS_SPRITE,
+		region = { 17.658, 0.468 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_flagtail_panda = {
+		id = HEIGHTS_SPRITE,
+		region = { 18.566, 0.383 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_gale_wilf = {
+		id = HEIGHTS_SPRITE,
+		region = { 19.388, 0.59 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_rocling = {
+		id = HEIGHTS_SPRITE,
+		region = { 20.418, 1.06 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_zephyr_whale = {
+		id = HEIGHTS_SPRITE,
+		region = { 21.918, 0.72 },
+		volume = 0.55,
+		pitchJitter = 0.04,
+		minGap = 0.1,
+	},
+	--[[ Frostpeak Pass's enemies. ]]
+	enemy_sprite_shot = {
+		id = HEIGHTS_SPRITE,
+		region = { 23.078, 0.2 },
+		volume = 0.45,
+		pitchJitter = 0.08,
+		minGap = 0.08,
+	},
+	enemy_yeti_lob = {
+		id = HEIGHTS_SPRITE,
+		region = { 23.718, 0.584 },
+		volume = 0.6,
+		pitchJitter = 0.05,
+		minGap = 0.15,
+	},
+	enemy_yeti_burst = {
+		id = HEIGHTS_SPRITE,
+		region = { 24.741, 0.37 },
+		volume = 0.65,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	enemy_golem_stomp = {
+		id = HEIGHTS_SPRITE,
+		region = { 25.551, 0.383 },
+		volume = 0.7,
+		pitchJitter = 0.05,
+		minGap = 0.1,
+	},
+	enemy_glacier_stomp = {
+		id = HEIGHTS_SPRITE,
+		region = { 26.374, 0.84 },
+		volume = 0.8,
+		pitchJitter = 0.04,
+		minGap = 0.2,
+	},
+	enemy_glacier_shards = {
+		id = HEIGHTS_SPRITE,
+		region = { 27.654, 0.28 },
+		volume = 0.55,
+		pitchJitter = 0.05,
+		minGap = 0.1,
+	},
+	--[[ Frostpeak's own rules: ice forming under a stomp, a chill landing,
+	     an icicle landing (an Icefall room's and Rimeheart's alike). ]]
+	fx_ice_patch = {
+		id = HEIGHTS_SPRITE,
+		region = { 28.374, 0.57 },
+		volume = 0.45,
+		pitchJitter = 0.06,
+		minGap = 0.15,
+	},
+	fx_chill = {
+		id = HEIGHTS_SPRITE,
+		region = { 29.384, 0.469 },
+		volume = 0.5,
+		pitchJitter = 0.04,
+		minGap = 0.6,
+	},
+	fx_icicle = {
+		id = HEIGHTS_SPRITE,
+		region = { 30.293, 0.36 },
+		volume = 0.6,
+		pitchJitter = 0.08,
+		minGap = 0.05,
+	},
+	--[[ Rimeheart's moves. ]]
+	boss_rime_roar = {
+		id = HEIGHTS_SPRITE,
+		region = { 31.093, 1.017 },
+		volume = 0.8,
+		pitchJitter = 0.02,
+		minGap = 1,
+	},
+	boss_rime_roll = {
+		id = HEIGHTS_SPRITE,
+		region = { 32.551, 1.44 },
+		volume = 0.8,
+		pitchJitter = 0.03,
+		minGap = 0.5,
+	},
+	boss_rime_pound = {
+		id = HEIGHTS_SPRITE,
+		region = { 34.431, 1.04 },
+		volume = 0.85,
+		pitchJitter = 0.03,
+		minGap = 0.4,
+	},
+	boss_rime_fist = {
+		id = HEIGHTS_SPRITE,
+		region = { 35.911, 0.351 },
+		volume = 0.75,
+		pitchJitter = 0.04,
+		minGap = 0.2,
+	},
+	boss_rime_icefall = {
+		id = HEIGHTS_SPRITE,
+		region = { 36.701, 1.34 },
+		volume = 0.7,
+		pitchJitter = 0.02,
+		minGap = 1,
+	},
+	--[[ Frostpeak's pets. ]]
+	pet_snow_stoat = {
+		id = HEIGHTS_SPRITE,
+		region = { 38.481, 0.31 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_floe_pup = {
+		id = HEIGHTS_SPRITE,
+		region = { 39.231, 0.421 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_snowbud = {
+		id = HEIGHTS_SPRITE,
+		region = { 40.092, 0.65 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_tuskling = {
+		id = HEIGHTS_SPRITE,
+		region = { 41.182, 0.175 },
+		volume = 0.45,
+		pitchJitter = 0.07,
+		minGap = 0.1,
+	},
+	pet_mini_mammoth = {
+		id = HEIGHTS_SPRITE,
+		region = { 41.796, 0.51 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_frost_wilf = {
+		id = HEIGHTS_SPRITE,
+		region = { 42.746, 0.62 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_rimeling = {
+		id = HEIGHTS_SPRITE,
+		region = { 43.806, 0.566 },
+		volume = 0.5,
+		pitchJitter = 0.06,
+		minGap = 0.1,
+	},
+	pet_aurora_drake = {
+		id = HEIGHTS_SPRITE,
+		region = { 44.813, 0.84 },
+		volume = 0.55,
+		pitchJitter = 0.04,
+		minGap = 0.1,
 	},
 }
 

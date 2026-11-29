@@ -600,6 +600,7 @@ end)
 Remotes.event(Remotes.WindGust).OnClientEvent:Connect(function(direction, warn)
 	if typeof(direction) == "Vector3" and type(warn) == "number" then
 		WindGustFx.show(direction, warn)
+		EnemySounds.onWindGust(warn)
 	end
 end)
 -- a stomp left a patch of ice (`Arena/IcePatches`); `IceFx` draws it
@@ -611,6 +612,7 @@ end)
 Remotes.event(Remotes.PlayerFell).OnClientEvent:Connect(function(who, landing)
 	if typeof(who) == "Instance" and who:IsA("Player") and typeof(landing) == "Vector3" then
 		CliffFallFx.onFell(who, landing)
+		EnemySounds.onFell(who)
 	end
 end)
 Remotes.event(Remotes.PlayerGrabbed).OnClientEvent:Connect(function(seconds)

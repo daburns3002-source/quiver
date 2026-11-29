@@ -11,16 +11,21 @@
 	- arriving and diving (`Targetable`: a Thornling landing, a Lurker
 	  going under);
 	- a fallen body playing Death (a Sow's Boarlets bursting out);
-	- and, for the bosses that play no clips (the Old Tollcrab, Grandmother
-	  Gulp), the telegraphs their moves show (`onTelegraph`), while that
-	  boss is in the room.
+	- the telegraphs a move shows (`onTelegraph`): a boss's while that boss
+	  is in the room (all the Old Tollcrab and Grandmother Gulp have, who
+	  play no clips), and the ones that sound whoever shows them (a Yeti's
+	  throw, ice forming, an icicle landing);
+	- and the Heights' own rules: a Wind Tunnel's gust, a fall over an
+	  edge, a chill landing on this player.
 
 	The Web Walker's spin sound is two seconds long and repeats for as long
 	as the web turns. Presentation only.
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.EnemySounds)
 local SoundFx = require(script.Parent.SoundFx)
@@ -110,15 +115,40 @@ function EnemySounds.onTelegraph(
 	kind: string,
 	a: number?
 )
-	local tell = Config.tells[kind]
-	if not tell or (present[tell.boss] or 0) == 0 then
+	local tells = Config.tells[kind]
+	if not tells then
 		return
 	end
-	local delay = Config.tellDelay(tell, duration, a)
-	if delay > 0 then
-		task.delay(delay, SoundFx.play, tell.sound)
+	for _, tell in tells do
+		local boss = tell.boss
+		if boss and (present[boss] or 0) == 0 then
+			continue
+		end
+		local delay = Config.tellDelay(tell, duration, a)
+		if delay > 0 then
+			task.delay(delay, SoundFx.play, tell.sound)
+		else
+			SoundFx.play(tell.sound)
+		end
+	end
+end
+
+--[[ A Wind Tunnel gust on its way (`Remotes.WindGust`), `warn` seconds
+     before it pushes: its sound swells to the push. ]]
+function EnemySounds.onWindGust(warn: number)
+	local wait = warn - Config.arena.windGustPeak
+	if wait > 0 then
+		task.delay(wait, SoundFx.play, Config.arena.windGust)
 	else
-		SoundFx.play(tell.sound)
+		SoundFx.play(Config.arena.windGust)
+	end
+end
+
+--[[ `player` was pushed over a Cliffs edge and put back
+     (`Remotes.PlayerFell`): heard by whoever fell. ]]
+function EnemySounds.onFell(player: Player)
+	if player == Players.LocalPlayer then
+		SoundFx.play(Config.arena.edgeFall)
 	end
 end
 
@@ -142,6 +172,16 @@ function EnemySounds.start(root: Instance)
 		follow(child)
 	end
 	root.ChildAdded:Connect(follow)
+
+	--[[ A chill landing on this player (`RunSession.chill` moves
+	     `ChilledUntil` on): a new one over an old one sounds again. ]]
+	local player = Players.LocalPlayer
+	player:GetAttributeChangedSignal("ChilledUntil"):Connect(function()
+		local untilTime = player:GetAttribute("ChilledUntil")
+		if type(untilTime) == "number" and untilTime > Workspace:GetServerTimeNow() then
+			SoundFx.play(Config.arena.chill)
+		end
+	end)
 end
 
 return EnemySounds

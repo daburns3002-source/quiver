@@ -2171,8 +2171,8 @@ local rimeheart: EnemyConfig = {
 	attackDamage = 0,
 	attackCooldown = 0,
 	knockback = 0,
-	--[[ Broad in the shoulders and as tall as Grandmother Gulp. ]]
-	hitboxSize = Vector3.new(11, 11, 8),
+	--[[ Broad in the shoulders; fitted to his model (11 wide, 8.8 tall). ]]
+	hitboxSize = Vector3.new(11, 9, 6),
 	color = Color3.fromRGB(240, 244, 252),
 	xpReward = 150,
 	boss = {

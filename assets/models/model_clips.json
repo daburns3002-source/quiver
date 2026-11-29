@@ -659,5 +659,60 @@
   "moving": [
    "Attack"
   ]
+ },
+ "SnowSprite": {
+  "glb": "assets/models/enemies/frostpeak/snow_sprite.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Yeti": {
+  "glb": "assets/models/enemies/frostpeak/yeti.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Rimeheart": {
+  "glb": "assets/models/enemies/frostpeak/rimeheart.glb",
+  "loops": [
+   "Idle",
+   "Walk",
+   "Arms_Up"
+  ],
+  "moving": []
+ },
+ "SnowStoat": {
+  "glb": "assets/models/pets/frostpeak/snow_stoat.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "FloePup": {
+  "glb": "assets/models/pets/frostpeak/floe_pup.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "Snowbud": {
+  "glb": "assets/models/pets/frostpeak/snowbud.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

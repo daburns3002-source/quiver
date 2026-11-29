@@ -101,6 +101,10 @@ export type ImportedDesign = {
 	clips: string,
 	eyes: string,
 	eyeColor: Color3,
+	--[[ Eyes that are one material of a bigger mesh, so no name finds
+	     them: the part wearing this GLB material is an eye too (the
+	     Yeti's, a strip of its body mesh). ]]
+	eyeSurface: string?,
 	stretch: { joint: string, keep: { string } }?,
 	--[[ Studs it hovers above the floor of its hitbox (a flyer,
 	     `Balance.EnemyConfig.flies`): it is fitted into what is left above
@@ -493,6 +497,13 @@ local gustShaman: Design = { shadow(3, 3, 4.4) }
 local cliffGoat: Design = { shadow(3.4, 4.2, 3.4) }
 local stormRoc: Design = { shadow(6, 4, 7.5) }
 local tempestRoc: Design = { shadow(12, 7, 10) }
+--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md): each a shadow under its
+     imported model (`Imported` below). ]]
+local snowSprite: Design = { shadow(3.2, 2.4, 3.8) }
+local yeti: Design = { shadow(5, 4.4, 5.4) }
+local frostGolem: Design = { shadow(6, 4.6, 5.8) }
+local glacierGolem: Design = { shadow(7.6, 5.8, 7.8) }
+local rimeheart: Design = { shadow(11, 6, 9) }
 
 --[[
 	The Baby Slime (the owner's updated slimes, 2026-10-23): a small green
@@ -712,6 +723,12 @@ local EnemyDesigns = {
 	CliffGoat = cliffGoat,
 	StormRoc = stormRoc,
 	TempestRoc = tempestRoc,
+	-- Frostpeak Pass
+	SnowSprite = snowSprite,
+	Yeti = yeti,
+	FrostGolem = frostGolem,
+	GlacierGolem = glacierGolem,
+	Rimeheart = rimeheart,
 
 	--[[ Archetypes built from an imported model, by display name. ]]
 	Imported = {
@@ -750,6 +767,28 @@ local EnemyDesigns = {
 			clips = "TempestRoc",
 			eyes = "^Head_bolt$",
 			eyeColor = EYE_YELLOW,
+		},
+		--[[ Frostpeak Pass (Claude Design, 2026-11-28), Act 3's pale-blue
+		     eyes. The Snow Sprite stands on the tip of its trail of ice
+		     cubes, so it reads as hovering with no `lift`. ]]
+		SnowSprite = {
+			model = "SnowSprite",
+			clips = "SnowSprite",
+			eyes = "^eye_glow$",
+			eyeColor = EYE_ICE,
+		},
+		Yeti = {
+			model = "Yeti",
+			clips = "Yeti",
+			eyes = "^eye_glow$",
+			eyeSurface = "eye_glow",
+			eyeColor = EYE_ICE,
+		},
+		Rimeheart = {
+			model = "Rimeheart",
+			clips = "Rimeheart",
+			eyes = "^eye_glow$",
+			eyeColor = EYE_ICE,
 		},
 		SlimeKing = {
 			model = "KingBloblin",

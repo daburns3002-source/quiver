@@ -229,12 +229,12 @@ Drawn with the boss's icicles.
 
 | Stage | PR | State |
 |---|---|---|
-| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | not shipped | code and specs on the branch; models building in Design; not yet played in Studio |
-| Rimeheart | not shipped | his four moves and their spec on the branch; model in Design (Fable 5.2) |
-| Weapons | not started in Tripo | the twenty pictures and icons are drawn; Tripo waits on the owner's look |
-| Pets and egg | not shipped | the eight attacks, sounds, auras, gaits and card lines on the branch; references and icons drawn; models not started |
-| Arena (kit, three layouts) | not shipped | kit building in Design; layouts and ice floors in `tools/area6_rooms.py` |
-| Levels, Icefall rooms, portal, economy, crate, story | not shipped | Icefall rooms and the generator's area 6 written; nothing generated yet |
+| Enemies (Snow Sprite, Yeti, Frost Golem, Glacier Golem; lob, slam in place), the ice and the chill | first PR (`phase-11/frostpeak-ice`, 2026-11-28) | code and specs in main, **benched**: nothing spawns them and no room has ice yet. Models built in Design with their clips; they wait on the owner's yes to download them. NEW ENEMY sheet and four cards uploaded (benched; the sheet's boxes are measured, not yet seen in game) |
+| Rimeheart | first PR | his four moves and their spec in main, benched. Model built in Design (Fable 5.2), ten clips, one fix round out for raised arms that clipped his shoulder crystals |
+| Weapons | not shipped | all 21 Tripo jobs queued 2026-11-28 (20 weapons at 8K, the Frost Wilf at 2K: 1,135 credits, 630 left; `assets/models/weapons/blocky/frostpeak/tripo_jobs.json`). The twenty shop pictures are uploaded (`assets/ui/frostpeak_image_ids.json`). Waits on the download |
+| Pets and egg | not shipped | the eight attacks, sounds, auras, gaits, card lines and pictures on branch `phase-11/frostpeak-enemies`. In Design: Snow Stoat, Floe Pup, Snowbud built and being animated; Tuskling, Mini Mammoth, Rimeling, Aurora Drake (Fable 5.2) building. No egg yet |
+| Arena (kit, three layouts) | not shipped | kit's first build done in Design, five of its ten pieces checked against the sheet; layouts and ice floors in `tools/area6_rooms.py` |
+| Levels, Icefall rooms, portal, economy, crate, story | first PR holds the Icefall hazard and the generator's area 6 | nothing generated: no stage, portal, crate or story line exists yet |
 
 **Checked in Studio (2026-11-28), the code only, by probe.** Studio was
 unfocused (15 frames a second) and nothing was watched on screen; the
@@ -263,3 +263,22 @@ enemies had no models yet (grey boxes), spawned into Mossy Glade 1-1 with
 - **Not seen:** any of it drawn (the ice patches, the snowball, the icicles,
   the pillars, the heart's glow), the Snow Sprite's shot, the Icefall rooms,
   the pets' attacks, and how any of it feels to play.
+
+**Second check (2026-11-28, evening), the first PR's branch, Studio
+drawing at 60 frames a second**, keys pressed through Studio's own input
+tool, grey boxes still:
+- In-Roblox suite: 1479 pass, 0 fail (the pets are not in this PR).
+- **Off the ice nothing changed:** full speed (13.5) on the first frame of
+  a key, stopped within 0.3 studs of letting go, no mover on the body.
+- **On ice:** speed 3, 6, 9, 12, 13.5 over half a second; `MoveDirection`
+  zero on the frame the key came up; the body slid on 3.1 studs in 0.42 s
+  and the mover was gone after it.
+- **Harpy and Storm Roc** (their dive code is now shared with the Yeti's
+  throw): three marked dives each in 14 s, same rings and times as before.
+- **Yeti:** ring, 0.7 s lob, snow burst. **Glacier Golem:** 11-stud ring,
+  the 6 s ice patch **drawn** (a pale-blue disc with a lighter rim, the
+  red warning ring over it), and sixteen shards from two stomps.
+- No errors in the output beyond Studio's usual DataStore refusals.
+- **Still not seen:** the snowball in flight, Rimeheart's ball, icicles,
+  pillars and open heart on screen, the Snow Sprite's shot, an Icefall
+  room, the chill's flakes, and the feel of a whole level on ice.

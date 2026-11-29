@@ -2001,7 +2001,7 @@ local snowSprite: EnemyConfig = {
 	--[[ Its arms spread side to side; thin front to back. It floats, so the
 	     box starts at the floor and the model hovers in its top
 	     (`EnemyDesigns` lift). ]]
-	hitboxSize = Vector3.new(3.2, 3.8, 2.4),
+	hitboxSize = Vector3.new(3.2, 3.8, 1.6),
 	color = Color3.fromRGB(214, 236, 255),
 	xpReward = 18,
 	shot = {
@@ -16103,8 +16103,8 @@ local frostpeakLevelRooms: { RoomConfig } = {
 		name = "Frozen Lake 6-5",
 		arena = "FrostBoss",
 		obstacles = {},
-		enemyCount = 3,
-		roster = { glacierGolem, snowSprite, snowSprite },
+		enemyCount = 5,
+		roster = { glacierGolem, frostGolem, yeti, yeti, snowSprite },
 		ice = {
 			{ offset = Vector2.new(0, -2), size = Vector2.new(19, 40) },
 		},
@@ -17213,8 +17213,8 @@ local frostpeakLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(7.5, 4), size = Vector3.new(5, 1.2, 2.8) },
 			{ offset = Vector2.new(-7.5, -6), size = Vector3.new(5, 1.2, 2.8) },
 		},
-		enemyCount = 4,
-		roster = { glacierGolem, yeti, snowSprite, snowSprite },
+		enemyCount = 7,
+		roster = { glacierGolem, frostGolem, yeti, yeti, snowSprite, snowSprite, snowSprite },
 		ice = {
 			{ offset = Vector2.new(-7.5, 7), size = Vector2.new(9, 9) },
 			{ offset = Vector2.new(7.5, -10), size = Vector2.new(9, 9) },
@@ -20655,9 +20655,10 @@ local Balance = {
 	campaign = (function(): { number }
 		-- Mossy Glade 1-1..1-10, then Thornwood 2-1..2-10, the Drowned
 		-- Village 3-1..3-15 and Bogheart Caverns 4-1..4-15 (2026-11-13),
-		-- then the Windswept Cliffs 5-1..5-15 (2026-11-27)
+		-- then the Windswept Cliffs 5-1..5-15 (2026-11-27) and Frostpeak
+		-- Pass 6-1..6-10 (2026-11-28)
 		local list = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 }
-		for index = 20, 74 do
+		for index = 20, 84 do
 			table.insert(list, index)
 		end
 		return list

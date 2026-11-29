@@ -357,7 +357,7 @@ local pass: Beat = {
 			poster = true,
 			hold = 4.2,
 			from = WIDE,
-			to = { zoom = 1.14, x = 0.62, y = 0.44 },
+			to = { zoom = 1.14, x = 0.56, y = 0.44 },
 			sound = "new_item",
 		},
 	},

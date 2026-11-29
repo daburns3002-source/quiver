@@ -200,9 +200,11 @@ AREAS = [
         "angel": lambda rng: a6.ANGEL,
         "heart": ("Frozen Lake", a6.HEART[0], a6.HEART[1], a6.HEART[2]),
         "boss": ("Rimeheart's Lake", "rimeheart"),
-        "elite": {4: "glacierGolem, snowSprite, snowSprite"},
+        #: with a second golem and two Yetis, so the room brings no less
+        #: health than the fight before it (tests/AreaLevels.spec)
+        "elite": {4: "glacierGolem, frostGolem, yeti, yeti, snowSprite"},
         #: a room in the heart of a level that the elite leads
-        "mid": {(9, 13): "glacierGolem, yeti, snowSprite, snowSprite"},
+        "mid": {(9, 13): "glacierGolem, frostGolem, yeti, yeti, snowSprite, snowSprite, snowSprite"},
         #: Icefall rooms: from 6-6 on, every third fight icicles fall
         #: (`RoomConfig.icefall`, `Arena/Icefall`).
         "icefall": {"from": 6, "every": 3},

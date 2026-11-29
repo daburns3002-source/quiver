@@ -20,6 +20,7 @@ local AREAS = {
 	{ portal = 3, area = "DrownedVillage", prefix = "3", count = 15 },
 	{ portal = 4, area = "BogheartCaverns", prefix = "4", count = 15 },
 	{ portal = 5, area = "WindsweptCliffs", prefix = "5", count = 15 },
+	{ portal = 6, area = "FrostpeakPass", prefix = "6", count = 10 },
 }
 
 local function stages(portal: number): { Balance.StageConfig }
@@ -97,6 +98,7 @@ return function(t: TestRunner.Helper)
 						then "Thorn"
 						elseif spec.area == "DrownedVillage" then "Drowned"
 						elseif spec.area == "BogheartCaverns" then "Bogheart"
+						elseif spec.area == "FrostpeakPass" then "Frost"
 						else "Cliffs"
 					t.equal(string.sub(arena, 1, #want), want, `room {index}`)
 				end
@@ -151,6 +153,64 @@ return function(t: TestRunner.Helper)
 					t.equal(room.encounter == "Angel", angel, `{stage.name} room {n}`)
 					if angel then
 						t.equal(room.enemyCount, 0)
+					end
+				end
+			end
+		end
+	end)
+	--[[ Icefall rooms (docs/FROSTPEAK-PASS.md, Levels): only on Frostpeak
+	     Pass, from 6-6 on, about one fight in three, and never an Angel or
+	     a level's last room. ]]
+	t.test("Icefall rooms are the pass's later fights, one in three", function()
+		for _, area in AREAS do
+			for number, stage in stages(area.portal) do
+				local rooms: { number } = stage.rooms or {}
+				local falls, fights = 0, 0
+				for position, index in rooms do
+					local room = Balance.Rooms[index]
+					if room.icefall then
+						falls += 1
+						t.isTrue(
+							area.prefix == "6" and number >= 6,
+							`{room.name} has an icefall outside 6-6..6-10`
+						)
+						t.isTrue(room.encounter == nil, `{room.name}: an Angel room has an icefall`)
+						t.isTrue(position < #rooms, `{room.name}: the last room has an icefall`)
+					end
+					if room.encounter == nil and position < #rooms then
+						fights += 1
+					end
+				end
+				if area.prefix == "6" and number >= 6 then
+					t.isTrue(
+						falls >= math.floor(fights / 3) - 1 and falls <= math.ceil(fights / 3) + 1,
+						`{area.prefix}-{number}: {falls} icefalls in {fights} fights`
+					)
+				end
+			end
+		end
+	end)
+	--[[ The ice (docs/FROSTPEAK-PASS.md): only the pass's rooms have any,
+	     every fight there has some, and all of it lies inside the walls. ]]
+	t.test("only the pass's rooms have ice, inside the room", function()
+		local half = Vector2.new(Balance.Arena.size.X, Balance.Arena.size.Z) / 2
+		for _, area in AREAS do
+			for _, stage in stages(area.portal) do
+				local rooms: { number } = stage.rooms or {}
+				for _, index in rooms do
+					local room = Balance.Rooms[index]
+					local ice: { Balance.IceRect } = room.ice or {}
+					if area.prefix ~= "6" then
+						t.equal(#ice, 0, `{room.name} has ice`)
+					elseif room.encounter == nil then
+						t.isTrue(#ice > 0, `{room.name} has no ice`)
+					end
+					for _, rect in ice do
+						t.isTrue(
+							math.abs(rect.offset.X) + rect.size.X / 2 <= half.X
+								and math.abs(rect.offset.Y) + rect.size.Y / 2 <= half.Y,
+							`{room.name}: ice past the walls`
+						)
 					end
 				end
 			end

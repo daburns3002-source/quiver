@@ -32,15 +32,17 @@ return function(t: TestRunner.Helper)
 	t.test("every lunge is faster than walking and winds up first", function()
 		for name, config in lungers() do
 			for i, lunge in config.lunges :: { Balance.EnemyLunge } do
-				--[[ A stomp where it stands (`inPlace`, the Frost Golem's)
-				     travels nowhere, so it has no speed to compare. ]]
+				--[[ A stomp where it stands (`inPlace`, the Frost Golem's) and
+				     a throw (`lob`, the Yeti's snowball) travel nowhere, so
+				     they have no speed to compare. ]]
+				local still = lunge.inPlace == true or lunge.lob ~= nil
 				t.isTrue(
-					lunge.inPlace == true or lunge.speed > config.moveSpeed * 2,
+					still or lunge.speed > config.moveSpeed * 2,
 					`{name}'s lunge {i} is barely faster than walking`
 				)
 				t.isTrue(lunge.telegraph >= 0.25, `{name}'s lunge {i} has no wind-up to react to`)
 				t.isTrue(
-					(lunge.inPlace == true or lunge.distance > 0) and lunge.damageScale > 0,
+					(still or lunge.distance > 0) and lunge.damageScale > 0,
 					`{name}'s lunge {i} goes nowhere or hurts nothing`
 				)
 				t.isTrue(lunge.maxRange > lunge.minRange, `{name}'s lunge {i} has an empty range`)

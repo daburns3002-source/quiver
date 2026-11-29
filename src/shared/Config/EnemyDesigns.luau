@@ -499,7 +499,7 @@ local stormRoc: Design = { shadow(6, 4, 7.5) }
 local tempestRoc: Design = { shadow(12, 7, 10) }
 --[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md): each a shadow under its
      imported model (`Imported` below). ]]
-local snowSprite: Design = { shadow(3.2, 2.4, 3.8) }
+local snowSprite: Design = { shadow(3.2, 1.6, 3.8) }
 local yeti: Design = { shadow(5, 4.4, 5.4) }
 local frostGolem: Design = { shadow(6, 4.6, 5.8) }
 local glacierGolem: Design = { shadow(7.6, 5.8, 7.8) }

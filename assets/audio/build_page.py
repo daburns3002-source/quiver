@@ -422,10 +422,9 @@ ROUND_36 = [
         "pet_rimeling": ("Rimeling · Little Avalanche (Legendary)", "Rolls a snowball down a line that grows as it goes.", None),
         "pet_aurora_drake": ("Aurora Drake · Aurora Veil (Mythic)", "A curtain of northern light sweeps the whole room, every 4 s.", (4.0, 3)),
     }),
-    ("Round 36 · footsteps, one set for each area, remade lighter (each take plays six strides at your running pace, at about the level it has in the game; the game plays its three steps in turn at random)", {
+    ("Round 36 · footsteps, one set for each area but the Drowned Village (its water steps are recordings already on Roblox), remade lighter (each take plays six strides at your running pace, at about the level it has in the game; the game plays its three steps in turn at random)", {
         "steps_grass": ("Mossy Glade · grass", "Your own steps on the glade's lawn, in place of Roblox's own footsteps.", None),
         "steps_leaf": ("Thornwood · dry leaves", "Your steps on the wood's leaf litter.", None),
-        "steps_water": ("Drowned Village · shallow water", "Your steps in the flood, with the splash and rings already in the game. Remade as real splashes, with no bubble noise.", None),
         "steps_bog": ("Bogheart Caverns · bog", "Your steps on the cavern's wet moss and mud.", None),
         "steps_stone": ("Windswept Cliffs · rock", "Your steps on the cliff top's bare rock.", None),
         "steps_snow": ("Frostpeak Pass · snow", "Your steps on the pass's packed snow.", None),

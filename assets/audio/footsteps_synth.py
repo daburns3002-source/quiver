@@ -10,7 +10,11 @@ turn at random so a run never repeats one sound) and a short walk of them at
 the game's pace (`steps_<floor>_<take>`: what the picks page plays), and adds
 `steps_<floor>` to the folder's manifest.json.
 
-Made from scratch with numpy and scipy; no recording is used.
+Made from scratch with numpy and scipy; no recording is used. The Drowned
+Village's shallow water is not here: three synthesised sets did not read as
+water to the owner (bubbles, then no splash), so its steps are recordings
+already published on Roblox ("LOOK ON ROBLOX FOR ALREADY PUBLISHED ONES";
+`Config/Sounds`' `water_step_1..3`).
 """
 import json
 import os
@@ -121,42 +125,6 @@ def leaf_c(r, j, k):
     return s.mix((grains(r, 0.1 * k, 1100 * j, 4000, 3000, decay=6), 0.8), (pat(r, j), 0.3))
 
 
-# Water splashes, and is noise only. The 2026-11-05 set and the takes built
-# on it had bubble chirps (owner, 2026-11-29: "THEY SHOULDNT HAVE THAT BUBBLE
-# NOISE"); the light pats that followed did not read as water ("STILL NOT
-# RIGHT IT SHOULD SPLASH"). So: a slap as the foot meets the water, then the
-# water it throws falling back.
-def slap(r, j, seconds=0.06):
-    return air(r, seconds, 450 * j, 3600, attack=0.002, decay=8)
-
-
-def spray(r, seconds, lo, hi, rise=0.02, decay=5.0, rough=80):
-    """Thrown water falling back: a hiss broken into droplets by a slow,
-    random gain, so it patters instead of hissing evenly."""
-    n = n_of(seconds)
-    gate = np.abs(s.lowpass(r.standard_normal(n), rough))
-    gate = gate / (gate.max() + 1e-9)
-    return norm(band(r.standard_normal(n), lo, hi)) * s.env_ad(n, rise, decay) * (0.35 + 0.65 * gate)
-
-
-def water_a(r, j, k):
-    """The 2026-11-05 set's slap and spray, its bubbles taken out."""
-    return s.mix((slap(r, j, 0.08), 1.0), (s.at(air(r, 0.26 * k, 1800 * j, 7000, attack=0.015, decay=5), 0.015), 0.4))
-
-
-def water_b(r, j, k):
-    """A fuller splosh: one body of water pushed aside, its top end dying
-    first, under the spray."""
-    n = n_of(0.28 * k)
-    body = s.highpass(norm(s.sweep_filter(r.standard_normal(n), 5000 * j, 900 * j, kind="low")), 300) * s.env_ad(n, 0.004, 5)
-    return s.mix((body, 1.0), (s.at(spray(r, 0.24 * k, 2000, 7500), 0.02), 0.3))
-
-
-def water_c(r, j, k):
-    """A quick splash: the slap, then droplets pattering down."""
-    return s.mix((slap(r, j), 1.0), (s.at(spray(r, 0.2 * k, 1400 * j, 6500, rough=110), 0.008), 0.7))
-
-
 def bog_a(r, j, k):
     return glide(r, 0.1 * k, 1400 * j, 500 * j, attack=0.008, decay=7)
 
@@ -196,11 +164,14 @@ def snow_c(r, j, k):
 FLOORS = {
     "grass": [("a soft brush of grass", grass_a), ("a lighter swish, barely there", grass_b), ("a soft pat on moss", grass_c)],
     "leaf": [("a light rustle of dry leaves", leaf_a), ("a rustle and a tiny twig tick", leaf_b), ("softer leaf litter", leaf_c)],
-    "water": [("a splash: a slap and a spray (the 5 November set with its bubbles taken out)", water_a), ("a fuller splosh under the spray", water_b), ("a quick splash, then droplets pattering down", water_c)],
     "bog": [("a small wet squish", bog_a), ("a soft, sticky pull", bog_b), ("a light plip in mud", bog_c)],
     "stone": [("a light tap on rock", stone_a), ("a soft scuff of grit", stone_b), ("a softer, rounder tap", stone_c)],
     "snow": [("a light, crisp crunch", snow_a), ("a soft squeak of cold snow", snow_b), ("a soft press into powder", snow_c)],
 }
+
+# Each floor's place in the random seeds, kept as it was when the owner
+# picked (water was 2), so a render gives the takes that were heard.
+SEEDS = {"grass": 0, "leaf": 1, "bog": 3, "stone": 4, "snow": 5}
 
 # The walk the picks page plays is this far under full level, near what the
 # steps are to the game's other sounds (`Config/Sounds`' volumes).
@@ -220,12 +191,12 @@ def main():
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, "manifest.json")
     manifest = json.load(open(path)) if os.path.exists(path) else {}
-    for index, (floor, takes) in enumerate(FLOORS.items()):
+    for floor, takes in FLOORS.items():
         manifest[f"steps_{floor}"] = []
         for letter, (note, make) in zip("abc", takes):
             steps = []
             for i in (1, 2, 3):
-                r = np.random.default_rng(3600 + 100 * index + 10 * "abc".index(letter) + i)
+                r = np.random.default_rng(3600 + 100 * SEEDS[floor] + 10 * "abc".index(letter) + i)
                 x = make(r, r.uniform(0.92, 1.08), r.uniform(0.9, 1.1))
                 steps.append(write(os.path.join(out, f"{floor}_step_{i}_{letter}"), x))
             # the walk the page plays: six strides, the three steps twice

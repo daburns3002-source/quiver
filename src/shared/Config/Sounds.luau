@@ -85,6 +85,31 @@ local ATTACK_SPRITE = "rbxassetid://132901474260509"
 local HEIGHTS_SPRITE = ""
 
 local Sounds: { [string]: Sound } = {
+	--[[ Footsteps in the Drowned Village's shallow water (`Fx/Footsteps`;
+	     owner, 2026-11-05: "the footsteps in the shallow water need to be
+	     emphasized"), played in turn at random. Recordings already
+	     published on Roblox, so no upload: three synthesised sets did not
+	     read as water to the owner (2026-11-29: "LOOK ON ROBLOX FOR ALREADY
+	     PUBLISHED ONES"). "Puddle Impact Small Footsteps 1, 2, 3 (SFX)" by
+	     ProSoundEffects, the library Roblox licenses for every experience. ]]
+	water_step_1 = {
+		id = "rbxassetid://9117942768",
+		volume = 0.4,
+		pitchJitter = 0.08,
+		minGap = 0.1,
+	},
+	water_step_2 = {
+		id = "rbxassetid://9117943121",
+		volume = 0.4,
+		pitchJitter = 0.08,
+		minGap = 0.1,
+	},
+	water_step_3 = {
+		id = "rbxassetid://9117943083",
+		volume = 0.4,
+		pitchJitter = 0.08,
+		minGap = 0.1,
+	},
 	--[[ The Ranger's every arrow (`Config/Weapons.TwigBow.fireSound`). ]]
 	arrow_fire = {
 		id = "rbxassetid://87054967937419",
@@ -1800,132 +1825,110 @@ local Sounds: { [string]: Sound } = {
 	     (`Fx/Footsteps`, by `ArenaModels.steps`; owner, 2026-11-29: "i do
 	     want footstep noises for each area as well";
 	     `assets/audio/footsteps_synth.py`): the Mossy Glade's grass,
-	     Thornwood's leaves, the Drowned Village's water (owner, 2026-11-05:
-	     "the footsteps in the shallow water need to be emphasized"),
-	     Bogheart's bog, the Cliffs' rock and Frostpeak's snow. ]]
+	     Thornwood's leaves, Bogheart's bog, the Cliffs' rock and Frostpeak's
+	     snow (the Drowned Village's water is `water_step_1..3`, above). ]]
 	grass_step_1 = {
 		id = HEIGHTS_SPRITE,
-		region = { 46.3, 0.146 },
+		region = { 46.3, 0.116 },
 		volume = 0.25,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	grass_step_2 = {
 		id = HEIGHTS_SPRITE,
-		region = { 46.887, 0.146 },
+		region = { 46.857, 0.121 },
 		volume = 0.25,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	grass_step_3 = {
 		id = HEIGHTS_SPRITE,
-		region = { 47.473, 0.147 },
+		region = { 47.417, 0.123 },
 		volume = 0.25,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	leaf_step_1 = {
 		id = HEIGHTS_SPRITE,
-		region = { 48.06, 0.17 },
-		volume = 0.28,
+		region = { 47.98, 0.163 },
+		volume = 0.34,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	leaf_step_2 = {
 		id = HEIGHTS_SPRITE,
-		region = { 48.67, 0.156 },
-		volume = 0.28,
+		region = { 48.583, 0.154 },
+		volume = 0.34,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	leaf_step_3 = {
 		id = HEIGHTS_SPRITE,
-		region = { 49.266, 0.166 },
-		volume = 0.28,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-	},
-	water_step_1 = {
-		id = HEIGHTS_SPRITE,
-		region = { 49.871, 0.187 },
-		volume = 0.35,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-	},
-	water_step_2 = {
-		id = HEIGHTS_SPRITE,
-		region = { 50.498, 0.212 },
-		volume = 0.35,
-		pitchJitter = 0.1,
-		minGap = 0.1,
-	},
-	water_step_3 = {
-		id = HEIGHTS_SPRITE,
-		region = { 51.15, 0.209 },
-		volume = 0.35,
+		region = { 49.178, 0.161 },
+		volume = 0.34,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	bog_step_1 = {
 		id = HEIGHTS_SPRITE,
-		region = { 51.799, 0.17 },
-		volume = 0.25,
+		region = { 49.778, 0.129 },
+		volume = 0.16,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	bog_step_2 = {
 		id = HEIGHTS_SPRITE,
-		region = { 52.409, 0.153 },
-		volume = 0.25,
+		region = { 50.348, 0.129 },
+		volume = 0.16,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	bog_step_3 = {
 		id = HEIGHTS_SPRITE,
-		region = { 53.002, 0.163 },
-		volume = 0.25,
+		region = { 50.917, 0.128 },
+		volume = 0.16,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	stone_step_1 = {
 		id = HEIGHTS_SPRITE,
-		region = { 53.605, 0.092 },
-		volume = 0.25,
+		region = { 51.485, 0.1 },
+		volume = 0.38,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	stone_step_2 = {
 		id = HEIGHTS_SPRITE,
-		region = { 54.137, 0.091 },
-		volume = 0.25,
+		region = { 52.025, 0.1 },
+		volume = 0.38,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	stone_step_3 = {
 		id = HEIGHTS_SPRITE,
-		region = { 54.668, 0.092 },
-		volume = 0.25,
+		region = { 52.565, 0.1 },
+		volume = 0.38,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	snow_step_1 = {
 		id = HEIGHTS_SPRITE,
-		region = { 55.201, 0.172 },
-		volume = 0.28,
+		region = { 53.105, 0.172 },
+		volume = 0.3,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	snow_step_2 = {
 		id = HEIGHTS_SPRITE,
-		region = { 55.813, 0.171 },
-		volume = 0.28,
+		region = { 53.717, 0.171 },
+		volume = 0.3,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},
 	snow_step_3 = {
 		id = HEIGHTS_SPRITE,
-		region = { 56.424, 0.166 },
-		volume = 0.28,
+		region = { 54.328, 0.166 },
+		volume = 0.3,
 		pitchJitter = 0.1,
 		minGap = 0.1,
 	},

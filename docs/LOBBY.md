@@ -34,6 +34,14 @@ invisible jambs and a veil so nobody walks through its sides. Where every arch s
 `archTurn`, `mouthAt`), for the builder, the specs and the Studio bots. Trees, cliffs and waterfalls
 round the edge.
 
+**Locked portals** (owner, 2026-11-29: "the portals should all have a lock on them and be blacked out
+until they are unlocked by the player"): a portal the player has not opened is near-black, its vortex and
+light off, with the game's gold lock picture in its doorway and its name sign still lit; a new player sees
+only Mossy Glade lit. Drawn on each player's own client from their own profile (`Fx/PortalLocks`,
+`Util/PlayPortal.locked`, `Config/Lobby.portalLocked`), by the rule the server refuses a start by; it
+lights up the moment the profile opens it. Walking into a locked one still opens its screen, which says
+LOCKED and what opens it, with no PLAY (`tests/PortalLocks.spec`).
+
 **The flow** (built): BEGIN ADVENTURE puts players at the campfire; walking into a lit portal
 opens its screen (`UI/PortalScreen`, owner 2026-10-26: "need screen for portal entry with the
 level selector"): the area, its levels (`portals[i].levels`), and START, which asks the server

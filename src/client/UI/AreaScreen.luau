@@ -11,7 +11,8 @@
 	its name and act, how many of its levels are beaten, and PLAY. The area
 	to play next (`PlayPortal.pick`: the first with a level not beaten) is
 	ringed in gold under a NEXT UP tag and its PLAY is the sunny one. An
-	area still locked is greyed under a padlock and says what opens it
+	area still locked is blacked out under a padlock, as its portal stands in
+	the lobby (`Fx/PortalLocks`), and says what opens it
 	("BEAT 1-10"); pressing it only shakes it.
 
 	Pressing an open area goes on to that area's level screen
@@ -215,7 +216,8 @@ end
 --[[ The area's portal in a dark window: its own vortex (`Config/Lobby`'s
      `portalModels`; an area with none, Endless, takes Bogheart Caverns's,
      the one every vortex is drawn from), turning a frame at a time as it
-     does in the lobby. A locked area's stands still and dim under a lock. ]]
+     does in the lobby. A locked area's stands still and blacked out under a
+     lock, as its portal does in the lobby (`Fx/PortalLocks`). ]]
 local function portalWindow(sheet: Chunky.Sheet, area: PlayPortal.Area, box: { number })
 	local vortex = LobbyConfig.portalVortex
 	local model = LobbyConfig.portalModels[area.name]
@@ -254,8 +256,7 @@ local function portalWindow(sheet: Chunky.Sheet, area: PlayPortal.Area, box: { n
 				end
 			end)
 		else
-			image.ImageColor3 = Chunky.grey
-			image.ImageTransparency = 0.55
+			image.ImageColor3 = LobbyConfig.portalLocked.frame
 		end
 	end
 	if not area.open then

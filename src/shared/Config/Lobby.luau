@@ -512,6 +512,25 @@ local Lobby = {
 		["Thornwood"] = Color3.fromRGB(70, 34, 112),
 		["Endless"] = Color3.fromRGB(20, 88, 92),
 	} :: { [string]: Color3 },
+	--[[ A portal its player has not opened yet (owner, 2026-11-29: "the
+	     portals should all have a lock on them and be blacked out until they
+	     are unlocked by the player"), as that player alone sees it
+	     (`Fx/PortalLocks`, which portals by `Util/PlayPortal.locked`): the
+	     whole doorway in `frame`, its vortex off behind a slab of `door`
+	     that reaches `doorGrow` studs past the vortex each way (inside the
+	     doorway's own stone), and the game's lock picture (`ShopAssets.lock`,
+	     the one PLAY's area list puts on a locked area) `lock` studs square,
+	     `lockOut` studs in front of the doorway's face. An arch whose area
+	     is not in the game yet is drawn the same way, its picture `archOut`
+	     studs in front of its opening, where the stones' faces are. ]]
+	portalLocked = {
+		frame = Color3.fromRGB(14, 12, 18),
+		door = Color3.fromRGB(4, 4, 6),
+		doorGrow = 1,
+		lock = 6,
+		lockOut = 0.4,
+		archOut = 0.9,
+	},
 
 	--[[ Studs from an active arch's mouth a player must come within for its
 	     screen to open (`UI/PortalScreen`), and how much further the server

@@ -8,6 +8,13 @@
 	it takes like 10 seconds to load everything"). Every request is started
 	together and waited on together, so boot takes about as long as the
 	slowest single mesh.
+
+	One cache for the whole server (2026-11-29, `docs/PERFORMANCE.md`): a
+	mesh is fetched once however many callers ask, a caller asking for one
+	already on its way waits for that fetch, and what a caller asks for first
+	is fetched first. So a run's own server can ask for its stage's meshes
+	before anything else (`Run/StageAssets`) and leave the other 3,000 to the
+	background. Templates are shared: clone one, never change or parent it.
 ]]
 
 local AssetService = game:GetService("AssetService")
@@ -19,6 +26,54 @@ local log = Log.forTag("MeshTemplates")
 
 local MeshTemplates = {}
 
+--[[ A mesh asked for: its template once `done` (nil if the fetch failed),
+     and who is waiting on it until then. ]]
+type Entry = { template: MeshPart?, done: boolean, waiters: { () -> () } }
+
+--[[ By mesh id, and apart for a mesh wanted with its true shape (`precise`):
+     the two are different parts. ]]
+local entries: { [string]: Entry } = {}
+
+--[[ How many fetches have been started, for the tests and the boot log. ]]
+local started = 0
+
+local function request(id: string, precise: boolean): Entry
+	local key = if precise then id .. "|precise" else id
+	local existing = entries[key]
+	if existing then
+		return existing
+	end
+	local entry: Entry = { template = nil, done = false, waiters = {} }
+	entries[key] = entry
+	started += 1
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return AssetService:CreateMeshPartAsync(id, {
+				CollisionFidelity = if precise
+					then Enum.CollisionFidelity.PreciseConvexDecomposition
+					else Enum.CollisionFidelity.Box,
+				RenderFidelity = Enum.RenderFidelity.Automatic,
+			})
+		end)
+		if ok and result then
+			entry.template = result
+		else
+			log.warn("mesh %s did not load: %s", id, tostring(result))
+			-- not kept: whoever asks next tries again
+			if entries[key] == entry then
+				entries[key] = nil
+			end
+		end
+		entry.done = true
+		local waiters = entry.waiters
+		entry.waiters = {}
+		for _, resume in waiters do
+			resume()
+		end
+	end)
+	return entry
+end
+
 --[[ A template for every id in `ids`, keyed by id. A mesh that fails to
      load is warned about and left out; callers fall back without it. Its
      collision is its bounding box, or its true shape for an id in
@@ -27,46 +82,45 @@ function MeshTemplates.load(
 	ids: { string },
 	precise: { [string]: boolean }?
 ): { [string]: MeshPart }
-	local templates: { [string]: MeshPart } = {}
-	local wanted: { [string]: boolean } = {}
+	local wanted: { [string]: Entry } = {}
 	for _, id in ids do
-		wanted[id] = true
+		if not wanted[id] then
+			wanted[id] = request(id, precise ~= nil and precise[id] == true)
+		end
 	end
 
 	local pending = 0
 	local current = coroutine.running()
 	local waiting = false
-
-	for id in wanted do
-		pending += 1
-		task.spawn(function()
-			local ok, result = pcall(function()
-				return AssetService:CreateMeshPartAsync(id, {
-					CollisionFidelity = if precise and precise[id]
-						then Enum.CollisionFidelity.PreciseConvexDecomposition
-						else Enum.CollisionFidelity.Box,
-					RenderFidelity = Enum.RenderFidelity.Automatic,
-				})
+	for _, entry in wanted do
+		if not entry.done then
+			pending += 1
+			table.insert(entry.waiters, function()
+				pending -= 1
+				if pending == 0 and waiting then
+					task.spawn(current)
+				end
 			end)
-			if ok and result then
-				templates[id] = result
-			else
-				log.warn("mesh %s did not load: %s", id, tostring(result))
-			end
-
-			pending -= 1
-			if pending == 0 and waiting then
-				task.spawn(current)
-			end
-		end)
+		end
 	end
-
 	if pending > 0 then
 		waiting = true
 		coroutine.yield()
 	end
 
+	local templates: { [string]: MeshPart } = {}
+	for id, entry in wanted do
+		local template = entry.template
+		if template then
+			templates[id] = template
+		end
+	end
 	return templates
+end
+
+--[[ How many meshes have been asked for since the server started. ]]
+function MeshTemplates.started(): number
+	return started
 end
 
 return MeshTemplates

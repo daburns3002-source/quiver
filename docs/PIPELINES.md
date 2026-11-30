@@ -45,6 +45,18 @@ import again, put the file back with File > Insert from File.
 is added to it, never written over it, and `imports_to_luau.py` deletes a
 module it did not write only when run with `--prune`.
 
+The same goes for anything else left saved in the place (2026-11-29,
+`docs/PERFORMANCE.md`): every server downloads and loads the whole file at
+boot, and every run is a new server. The Animation Editor's saves
+(`ServerStorage.RBX_ANIMSAVES`, 260,260 instances) are in
+`assets/place/2026-11-29-animation-saves.rbxm` and the 105 models that
+stood saved in the Workspace (`TripoImports`, render rigs, weapon and effect
+previews) in `assets/place/2026-11-29-workspace-leftovers.rbxm`: put one
+back with File > Insert from File when it is needed, and take it out again
+before Studio is given back. Nothing a client does not read belongs in
+ReplicatedStorage (every client is sent all of it): `HatcheryPetIcons`,
+`WeaponChestIcons` and `ImportedPetTemplates` are in ServerStorage now.
+
 ## 0. The loop every change goes through
 
 1. **Intake** (if something was sent): `tools/intake.py`. Decide the pipeline below.
@@ -188,6 +200,7 @@ Every model and room's numbers, and what was done about them: [PERFORMANCE.md](P
 1. A new or changed GLB: `python -I tools/glb_stats.py <glb>`. A clip-driven model's part count is what `Fx/ModelAnimator` moves every frame and what the importer makes (Merge Meshes off keeps every primitive a part); a static one should be merged to a few parts by its optimiser before import, as the kits and weapons are.
 2. A room: Play, focus Studio, run `tools/studio/perf_room.luau` with its `ROOM`. Compare against the table in PERFORMANCE.md.
 3. A phone's budgets: set the Workspace attribute `DevTier` to `"Low"` in Edit, then Play (`client/Device`, Studio only). Anything a phone cannot afford is a `DeviceTiers` number, never a code path.
+3a. A run's own server: set `DevRunServer` to `"1:1"` (portal:level) and `SkipIntro` to true in Edit, then Play (`Run/Party`, Studio only); `"1:1:stay"` refuses the trip back so the lobby stands in. A new model a run needs before its first room must be asked for in `Run/StageAssets.ensure`, or it is fetched after the room starts: a run's server fetches nothing else first.
 4. Per-frame code: move many parts in one `Workspace:BulkMoveTo`, read a model's parts and attributes once when it is built rather than every frame, and only set `Size` when it changes.
 
 **Pitfalls seen:** Studio renders nothing while its window is in the background, so frame counts read zero and captures come back black. A long execute_luau call on the Play client that never yields fails with "Target is not reachable". The script profiler's numbers compare two runs of one scene; they are not milliseconds.

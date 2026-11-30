@@ -96,6 +96,20 @@ pcall(function()
 	TeleportService:SetTeleportGui(travel)
 end)
 
+--[[ A run's own server builds no lobby (`Main` on the server, 2026-11-29):
+     when its run ends it sends the party back and sets the Workspace's
+     `Leaving`, and this same cover goes up at once, so the wait for the
+     trip reads as the trip. It comes down only if the trip failed and the
+     lobby there stands in after all (`Run/Party.standIn`). ]]
+local leaving = gui:Clone()
+leaving.Name = "LeavingScreen"
+local function showLeaving()
+	leaving.Parent = if workspace:GetAttribute("Leaving") == true
+		then player:FindFirstChild("PlayerGui")
+		else nil
+end
+workspace:GetAttributeChangedSignal("Leaving"):Connect(showLeaving)
+
 gui.Parent = player:WaitForChild("PlayerGui")
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 

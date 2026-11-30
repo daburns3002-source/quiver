@@ -22,6 +22,11 @@ these numbers again is at the end.
   re-import.
 - What is left costs either a re-import or something visible, so each one
   is the owner's call: see [Options](#options-the-owner-decides).
+- **Loading (2026-11-29):** a run's own server fetched all 3,228 meshes and
+  built the lobby before its first room; it now fetches its stage's (22 for
+  1-1) and builds no lobby, the lobby's server lets players in before the
+  rest is fetched, and the place file is 4.8 MB, down from 14.4. See
+  [Loading only what is needed](#loading-only-what-is-needed-2026-11-29).
 
 ## Client frame time
 
@@ -181,11 +186,13 @@ Edit, on the test PC):
 | Before | 24.32 MB | 13.86 MB |
 | After | **15.16 MB** (−38%) | 4.70 MB |
 
-What else is big in the place, left alone here: `ServerStorage.RBX_ANIMSAVES`
+What else was big in the place, left alone then: `ServerStorage.RBX_ANIMSAVES`
 (3.65 MB, 260,259 instances: the Animation Editor's saves) and about 107
 models other sessions left in the Edit Workspace (`TripoImports`, render
 rigs, weapon and pet-effect previews, 6.58 MB), which `Server/Util/WorldSweep`
-destroys at every server start but which still ship in the file.
+destroys at every server start but which still shipped in the file. Both
+were saved to `assets/place/` and removed on 2026-11-29
+([Loading only what is needed](#loading-only-what-is-needed-2026-11-29)).
 
 ## Shadows on the Low tier (2026-11-27)
 
@@ -320,6 +327,122 @@ Left for later:
   (39 → 37), the Rocling (22 → 19) and the Tempest Roc (nothing) stay whole.
 - **The 40 upgrade and pet effects** (1–33 parts each): not looked at.
 
+## Loading only what is needed (2026-11-29)
+
+Owner: "i need you to compress everything and only load in necessary items
+so everything runs and loads faster". Every run is a trip to a fresh server
+of this same place (`Run/Party`), so what a server does at boot and what a
+client is handed at join are paid on every portal, not once a session.
+
+**What was found.** Every server, the lobby's or a run's, fetched all 3,228
+of the game's meshes before it let anyone in (every pet 1,684, every enemy
+674, the effects 582, every weapon and skin 159, six areas' arenas 96, the
+lobby 33) and built the lobby (8,267 instances). A run's client was handed
+that lobby and every pet, weapon and effect model, and then loaded the
+lobby's 428 pictures and drew its 251 models while its first room was
+trying to load, because a run's server says `InLobby` until its run starts.
+The place file itself carried 9.5 MB that nothing reads.
+
+**What changed** (nothing drawn or heard differently):
+
+- `Util/MeshTemplates` is one cache for the whole server: a mesh is fetched
+  once, a second caller waits on the first's fetch, and what is asked for
+  first comes first.
+- **A run's own server** builds no lobby and waits for nothing at boot.
+  `Run/StageAssets` fetches its stage's arena and enemies (every room's and
+  wave's roster, with what they split into and summon), its party's pets and
+  the pieces those pets strike with, then starts the room. A hand fetches
+  its own weapon (`HeldWeapon.equip`). The cards' effects and the other
+  stages' enemies and arenas (for NEXT LEVEL) follow once the first room is
+  under way. Every pet, every weapon preview and the lobby are built there
+  only if the trip back fails (`Party.standIn`); the travel screen covers
+  the wait for that trip (`Party.LEAVING`, `first/Loading`).
+- **The lobby's server** builds the lobby and lets players in; the pets,
+  weapons, effects, enemies and arenas come in the background. A run played
+  in place (Studio, a tutorial that could not travel) waits for its own
+  stage's the same way.
+- **The client** does not load the lobby on a run's server
+  (`Fx/LobbyPreload`, the Workspace's `RunServer`). In the lobby the sounds
+  only a fight plays (206 of 248: `fx_`, `pet_`, `enemy_`, `boss_`) are made
+  20 seconds after the menus', shops' and footsteps', sooner if a run
+  starts (`Fx/SoundFx`); the class's 75 card pictures are fetched there but
+  kept drawn only while a run is on (`UI/Cards/CardPreload`).
+- **The place**: the Animation Editor's saves (`ServerStorage.RBX_ANIMSAVES`,
+  260,260 instances) and the 105 models left saved in the Workspace (which
+  `WorldSweep` destroyed at every boot) are kept in `assets/place/` and
+  deleted from the place; three folders no code reads
+  (`HatcheryPetIcons`, `WeaponChestIcons`, `ImportedPetTemplates`, 991
+  instances) moved from ReplicatedStorage, where every client was sent
+  them, to ServerStorage. Both files were loaded back and compared with the
+  place, instance by instance, before anything was deleted. **This part
+  needs a publish from Studio**: no code change carries it.
+
+Measured in Studio on the test PC, main `ba7b4635` against this change. Studio
+keeps content cached and its server is the same machine, so these are
+floors: a live server starts with nothing cached, and a phone is slower.
+
+| | Before | After |
+|---|---:|---:|
+| Lobby server: start to players let in | 3.6–4.8 s | 1.1–2.1 s |
+| Join to the title (loading screen lifts) | 4.65 s | 2.28 s |
+| Join to standing in the lobby (`SkipIntro`) | 3.79 s | 1.97 s |
+| A run's server: start to first room live (1-1) | 4.5–5.7 s (its boot, then the area's load) | 2.5–2.8 s |
+| Meshes fetched before a run's first room | 3,228 | 22 (1-1: 16 arena, 6 enemy), a weapon, the party's pets |
+| Portal to first room, played in place (Studio only) | 0.7 s | 0.7 s |
+| Run client: Workspace instances | 9,657 | 992 |
+| Run client: ReplicatedStorage instances | 4,890 | about 1,620 |
+| Run client: texture memory (`GraphicsTexture`) | 4,169 MB | 203 MB |
+| Run client: content requests queued at once, at most | 2,018 | 409 |
+| Run client: worst frame while loading | 413 ms | 135 ms |
+| Lobby client: ReplicatedStorage instances | 4,539 | 3,548 |
+| Lobby client: sounds made at join | 255 (72 files) | 54 (29 files), the rest 20 s on |
+| Place file | 14.36 MB, 268,653 instances | 4.81 MB, 2,026 instances |
+| Loading the animation saves back (every server did) | 0.31 s | gone |
+
+"Run client, before" is a run played from the lobby in Studio on main,
+which is what a live run's client also held (its server built the same
+lobby and models); the two run-server rows above it are from Studio's new
+`DevRunServer` (below), with the old boot's time added for "before". The
+lobby client's own numbers (texture memory about 4.1 GB, 2,018 requests,
+its 251 models drawn by 21–23 s) are unchanged: see the options.
+
+**Not measured:** a live server's boot (what the owner's 2026-11-25
+playtest saw as about 20 s from portal to room) and a phone. After the
+publish, a live run is the test: the server's log line
+`[StageAssets] stage N: M meshes fetched in S s` says what the room waited
+for.
+
+**Left alone, and why:**
+
+- The lobby still fetches all its 428 pictures and draws all 53 pets and
+  198 weapon previews at join: the owner asked for exactly that on
+  2026-11-08 so no screen opens untextured. It is the bulk of a lobby
+  client's memory. An option below.
+- `Config/ModelClips` (6.1 MB of source, 142 modules) is sent to every
+  client and only read when a model plays; sending each on demand would
+  need a new remote path for no visible gain today.
+- The audio files: re-encoding means re-uploading, and uploads are scarce
+  (14 left).
+- Meshes and textures: the models are already lean (above), and Roblox
+  stores no texture above 1024 pixels whatever was uploaded.
+- A run's server still fetches every enemy and arena once its first room
+  is live, so NEXT LEVEL into another area never waits.
+
+### Options the owner decides (each would be seen)
+
+1. **The lobby's pictures on demand.** Fetch a screen's pictures as it
+   first opens instead of all 428 at join. Saves most of the lobby's
+   texture memory (about 4 GB reported on the test PC; a phone is given
+   smaller copies by Roblox) and most of its 2,018 requests; a screen's
+   first opening may show a picture a moment late, which is what the
+   2026-11-08 preload was added to stop.
+2. **Smaller UI pictures.** Many are uploaded at 1024 pixels and shown at a
+   few hundred. Uploading them again at twice their size on screen costs
+   no audio budget and should look the same, but it is several hundred
+   pictures to check against their references.
+3. **Only the pets and weapons a player owns, in the lobby.** The rest
+   when the Dex, an egg or a chest first shows them. Same trade as 1.
+
 ## Loading ahead: the next room and the cards (2026-10-26)
 
 Owner, after a playtest: "next rooms need to preload while playing current
@@ -376,6 +499,16 @@ the first door of a session is cold there.
   room, then the triangles and draws drawn, GPU and render-thread ms, the
   visible parts, and the busiest client scripts.
 - Phones' budgets: set `DevTier` on the Workspace to "Low" in Edit, then Play.
+- A run's own server: set `DevRunServer` on the Workspace to "portal:level"
+  ("1:1") and `SkipIntro` to true in Edit, then Play: the server boots as
+  that level's run server (no lobby, the stage's meshes first). "1:1:stay"
+  refuses the trip back, to see the lobby stand in. Clear both afterwards.
+- Loading times: a Script in ServerScriptService and a LocalScript in
+  ReplicatedFirst that note `os.clock()` at `InLobby`, `ClientReady` and
+  `Arrived`, with `Stats:GetMemoryUsageMbForTag` and
+  `ContentProvider.RequestQueueSize`; `LogService.MessageOut` times are late
+  by up to a second, so time by attributes. Remove both before Studio is
+  given back.
 - Studio only renders while its window has focus: a frame count of zero or a
   black capture means focus it. A long execute_luau call on the Play client
   that never yields fails with "Target is not reachable".

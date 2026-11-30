@@ -280,7 +280,47 @@ function EnemyModel.preload()
 			table.insert(ids, row.meshId)
 		end
 	end
-	meshTemplates = MeshTemplates.load(ids)
+	for id, template in MeshTemplates.load(ids) do
+		meshTemplates[id] = template
+	end
+end
+
+--[[ The mesh ids the enemy called `name` (`EnemyConfig.displayName`) is
+     drawn with: its design's and its imported model's. ]]
+function EnemyModel.meshIds(name: string): { string }
+	local ids: { string } = {}
+	local design = (EnemyDesigns :: any)[name]
+	if type(design) == "table" then
+		for _, spec in design do
+			local id = type(spec) == "table" and spec.meshId
+			if type(id) == "string" then
+				table.insert(ids, id)
+			end
+		end
+	end
+	local imported = (EnemyDesigns.Imported :: any)[name]
+	if imported then
+		local rows: { ImportedPart } = importedParts(imported.model) or {}
+		for _, row in rows do
+			table.insert(ids, row.meshId)
+		end
+	end
+	return ids
+end
+
+--[[ The templates of the enemies called `names` only, waited on: what a
+     run's own server asks for before its first room (`Run/StageAssets`),
+     ahead of `preload`'s several hundred. Yields. ]]
+function EnemyModel.ensure(names: { string })
+	local ids: { string } = {}
+	for _, name in names do
+		for _, id in EnemyModel.meshIds(name) do
+			table.insert(ids, id)
+		end
+	end
+	for id, template in MeshTemplates.load(ids) do
+		meshTemplates[id] = template
+	end
 end
 
 --[[ One unseen copy of each mesh the enemies called `names` are drawn with, for

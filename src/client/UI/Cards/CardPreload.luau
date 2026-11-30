@@ -20,6 +20,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local CardAssets = require(ReplicatedStorage.Shared.Config.CardAssets)
@@ -66,8 +67,17 @@ function CardPreload.imagesFor(class: string?): { string }
 	return out
 end
 
+--[[ Kept drawn only while a run is on here. In the lobby no hand can be
+     dealt (a run is another server away), and the class's 75 pictures held
+     about 50 MB of video memory there for nothing (2026-11-29,
+     `docs/PERFORMANCE.md`); they are still fetched, so the run's server
+     finds them downloaded. ]]
+local function inRun(): boolean
+	return Workspace:GetAttribute("InLobby") == false
+end
+
 local function warm(ids: { string })
-	if not Device.tier().warmCardImages then
+	if not Device.tier().warmCardImages or not inRun() then
 		return
 	end
 	Preload.warm(WARM, ids)
@@ -98,6 +108,14 @@ function CardPreload.start()
 		local class = classOf()
 		if class then
 			warm(CardPreload.imagesFor(class))
+		end
+	end)
+	-- drawn as a run starts, let go as it ends
+	Workspace:GetAttributeChangedSignal("InLobby"):Connect(function()
+		if inRun() then
+			warm(CardPreload.imagesFor(classOf() or "Ranger"))
+		else
+			Preload.coolAll(WARM)
 		end
 	end)
 end

@@ -279,7 +279,41 @@ function Arena.preload()
 			end
 		end
 	end
-	meshTemplates = MeshTemplates.load(ids)
+	for id, template in MeshTemplates.load(ids) do
+		meshTemplates[id] = template
+	end
+end
+
+--[[ The templates of the arenas called `names` (`ArenaModels` entries, as a
+     room's `arena` names one) and their kits only, waited on: what a run's
+     own server asks for before its first room (`Run/StageAssets`). Yields. ]]
+function Arena.ensure(names: { string })
+	local ids: { string } = {}
+	for _, name in names do
+		local model = (ArenaModels :: { [string]: ArenaModels.ArenaModel })[name]
+		if not model then
+			continue
+		end
+		local surround: { ArenaModels.ArenaPart } = model.surround or {}
+		for _, list in { model.parts, surround } do
+			for _, spec in list do
+				table.insert(ids, spec.meshId)
+			end
+		end
+		local kit = if model.kit then ArenaKits[model.kit] else nil
+		if kit then
+			for _, piece in kit.pieces do
+				table.insert(ids, piece.meshId)
+				local glow = piece.glow
+				if glow then
+					table.insert(ids, glow.meshId)
+				end
+			end
+		end
+	end
+	for id, template in MeshTemplates.load(ids) do
+		meshTemplates[id] = template
+	end
 end
 
 --[[

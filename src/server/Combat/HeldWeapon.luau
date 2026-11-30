@@ -75,8 +75,36 @@ function HeldWeapon.preload()
 			end
 		end
 	end
-	templates = MeshTemplates.load(ids)
+	for id, template in MeshTemplates.load(ids) do
+		templates[id] = template
+	end
 end
+
+--[[ One weapon's templates, waited on: `equip` asks for its own, so a
+     hand never waits on `preload`'s every weapon and skin (a run's own
+     server fetches those after its first room, `Main`). Yields. ]]
+function HeldWeapon.ensure(weaponName: string)
+	local weapon = (Weapons :: any)[weaponName] :: Weapons.Weapon?
+	if not weapon then
+		return
+	end
+	local ids: { string } = {}
+	for _, part in weapon.parts do
+		if not templates[part.meshId] then
+			table.insert(ids, part.meshId)
+		end
+	end
+	if #ids == 0 then
+		return
+	end
+	for id, template in MeshTemplates.load(ids) do
+		templates[id] = template
+	end
+end
+
+--[[ Bumped for a body every time its hand is asked to change, so an `equip`
+     that waited on its meshes gives way to whatever was asked for since. ]]
+local asked: { [Model]: number } = setmetatable({} :: any, { __mode = "k" })
 
 --[[ The bow's axes in the hand's: held upright with the arrow pointing
      where the hand's fingers point (-Y) once the arm is raised forward.
@@ -92,6 +120,7 @@ local IN_HAND = CFrame.fromMatrix(
 --[[ Empty hands (the lobby, owner 2026-10-25: "the roblox character in the
      main lobby should not have any weapon equipped"). ]]
 function HeldWeapon.unequip(character: Model)
+	asked[character] = (asked[character] or 0) + 1
 	local existing = character:FindFirstChild("HeldWeapon")
 	if existing then
 		existing:Destroy()
@@ -105,8 +134,15 @@ function HeldWeapon.equip(character: Model, weaponName: string)
 	if not weapon then
 		return
 	end
+	local ticket = (asked[character] or 0) + 1
+	asked[character] = ticket
 	local hand = character:WaitForChild(weapon.hand, 10) :: BasePart?
 	if not hand then
+		return
+	end
+	-- its own meshes, if this is the first hand to hold it
+	HeldWeapon.ensure(weaponName)
+	if asked[character] ~= ticket then
 		return
 	end
 

@@ -113,6 +113,7 @@ local Season = require(script.Parent.Data.Season)
 local Shoutouts = require(script.Parent.Data.Shoutouts)
 local SoulLink = require(script.Parent.Combat.SoulLink)
 local SoulstoneShop = require(script.Parent.Data.SoulstoneShop)
+local StageAssets = require(script.Parent.Run.StageAssets)
 local StoryLeaderboard = require(script.Parent.Run.StoryLeaderboard)
 local TipRules = require(ReplicatedStorage.Shared.Util.TipRules)
 local TrailsServer = require(script.Parent.Data.Trails)
@@ -172,8 +173,8 @@ Purchases.revive = {
 	release = RoomController.releaseRevive,
 }
 Purchases.start()
---[[ The pets' models, for every player's pets at heel (`Fx/PetPreview`). ]]
-task.spawn(PetPreview.build)
+--[[ The pets' models, for every player's pets at heel (`Fx/PetPreview`),
+     are built with the rest of what this server fetches, below. ]]
 
 --[[
 	Where Roblox drops a character on join and on respawn.
@@ -257,23 +258,84 @@ end
 RunSession.onShellBlock = PetCombat.shellBlocked
 
 Atmosphere.apply()
--- Uploaded enemy meshes, made once before anything spawns.
-EnemyModel.preload()
--- Uploaded arena meshes, likewise, before the first room is built.
-Arena.preload()
--- The archer's bow.
-HeldWeapon.preload()
-HeldWeapon.buildPreviews()
--- The upgrade cards' effects, built in the background for clients to copy.
-UpgradeEffects.start()
--- The lobby, where players arrive after BEGIN ADVENTURE.
-Lobby.build(workspace)
+
+--[[
+	What this server fetches, and in what order (2026-11-29,
+	`docs/PERFORMANCE.md`; owner: "only load in necessary items so everything
+	runs and loads faster"). Every server used to fetch all of the game's
+	3,228 meshes and build the lobby before it let anyone in, whatever it was
+	for. Now, with one cache behind every fetch (`Util/MeshTemplates`):
+
+	- **The lobby's server** builds the lobby and lets players in. The pets,
+	  the weapons and their previews, the cards' effects, and the enemies and
+	  arenas it only needs if a run is played here (Studio, a tutorial that
+	  could not travel) come in the background; a stage started here waits for
+	  its own (`Run/StageAssets`, from `Party`).
+	- **A run's own server** (`Party.isRunServer`) builds no lobby and waits
+	  for nothing at boot. `Run/StageAssets` fetches its stage's arena and
+	  enemies, its party's pets and the pieces they strike with as soon as
+	  the party's level is known, and a hand fetches its own weapon
+	  (`HeldWeapon.equip`); the cards' effects and the other stages' enemies
+	  and arenas, for NEXT LEVEL, follow once that first stage is ready.
+	  What only the lobby's screens show (every pet, every weapon's preview)
+	  and the lobby itself are built there only if the trip back fails
+	  (`Party.standIn`).
+]]
+local runServer = Party.isRunServer()
+--[[ Told to every client: a run's server has no lobby to load for
+     (`Fx/LobbyPreload`) and holds the loading screen until the run starts
+     (`Main.client`). ]]
+Workspace:SetAttribute("RunServer", if runServer then true else nil)
+--[[ What the lobby's screens stand up: every pet (`Fx/PetPreview`, the gear
+     screen), and every weapon and skin as a preview for the gear screen. ]]
+local function buildPreviews()
+	task.spawn(PetPreview.build)
+	task.spawn(function()
+		HeldWeapon.preload()
+		HeldWeapon.buildPreviews()
+	end)
+end
+--[[ Uploaded enemy and arena meshes, every stage's. ]]
+local function fetchStages()
+	EnemyModel.preload()
+	Arena.preload()
+end
+if runServer then
+	task.spawn(function()
+		--[[ After the first stage's own meshes, or once it is plain no stage
+		     is coming (the leader never arrived). ]]
+		local deadline = os.clock() + 60
+		while not StageAssets.ensured() and os.clock() < deadline do
+			task.wait(0.25)
+		end
+		--[[ The cards' and bosses' effects first: the first hand is drawn
+		     once the first room is cleared. The party's pets' are in already
+		     (`Run/StageAssets`). ]]
+		UpgradeEffects.start()
+		fetchStages()
+		-- fetched, not built: a lobby that has to stand in is then built at once
+		Lobby.preload()
+	end)
+else
+	-- The lobby, where players arrive after BEGIN ADVENTURE.
+	Lobby.build(workspace)
+	-- The upgrade cards' effects, built in the background for clients to copy.
+	UpgradeEffects.start()
+	buildPreviews()
+	task.spawn(fetchStages)
+end
 RoomController.start()
 -- a party's run server waits for its party (`Run/Party`)
 Party.init()
 -- The FARTHEST ADVENTURERS board's store (`Run/StoryLeaderboard`).
 StoryLeaderboard.start()
-do
+-- The DEEPEST DELVERS board's store (`Run/EndlessLeaderboard`).
+EndlessLeaderboard.start()
+-- The weekly tournament's board and prizes (`Run/WeeklyTournament`).
+WeeklyTournament.start()
+--[[ The three boards, written on the lobby's faces: as the lobby is built,
+     which on a run's own server is only if it has to stand in. ]]
+local function attachBoards()
 	-- written on the lobby's board, each area named as its portal is
 	local face = Lobby.leaderboardFace()
 	if face then
@@ -292,22 +354,17 @@ do
 		end
 		StoryLeaderboard.attach(face, areaNames)
 	end
-end
--- The DEEPEST DELVERS board's store (`Run/EndlessLeaderboard`).
-EndlessLeaderboard.start()
-do
-	local face = Lobby.endlessLeaderboardFace()
-	if face then
-		EndlessLeaderboard.attach(face)
+	local endless = Lobby.endlessLeaderboardFace()
+	if endless then
+		EndlessLeaderboard.attach(endless)
+	end
+	local weekly = Lobby.weeklyLeaderboardFace()
+	if weekly then
+		WeeklyTournament.attach(weekly)
 	end
 end
--- The weekly tournament's board and prizes (`Run/WeeklyTournament`).
-WeeklyTournament.start()
-do
-	local face = Lobby.weeklyLeaderboardFace()
-	if face then
-		WeeklyTournament.attach(face)
-	end
+if not runServer then
+	attachBoards()
 end
 
 --[[ The weapon in the player's hand: the one `RunSession.applyLoadout`
@@ -462,18 +519,56 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 
 --[[ Everyone who arrived while the server loaded goes to the lobby now,
      and is let go there. ]]
-holding = false
-arrivals:Disconnect()
-task.defer(function()
-	for _, root in held do
-		local character = root.Parent
-		if character and character:IsA("Model") and RoomController.inLobby() then
-			Lobby.place(character)
-		end
-		root.Anchored = false
+local function release()
+	if not holding then
+		return
 	end
-	table.clear(held)
-end)
+	holding = false
+	arrivals:Disconnect()
+	task.defer(function()
+		for _, root in held do
+			local character = root.Parent
+			if character and character:IsA("Model") and RoomController.inLobby() then
+				Lobby.place(character)
+			end
+			root.Anchored = false
+		end
+		table.clear(held)
+	end)
+end
+if runServer then
+	--[[ A run's own server has no lobby to stand in: its party stays held on
+	     the spawn pad, behind the loading screen, until the first room is
+	     under it (`RoomController` puts every body at the room's start as it
+	     builds one). ]]
+	local started: RBXScriptConnection
+	started = workspace:GetAttributeChangedSignal("InLobby"):Connect(function()
+		if workspace:GetAttribute("InLobby") == false then
+			started:Disconnect()
+			release()
+		end
+	end)
+	--[[ The trip back to the lobby failed, or no run could start: the lobby
+	     is built here after all, and everyone put in it (`Run/Party`). ]]
+	local standing = false
+	Party.standIn = function()
+		if not standing then
+			standing = true
+			Lobby.build(workspace)
+			attachBoards()
+			buildPreviews()
+		end
+		release()
+		for _, session in RunSession.all() do
+			local character = session.character
+			if character and RoomController.inLobby() then
+				Lobby.place(character)
+			end
+		end
+	end
+else
+	release()
+end
 
 -- into the lobby and out of it: the weapon goes away and comes back, and the
 -- golden hour comes and goes with it

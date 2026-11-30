@@ -1143,32 +1143,37 @@ local function near(a: Vector2, list: { Vector2 }, reach: number): boolean
 	return false
 end
 
-function Lobby.build(parent: Instance)
-	--[[ Every mesh the lobby uses, fetched before anything is placed: the
-	     Dex Hall's two books and the four buildings. One wait for the lot, which is what `MeshTemplates` is
-	     for -- asked one at a time they cost about a second each. ]]
-	do
-		local ids = {
-			LobbyConfig.dex.roofBook.mesh,
-			LobbyConfig.dex.standBook.mesh,
-			LobbyConfig.blockyTree.mesh,
-		}
-		for _, design in PalaceBuildings do
-			for _, piece in design.pieces do
+--[[ Every mesh the lobby uses, fetched: the Dex Hall's two books, the
+     buildings and the portals. One wait for the lot, which is what
+     `MeshTemplates` is for -- asked one at a time they cost about a second
+     each. A run's own server calls this in the background, so a lobby that
+     has to stand in after all (`Run/Party.standIn`) is built at once. ]]
+function Lobby.preload()
+	local ids = {
+		LobbyConfig.dex.roofBook.mesh,
+		LobbyConfig.dex.standBook.mesh,
+		LobbyConfig.blockyTree.mesh,
+	}
+	for _, design in PalaceBuildings do
+		for _, piece in design.pieces do
+			table.insert(ids, piece.mesh)
+		end
+	end
+	for _, spec in LobbyConfig.portalModels do
+		table.insert(ids, spec.mesh)
+		if spec.parts then
+			for _, piece in spec.parts do
 				table.insert(ids, piece.mesh)
 			end
 		end
-		for _, spec in LobbyConfig.portalModels do
-			table.insert(ids, spec.mesh)
-			if spec.parts then
-				for _, piece in spec.parts do
-					table.insert(ids, piece.mesh)
-				end
-			end
-		end
-		dexTemplates = MeshTemplates.load(ids)
-		lobbyTemplates = dexTemplates
 	end
+	dexTemplates = MeshTemplates.load(ids)
+	lobbyTemplates = dexTemplates
+end
+
+function Lobby.build(parent: Instance)
+	-- fetched before anything is placed
+	Lobby.preload()
 	local rng = Random.new(20261027)
 	local root = Instance.new("Folder")
 	root.Name = "Lobby"
@@ -1594,7 +1599,13 @@ function Lobby.build(parent: Instance)
 	folder = root
 end
 
+--[[ Puts a body on the arrival circle. Nothing while no lobby stands: a
+     run's own server builds one only if it is needed (`Main`,
+     `Run/Party.standIn`), and a body sent there would fall. ]]
 function Lobby.place(character: Model)
+	if not folder then
+		return
+	end
 	local at = world(LobbyConfig.spawn, 3)
 	character:PivotTo(CFrame.lookAt(at, at + Vector3.new(0, 0, -1)))
 end

@@ -326,6 +326,10 @@ AreaLoading.start()
      on that green plane too, under the run's HUD (the same playtest). ]]
 local RUN_ARRIVAL_WAIT = 40
 local function sentToRun(): boolean
+	-- as the server says it (`Main` on the server; Studio's `DevRunServer` too)
+	if Workspace:GetAttribute("RunServer") == true then
+		return true
+	end
 	local ok, data = pcall(function()
 		return TeleportService:GetLocalPlayerTeleportData()
 	end)
@@ -337,9 +341,10 @@ end
 if IntroCutscene.skipped() then
 	CardPreload.start()
 	task.spawn(function()
-		local toRun = sentToRun()
 		local deadline = os.clock() + RUN_ARRIVAL_WAIT
 		while os.clock() < deadline do
+			-- asked every time: the server's word may come a frame after this starts
+			local toRun = sentToRun()
 			if toRun and Workspace:GetAttribute("InLobby") == false then
 				break
 			end

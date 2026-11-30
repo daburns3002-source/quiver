@@ -13,9 +13,6 @@
         "$path": {
           "optional": "Packages"
         }
-      },
-      "HatcheryPetIcons": {
-        "$path": "assets/studio-codex/HatcheryPetIcons.rbxm"
       }
     },
     "ServerScriptService": {
@@ -34,6 +31,9 @@
       },
       "ReusableUITemplates": {
         "$path": "assets/studio-codex/ReusableUITemplates.rbxm"
+      },
+      "HatcheryPetIcons": {
+        "$path": "assets/studio-codex/HatcheryPetIcons.rbxm"
       }
     },
     "ReplicatedFirst": {

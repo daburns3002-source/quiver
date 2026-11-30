@@ -15,6 +15,12 @@
 	The eggs' and chests' own meshes are `UI/Reveal.preloadModels`, which runs at
 	start. Content only, in tasks of their own, so nothing here can hold up a
 	frame.
+
+	Never on a run's own server (the Workspace's `RunServer`, `Main` on the
+	server): it says `InLobby` until its run starts, and this fetched the
+	lobby's 428 pictures and drew its 251 models there while the first room
+	was trying to load (2026-11-29, `docs/PERFORMANCE.md`). Only a lobby that
+	has to stand in there (`Run/Party.standIn`) is loaded for.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -116,7 +122,11 @@ end
 function LobbyPreload.start()
 	local wanted = pictures()
 	local function inLobby(): boolean
-		return Workspace:GetAttribute("InLobby") == true
+		if Workspace:GetAttribute("InLobby") ~= true then
+			return false
+		end
+		return Workspace:GetAttribute("RunServer") ~= true
+			or Workspace:FindFirstChild("Lobby") ~= nil
 	end
 	local function warm()
 		local room = math.min(Device.tier().warmLobbyImages, #wanted)
@@ -169,6 +179,12 @@ function LobbyPreload.start()
 		end
 	end
 	Workspace:GetAttributeChangedSignal("InLobby"):Connect(refresh)
+	Workspace:GetAttributeChangedSignal("RunServer"):Connect(refresh)
+	Workspace.ChildAdded:Connect(function(child)
+		if child.Name == "Lobby" then
+			refresh()
+		end
+	end)
 	refresh()
 end
 

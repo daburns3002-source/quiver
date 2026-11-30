@@ -47,6 +47,7 @@ local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RoomController = require(script.Parent.RoomController)
 local RunSession = require(script.Parent.RunSession)
+local StageAssets = require(script.Parent.StageAssets)
 
 local log = Log.forTag("Party")
 
@@ -61,11 +62,36 @@ Party.ROUTE = "JoinRoute"
 
 local notice = Remotes.event(Remotes.PartyNotice)
 
+--[[ In Studio, which has no reserved servers: a `DevRunServer` attribute on
+     Workspace, set in Edit before Play to "portal:level" ("1:1"), plays this
+     server as the run server of that level with whoever joins as its party,
+     so a run server's boot (no lobby, the stage's meshes first; `Main`,
+     `Run/StageAssets`) can be played and measured. Studio plays a trip back
+     to the lobby by starting the playtest again; "1:1:stay" refuses the trip
+     instead, to test the lobby that then stands in (`Party.standIn`). Never
+     read in a live server. ]]
+Party.DEV_RUN = "DevRunServer"
+
+local function devRun(): string?
+	local value = if RunService:IsStudio() then Workspace:GetAttribute(Party.DEV_RUN) else nil
+	return if type(value) == "string" then value else nil
+end
+
 --[[ Whether this server is a party's run server: a reserved server, which
      has a private id but no owner. ]]
 function Party.isRunServer(): boolean
-	return game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+	return (game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0) or devRun() ~= nil
 end
+
+--[[ The Workspace attribute a run server sets as it sends its party back to
+     a lobby: every client covers the wait with the travel screen
+     (`first/Loading`), as the trip itself is covered. Cleared if the trip
+     fails, once the lobby here stands in (`Party.standIn`). ]]
+Party.LEAVING = "Leaving"
+
+--[[ Set by `Main` on a run server, which builds no lobby until one is
+     needed: builds it and puts everyone in it. ]]
+Party.standIn = nil :: (() -> ())?
 
 --[[ Whether START teleports: everywhere but Studio, which cannot. ]]
 local function teleports(): boolean
@@ -126,6 +152,14 @@ local function startHere(stage: number, size: number, hard: boolean?)
 	end
 	areaLoading = true
 	lock(size)
+	--[[ What the stage is built from, before its first room is: a run's own
+	     server has fetched nothing else yet (`Run/StageAssets`). ]]
+	local fetched, why = pcall(function()
+		StageAssets.ensure(stage)
+	end)
+	if not fetched then
+		log.warn("stage assets failed: %s", tostring(why))
+	end
 	local ok, problem = pcall(function()
 		loadArea(stage)
 	end)
@@ -331,13 +365,39 @@ function Party.startTutorial(player: Player, stage: number, story: boolean?, see
 	end)
 end
 
+--[[ Seconds a trip back to the lobby may take to carry everyone off before
+     the lobby here stands in. A trip takes a few. ]]
+local LEAVE_LIMIT = 20
+
+--[[ The lobby here after all: a trip back that failed. ]]
+local function standInHere()
+	local build = Party.standIn
+	if build then
+		local ok, problem = pcall(function()
+			build()
+		end)
+		if not ok then
+			log.warn("the stand-in lobby failed: %s", tostring(problem))
+		end
+	end
+	Workspace:SetAttribute(Party.LEAVING, nil)
+end
+
 --[[ Back to a public lobby, every player here together. ]]
 local function sendToLobby(): boolean
 	local everyone = Players:GetPlayers()
 	if #everyone == 0 then
 		return true
 	end
+	--[[ No lobby is built here (`Main`): the travel screen covers the wait
+	     from this moment (`Party.LEAVING`), and only a trip that fails
+	     builds one to stand in. ]]
+	Workspace:SetAttribute(Party.LEAVING, true)
 	local ok, err = pcall(function()
+		local dev = devRun()
+		if dev and string.find(dev, ":stay$") then
+			error("DevRunServer refuses the trip")
+		end
 		local options = Instance.new("TeleportOptions")
 		-- the lobby parties here, to form again in the lobby (`Parties`)
 		options:SetTeleportData({ arrowborne = true, groups = Parties.groups() })
@@ -345,8 +405,18 @@ local function sendToLobby(): boolean
 	end)
 	if not ok then
 		log.warn("teleport to the lobby failed: %s", tostring(err))
+		standInHere()
+	else
+		--[[ A trip that neither leaves nor says it failed must not keep
+		     anyone behind the cover: whoever is still here by then gets the
+		     lobby after all. ]]
+		task.delay(LEAVE_LIMIT, function()
+			if #Players:GetPlayers() > 0 and Workspace:GetAttribute(Party.LEAVING) == true then
+				log.warn("still here %d s after the trip to the lobby began", LEAVE_LIMIT)
+				standInHere()
+			end
+		end)
 	end
-	-- the lobby here stands in until the teleport lands, or if it failed
 	return false
 end
 
@@ -358,6 +428,18 @@ local function runServer()
 	local deadline = os.clock() + Coop.arrivalWait
 
 	local function joinData(player: Player): { [string]: any }?
+		-- Studio's stand-in for the teleport that brings a party (`DEV_RUN`)
+		local dev = devRun()
+		if dev then
+			local portal, level = string.match(dev, "^(%d+):(%d+)")
+			return {
+				arrowborne = true,
+				portal = tonumber(portal) or 1,
+				level = tonumber(level) or 1,
+				leader = player.UserId,
+				party = { player.UserId },
+			}
+		end
 		local ok, data = pcall(function()
 			return player:GetJoinData().TeleportData
 		end)
@@ -381,6 +463,18 @@ local function runServer()
 		end
 		if data and data.leader == player.UserId then
 			leaderData = data
+		end
+		--[[ The tutorial's meshes while its player is still on the title and
+		     the story (`story` in the data): nothing else says what this
+		     server is for until they end, and the first room would wait
+		     for the fetch then. A level's is asked for as it starts
+		     (`startHere`), behind the loading screen. ]]
+		if data and data.tutorial == Balance.tutorialStage then
+			task.spawn(function()
+				pcall(function()
+					StageAssets.ensure(Balance.tutorialStage)
+				end)
+			end)
 		end
 	end
 	for _, player in Players:GetPlayers() do
@@ -485,6 +579,10 @@ function Party.init()
 			     STARTING... with its way back shut (found 2026-11-28, the
 			     little-kid pass; `UI/PortalScreen` listens for this). ]]
 			notice:FireClient(player, "COULD NOT START. TRY AGAIN")
+		end
+		-- a run server's trip back to the lobby: the lobby here stands in
+		if Party.isRunServer() and Workspace:GetAttribute(Party.LEAVING) == true then
+			standInHere()
 		end
 	end)
 end

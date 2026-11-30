@@ -13,6 +13,7 @@
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local Workspace = game:GetService("Workspace")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
@@ -105,19 +106,56 @@ Options.watch("sound", function()
 	end
 end)
 
---[[ Loads every sound with an id now, so the first play is not late. ]]
+--[[ The first word of the names only a fight plays: the cards' and pets'
+     effects, the enemies and the bosses, 206 of the 248 sounds. ]]
+local FIGHT = { fx = true, pet = true, enemy = true, boss = true }
+--[[ Seconds the fight's sounds wait in the lobby for the lobby's own
+     pictures, models and sounds to go first. ]]
+local FIGHT_WAIT = 20
+
+--[[ Loads every sound with an id, so the first play is not late: all at
+     once where a fight is on or coming (a run's own server, a run under
+     way). In the lobby, where no fight can start for a while, the menus',
+     shops' and footsteps' sounds first and the fight's `FIGHT_WAIT` seconds
+     later (2026-11-29, `docs/PERFORMANCE.md`), sooner if a run starts. A
+     sound played before its turn is made then, as any sound is (`play`). ]]
 function SoundFx.preload()
-	local list = {}
+	local first: { string } = {}
+	local later: { string } = {}
 	for name, config in Sounds do
 		if config.id ~= "" then
-			table.insert(list, instanceFor(name, config))
+			local word = string.match(name, "^[^_]+")
+			table.insert(if word and FIGHT[word] then later else first, name)
 		end
 	end
-	if #list > 0 then
-		task.spawn(function()
-			ContentProvider:PreloadAsync(list)
-		end)
+	local function load(names: { string })
+		local list: { Instance } = {}
+		for _, name in names do
+			table.insert(list, instanceFor(name, Sounds[name]))
+		end
+		if #list > 0 then
+			pcall(function()
+				ContentProvider:PreloadAsync(list)
+			end)
+		end
 	end
+	local function fightNear(): boolean
+		return Workspace:GetAttribute("RunServer") == true
+			or Workspace:GetAttribute("InLobby") == false
+	end
+	task.spawn(function()
+		if fightNear() then
+			task.spawn(load, later)
+			load(first)
+			return
+		end
+		load(first)
+		local deadline = os.clock() + FIGHT_WAIT
+		while os.clock() < deadline and not fightNear() do
+			task.wait(0.25)
+		end
+		load(later)
+	end)
 end
 
 return SoundFx

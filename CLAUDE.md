@@ -41,7 +41,10 @@ samples textures onto vertices, cuts eye sockets, turns it to face −Z, splits
 Body / Eyes / Decor) → the owner imports it in Studio (File → Import 3D;
 uploading a mesh is not something we can do over MCP) → the mesh ids go
 into `EnemyDesigns` as `shape = "Mesh"` parts, built by `EnemyModel` from
-templates made once in `EnemyModel.preload()`. The importer turns models
+templates in the server's one mesh cache (`Util/MeshTemplates`): a run's own
+server fetches its stage's before the first room (`Run/StageAssets`, which
+anything new a run needs before that room must be added to) and every
+other in the background (`EnemyModel.preload()`, `docs/PERFORMANCE.md`). The importer turns models
 to face +Z, so designs rotate them 180°. Roblox shows vertex colours, so
 mesh parts are white; eyes are Neon in the act's colour. Each archetype's
 hitbox fits its model (the slime's is 3 × 2.2 × 3), so player arrows fly
@@ -1187,6 +1190,9 @@ one pet at heel (`PetPreview.show`). A new `Config/Weapons` entry must be listed
 **`DevTier`** — a Workspace attribute ("Low", "Medium", "High") set in Edit before Play
 plays as that device tier (`client/Device`, Studio only), to measure a phone's budgets
 (`docs/PERFORMANCE.md`, `tools/studio/perf_room.luau`).
+**`DevRunServer`** — a Workspace attribute ("portal:level", "1:1") set in Edit before Play,
+with `SkipIntro`, plays the server as that level's run server (`Run/Party`, Studio only): no
+lobby, the stage's meshes first. "1:1:stay" refuses the trip back so the lobby stands in.
 From a probe, `Remotes.DebugForceMythic:FireServer("Legendary")` does the
 same without the MCP keyboard tool, which reports as a gamepad and flips the
 draft into its controller layout.

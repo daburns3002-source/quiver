@@ -189,10 +189,25 @@ local function ground(at: Vector3, ignore: { Instance }): number
 end
 
 --[[ Whether every pet the server built, and every part of each, has
-     replicated: the folder arrives before its contents do. ]]
-local function arrived(source: Instance): boolean
+     replicated: the folder arrives before its contents do. With `only`,
+     whether those pets have: a run's own server builds its party's pets
+     first and the rest while the run is played (`Dev/PetPreview` on the
+     server), so the folder is not whole when the first room starts. ]]
+local function arrived(source: Instance, only: { string }?): boolean
 	local models = source:GetChildren()
-	if #models ~= source:GetAttribute("Pets") then
+	if only then
+		models = {}
+		local known = ReplicatedStorage.Shared.Config:FindFirstChild("PetModels")
+		for _, key in only do
+			local model = source:FindFirstChild(key)
+			if model then
+				table.insert(models, model)
+			elseif known and known:FindFirstChild(key) then
+				-- a pet with a model that has not come yet; one with none never will
+				return false
+			end
+		end
+	elseif #models ~= source:GetAttribute("Pets") then
 		return false
 	end
 	for _, model in models do
@@ -422,15 +437,16 @@ local function putAway()
 end
 
 --[[ The server's pets, asking it to build them (once) and waiting until
-     every part has arrived; nil if they never come. ]]
-local function source(): Instance?
+     every part has arrived (of the pets in `only`, when given); nil if
+     they never come. ]]
+local function source(only: { string }?): Instance?
 	Remotes.event(Remotes.DebugPetPreview):FireServer()
 	local folder = ReplicatedStorage:WaitForChild("PetPreview", 30)
 	if not folder then
 		return nil
 	end
 	local deadline = os.clock() + REPLICATION_WAIT
-	while not arrived(folder) and os.clock() < deadline do
+	while not arrived(folder, only) and os.clock() < deadline do
 		task.wait(0.1)
 	end
 	return folder
@@ -459,7 +475,7 @@ function PetPreview.show(key: string?): boolean
 	if not key then
 		return false
 	end
-	local folder = source()
+	local folder = source({ key })
 	if not folder then
 		return false
 	end
@@ -491,7 +507,7 @@ function PetPreview.follow()
 		if #keys == 0 then
 			return
 		end
-		local folder = source()
+		local folder = source(keys)
 		if not folder or shown ~= signature then
 			return
 		end

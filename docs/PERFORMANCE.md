@@ -374,8 +374,9 @@ The place file itself carried 9.5 MB that nothing reads.
   (`HatcheryPetIcons`, `WeaponChestIcons`, `ImportedPetTemplates`, 991
   instances) moved from ReplicatedStorage, where every client was sent
   them, to ServerStorage. Both files were loaded back and compared with the
-  place, instance by instance, before anything was deleted. **This part
-  needs a publish from Studio**: no code change carries it.
+  place, instance by instance, before anything was deleted. No code change
+  carries this part: it went live with the owner's publish of version 1242
+  (2026-11-30 01:57 UTC).
 
 Measured in Studio on the test PC, main `ba7b4635` against this change. Studio
 keeps content cached and its server is the same machine, so these are
@@ -407,10 +408,11 @@ lobby client's own numbers (texture memory about 4.1 GB, 2,018 requests,
 its 251 models drawn by 21–23 s) are unchanged: see the options.
 
 **Not measured:** a live server's boot (what the owner's 2026-11-25
-playtest saw as about 20 s from portal to room) and a phone. After the
-publish, a live run is the test: the server's log line
-`[StageAssets] stage N: M meshes fetched in S s` says what the room waited
-for.
+playtest saw as about 20 s from portal to room) and a phone. Version 1242
+is live with all of this (the owner's publish, 2026-11-30 01:57 UTC, marked
+published in Open Cloud), so a live run is now the test: the server's log
+line `[StageAssets] stage N: M meshes fetched in S s` says what the room
+waited for.
 
 **Left alone, and why:**
 

@@ -476,6 +476,18 @@ local function runServer()
 				end)
 			end)
 		end
+		--[[ A level's meshes as its leader arrives (2026-11-30): the run
+		     cannot start until every save and avatar is here, about 6 s
+		     after the join live, and the fetch (1.3 s for 1-2, more for a
+		     later area) used to begin only then. The level is still the
+		     client's word here, so this only fetches: which stage is played
+		     is decided below, from the leader's save (`Lobby.levelOpen`). ]]
+		if data and data.leader == player.UserId and data.tutorial == nil then
+			local asked = Lobby.levelStage(data.portal, data.level)
+			if asked then
+				StageAssets.prefetch(asked)
+			end
+		end
 	end
 	for _, player in Players:GetPlayers() do
 		onAdded(player)
@@ -508,9 +520,25 @@ local function runServer()
 		return #Players:GetPlayers() > 0 and not RunSession.anyAtTitle()
 	end
 
+	--[[ Whether everyone here has their save: their pets are known then
+	     (`Data/Hatchery`), seconds before their avatars stand. ]]
+	local function saved(): boolean
+		for _, player in Players:GetPlayers() do
+			if not PlayerData.get(player) then
+				return false
+			end
+		end
+		return #Players:GetPlayers() > 0
+	end
+	local petsAsked = false
+
 	task.spawn(function()
 		while not started do
 			task.wait(0.25)
+			if not petsAsked and allHere() and saved() then
+				petsAsked = true
+				StageAssets.prefetchPets()
+			end
 			if not (allHere() or os.clock() >= deadline) or not ready() then
 				continue
 			end

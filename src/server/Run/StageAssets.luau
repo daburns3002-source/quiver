@@ -12,6 +12,12 @@
 	pets strike with, and waits; the rest is fetched in the background once
 	the run is under way (`Main`).
 
+	A level's fetch begins before its run can (2026-11-30): live, a run's
+	server had its leader's level 1 s after it booted and then waited about
+	6 s for the save and the avatar before it asked for anything. `prefetch`
+	asks as the leader joins and `prefetchPets` as the saves come in, so
+	`ensure` finds most of it there (one cache, `Util/MeshTemplates`).
+
 	Pure where it can be: `enemies` and `arenas` read `Balance` only, so
 	`tests/StageAssets.spec` checks that no wave or room of any stage brings
 	an enemy this does not name.
@@ -188,20 +194,12 @@ function StageAssets.ensured(): boolean
 	return ensured
 end
 
---[[ Fetches what stage `index` (a `Balance.Stages` entry) is built from, and
-     the party's pets, and waits for them, `LIMIT` seconds at most. Nothing
-     to wait for once the server has everything. Yields. ]]
-function StageAssets.ensure(index: number)
-	local stage = Balance.Stages[index]
-	if not stage then
-		return
-	end
-	local began = os.clock()
-	local before = MeshTemplates.started()
+--[[ What draws `stage`: its arenas' meshes and its enemies', each a job
+     that yields until they are in. ]]
+local function sceneJobs(stage: Balance.StageConfig): { () -> () }
 	local names = StageAssets.enemies(stage)
 	local arenas = StageAssets.arenas(stage)
-
-	local jobs: { () -> () } = {
+	return {
 		function()
 			if arenas then
 				Arena.ensure(arenas)
@@ -216,36 +214,113 @@ function StageAssets.ensure(index: number)
 				EnemyModel.preload()
 			end
 		end,
+	}
+end
+
+--[[ The party's pets as their saves have them now, and the pieces those
+     pets strike with (`Fx/UpgradeEffects`): a pet's first strike is seconds
+     into the first room. The cards' and the bosses' effects come after
+     (`Main`). ]]
+local function petJobs(): { () -> () }
+	return {
 		function()
 			PetPreview.buildFor(partyPets(), LIMIT)
 		end,
-		--[[ The pieces those pets strike with (`Fx/UpgradeEffects`): a pet's
-		     first strike is seconds into the first room. The cards' and the
-		     bosses' effects come after (`Main`). ]]
 		function()
 			UpgradeEffects.buildFor(StageAssets.petEffects(partyPets()), LIMIT)
 		end,
 	}
-	local left = #jobs
+end
+
+--[[ Starts each of `jobs` on its own thread; `done`, if given, is called as
+     each ends, failed or not. `what` names them in a warning. ]]
+local function run(jobs: { () -> () }, what: string, done: (() -> ())?)
 	for _, job in jobs do
 		task.spawn(function()
 			local ok, problem = pcall(function()
 				job()
 			end)
 			if not ok then
-				log.warn("stage %d: %s", index, tostring(problem))
+				log.warn("%s: %s", what, tostring(problem))
 			end
-			left -= 1
+			if done then
+				done()
+			end
 		end)
 	end
+end
+
+--[[ When each stage's `prefetch` began (`os.clock`), for `ensure`'s log
+     and the spec. ]]
+local ahead: { [number]: number } = {}
+
+--[[ Whether stage `index` has been asked for ahead (`prefetch`). ]]
+function StageAssets.prefetched(index: number): boolean
+	return ahead[index] ~= nil
+end
+
+--[[ Starts fetching what draws stage `index` (its arenas and its enemies)
+     and returns at once: `ensure` then waits only for what is still on its
+     way. A stage it is asked for again costs nothing. The stage does not
+     count as `ensured` for it, so everything else still waits its turn
+     behind the first stage's own (`Main`). Safe on a stage nobody may play:
+     it fetches meshes and decides nothing (`Run/Party` asks with a level
+     that came through the client). ]]
+function StageAssets.prefetch(index: number)
+	local stage = Balance.Stages[index]
+	if not stage or ahead[index] then
+		return
+	end
+	ahead[index] = os.clock()
+	run(sceneJobs(stage), `stage {index} ahead`)
+end
+
+--[[ Starts building the pets everyone here has out, and the pieces they
+     strike with, and returns at once: for a run's server to call once its
+     party's saves are in and before the run can start (`Run/Party`). ]]
+function StageAssets.prefetchPets()
+	run(petJobs(), "pets ahead")
+end
+
+--[[ Fetches what stage `index` (a `Balance.Stages` entry) is built from, and
+     the party's pets, and waits for them, `LIMIT` seconds at most. Nothing
+     to wait for once the server has everything, or once `prefetch` and
+     `prefetchPets` have had their time. Yields. ]]
+function StageAssets.ensure(index: number)
+	local stage = Balance.Stages[index]
+	if not stage then
+		return
+	end
+	local began = os.clock()
+	local before = MeshTemplates.started()
+	local names = StageAssets.enemies(stage)
+
+	local jobs = sceneJobs(stage)
+	for _, job in petJobs() do
+		table.insert(jobs, job)
+	end
+	local left = #jobs
+	run(jobs, `stage {index}`, function()
+		left -= 1
+	end)
 	local deadline = began + LIMIT
 	while left > 0 and os.clock() < deadline do
 		task.wait(0.05)
 	end
 	ensured = true
 	local fetched = MeshTemplates.started() - before
+	local early = ahead[index]
 	if left > 0 then
 		log.warn("stage %d starts without all its meshes (%d s)", index, LIMIT)
+	elseif early then
+		-- the line a live server's log is read for (`docs/PERFORMANCE.md`)
+		log.info(
+			"stage %d: asked for %.1f s ahead, ready %.2f s after the run could start (%d more meshes)",
+			index,
+			began - early,
+			os.clock() - began,
+			fetched
+		)
 	elseif fetched > 0 then
 		log.info(
 			"stage %d: %d meshes fetched in %.2f s (%s enemies)",

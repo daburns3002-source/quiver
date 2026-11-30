@@ -422,9 +422,19 @@ each time; times from the Roblox client's own log and the servers' F9 log):
 
 The run's server booted in 1 s, had the profile 2 s later, and then waited
 about 4 s for the avatar to arrive before it asked for the stage's meshes.
-That fetch could start as the player joins and hide behind the avatar's
-wait (`Party.onAdded` already does so for the tutorial): about 1.3 s off
-1-2, more on a later stage. **Not measured:** a phone.
+**Since 2026-11-30** that fetch starts as the leader joins
+(`StageAssets.prefetch`, from `Party.onAdded`, as the tutorial's already
+did) and the party's pets as their saves come in (`prefetchPets`), so both
+hide behind the avatar's wait: about 1.3 s off 1-2, more on a later stage.
+The level named at the join is the client's word, so it only fetches; the
+stage played is still decided from the leader's save (`Lobby.levelOpen`),
+and everything else still waits behind the first stage (`ensured`).
+
+In Studio, where the avatar stands 1.4 s after the join and not 6, the run
+waited 0.61 s for its stage instead of about 2 s. The run server's log says
+so on every run: `[StageAssets] stage 8: asked for 1.4 s ahead, ready
+0.61 s after the run could start (0 more meshes)`. **Not measured:** the
+prefetch on a live server (it needs a publish first), and a phone.
 
 **Left alone, and why:**
 

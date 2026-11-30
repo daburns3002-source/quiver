@@ -407,12 +407,24 @@ lobby and models); the two run-server rows above it are from Studio's new
 lobby client's own numbers (texture memory about 4.1 GB, 2,018 requests,
 its 251 models drawn by 21–23 s) are unchanged: see the options.
 
-**Not measured:** a live server's boot (what the owner's 2026-11-25
-playtest saw as about 20 s from portal to room) and a phone. Version 1242
-is live with all of this (the owner's publish, 2026-11-30 01:57 UTC, marked
-published in Open Cloud), so a live run is now the test: the server's log
-line `[StageAssets] stage N: M meshes fetched in S s` says what the room
-waited for.
+**Measured live** (2026-11-30, version 1245, the owner's PC, a new server
+each time; times from the Roblox client's own log and the servers' F9 log):
+
+| | Live |
+|---|---:|
+| Lobby server: start to ready | 1 s |
+| CONTINUE pressed to the first room live (1-2) | about 14 s (the owner's 2026-11-25 playtest: about 20 s) |
+| of that: Roblox reserving the server and teleporting | about 5 s |
+| of that: the run's server, client ready to room live | about 8 s |
+| The run's server: its stage's meshes | 79 in 1.32 s (not 3,228) |
+| TRY AGAIN, and NEXT LEVEL, to their first room | about 2 s |
+| BACK TO LOBBY pressed to the lobby on screen | about 10 s, no kick |
+
+The run's server booted in 1 s, had the profile 2 s later, and then waited
+about 4 s for the avatar to arrive before it asked for the stage's meshes.
+That fetch could start as the player joins and hide behind the avatar's
+wait (`Party.onAdded` already does so for the tutorial): about 1.3 s off
+1-2, more on a later stage. **Not measured:** a phone.
 
 **Left alone, and why:**
 

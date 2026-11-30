@@ -711,6 +711,37 @@ return function(t: TestRunner.Helper)
 	     (owner, 2026-11-14), so the start itself is granted by
 	     `Lobby.levelOpen`, with no place in it: only the saved profile
 	     decides. A forged area or level gets nothing. ]]
+	t.test("a level's stage is named for anyone, a forged one for no one", function()
+		--[[ What a run's server fetches ahead with (`Run/Party`): the level
+		     its leader's teleport names, before their save says whether
+		     they may play it. ]]
+		local named = 0
+		for index, portal in LobbyConfig.portals do
+			local levels = portal.levels
+			if not levels then
+				t.isNil(Lobby.levelStage(index, 1), `portal {index} is not built`)
+				continue
+			end
+			for level, stage in levels do
+				named += 1
+				t.equal(Lobby.levelStage(index, level), stage)
+			end
+			t.isNil(Lobby.levelStage(index, 0), `portal {index} level 0`)
+			t.isNil(Lobby.levelStage(index, #levels + 1), `portal {index} past its last`)
+			t.isNil(Lobby.levelStage(index, 1.5), `portal {index} level 1.5`)
+		end
+		t.isTrue(named > 60, "every level was read")
+		for _, forged in { "1", true, {}, 0, -1, 1.5, 99, 0 / 0, math.huge } :: { any } do
+			t.isNil(Lobby.levelStage(forged, 1), `portal {tostring(forged)}`)
+			t.isNil(Lobby.levelStage(1, forged), `level {tostring(forged)}`)
+		end
+		t.isNil(Lobby.levelStage(nil, nil), "nothing asked")
+		-- and it grants nothing: a level not opened is still refused
+		local thorn = LobbyConfig.portals[2].levels :: { number }
+		t.equal(Lobby.levelStage(2, 10), thorn[10])
+		t.isNil(Lobby.levelOpen(2, 10, {}, {}, true), "2-10 with nothing beaten")
+	end)
+
 	t.test("PLAY's screen starts only an area and a level the player has opened", function()
 		local glade = LobbyConfig.portals[1].levels :: { number }
 		-- nothing beaten: 1-1 and no further

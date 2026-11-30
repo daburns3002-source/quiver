@@ -130,4 +130,30 @@ return function(t: TestRunner.Helper)
 			end
 		end
 	end)
+
+	--[[ A run's server asks for its level's meshes as the leader joins,
+	     seconds before the run can start (`Run/Party`, 2026-11-30). That
+	     must neither hold the join up nor let everything else in ahead of
+	     the first stage (`Main` waits on `ensured`). ]]
+	t.test("a stage asked for ahead returns at once and is not yet ensured", function()
+		local index = Balance.tutorialStage
+		local was = StageAssets.ensured()
+		t.isTrue(not StageAssets.prefetched(index), "nothing asked for yet")
+		local thread = coroutine.create(function()
+			StageAssets.prefetch(index)
+			-- asked for twice costs nothing
+			StageAssets.prefetch(index)
+		end)
+		coroutine.resume(thread)
+		t.equal(coroutine.status(thread), "dead")
+		t.isTrue(StageAssets.prefetched(index), "the stage is on its way")
+		t.equal(StageAssets.ensured(), was)
+	end)
+
+	t.test("a stage that is none is not asked for", function()
+		for _, index in { 0, -1, #Balance.Stages + 1, 1.5 } do
+			StageAssets.prefetch(index)
+			t.isTrue(not StageAssets.prefetched(index), `stage {index}`)
+		end
+	end)
 end

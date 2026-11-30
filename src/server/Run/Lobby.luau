@@ -1667,6 +1667,23 @@ function Lobby.startFor(
 	return stage
 end
 
+--[[ The stage level `level` of portal `index` plays, whoever asks: nil
+     unless both are whole numbers that name a level of an active portal.
+     Says nothing about who may play it (`levelOpen` does): a run's server
+     uses it to fetch a level's meshes before its leader's save has loaded
+     (`Run/Party`, `StageAssets.prefetch`). ]]
+function Lobby.levelStage(index: unknown, level: unknown): number?
+	if type(index) ~= "number" or type(level) ~= "number" then
+		return nil
+	end
+	if index ~= math.floor(index) or level ~= math.floor(level) then
+		return nil
+	end
+	local portal = LobbyConfig.portals[index]
+	local levels = portal and portal.levels
+	return if levels then levels[level] else nil
+end
+
 --[[
 	PLAY on an area's level screen: the stage level `level` of portal
 	`index` plays for a player who has beaten `beaten`, or nil when the
@@ -1687,16 +1704,13 @@ function Lobby.levelOpen(
 	bosses: { [string]: boolean }?,
 	locks: boolean?
 ): number?
-	if type(index) ~= "number" or type(level) ~= "number" then
-		return nil
-	end
-	if index ~= math.floor(index) or level ~= math.floor(level) then
+	local stage = Lobby.levelStage(index, level)
+	if not stage or type(index) ~= "number" or type(level) ~= "number" then
 		return nil
 	end
 	local portal = LobbyConfig.portals[index]
 	local levels = portal and portal.levels
-	local stage = levels and levels[level]
-	if not stage or not levels then
+	if not levels then
 		return nil
 	end
 	--[[ The portal's own gate first (at launch each area waits on the

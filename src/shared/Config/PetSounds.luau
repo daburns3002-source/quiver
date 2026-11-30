@@ -14,6 +14,9 @@
 	and howl and the Lanternfin's mote and its burst 1.5 s later are two
 	sounds each, like the Ember Wilf's. The Slate Turtle, Buoy Puffer and
 	Bog Beaver sound as they shelter, puff or plaster.
+
+	The Windswept Cliffs' and Frostpeak Pass's came in round 36
+	(2026-11-29); both areas had opened on sounds borrowed from other pets.
 ]]
 
 export type Cue = { sound: string, at: number }
@@ -71,24 +74,27 @@ local PetSounds: { [string]: { Cue } } = {
 	GlowcapWilf = { { sound = "pet_glowcap_wilf", at = 0.5 } },
 	Gulpling = { { sound = "pet_gulpling", at = 0.55 } },
 	PrismLeviathan = { { sound = "pet_prism_leviathan", at = 0.45 } },
-	-- the Windswept Cliffs: stand-ins until the area's own sounds
-	WhistleMarmot = { { sound = "pet_berry_mouse", at = 0.35 } },
-	CliffPuffin = { { sound = "pet_hootmoss", at = 0.4 } },
-	WoollyAlpaca = { { sound = "pet_bog_beaver", at = 0.45 } },
-	GaleGlider = { { sound = "fx_wind_gust", at = 0.3 } },
-	FlagtailPanda = { { sound = "fx_whirlwind", at = 0.4 } },
-	GaleWilf = { { sound = "pet_glowcap_wilf", at = 0.5 } },
-	Rocling = { { sound = "fx_chain_lightning", at = 0.4 } },
-	ZephyrWhale = { { sound = "fx_wind_gust", at = 0.45 } },
-	-- Frostpeak Pass: stand-ins until the area's own sounds
-	SnowStoat = { { sound = "pet_berry_mouse", at = 0.35 } },
-	FloePup = { { sound = "pet_slate_turtle", at = 0.4 } },
-	Snowbud = { { sound = "pet_toadstool_tot", at = 0.4 } },
-	Tuskling = { { sound = "pet_bark_hoglet", at = 0.3 } },
-	MiniMammoth = { { sound = "pet_bramble_bear", at = 0.45 } },
-	FrostWilf = { { sound = "pet_glowcap_wilf", at = 0.5 } },
-	Rimeling = { { sound = "pet_gulpling", at = 0.5 } },
-	AuroraDrake = { { sound = "pet_glimmerhorn", at = 0.45 } },
+	-- the Windswept Cliffs (round 36). The Rocling's take holds its mark and
+	-- the bolt 0.6 s after it, as `PetAttacks.Rocling`'s two pieces are.
+	WhistleMarmot = { { sound = "pet_whistle_marmot", at = 0.35 } },
+	CliffPuffin = { { sound = "pet_cliff_puffin", at = 0.4 } },
+	WoollyAlpaca = { { sound = "pet_woolly_alpaca", at = 0.45 } },
+	GaleGlider = { { sound = "pet_gale_glider", at = 0.3 } },
+	FlagtailPanda = { { sound = "pet_flagtail_panda", at = 0.4 } },
+	GaleWilf = { { sound = "pet_gale_wilf", at = 0.5 } },
+	Rocling = { { sound = "pet_rocling", at = 0.4 } },
+	ZephyrWhale = { { sound = "pet_zephyr_whale", at = 0.45 } },
+	-- Frostpeak Pass (round 36). The Mini Mammoth's take is a toot and a
+	-- trunk-suck before its stomp, 0.24 s in: cued that much before the
+	-- piece, so the stomp is heard as the stomp is seen.
+	SnowStoat = { { sound = "pet_snow_stoat", at = 0.3 } },
+	FloePup = { { sound = "pet_floe_pup", at = 0.3 } },
+	Snowbud = { { sound = "pet_snowbud", at = 0.35 } },
+	Tuskling = { { sound = "pet_tuskling", at = 0.25 } },
+	MiniMammoth = { { sound = "pet_mini_mammoth", at = 0.16 } },
+	FrostWilf = { { sound = "pet_frost_wilf", at = 0.45 } },
+	Rimeling = { { sound = "pet_rimeling", at = 0.3 } },
+	AuroraDrake = { { sound = "pet_aurora_drake", at = 0.4 } },
 }
 
 return table.freeze(PetSounds)

@@ -1,0 +1,234 @@
+{
+ "enemy_harpy_screech": [
+  0.0,
+  0.429
+ ],
+ "enemy_harpy_dive": [
+  0.869,
+  0.207
+ ],
+ "enemy_shaman_gust": [
+  1.515,
+  0.42
+ ],
+ "enemy_goat_bleat": [
+  2.375,
+  0.514
+ ],
+ "enemy_goat_charge": [
+  3.329,
+  0.69
+ ],
+ "enemy_storm_roc_feathers": [
+  4.459,
+  0.311
+ ],
+ "boss_roc_scream": [
+  5.21,
+  1.12
+ ],
+ "boss_roc_dive": [
+  6.77,
+  0.861
+ ],
+ "boss_roc_gust": [
+  8.071,
+  1.227
+ ],
+ "boss_roc_swipe": [
+  9.738,
+  0.249
+ ],
+ "boss_roc_thunder": [
+  10.427,
+  0.58
+ ],
+ "fx_edge_fall": [
+  11.447,
+  0.63
+ ],
+ "fx_wind_tunnel": [
+  12.517,
+  2.163
+ ],
+ "pet_whistle_marmot": [
+  15.12,
+  0.28
+ ],
+ "pet_cliff_puffin": [
+  15.84,
+  0.318
+ ],
+ "pet_woolly_alpaca": [
+  16.598,
+  0.55
+ ],
+ "pet_gale_glider": [
+  17.588,
+  0.489
+ ],
+ "pet_flagtail_panda": [
+  18.517,
+  0.346
+ ],
+ "pet_gale_wilf": [
+  19.303,
+  0.64
+ ],
+ "pet_rocling": [
+  20.383,
+  1.06
+ ],
+ "pet_zephyr_whale": [
+  21.883,
+  0.77
+ ],
+ "enemy_sprite_shot": [
+  23.093,
+  0.2
+ ],
+ "enemy_yeti_lob": [
+  23.732,
+  0.589
+ ],
+ "enemy_yeti_burst": [
+  24.762,
+  0.37
+ ],
+ "enemy_golem_stomp": [
+  25.572,
+  0.383
+ ],
+ "enemy_glacier_stomp": [
+  26.395,
+  0.84
+ ],
+ "enemy_glacier_shards": [
+  27.675,
+  0.28
+ ],
+ "fx_ice_patch": [
+  28.395,
+  0.519
+ ],
+ "fx_chill": [
+  29.354,
+  0.469
+ ],
+ "fx_icicle": [
+  30.263,
+  0.28
+ ],
+ "boss_rime_roar": [
+  30.983,
+  1.017
+ ],
+ "boss_rime_roll": [
+  32.441,
+  1.317
+ ],
+ "boss_rime_pound": [
+  34.198,
+  1.14
+ ],
+ "boss_rime_fist": [
+  35.778,
+  0.351
+ ],
+ "boss_rime_icefall": [
+  36.569,
+  1.34
+ ],
+ "pet_snow_stoat": [
+  38.349,
+  0.457
+ ],
+ "pet_floe_pup": [
+  39.246,
+  0.421
+ ],
+ "pet_snowbud": [
+  40.106,
+  0.65
+ ],
+ "pet_tuskling": [
+  41.196,
+  0.168
+ ],
+ "pet_mini_mammoth": [
+  41.804,
+  0.53
+ ],
+ "pet_frost_wilf": [
+  42.774,
+  0.66
+ ],
+ "pet_rimeling": [
+  43.874,
+  0.566
+ ],
+ "pet_aurora_drake": [
+  44.88,
+  0.98
+ ],
+ "grass_step_1": [
+  46.3,
+  0.116
+ ],
+ "grass_step_2": [
+  46.857,
+  0.121
+ ],
+ "grass_step_3": [
+  47.417,
+  0.123
+ ],
+ "leaf_step_1": [
+  47.98,
+  0.163
+ ],
+ "leaf_step_2": [
+  48.583,
+  0.154
+ ],
+ "leaf_step_3": [
+  49.178,
+  0.161
+ ],
+ "bog_step_1": [
+  49.778,
+  0.129
+ ],
+ "bog_step_2": [
+  50.348,
+  0.129
+ ],
+ "bog_step_3": [
+  50.917,
+  0.128
+ ],
+ "stone_step_1": [
+  51.485,
+  0.1
+ ],
+ "stone_step_2": [
+  52.025,
+  0.1
+ ],
+ "stone_step_3": [
+  52.565,
+  0.1
+ ],
+ "snow_step_1": [
+  53.105,
+  0.172
+ ],
+ "snow_step_2": [
+  53.717,
+  0.171
+ ],
+ "snow_step_3": [
+  54.328,
+  0.166
+ ]
+}

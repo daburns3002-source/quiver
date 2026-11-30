@@ -362,6 +362,75 @@ ROUND_35 = [
     }),
 ]
 
+ROUND_36 = [
+    ("Round 36 · the Windswept Cliffs' enemies (all on borrowed sounds today)", {
+        "enemy_harpy_screech": ("Harpy · screech", "Its cry as it marks its ring on you, 0.7 s before it dives. The Storm Roc plays your pick too, deeper.", (2.6, 3)),
+        "enemy_harpy_dive": ("Harpy · dive lands", "The dive hitting its ring. The Storm Roc plays your pick too, deeper.", (2.6, 3)),
+        "enemy_shaman_gust": ("Gust Shaman · gust", "Its one fast gust leaving the crook: the shot that pushes you 7 studs.", (3.0, 3)),
+        "enemy_goat_bleat": ("Cliff Goat · pawing", "It paws the ground for 0.6 s while its lane is drawn.", None),
+        "enemy_goat_charge": ("Cliff Goat · charge", "The charge down the lane.", None),
+        "enemy_storm_roc_feathers": ("Storm Roc · feathers", "The fan of five feathers it drops as it climbs from a dive.", None),
+    }),
+    ("Round 36 · the Tempest Roc's moves", {
+        "boss_roc_scream": ("Scream", "Below half health it screams and climbs out of reach as the storm begins.", None),
+        "boss_roc_dive": ("Dive Line", "It crosses the room down its lane.", None),
+        "boss_roc_gust": ("Wing Gust", "1.2 s of wing beats blowing you toward the edge.", None),
+        "boss_roc_swipe": ("Talon Swipe", "The short arc in front of it landing.", None),
+        "boss_roc_thunder": ("Lightning", "Each bolt striking its ring: five in a line, a ring of six together, then three that chase you.", (0.35, 5)),
+    }),
+    ("Round 36 · the Cliffs' own rules", {
+        "fx_edge_fall": ("Edge fall", "You were pushed over an edge: plays as you are put back on the floor, 12% health lighter.", None),
+        "fx_wind_tunnel": ("Wind Tunnel gust", "From 5-6 on: streaks cross the room for 1.5 s, then the gust pushes you. Each take peaks at the push.", None),
+    }),
+    ("Round 36 · the Cliffs' pets", {
+        "pet_whistle_marmot": ("Whistle Marmot · Alarm Whistle", "Whistles at the nearest enemy, every 3 s.", (3.0, 3)),
+        "pet_cliff_puffin": ("Cliff Puffin · Pebble Drop", "Drops a pebble on the nearest enemy, every 2.5 s.", (2.5, 3)),
+        "pet_woolly_alpaca": ("Woolly Alpaca · Wool Wall", "A wall of wool that stops shots for 3 s, every 12 s.", None),
+        "pet_gale_glider": ("Gale Glider · Updraft", "Glides down a line and lifts what it hits, every 4 s.", None),
+        "pet_flagtail_panda": ("Flagtail Panda · Flag Spin", "Whirls its tail and flings three flags, every 3 s.", (3.0, 3)),
+        "pet_gale_wilf": ("Gale Wilf · Glide (Legendary)", "Spreads its wings and glides through three enemies.", None),
+        "pet_rocling": ("Rocling · Little Thunder (Legendary)", "Marks the toughest enemy; lightning strikes it 0.6 s later (the strike is in the take).", None),
+        "pet_zephyr_whale": ("Zephyr Whale · Tailwind (Mythic)", "A broad gust from its tail blows back everything near you, every 3 s.", (3.0, 3)),
+    }),
+    ("Round 36 · Frostpeak Pass's enemies", {
+        "enemy_sprite_shot": ("Snow Sprite · snowflake", "One snowflake lobbed at you, every 2.4 s. Several Sprites fire in a room, so it is small.", (2.4, 3)),
+        "enemy_yeti_lob": ("Yeti · snowball thrown", "The big snowball leaving its hands; it lands 0.7 s later.", None),
+        "enemy_yeti_burst": ("Yeti · snowball bursts", "The snowball landing on its circle. Also its swat up close, and Rimeheart's snowball breaking on the wall.", None),
+        "enemy_golem_stomp": ("Frost Golem · stomp", "Its foot coming down: the ring round it turns to ice.", None),
+        "enemy_glacier_stomp": ("Glacier Golem · stomp", "The elite's bigger stomp.", None),
+        "enemy_glacier_shards": ("Glacier Golem · shards", "Eight ice shards flying outward as its stomp lands.", None),
+    }),
+    ("Round 36 · Frostpeak's own rules", {
+        "fx_ice_patch": ("Ice patch", "A patch of ice forming on the floor, under a stomp's or a pound's own sound.", None),
+        "fx_chill": ("Chill", "A chill landing on you: 30% slower for 2 s.", None),
+        "fx_icicle": ("Icicle", "An icicle landing on its ring: three every 6 s in an Icefall room, and each of Rimeheart's fourteen.", (0.35, 5)),
+    }),
+    ("Round 36 · Rimeheart's moves", {
+        "boss_rime_roar": ("Roar", "Below half health, and before every Icefall.", None),
+        "boss_rime_roll": ("Snowball Roll", "The ball bowled down its lane, growing as it goes.", None),
+        "boss_rime_pound": ("Ground Pound", "Both fists down: the 12-stud ring round him turns to ice.", None),
+        "boss_rime_fist": ("Ice Fist", "His backhand landing, with a chill.", None),
+        "boss_rime_icefall": ("Icefall", "His arms go up and the icicles break loose overhead.", None),
+    }),
+    ("Round 36 · Frostpeak's pets", {
+        "pet_snow_stoat": ("Snow Stoat · Snowball Skip", "A snowball that skips on to two more enemies, every 3 s.", (3.0, 3)),
+        "pet_floe_pup": ("Floe Pup · Ice Slick", "Slaps down a slick that enemies slip on, every 4 s.", None),
+        "pet_snowbud": ("Snowbud · Packed Snow", "Packs the snow under you so nothing slides or shoves you, every 10 s.", None),
+        "pet_tuskling": ("Tuskling · Tusk Jab", "A jab every 2 s. Small: it plays often.", (2.0, 4)),
+        "pet_mini_mammoth": ("Mini Mammoth · Trunk Vacuum", "Pulls enemies together and stomps them, every 5 s.", None),
+        "pet_frost_wilf": ("Frost Wilf · Snow Skid (Legendary)", "Skids a lap round the nearest enemy.", None),
+        "pet_rimeling": ("Rimeling · Little Avalanche (Legendary)", "Rolls a snowball down a line that grows as it goes.", None),
+        "pet_aurora_drake": ("Aurora Drake · Aurora Veil (Mythic)", "A curtain of northern light sweeps the whole room, every 4 s.", (4.0, 3)),
+    }),
+    ("Round 36 · footsteps, one set for each area but the Drowned Village (its water steps are recordings already on Roblox), remade lighter (each take plays six strides at your running pace, at about the level it has in the game; the game plays its three steps in turn at random)", {
+        "steps_grass": ("Mossy Glade · grass", "Your own steps on the glade's lawn, in place of Roblox's own footsteps.", None),
+        "steps_leaf": ("Thornwood · dry leaves", "Your steps on the wood's leaf litter.", None),
+        "steps_bog": ("Bogheart Caverns · bog", "Your steps on the cavern's wet moss and mud.", None),
+        "steps_stone": ("Windswept Cliffs · rock", "Your steps on the cliff top's bare rock.", None),
+        "steps_snow": ("Frostpeak Pass · snow", "Your steps on the pass's packed snow.", None),
+    }),
+]
+
 # page: (rounds, picks collection, sounds already chosen, shown for context)
 ROUND_18 = [
     ("Round 18 · King Bloblin's attacks, two big takes each", {
@@ -397,6 +466,7 @@ ROUND_18 = [
 ]
 
 PAGES = {
+    "36": (ROUND_36, "picks36heights", []),
     "35": (ROUND_35, "picks35attacks", []),
     "34":(ROUND_34, "picks34daggers", []),
     "33": (ROUND_33, "picks33assassin", []),

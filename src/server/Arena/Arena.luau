@@ -712,8 +712,10 @@ local function construct(
 		     carry no tree names). ]]
 		root:SetAttribute("Forest", model.forest)
 		--[[ Its floor is shallow water: the client splashes every step
-		     (`Fx/WaterSteps`). ]]
+		     (`Fx/Footsteps`). ]]
 		root:SetAttribute("ShallowWater", model.shallowWater == true)
+		--[[ What its floor sounds like underfoot, for the same. ]]
+		root:SetAttribute("Steps", model.steps)
 	else
 		dress(root, obstacles)
 	end

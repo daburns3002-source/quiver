@@ -10,7 +10,9 @@
 	owner's picks 2026-10-25); round 35 (2026-11-26) gave a sound to every
 	enemy that still had none: the Mossy Glade's, the Bogheart's, the Hollow
 	Fisherman, the benched Lancer, and the Old Tollcrab's and Grandmother
-	Gulp's moves.
+	Gulp's moves. Round 36 (2026-11-29) gave the Heights their own: the
+	Windswept Cliffs and Frostpeak Pass had opened on sounds borrowed from
+	earlier areas.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,12 +58,26 @@ EnemySounds.clips = {
 		["Attack wind-up"] = "enemy_boar_gore",
 		Charge = "enemy_boar_charge",
 	},
-	--[[ The Windswept Cliffs (2026-11-26): stand-ins from the sounds already
-	     uploaded, until the area's own sprite (docs/WINDSWEPT-CLIFFS.md,
-	     "Sounds") replaces them. ]]
+	--[[ The Windswept Cliffs: the Goat paws, then charges; a flyer cries
+	     as its ring is marked (the Storm Roc with the Harpy's own cry,
+	     deeper). ]]
 	CliffGoat = {
-		["Attack wind-up"] = "enemy_boar_gore",
-		Charge = "enemy_boar_charge",
+		["Attack wind-up"] = "enemy_goat_bleat",
+		Charge = "enemy_goat_charge",
+	},
+	Harpy = { ["Attack wind-up"] = "enemy_harpy_screech" },
+	StormRoc = { ["Attack wind-up"] = "enemy_storm_roc_screech" },
+	--[[ The Tempest Roc screams as it climbs into its storm, and its dive
+	     is heard crossing the room. ]]
+	TempestRoc = {
+		Rise = "boss_roc_scream",
+		Dive = "boss_roc_dive",
+	},
+	--[[ Rimeheart roars as an Icefall begins, and the ice breaks loose
+	     overhead as his arms go up. ]]
+	Rimeheart = {
+		Roar = "boss_rime_roar",
+		Arms_Up = "boss_rime_icefall",
 	},
 	BrambleLurker = {
 		["Attack wind-up"] = "enemy_lurker_spray",
@@ -82,14 +98,14 @@ EnemySounds.attacks = {
 	BroodSlime = "enemy_brood_slime_bite",
 	SporePuff = "enemy_spore_puff_bite",
 	Shellback = "enemy_shellback_bash",
-	-- the Windswept Cliffs' flyers land their dives (stand-ins)
-	Harpy = "fx_shadow_dash",
-	StormRoc = "fx_shadow_dash",
-	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md): a snowball landing, a
-	     stomp. Stand-ins until the area's sprite. ]]
-	Yeti = "enemy_shellback_bash",
-	FrostGolem = "fx_titan_slam",
-	GlacierGolem = "fx_titan_slam",
+	-- the Windswept Cliffs' flyers landing their dives
+	Harpy = "enemy_harpy_dive",
+	StormRoc = "enemy_storm_roc_dive",
+	--[[ Frostpeak Pass (docs/FROSTPEAK-PASS.md): the Yeti's snowball
+	     bursting on its mark (and its swat up close), a Golem's stomp. ]]
+	Yeti = "enemy_yeti_burst",
+	FrostGolem = "enemy_golem_stomp",
+	GlacierGolem = "enemy_glacier_stomp",
 } :: { [string]: string }
 
 --[[ A volley leaving (`ShotAt`), timed to the shots: the Burr Thistle's
@@ -101,12 +117,12 @@ EnemySounds.shots = {
 	Lancer = "enemy_lancer_lance",
 	Glowcap = "enemy_glowcap_spores",
 	HollowFisherman = "enemy_fisherman_cast",
-	-- the Windswept Cliffs (stand-ins)
-	GustShaman = "fx_wind_gust",
-	StormRoc = "fx_wind_gust",
-	-- Frostpeak Pass (stand-ins)
-	SnowSprite = "enemy_spitter_spit",
-	GlacierGolem = "fx_split_shot",
+	-- the Windswept Cliffs: the Shaman's gust, the Storm Roc's five feathers
+	GustShaman = "enemy_shaman_gust",
+	StormRoc = "enemy_storm_roc_feathers",
+	-- Frostpeak Pass: a snowflake, the Glacier Golem's eight shards
+	SnowSprite = "enemy_sprite_shot",
+	GlacierGolem = "enemy_glacier_shards",
 } :: { [string]: string }
 
 --[[ Arriving (Targetable true) and diving (false). ]]
@@ -115,38 +131,71 @@ EnemySounds.dive = { BrambleLurker = "enemy_lurker_dive" } :: { [string]: string
 
 export type Tell = {
 	--[[ The boss whose move shows this telegraph: it sounds only while
-	     that boss is in the room. ]]
-	boss: string,
+	     that boss is in the room. With none it sounds whoever shows it (a
+	     Yeti's throw, an Icefall room's icicle). ]]
+	boss: string?,
 	sound: string,
 	--[[ Played when the dash starts, not as its lane is drawn: the lane's
 	     time less the dash's own (its length over this speed). ]]
 	dashSpeed: number?,
 }
 
---[[ The Old Tollcrab and Grandmother Gulp play no clips, so their moves
-     are heard from the telegraphs the server shows for them
-     (`Remotes.EnemyTelegraph`), by kind. A Lane is any lash's too, so it
-     sounds only with the Tollcrab in the room. Gulp's three globs leave
-     together and are one sound (its `minGap`); each take lands its splat
-     0.75 s in, her `spit.flight`. ]]
+--[[ What is heard from the telegraphs the server shows
+     (`Remotes.EnemyTelegraph`), by kind; a kind two bosses share (a
+     `SwipeHit` is the Roc's talons and Rimeheart's fist) lists both.
+
+     The Old Tollcrab and Grandmother Gulp play no clips, so all their
+     moves are heard this way. A Lane is any lash's too, so it sounds only
+     with the Tollcrab in the room. Gulp's three globs leave together and
+     are one sound (its `minGap`); each take lands its splat 0.75 s in, her
+     `spit.flight`.
+
+     An `IceRing` is a stomp's or a pound's ice forming: heard under the
+     blow itself, whoever struck it. Rimeheart's snowball breaking on the
+     wall (and through a pillar) is a `SnowBurst`, as a Yeti's landing
+     is, but a Yeti's is already heard from its `AttackAt`. ]]
 EnemySounds.tells = {
-	TollTell = { boss = "OldTollcrab", sound = "boss_toll_raise" },
-	TollRing = { boss = "OldTollcrab", sound = "boss_toll_ring" },
-	EchoTell = { boss = "OldTollcrab", sound = "boss_toll_rap" },
-	EchoStrike = { boss = "OldTollcrab", sound = "boss_toll_echo" },
-	Lane = { boss = "OldTollcrab", sound = "boss_toll_scuttle", dashSpeed = scuttleSpeed() },
-	GulpGlob = { boss = "GrandmotherGulp", sound = "boss_gulp_spit" },
-	SlimeTrail = { boss = "GrandmotherGulp", sound = "boss_gulp_slide" },
-	GulpInhale = { boss = "GrandmotherGulp", sound = "boss_gulp_inhale" },
-	-- the Tempest Roc (stand-ins until the area's sprite)
-	GustBlow = { boss = "TempestRoc", sound = "fx_wind_gust" },
-	Bolt = { boss = "TempestRoc", sound = "fx_chain_lightning" },
-	-- Rimeheart (stand-ins until the area's sprite): his snowball leaving,
-	-- his pound landing, each icicle shattering
-	RollBall = { boss = "Rimeheart", sound = "boss_gulp_slide" },
-	IceRing = { boss = "Rimeheart", sound = "boss_king_bounce_slam" },
-	Icicle = { boss = "Rimeheart", sound = "fx_meteor" },
-} :: { [string]: Tell }
+	TollTell = { { boss = "OldTollcrab", sound = "boss_toll_raise" } },
+	TollRing = { { boss = "OldTollcrab", sound = "boss_toll_ring" } },
+	EchoTell = { { boss = "OldTollcrab", sound = "boss_toll_rap" } },
+	EchoStrike = { { boss = "OldTollcrab", sound = "boss_toll_echo" } },
+	Lane = {
+		{ boss = "OldTollcrab", sound = "boss_toll_scuttle", dashSpeed = scuttleSpeed() },
+	},
+	GulpGlob = { { boss = "GrandmotherGulp", sound = "boss_gulp_spit" } },
+	SlimeTrail = { { boss = "GrandmotherGulp", sound = "boss_gulp_slide" } },
+	GulpInhale = { { boss = "GrandmotherGulp", sound = "boss_gulp_inhale" } },
+	-- the Tempest Roc: its wings beating, each bolt striking
+	GustBlow = { { boss = "TempestRoc", sound = "boss_roc_gust" } },
+	Bolt = { { boss = "TempestRoc", sound = "boss_roc_thunder" } },
+	SwipeHit = {
+		{ boss = "TempestRoc", sound = "boss_roc_swipe" },
+		{ boss = "Rimeheart", sound = "boss_rime_fist" },
+	},
+	-- Rimeheart: his snowball leaving and breaking, his pound landing
+	RollBall = { { boss = "Rimeheart", sound = "boss_rime_roll" } },
+	SnowBurst = { { boss = "Rimeheart", sound = "enemy_yeti_burst" } },
+	IceRing = {
+		{ boss = "Rimeheart", sound = "boss_rime_pound" },
+		{ sound = "fx_ice_patch" },
+	},
+	-- Frostpeak Pass: a Yeti's snowball thrown, an icicle landing (an
+	-- Icefall room's and Rimeheart's alike)
+	Lob = { { sound = "enemy_yeti_lob" } },
+	Icicle = { { sound = "fx_icicle" } },
+} :: { [string]: { Tell } }
+
+--[[ The Heights' own rules, which no body shows: a Wind Tunnel's gust
+     (`Remotes.WindGust`; its sound swells for `windGustPeak` seconds and
+     peaks as the gust pushes, `Balance.WindGust.warn`), a fall over a
+     Cliffs edge (`Remotes.PlayerFell`, heard by whoever fell) and a chill
+     landing on this player (`ChilledUntil`). ]]
+EnemySounds.arena = {
+	windGust = "fx_wind_tunnel",
+	windGustPeak = 1.5,
+	edgeFall = "fx_edge_fall",
+	chill = "fx_chill",
+}
 
 --[[ Seconds after a telegraph of `kind` that its sound plays: 0 but for a
      dash, which waits out the lane's warning (`duration` is the warning

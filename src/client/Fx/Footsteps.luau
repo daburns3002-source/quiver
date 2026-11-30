@@ -1,13 +1,19 @@
 --!strict
 --[[
-	Footsteps in shallow water (owner, 2026-11-05: "the footsteps in the
-	shallow water need to be emphasized"): in a room whose floor is flood
-	water (`ArenaModels.shallowWater`, stamped on the arena as the
-	`ShallowWater` attribute by `Arena.build`), every stride of every
-	player's character splashes. Each step throws a few blocky droplets up
-	and out, flashes a white foam disc under the foot and sends two ripple
-	rings out across the water, and the local player's own steps play
-	one of `water_step_1..3` (silent until their sprite is uploaded).
+	Each area's footsteps (owner, 2026-11-29: "i do want footstep noises for
+	each area as well"): in a room whose floor has its own sound
+	(`ArenaModels.steps`, stamped on the arena as the `Steps` attribute by
+	`Arena.build`), every stride of the local player plays one of
+	`Config/Sounds`' `<steps>_step_1..3`, and Roblox's own footsteps (the
+	`Running` loop `RbxCharacterSounds` keeps on each root part) are silent
+	for everyone until the room is gone. The lobby keeps Roblox's own.
+
+	In shallow water the steps are seen too (owner, 2026-11-05: "the
+	footsteps in the shallow water need to be emphasized"): in a room whose
+	floor is flood water (`ArenaModels.shallowWater`, the `ShallowWater`
+	attribute), every stride of every player's character splashes. Each
+	step throws a few blocky droplets up and out, flashes a white foam disc
+	under the foot and sends two ripple rings out across the water.
 
 	Drawn only here, on the client: nothing collides, answers a raycast or
 	is seen by the server. Droplets are pooled and moved by one
@@ -21,7 +27,7 @@ local Workspace = game:GetService("Workspace")
 
 local SoundFx = require(script.Parent.SoundFx)
 
-local WaterSteps = {}
+local Footsteps = {}
 
 --[[ Studs walked between two steps. ]]
 local STRIDE = 2.6
@@ -51,7 +57,11 @@ type Drop = { part: Part, velocity: Vector3, age: number }
 local live: { Drop } = {}
 local spare: { Part } = {}
 local folder: Folder? = nil
-local on = false
+--[[ The room's floor: whether it splashes, and what a stride sounds like. ]]
+local wet = false
+local floor: string? = nil
+--[[ Roblox's own footstep loops gone quiet, and how loud each was. ]]
+local hushed: { [Sound]: number } = {}
 --[[ Each character's distance walked since its last step. ]]
 local walked: { [Model]: number } = {}
 local lastAt: { [Model]: Vector3 } = {}
@@ -172,6 +182,24 @@ local function stepDrops(dt: number)
 	end
 end
 
+--[[ Roblox's own footsteps would play over the floor's. ]]
+local function hush(root: BasePart)
+	local running = root:FindFirstChild("Running")
+	if running and running:IsA("Sound") and running.Volume > 0 then
+		hushed[running] = running.Volume
+		running.Volume = 0
+	end
+end
+
+local function unhush()
+	for sound, volume in hushed do
+		if sound.Parent then
+			sound.Volume = volume
+		end
+	end
+	table.clear(hushed)
+end
+
 local function stepFeet(dt: number)
 	local me = Players.LocalPlayer
 	for _, player in Players:GetPlayers() do
@@ -180,6 +208,9 @@ local function stepFeet(dt: number)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if not (character and root and humanoid) or humanoid.Health <= 0 then
 			continue
+		end
+		if floor then
+			hush(root)
 		end
 		local flat = Vector3.new(root.Position.X, WATER_Y, root.Position.Z)
 		local last = lastAt[character]
@@ -202,16 +233,18 @@ local function stepFeet(dt: number)
 			-- alternate feet, a little either side of the line walked
 			local side = Vector3.new(-heading.Z, 0, heading.X)
 				* (if random:NextNumber() < 0.5 then 0.45 else -0.45)
-			splash(flat + side, heading)
-			if player == me then
-				SoundFx.play(`water_step_{random:NextInteger(1, 3)}`)
+			if wet then
+				splash(flat + side, heading)
+			end
+			if player == me and floor then
+				SoundFx.play(`{floor}_step_{random:NextInteger(1, 3)}`)
 			end
 		end
 	end
 end
 
 local function step(dt: number)
-	if on then
+	if wet or floor then
 		stepFeet(dt)
 	end
 	if #live > 0 then
@@ -219,23 +252,31 @@ local function step(dt: number)
 	end
 end
 
---[[ Follows the room's arena: on while its floor is shallow water. ]]
-function WaterSteps.start()
+--[[ Follows the room's arena: its floor's sound, and whether it is
+     shallow water. ]]
+function Footsteps.start()
 	local current: Instance? = nil
 	local function follow(arena: Instance?)
 		current = arena
-		on = arena ~= nil and arena:GetAttribute("ShallowWater") == true
+		wet = arena ~= nil and arena:GetAttribute("ShallowWater") == true
+		local steps = if arena then arena:GetAttribute("Steps") else nil
+		floor = if typeof(steps) == "string" then steps else nil
+		if not floor then
+			unhush()
+		end
 		table.clear(walked)
 		table.clear(lastAt)
 	end
 	local function watch(child: Instance)
 		if child.Name == "Arena" and child:IsA("Folder") then
 			follow(child)
-			child:GetAttributeChangedSignal("ShallowWater"):Connect(function()
-				if current == child then
-					follow(child)
-				end
-			end)
+			for _, attribute in { "ShallowWater", "Steps" } do
+				child:GetAttributeChangedSignal(attribute):Connect(function()
+					if current == child then
+						follow(child)
+					end
+				end)
+			end
 			child.Destroying:Connect(function()
 				if current == child then
 					follow(nil)
@@ -257,4 +298,4 @@ function WaterSteps.start()
 	RunService.RenderStepped:Connect(step)
 end
 
-return WaterSteps
+return Footsteps

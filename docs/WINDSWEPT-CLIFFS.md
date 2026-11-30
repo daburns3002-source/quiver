@@ -210,8 +210,17 @@ has.
   a Tempest Feather!* / *The storm clears, and the bridges stop swaying.* /
   *But the wind turns cold... snow is falling on the pass.* /
   *WANTED: RIMEHEART, THE YETI KING* (*To be continued...*).
-- **Sounds**: one sprite for the area (harpy screech, wind gust, goat bleat
-  and charge, Roc scream, thunder, edge fall): one audio upload.
+- **Sounds**: built (round 36, 2026-11-29, the owner's picks). The area's 21
+  sounds are in the one sprite it shares with Frostpeak Pass
+  (`assets/audio/final/heights_sprite_r36.mp3`, `rbxassetid://79493316827415`,
+  one upload): the Harpy's screech and dive (the Storm Roc plays both,
+  deeper), the Gust Shaman's gust, the Cliff Goat's pawing and charge, the
+  Storm Roc's feathers, the Tempest Roc's scream, dive, gust, swipe and
+  thunder, an edge fall, a Wind Tunnel's gust and the eight pets
+  (`Config/EnemySounds`, `Config/PetSounds`). Its rock footsteps ride in the
+  same sprite (`Fx/Footsteps`). In Studio the four enemies' eight sounds and
+  the footsteps fired; the Tempest Roc's five, the edge fall and the gust were
+  not seen (the spec covers their wiring).
 
 ## Build order and state
 
@@ -238,7 +247,5 @@ player 4.2 studs.
 
 **Left for later** (not part of the six stages):
 - The pets' own attack pieces: older pieces stand in (`Config/PetAttacks`).
-- The area's sound sprite (harpy, gust, goat, Roc, thunder, edge fall): one
-  audio upload, approved; stand-ins play until then.
 - Area 5's trails (the Trails spec wants three an area).
 - How hard 5-1..5-15 really are: a bot run on a level-1 loadout.

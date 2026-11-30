@@ -86,6 +86,28 @@ local function open(
 		and LaunchLocks.portalOpen(portal, beaten, bosses, locks)
 end
 
+--[[ Which arches stand locked in the lobby for this player, by their place
+     in `portals` (owner, 2026-11-29: "the portals should all have a lock on
+     them and be blacked out until they are unlocked by the player";
+     `Fx/PortalLocks` draws it, on that player's client only). One with no
+     levels is an area not in the game yet. One with levels is locked until
+     this player has opened it, by the rule `areas` lists it shut by and the
+     server refuses its start by (`Run/Lobby.levelOpen`), so a portal that
+     stands lit is one whose first level can be played. The first area
+     waits on nothing and never is. ]]
+function PlayPortal.locked(
+	portals: { Portal },
+	beaten: LevelUnlocks.Beaten?,
+	bosses: { [string]: boolean }?,
+	locks: boolean?
+): { boolean }
+	local list: { boolean } = {}
+	for index, portal in portals do
+		list[index] = portal.levels == nil or not open(portal, beaten, bosses, locks)
+	end
+	return list
+end
+
 function PlayPortal.pick(
 	portals: { Portal },
 	stages: { [number]: LevelUnlocks.Stage },

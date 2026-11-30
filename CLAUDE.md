@@ -738,11 +738,23 @@ be a screen where they can choose the area and then the level"): `UI/AreaScreen`
 portal (`Util/PlayPortal.areas`: the built areas, then Endless), each a card with its portal's vortex,
 name, act, levels beaten and PLAY; the one to play next (`PlayPortal.pick`: the first open area with a
 level not beaten, never Endless, never one still locked) is ringed in gold under NEXT UP, and a locked
-one is grey under a padlock with what opens it and only shakes when pressed. An open card goes on to
+one is blacked out under a padlock with what opens it and only shakes when pressed. An open card goes on to
 that area's `UI/PortalScreen` (the same screen its portal opens, here with `< AREAS` to go back), whose
 PLAY asks the server. The character is never moved, and nothing is asked of the server until then
 (`tests/PlayPortal.spec`). `PortalScreen.isOpen()` is true through both steps, which is what the lobby's
-HUD, REWARDS and BADGES wait on. On a touch layout
+HUD, REWARDS and BADGES wait on. **A portal the player has not opened stands blacked out under a lock**
+(owner, 2026-11-29: "the portals should all have a lock on them and be blacked out until they are unlocked
+by the player"): `Fx/PortalLocks`, on each player's own client from their own profile, since the lobby is
+one server's for everybody and the server's doorways never change. Which portals is `PlayPortal.locked`,
+the rule the area list shuts an area by and `Run/Lobby.levelOpen` refuses a start by, so a lit portal is
+one whose first level the server would start (`tests/PortalLocks.spec` holds the two together for every
+portal at every step of the campaign). Locked: the doorway near-black with its texture off
+(`Config/Lobby.portalLocked`), its vortex and light off behind a dark slab, the game's lock picture
+(`ShopAssets.lock`, as on the area list) in front, the name sign left lit; an arch whose area is not in
+the game yet is drawn the same way, its block padlock put away for the picture. It is undone the moment
+the profile opens the portal, with no rejoin, and applied whenever `Workspace.Lobby` appears (a run's own
+server builds one late, `Party.standIn`). The lock is a picture because gold blocks in that shade read as
+olive and Neon ones bloomed into a blob. A new area's portal needs nothing: it is locked by its `atLaunch`. On a touch layout
 (upright, or a phone) PLAY and the station button are laid out in points, full width, 64 and 60 tall,
 under the phone's JUMP (`tests/LobbyHud.spec`); a wide screen keeps the `[E]` prompt on the sheet.
 Both stand on a `Chunky.pointSheet`. The chunky X takes presses over at least 48 points however

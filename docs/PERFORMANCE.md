@@ -420,21 +420,41 @@ each time; times from the Roblox client's own log and the servers' F9 log):
 | TRY AGAIN, and NEXT LEVEL, to their first room | about 2 s |
 | BACK TO LOBBY pressed to the lobby on screen | about 10 s, no kick |
 
-The run's server booted in 1 s, had the profile 2 s later, and then waited
-about 4 s for the avatar to arrive before it asked for the stage's meshes.
-**Since 2026-11-30** that fetch starts as the leader joins
-(`StageAssets.prefetch`, from `Party.onAdded`, as the tutorial's already
-did) and the party's pets as their saves come in (`prefetchPets`), so both
-hide behind the avatar's wait: about 1.3 s off 1-2, more on a later stage.
-The level named at the join is the client's word, so it only fetches; the
-stage played is still decided from the leader's save (`Lobby.levelOpen`),
-and everything else still waits behind the first stage (`ensured`).
+The run's server booted in 1 s, made the player's session 1 to 2 s later,
+and then waited 4 to 5 s before the run could start, and only then asked
+for the stage's meshes. **Since 2026-11-30** (#715, live in version 1250)
+that fetch starts as the leader joins (`StageAssets.prefetch`, from
+`Party.onAdded`, as the tutorial's already did) and the party's pets as
+their saves come in (`prefetchPets`). The level named at the join is the
+client's word, so it only fetches; the stage played is still decided from
+the leader's save (`Lobby.levelOpen`), and everything else still waits
+behind the first stage (`ensured`).
 
-In Studio, where the avatar stands 1.4 s after the join and not 6, the run
-waited 0.61 s for its stage instead of about 2 s. The run server's log says
-so on every run: `[StageAssets] stage 8: asked for 1.4 s ahead, ready
-0.61 s after the run could start (0 more meshes)`. **Not measured:** the
-prefetch on a live server (it needs a publish first), and a phone.
+**Measured live after it** (2026-11-30, version 1250, 1-3, a new server):
+client ready to the first room live took 8.40 s, where 1-2 took 8.36 s on
+version 1245. **The prefetch alone saved nothing.** The run's server said
+why: `[StageAssets] stage 9: asked for 4.5 s ahead, ready 1.19 s after the
+run could start (0 more meshes)`. The stage's meshes were in, and the
+1.19 s was the party's two pets and their effect pieces, built in that
+same second. Pets are read from the save, and the save arrived at the
+moment the run could start.
+
+So the wait is the save, not the avatar (the 2026-11-30 note above first
+blamed the avatar, wrongly). `Data/PlayerData.load` takes the save's lock
+as the player joins; the lobby's server is still writing its leaving save
+at that instant, so the first try finds the lock held, and the next try is
+a flat `LOAD_WAIT` = 4 s later. Both live runs show that gap (session to
+run start: 4 s, then 5 s), and Studio, which has no lock, starts 1.4 s
+after the join. No log line prints a held lock, so this is read from the
+code and the two timelines, not seen directly.
+
+**Not done, the owner's call:** try the lock again sooner (0.5 s, 1 s,
+2 s, then every 4 s, with the same 40 s of patience before the rejoin
+message). Nothing about who may load or write a save would change, only
+how soon the second look comes. With the prefetch already in, the room
+could then be live about 2 to 4 s sooner; how long the avatar itself takes
+live is not known until that wait is out of the way. **Not measured:** a
+phone.
 
 **Left alone, and why:**
 

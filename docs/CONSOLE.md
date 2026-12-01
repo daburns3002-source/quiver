@@ -2,7 +2,8 @@
 
 Owner, 2026-12-01: "do in depth run throughs on console and make sure there
 are no bugs". The experience has console switched on (Creator Dashboard), and
-until this pass nobody had played it with a controller alone.
+until this pass nobody had played it with a controller alone. It stays on
+for launch (owner, the same day: "Keep it on").
 
 This page is how a gamepad plays the game, what the first run-through found,
 how to run one again, and what a run-through in Studio cannot see.

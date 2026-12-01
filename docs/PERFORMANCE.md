@@ -443,18 +443,30 @@ So the wait is the save, not the avatar (the 2026-11-30 note above first
 blamed the avatar, wrongly). `Data/PlayerData.load` takes the save's lock
 as the player joins; the lobby's server is still writing its leaving save
 at that instant, so the first try finds the lock held, and the next try is
-a flat `LOAD_WAIT` = 4 s later. Both live runs show that gap (session to
+a flat 4 s later (`LOAD_WAIT`, as it then was). Both live runs show that gap (session to
 run start: 4 s, then 5 s), and Studio, which has no lock, starts 1.4 s
 after the join. No log line prints a held lock, so this is read from the
 code and the two timelines, not seen directly.
 
-**Not done, the owner's call:** try the lock again sooner (0.5 s, 1 s,
-2 s, then every 4 s, with the same 40 s of patience before the rejoin
-message). Nothing about who may load or write a save would change, only
-how soon the second look comes. With the prefetch already in, the room
-could then be live about 2 to 4 s sooner; how long the avatar itself takes
-live is not known until that wait is out of the way. **Not measured:** a
-phone.
+**Built 2026-11-30 (the owner: "Yes, do it"), not published yet:** the
+lock is tried again 0.5 s, 1 s and 2 s after the first look and every 4 s
+after that (`SaveLock.waits`, followed by `SaveLock.keepTrying`), with the
+same 40 s of patience before the rejoin message: 14 tries at most where
+there were 10, far inside a server's data store budget. Nothing about who
+may load or write a save changed, only how soon the next look comes. It
+helps every teleport, the trip back to the lobby included.
+
+With the prefetch already in, the first room could be live about 2 to 4 s
+sooner. That is an estimate: how long the avatar itself takes live has
+been hidden behind this wait. A server that found the save held now says
+so, `[Data] <player>'s save was still held by their last server: loaded on
+try 2, 0.5 s in`, which is the line to read after the publish.
+
+Checked in Studio only as far as Studio goes: it has no data stores, so
+the lock itself is never held there. The schedule and the loop run under
+a spec with its own clock, and against the real clock a hand-over 0.3 s
+late was loaded on the second try, 0.52 s in. **Not measured:** the retry
+on a live server, and a phone.
 
 **Left alone, and why:**
 

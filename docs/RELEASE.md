@@ -59,7 +59,10 @@ to Mossy Glade's; hard levels open in order (1-1 on hard first).
 - [ ] **Phone check** on a real phone (no session can emulate one).
 - [ ] **A controller**, on a console or plugged into a computer: console stays switched on for
       launch (owner, 2026-12-01: "Keep it on") and has been played end to end in Studio's PS5
-      emulation only (`docs/CONSOLE.md`). Publish #720 first. VR is switched on too, untried.
+      emulation only (`docs/CONSOLE.md`). Publish #720 first.
+- [ ] **Switch VR off** (owner, 2026-12-01: "Yes, switch it off"; nothing has been tried in VR).
+      Still on: Claude has no permission to change the experience's settings. Studio: File >
+      Experience Settings > Basic Info > Playable Devices, untick VR, Save.
 - [x] **Import the fifteen Thornwood weapons** (done 2026-11-27 by Claude, uploaded through Open Cloud
       once the owner approved `Downloads`): Thornwood's store and crates sell them.
 - [ ] **Rename the experience** ("Archer Legends [TEST]", universe 10772468005). Keep this universe:

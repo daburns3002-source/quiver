@@ -29,6 +29,7 @@ local CurrentStage = require(ReplicatedStorage.Shared.Util.CurrentStage)
 local EndScreenAssets = require(ReplicatedStorage.Shared.Config.EndScreenAssets)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
 local RunBonus = require(ReplicatedStorage.Shared.Util.RunBonus)
@@ -276,6 +277,15 @@ function VictoryChests.open(
 		table.insert(cards, card)
 	end
 
+	--[[ A gamepad's selection starts on the middle chest and A opens the
+	     one it stands on; X, Y and B still open the first, second and third
+	     outright (`UI/PadFocus`). ]]
+	PadFocus.screen(sheet.canvas, {
+		first = function()
+			return cards[2]
+		end,
+	})
+
 	local line = Chunky.text(sheet.canvas, "TAP A CHEST TO OPEN IT", Chunky.ink, 0)
 	line.Name = "Line"
 	Chunky.put(sheet, line, px + 40, top + size + 30, pw - 80, 64)
@@ -365,7 +375,6 @@ function VictoryChests.open(
 		[Enum.KeyCode.ButtonX] = 1,
 		[Enum.KeyCode.ButtonY] = 2,
 		[Enum.KeyCode.ButtonB] = 3,
-		[Enum.KeyCode.ButtonA] = 2,
 	}
 	v.input = UserInputService.InputBegan:Connect(function(input: InputObject)
 		local index = keys[input.KeyCode]

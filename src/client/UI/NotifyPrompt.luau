@@ -28,6 +28,7 @@ local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 
 local Chunky = require(script.Parent.Chunky)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local PortalScreen = require(script.Parent.PortalScreen)
 local RewardsScreen = require(script.Parent.RewardsScreen)
 
@@ -160,6 +161,8 @@ local function show(yes: () -> (), no: () -> ())
 
 	Chunky.button(sheet, "YES, TELL ME", Chunky.green, pad, yesTop, w - 2 * pad, buttonH, yes)
 	Chunky.button(sheet, "NOT NOW", Chunky.grey, pad + 60, noTop, w - 2 * pad - 120, noH, no)
+	-- a gamepad's B is NOT NOW (`UI/PadFocus`)
+	PadFocus.screen(box, { cancel = no })
 	screen.Enabled = true
 	Chunky.pop(box)
 end

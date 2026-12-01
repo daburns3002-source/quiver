@@ -7,13 +7,14 @@
 	A piece with white words carries no gloss: a white shine over the face
 	would drop them under 3:1.
 ]]
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Device = require(script.Parent.Parent.Device)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local OptcAssets = require(ReplicatedStorage.Shared.Config.OptcAssets)
+local PadFocus = require(script.Parent.PadFocus)
 local Palette = require(ReplicatedStorage.Shared.Config.UiPalette)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -927,7 +928,13 @@ function Kit.pressFx(hit: GuiButton, visual: GuiObject, burst: boolean, swell: n
 		if hit.GuiState == Enum.GuiState.Press then
 			want = base * 0.86
 		elseif hit.GuiState == Enum.GuiState.Hover then
-			want = base * lift
+			--[[ A gamepad's selection reads as Hover for as long as it
+			     stands there, with Roblox's box drawn round the button at
+			     its own size: a wide button swollen 8% hung out of its
+			     panel and its box (LEAVE THE RUN?, console pass 2026-12-01). ]]
+			want = if GuiService.SelectedObject == hit
+				then base * math.min(lift, 1.02)
+				else base * lift
 		end
 		if showing == want then
 			return
@@ -1253,8 +1260,9 @@ end
      and the selected card drawn bigger, as if hovered (the every-class
      run-through, 2026-11-16). ]]
 function Kit.gamepadInUse(): boolean
-	local last = UserInputService:GetLastInputType()
-	return string.sub(last.Name, 1, 7) == "Gamepad"
+	--[[ `PadFocus` keeps count: `GetLastInputType` alone says Focus when the
+	     game comes to the front, on a console too. ]]
+	return PadFocus.inUse()
 end
 
 function Kit.canvas(parent: Instance): Frame

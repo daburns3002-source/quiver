@@ -21,6 +21,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 
 local Chunky = require(script.Parent.Chunky)
+local PadFocus = require(script.Parent.PadFocus)
 
 local PartyAsk = {}
 
@@ -130,6 +131,7 @@ function PartyAsk.show(from: number, seconds: number, view: Vector2?)
 		end
 	).Name =
 		"Decline"
+	PadFocus.screen(box)
 	screen.Enabled = true
 	Chunky.pop(box)
 

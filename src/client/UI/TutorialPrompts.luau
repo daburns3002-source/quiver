@@ -44,6 +44,7 @@ local Dash = require(script.Parent.Parent.Input.Dash)
 local Device = require(script.Parent.Parent.Device)
 local DraftScreen = require(script.Parent.Cards.DraftScreen)
 local MusicFx = require(script.Parent.Parent.Fx.MusicFx)
+local PadFocus = require(script.Parent.PadFocus)
 local RunMargin = require(script.Parent.RunMargin)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local TopDownCamera = require(script.Parent.Parent.Camera.TopDownCamera)
@@ -390,8 +391,11 @@ local function forDevice(words: Tutorial.Prompt): string
 		last == Enum.UserInputType.Gamepad1
 		or last == Enum.UserInputType.Gamepad2
 		or (UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled)
+		or PadFocus.inUse()
 	then
-		return words.gamepad
+		-- the bottom button by its own name: a PlayStation has no A
+		local a = PadFocus.word(Enum.KeyCode.ButtonA)
+		return (string.gsub(words.gamepad, "%[A%]", "[" .. a .. "]"))
 	end
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		return words.touch

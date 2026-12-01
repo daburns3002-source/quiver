@@ -19,6 +19,7 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local CardAssets = require(ReplicatedStorage.Shared.Config.CardAssets)
 local CardTheme = require(ReplicatedStorage.Shared.Config.CardTheme)
 local Kit = require(script.Parent.Parent.Kit)
+local PadFocus = require(script.Parent.Parent.PadFocus)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 
 local DetailPanel = {}
@@ -241,6 +242,8 @@ function DetailPanel.show(abilityId: string, level: number, sheet: boolean?)
 	panel.Position = if sheet then UDim2.new(0.5, 0, 1, height) else UDim2.fromScale(0.5, 0.5)
 	panel.Active = true
 	panel.Parent = created
+	-- a gamepad's B shuts it (`UI/PadFocus`)
+	PadFocus.screen(panel, { cancel = DetailPanel.close })
 	corner(panel, 24)
 	stroke(panel, INK, 5)
 

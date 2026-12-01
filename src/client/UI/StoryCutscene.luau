@@ -25,7 +25,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
-local UserInputService = game:GetService("UserInputService")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Music = require(ReplicatedStorage.Shared.Config.Music)
@@ -37,6 +36,7 @@ local StoryTimeline = require(ReplicatedStorage.Shared.Util.StoryTimeline)
 
 local Device = require(script.Parent.Parent.Device)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local Preload = require(script.Parent.Parent.Preload)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
@@ -428,6 +428,12 @@ local function build(playerGui: PlayerGui): Parts
 	fade.Size = UDim2.fromScale(1, 1)
 
 	local group, button, face = buildSkip(safe)
+	-- a gamepad's selection stands on SKIP while it shows (`UI/PadFocus`)
+	PadFocus.screen(group, {
+		first = function()
+			return button
+		end,
+	})
 	return {
 		gui = gui,
 		safe = safe,
@@ -653,12 +659,6 @@ local function startClock(built: Parts)
 		sound.TimePosition = 0
 		sound:Play()
 	end
-	-- a gamepad lands on SKIP once it is up
-	task.delay(Story.skipAt, function()
-		if parts == built and not skippedAt and UserInputService.GamepadEnabled then
-			GuiService.SelectedObject = built.skip
-		end
-	end)
 end
 
 local function skip()

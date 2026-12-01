@@ -366,6 +366,7 @@ local function details(
 )
 	local shade = Instance.new("TextButton")
 	shade.Name = "Details"
+	shade.Selectable = false
 	shade.Text = ""
 	shade.AutoButtonColor = false
 	shade.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -408,6 +409,8 @@ local function details(
 	-- swallow clicks on the panel itself
 	local guard = Instance.new("TextButton")
 	guard.Text, guard.BackgroundTransparency, guard.AutoButtonColor = "", 1, false
+	-- a pointer's catcher, never where a gamepad's selection stands
+	guard.Selectable = false
 	guard.ZIndex = 3
 	Chunky.put(pop, guard, table.unpack(L.panel))
 	Chunky.pop(panel)
@@ -578,6 +581,7 @@ local function trailDetails(sheet: Chunky.Sheet, key: string, profile: SaveSchem
 	local worn = profile.equippedTrail == key
 	local shade = Instance.new("TextButton")
 	shade.Name = "Details"
+	shade.Selectable = false
 	shade.Text = ""
 	shade.AutoButtonColor = false
 	shade.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -615,6 +619,8 @@ local function trailDetails(sheet: Chunky.Sheet, key: string, profile: SaveSchem
 	local panel = Chunky.panel(pop, table.unpack(L.panel))
 	local guard = Instance.new("TextButton")
 	guard.Text, guard.BackgroundTransparency, guard.AutoButtonColor = "", 1, false
+	-- a pointer's catcher, never where a gamepad's selection stands
+	guard.Selectable = false
 	guard.ZIndex = 3
 	Chunky.put(pop, guard, table.unpack(L.panel))
 	Chunky.pop(panel)

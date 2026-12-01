@@ -66,6 +66,7 @@ local StarRules = require(ReplicatedStorage.Shared.Util.StarRules)
 local Chunky = require(script.Parent.Chunky)
 local FirstTips = require(script.Parent.FirstTips)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 
 local PortalScreen = {}
@@ -863,6 +864,21 @@ fill = function(index: number)
 	)
 	play.Name = "Play"
 	startButton = play:FindFirstChildWhichIsA("TextButton", true)
+	--[[ A gamepad's selection goes to PLAY each time the panel is drawn (a
+	     level picked, a tab changed), so the next A starts the run; B steps
+	     back to the area list, or shuts (`UI/PadFocus`). ]]
+	PadFocus.screen(c, {
+		first = function()
+			return startButton
+		end,
+		cancel = function()
+			if backTo then
+				goBack()
+			else
+				close()
+			end
+		end,
+	})
 end
 
 --[[ Whether this screen itself is up. ]]
@@ -1022,7 +1038,8 @@ function PortalScreen.start()
 		if not shown() then
 			return
 		end
-		if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
+		-- a gamepad's B does the same, through `UI/PadFocus`
+		if input.KeyCode == Enum.KeyCode.Escape then
 			-- a step back: to the area list it came from, or shut
 			if backTo then
 				goBack()

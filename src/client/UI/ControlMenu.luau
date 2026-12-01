@@ -37,10 +37,12 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Chunky = require(script.Parent.Chunky)
 local CombatTuning = require(ReplicatedStorage.Shared.Config.CombatTuning)
 local HudLayout = require(script.Parent.HudLayout)
+local PadFocus = require(script.Parent.PadFocus)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 
@@ -141,6 +143,8 @@ local function build()
 	words.Position = UDim2.new(0, MENU.x, 0.5, MENU.drop)
 	local wordsSheet = Chunky.pointSheet(words, MENU.w, MENU.h)
 	Chunky.button(wordsSheet, "MENU", Chunky.blue, 0, 0, wordsSheet.w, wordsSheet.h, toggle)
+	-- a gamepad's Y is this button
+	PadFocus.hint(words, Enum.KeyCode.ButtonY, 0.6)
 	wordsButton = words
 
 	-- A phone's: a square with a pause mark, two white bars.
@@ -183,10 +187,40 @@ local function build()
 	line.Size = UDim2.fromScale(0.86, 0.2)
 	line.TextWrapped = true
 	Chunky.button(sheet, "BACK TO LOBBY", Chunky.red, 56, 268, w - 112, 110, leave)
-	Chunky.button(sheet, "KEEP PLAYING", Chunky.green, 56, 396, w - 112, 110, function()
-		setOpen(false)
-	end)
+	local keep = Chunky.button(
+		sheet,
+		"KEEP PLAYING",
+		Chunky.green,
+		56,
+		396,
+		w - 112,
+		110,
+		function()
+			setOpen(false)
+		end
+	)
+	--[[ A gamepad's selection starts on KEEP PLAYING: A is the dash, and a
+	     dash pressed as the panel came up must not leave the run. ]]
+	PadFocus.screen(box, {
+		first = function()
+			return keep
+		end,
+	})
 	panel = box
+
+	--[[ Y is MENU on a gamepad, which has no pointer to press it with: only
+	     while walking or fighting (never under the cards or a tip), and
+	     again to put the panel away. ]]
+	UserInputService.InputBegan:Connect(function(input: InputObject)
+		if input.KeyCode ~= Enum.KeyCode.ButtonY or not gui.Enabled then
+			return
+		end
+		if open then
+			setOpen(false)
+		elseif not RunPaused.get() and not PadFocus.busy() then
+			setOpen(true)
+		end
+	end)
 
 	HudLayout.bindTop(function(layout)
 		local wordsNow, iconNow, boxNow = wordsButton, iconButton, panel

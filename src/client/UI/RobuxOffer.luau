@@ -32,6 +32,7 @@ local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local Chunky = require(script.Parent.Chunky)
 local EggOdds = require(script.Parent.EggOdds)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local RobuxStore = require(script.Parent.RobuxStore)
 
 local RobuxOffer = {}
@@ -169,7 +170,7 @@ local function show(
 			end
 		end
 	)
-	Chunky.button(
+	local decline = Chunky.button(
 		sheet,
 		other.words,
 		other.colour,
@@ -179,6 +180,15 @@ local function show(
 		otherH,
 		other.action
 	)
+	--[[ A gamepad's selection starts on the way out and B takes it: an A
+	     meant for the dash, pressed as this came up, must never be a press
+	     on the button that asks Roblox for Robux (`UI/PadFocus`). ]]
+	PadFocus.screen(box, {
+		first = function()
+			return decline
+		end,
+		cancel = other.action,
+	})
 	primary = button
 	screen.Enabled = true
 	Chunky.pop(box)

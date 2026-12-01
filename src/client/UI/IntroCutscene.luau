@@ -34,6 +34,7 @@ local Intro = require(ReplicatedStorage.Shared.Config.Intro)
 local IntroTimeline = require(ReplicatedStorage.Shared.Util.IntroTimeline)
 local Music = require(ReplicatedStorage.Shared.Config.Music)
 local Options = require(script.Parent.Parent.Options)
+local PadFocus = require(script.Parent.PadFocus)
 
 local Device = require(script.Parent.Parent.Device)
 local Preload = require(script.Parent.Parent.Preload)
@@ -107,6 +108,19 @@ end
 --[[ BEGIN ADVENTURE was pressed: forward-declared, since the button is
      built before it. ]]
 local press: () -> ()
+
+--[[ A gamepad's selection stands on the title's button while it shows
+     (`UI/PadFocus`). Asked for once, as the button came up, it was refused:
+     the button was not visible until the frame after, and Roblox gave the
+     selection to the nearest button it could find, the SETTINGS gear under
+     the picture, so A never began (console pass, 2026-12-01). ]]
+local function claim(button: TitleScene.Button)
+	PadFocus.screen(button.group, {
+		first = function()
+			return button.hit
+		end,
+	})
+end
 
 local function build(playerGui: PlayerGui): Parts
 	local gui = Instance.new("ScreenGui")
@@ -184,6 +198,7 @@ local function build(playerGui: PlayerGui): Parts
 		press()
 	end)
 	button.group.Visible = false
+	claim(button)
 
 	return {
 		gui = gui,
@@ -257,12 +272,6 @@ local function startClock(built: Parts)
 		sound.TimePosition = 0
 		sound:Play()
 	end
-	-- a gamepad lands on the button once it is up
-	task.delay(Intro.buttonAt, function()
-		if parts == built and not pressedAt then
-			GuiService.SelectedObject = built.button.hit
-		end
-	end)
 end
 
 local function fadeMusic(level: number)
@@ -296,6 +305,7 @@ local function pose(t: number)
 		p.button = TitleScene.button(p.safe, view, Intro.button, function()
 			press()
 		end)
+		claim(p.button)
 		if focused then
 			GuiService.SelectedObject = p.button.hit
 		end

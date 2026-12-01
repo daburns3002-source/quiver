@@ -36,6 +36,7 @@ local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Kit = require(script.Parent.Kit)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
+local PadFocus = require(script.Parent.PadFocus)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local RevealTimeline = require(ReplicatedStorage.Shared.Util.RevealTimeline)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -200,6 +201,18 @@ local function layer(): (ScreenGui, Frame, Frame, Frame, Frame, TextButton)
 	tap.Size = UDim2.fromScale(1, 1)
 	tap.ZIndex = 20
 	tap.Parent = gui
+	--[[ On a gamepad the whole screen is the one thing selected, so A is
+	     the tap; no box is drawn round it (`UI/PadFocus`). ]]
+	local unseen = Instance.new("Frame")
+	unseen.Name = "NoSelectionBox"
+	unseen.BackgroundTransparency = 1
+	unseen.Parent = tap
+	tap.SelectionImageObject = unseen
+	PadFocus.screen(tap, {
+		first = function()
+			return tap
+		end,
+	})
 	return gui, dim, shake, canvas, flash, tap
 end
 -- places a centred item in the 1920 x 1080 canvas

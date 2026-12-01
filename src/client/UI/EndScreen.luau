@@ -48,6 +48,7 @@ local ClassLevelPlate = require(script.Parent.ClassLevelPlate)
 local Device = require(script.Parent.Parent.Device)
 local EndScreenMotion = require(script.Parent.EndScreenMotion)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local Reveal = require(script.Parent.Reveal)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 local VictoryChests = require(script.Parent.VictoryChests)
@@ -1203,6 +1204,12 @@ function EndScreen.show(summary: Summary)
 	)
 	local button = buttonParts.button
 	local lobbyGroup, lobbyPress = buildLobbyButton(content, look, layout)
+	-- a gamepad starts on the main button, BACK TO LOBBY a step away
+	PadFocus.screen(content, {
+		first = function()
+			return button
+		end,
+	})
 
 	local played = EndScreenMotion.play({
 		won = won,

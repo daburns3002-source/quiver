@@ -24,6 +24,7 @@ local Workspace = game:GetService("Workspace")
 local AreaScreen = require(script.Parent.AreaScreen)
 local Chunky = require(script.Parent.Chunky)
 local Config = require(ReplicatedStorage.Shared.Config.LobbyHud)
+local PadFocus = require(script.Parent.PadFocus)
 local PortalScreen = require(script.Parent.PortalScreen)
 local RobuxStore = require(script.Parent.RobuxStore)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -142,8 +143,19 @@ function LobbyHud.start()
 			AreaScreen.open
 		)
 		play.Name = "Play"
+		-- a gamepad's D-pad brings the selection here (`UI/PadFocus`)
+		PadFocus.hint(play, Enum.KeyCode.DPadUp, 0.5)
 		drawWallet()
 	end
+	PadFocus.menu(function(): GuiObject?
+		local play = canvas:FindFirstChild("Play")
+		if play and play:IsA("GuiObject") and play.Visible then
+			return play:FindFirstChildWhichIsA("TextButton", true)
+		end
+		return nil
+	end, function(): boolean
+		return not gui.Enabled
+	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
 	draw()
 	StationScreen.onProfile(function(next)

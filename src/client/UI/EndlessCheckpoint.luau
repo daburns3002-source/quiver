@@ -48,6 +48,7 @@ local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
 
 local Chunky = require(script.Parent.Chunky)
+local PadFocus = require(script.Parent.PadFocus)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 
@@ -140,6 +141,8 @@ local function build(playerGui: PlayerGui): Parts
 	panel.Size = UDim2.fromOffset(WIDTH, HEIGHT)
 	panel.BackgroundTransparency = 1
 	panel.Parent = gui
+	-- a gamepad picks a gift with the selection (`UI/PadFocus`)
+	PadFocus.screen(panel)
 	local sheet = Chunky.pointSheet(panel, WIDTH, HEIGHT)
 	local w, h = sheet.w, sheet.h
 	local body = Chunky.panel(sheet, 0, 0, w, h - 12)

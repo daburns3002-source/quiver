@@ -50,6 +50,7 @@ local FxEvents = require(script.Parent.Parent.Parent.Fx.Upgrades.FxEvents)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Motion = require(script.Parent.Motion)
 local MythicReveal = require(script.Parent.MythicReveal)
+local PadFocus = require(script.Parent.Parent.PadFocus)
 local PlayerStats = require(script.Parent.Parent.Parent.PlayerStats)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
@@ -178,7 +179,7 @@ local strip: Frame? = nil
 local stripText: TextLabel? = nil
 local prompts: Frame? = nil
 
-local ACTIONS = { "DraftLeft", "DraftRight", "DraftChoose", "DraftReroll" }
+local ACTIONS = { "DraftLeft", "DraftRight", "DraftStick", "DraftChoose", "DraftReroll" }
 
 --[[ The panel's colour for this hand: blue, or gold when a Legendary is
      dealt, or red when a Mythic is — the rarest card in the hand sets it,
@@ -241,7 +242,7 @@ local GAMEPADS = {
 }
 
 local function currentMode(): Mode
-	if GAMEPADS[UserInputService:GetLastInputType()] then
+	if GAMEPADS[UserInputService:GetLastInputType()] or PadFocus.inUse() then
 		return "Gamepad"
 	end
 	return if isTouch() then "Touch" else "Mouse"
@@ -2036,6 +2037,30 @@ local function bindGamepad()
 		false,
 		3000,
 		Enum.KeyCode.DPadRight
+	)
+	--[[ The left stick too (the tutorial says "pick a card with the left
+	     stick"; only the D-pad did, console pass 2026-12-01): one step a
+	     push, and the stick must come back before it steps again. ]]
+	local pushed = false
+	ContextActionService:BindActionAtPriority(
+		"DraftStick",
+		function(
+			_name: string,
+			state: Enum.UserInputState,
+			input: InputObject
+		): Enum.ContextActionResult
+			local x = input.Position.X
+			if state == Enum.UserInputState.End or math.abs(x) < 0.3 then
+				pushed = false
+			elseif not pushed and math.abs(x) > 0.6 and not locked then
+				pushed = true
+				setFocus(focused + (if x > 0 then 1 else -1))
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		3000,
+		Enum.KeyCode.Thumbstick1
 	)
 	ContextActionService:BindActionAtPriority(
 		"DraftChoose",

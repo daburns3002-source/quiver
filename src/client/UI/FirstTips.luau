@@ -70,6 +70,7 @@ local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
 
 local Chunky = require(script.Parent.Chunky)
 local MusicFx = require(script.Parent.Parent.Fx.MusicFx)
+local PadFocus = require(script.Parent.PadFocus)
 local Reveal = require(script.Parent.Reveal)
 local RunMargin = require(script.Parent.RunMargin)
 local RunPaused = require(script.Parent.Parent.RunPaused)
@@ -364,6 +365,14 @@ local function draw(key: string, spot: Spot?)
 	     caller has finished, since a screen that asks for a tip as it opens
 	     may then select its own. ]]
 	local face = ok:FindFirstChildWhichIsA("GuiButton", true)
+	if face then
+		-- over whatever is open under it, for a gamepad (`UI/PadFocus`)
+		PadFocus.screen(holder, {
+			first = function()
+				return face
+			end,
+		})
+	end
 	if face and (UserInputService.GamepadEnabled or GuiService.SelectedObject ~= nil) then
 		task.defer(function()
 			if current ~= holder then

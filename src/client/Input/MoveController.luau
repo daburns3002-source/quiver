@@ -21,6 +21,7 @@
 	server allows the jump only there (`RunSession.allowJump`).
 ]]
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -76,8 +77,55 @@ local KEY_VECTORS: { [Enum.KeyCode]: Vector2 } = {
 }
 
 local held: { [Enum.KeyCode]: boolean } = {}
-local stick = Vector2.zero
 local connections: { RBXScriptConnection } = {}
+--[[ Each connected gamepad's left stick, as Roblox's own input object: its
+     `Position` is where the stick is now. ]]
+local sticks: { [Enum.UserInputType]: InputObject } = {}
+local pads: { Enum.UserInputType } = {}
+
+--[[ Where the left stick is, this frame.
+
+     Read from the stick itself, not remembered from `InputChanged`: Roblox
+     reports a stick coming back to rest as `InputEnded`, with no last
+     change, so a stick let go was remembered as still pushed and the
+     archer walked on by itself, and an archer that is walking never fires
+     (console pass, 2026-12-01: one tap of the stick walked into the wall
+     and stayed there). A stick that is steering a menu's selection, or
+     Roblox's own menu, is not walking either. ]]
+local function padStick(): Vector2
+	if
+		GuiService.SelectedObject ~= nil
+		or GuiService.MenuIsOpen
+		or UserInputService:GetFocusedTextBox() ~= nil
+	then
+		return Vector2.zero
+	end
+	local best = Vector2.zero
+	for _, pad in pads do
+		local object = sticks[pad]
+		if not object then
+			for _, state in UserInputService:GetGamepadState(pad) do
+				if state.KeyCode == Enum.KeyCode.Thumbstick1 then
+					object = state
+					sticks[pad] = state
+					break
+				end
+			end
+		end
+		if object then
+			local at = Vector2.new(object.Position.X, object.Position.Y)
+			if at.Magnitude > best.Magnitude then
+				best = at
+			end
+		end
+	end
+	return best
+end
+
+local function findPads()
+	pads = UserInputService:GetConnectedGamepads()
+	table.clear(sticks)
+end
 
 --[[ The lobby's sprint: held keys, and a toggle (the gamepad's stick click,
      the phone's SPRINT) that lasts until pressed again. ]]
@@ -118,6 +166,7 @@ local function desiredDirection(): Vector3
 		end
 	end
 
+	local stick = padStick()
 	if stick.Magnitude > STICK_DEADZONE then
 		axis += stick
 	end
@@ -375,7 +424,6 @@ end
      would never fire again. ]]
 local function releaseAll()
 	table.clear(held)
-	stick = Vector2.zero
 	sprintToggled = false
 end
 
@@ -451,16 +499,9 @@ function MoveController.start()
 		end)
 	)
 
-	table.insert(
-		connections,
-		UserInputService.InputChanged:Connect(function(input, processed)
-			if processed or input.KeyCode ~= Enum.KeyCode.Thumbstick1 then
-				return
-			end
-
-			stick = Vector2.new(input.Position.X, input.Position.Y)
-		end)
-	)
+	findPads()
+	table.insert(connections, UserInputService.GamepadConnected:Connect(findPads))
+	table.insert(connections, UserInputService.GamepadDisconnected:Connect(findPads))
 
 	table.insert(connections, UserInputService.WindowFocusReleased:Connect(releaseAll))
 

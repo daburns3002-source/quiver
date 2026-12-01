@@ -1558,6 +1558,10 @@ weapon copies and the option C crate tiles were dropped and must not come back a
 - Services via `game:GetService()` at the top of the file, never mid-function.
 - Config modules end with `table.freeze(...)`.
 - Log through `Shared.Util.Log.forTag("Subsystem")` so MCP console reads are greppable.
+- A screen with buttons must be usable with a gamepad alone (`docs/CONSOLE.md`): give it the
+  kit's X (`Chunky.close`) or name its frame with `PadFocus.screen`, saying where the selection
+  starts when a first A could do harm (never on a button that spends Robux). Never ask for
+  `GuiService.SelectedObject` once and leave it: `UI/PadFocus` holds it, every frame.
 - Everything that animates runs at the screen's frame rate, not a fixed step (owner,
   2026-11-10: "everything else that animates should be at 60fps"; the story cutscene is
   its own clip). An anchored part the server moves gets the `SmoothMotion` tag

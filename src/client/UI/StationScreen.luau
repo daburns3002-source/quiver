@@ -16,6 +16,7 @@ local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local Kit = require(script.Parent.Kit)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyHud = require(ReplicatedStorage.Shared.Config.LobbyHud)
+local PadFocus = require(script.Parent.PadFocus)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -142,6 +143,9 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		end
 		local back = Kit.imageButton(canvas, GearAssets.buttons.back, self.close)
 		Kit.put(back, 24, 24, 136, 104)
+		-- a gamepad's B is the back arrow (`UI/PadFocus`)
+		PadFocus.cancel(canvas, back, self.close)
+		PadFocus.hint(back, Enum.KeyCode.ButtonB, 0.42)
 		self.wallet(
 			canvas,
 			if self.profile then self.profile.coins else 0,
@@ -224,6 +228,8 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		end
 		made.Name = "Prompt"
 		made.Visible = promptShown
+		-- a gamepad's Y is the keyboard's E
+		PadFocus.hint(made, Enum.KeyCode.ButtonY, 0.6)
 		prompt = made
 	end
 	self.connect(gui:GetPropertyChangedSignal("AbsoluteSize"), buildPrompt)
@@ -324,7 +330,10 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		if processed then
 			return
 		end
-		if input.KeyCode == Enum.KeyCode.E and promptShown then
+		-- E, or a gamepad's Y while it has no screen or menu of its own up
+		local asked = input.KeyCode == Enum.KeyCode.E
+			or (input.KeyCode == Enum.KeyCode.ButtonY and not PadFocus.busy())
+		if asked and promptShown then
 			self.open()
 		elseif input.KeyCode == Enum.KeyCode.Escape and active == self then
 			self.close()

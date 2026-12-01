@@ -16,6 +16,97 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## On a console: A did nothing on the title, and the character walked on by itself (2026-12-01)
+
+**Seen:** in Studio as a PS5 with a controller's own presses (`docs/CONSOLE.md` says how), on the
+owner's "do in depth run throughs on console and make sure there are no bugs". Nobody had played with a
+gamepad alone before. Nine things, all from two causes: Roblox moves a gamepad's selection by its own
+rules, and almost no screen had been given a gamepad's buttons.
+
+### 1. On the title, A does not begin the adventure
+
+**Cause:** the title asked for the selection once, as its button came up
+(`GuiService.SelectedObject = hit`), one frame before the button was visible. Roblox refuses a button it
+is not drawing ("Setting GuiService.SelectedObject to invalid GuiObject", twice in the log) and gives the
+selection to the nearest one it is: the SETTINGS gear, hidden under the title's picture. A opened
+Settings behind the title. The story's SKIP asked the same way.
+**Fix:** `UI/PadFocus` holds the selection on the screen that is open, every frame, instead of asking
+once. The two one-time asks are gone.
+**Measured:** selection on BEGIN ADVENTURE from the frame the button shows (6.6 s in) to the press; A
+began; SKIP selected 0.6 s into the story; A skipped.
+
+### 2. One push of the stick and the character walks for ever, and never fires
+
+**Cause:** `MoveController` remembered the left stick from `InputChanged`. A stick coming back to rest
+is reported as `InputEnded` with no last change, so the last push was never taken back. Measured: the
+stick's own input object read (0, 0), state End, while `Humanoid.MoveDirection` was still (-1, 0, 0),
+the character against a wall. An archer that is moving never fires, so this is the whole game stopping.
+A real stick sweeps back through small values and usually hides this; one let go sharply would not.
+**Fix:** the stick is read where it is, each frame, from Roblox's own input object
+(`MoveController.padStick`); not at all while a screen's selection or Roblox's menu has it.
+**Measured:** a 0.4 s push walked 8.4 studs and stopped, `MoveDirection` (0, 0); with Roblox's menu
+open, a 0.7 s push moved nothing.
+
+### 3. No way to open a station, the lobby's buttons or the run's MENU
+
+**Cause:** stations open on E, and every HUD button needs a pointer. Roblox's own SELECT would reach
+them, which no player is told.
+**Fix:** Y opens the station the prompt names and the run's MENU; the D-pad puts the selection on the
+lobby's buttons, PLAY first, and B takes it away again. Each shows the controller's own picture of its
+button while a gamepad is in use.
+**Measured:** D-pad up, then up four times: PLAY, the gift, SETTINGS, BADGES, REWARDS; right three: the
++, LIVE, PARTY; B: nothing selected, and the stick walked. Y opened Gear, the Hatchery and the Dex Hall
+from their prompts; Y opened LEAVE THE RUN? with KEEP PLAYING selected.
+
+### 4. Most screens cannot be closed
+
+**Cause:** Escape closed them. B was handled on two screens.
+**Fix:** the kit's X (`Chunky.close`) and the station screens' back arrow tell `PadFocus` what they do,
+and B does it: every screen with either, with no code of its own.
+**Measured:** B closed Rewards, Badges, Settings, Party, the Store, Gear, an item's card (back to the
+tile it came from), the Hatchery, the Dex Hall, the Blacksmith, the area list, LEAVE THE RUN? and the
+REVIVE offer (as NO THANKS).
+
+### 5. In the Gear screen the selection stops on the list
+
+**Cause:** a `ScrollingFrame` is selectable. The D-pad stopped on the grid itself, where A does nothing
+(and, unprocessed, was a jump).
+**Fix:** `PadFocus` makes the lists on an open screen unselectable; the selection goes to the tiles and
+Roblox scrolls to the one selected. An item card's click catcher and dimmer are unselectable too, so the
+card opens on EQUIP.
+**Measured:** down from the tabs went into the tiles, four rows down scrolled the grid, A opened the
+card, B went back to the same tile.
+
+### 6. The tutorial names the wrong controls
+
+**Cause:** "PICK A CARD WITH THE LEFT STICK, THEN PRESS A": only the D-pad moved the cards, and a
+PlayStation's bottom button is not A.
+**Fix:** the left stick moves the cards too, one step a push. The word comes from the controller
+(`PadFocus.word`): X on a PlayStation.
+**Measured:** a push right raised the third card; the prompt read THEN PRESS X on the PS5.
+
+### 7. A selected button hangs out of its panel
+
+**Cause:** a gamepad's selection reads as Hover for as long as it stands, and the kit swells a hovered
+button 8%. KEEP PLAYING, selected, stood about 50 pixels past the panel's edge, outside Roblox's box.
+**Fix:** 2% while selected by a gamepad (`Kit.pressFx`).
+
+### 8. The selection jumps to the top of a screen that redraws
+
+**Cause:** a station screen draws itself again when the profile changes; the selected button is
+destroyed with the rest.
+**Fix:** `PadFocus` remembers where the selection stood and takes the button now nearest that spot
+(`PadRules.nearest`).
+
+### 9. The cards come up for a mouse after the game comes back to the front
+
+**Cause:** `GetLastInputType` says Focus when the window comes forward, on a console too, and the cards
+(and `Kit.gamepadInUse`) asked it.
+**Fix:** `PadFocus.inUse` keeps count and does not take Focus for a change of device.
+
+**Not seen:** a real console or controller; a television's overscan; the rest of
+`docs/CONSOLE.md`'s "Not seen, and not settled". In-Roblox tests: 1520 pass.
+
 ## Co-op: one player away from the keyboard held the run at a card screen or a checkpoint (2026-11-28)
 
 **Seen:** not on live; the bored-quitter and speedrunner passes of the four-playtester pass both read it

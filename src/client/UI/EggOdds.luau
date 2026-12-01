@@ -27,6 +27,7 @@ local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 
 local Chunky = require(script.Parent.Chunky)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 
 local EggOdds = {}
 
@@ -113,6 +114,7 @@ function EggOdds.open(eggKey: string, pets: { [string]: number }?)
 
 	local box = Instance.new("Frame")
 	box.Name = "Odds"
+	PadFocus.screen(box, { cancel = EggOdds.close })
 	box.BackgroundTransparency = 1
 	box.AnchorPoint = Vector2.new(0.5, 0.5)
 	box.Position = UDim2.fromScale(0.5, 0.5)

@@ -16,6 +16,7 @@ local Kit = require(script.Parent.Kit)
 local LoadingPick = require(ReplicatedStorage.Shared.Util.LoadingPick)
 local LoadingScreen = require(ReplicatedStorage.Shared.Config.LoadingScreen)
 local LoadingTips = require(ReplicatedStorage.Shared.Config.LoadingTips)
+local PadFocus = require(script.Parent.PadFocus)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -517,6 +518,7 @@ function ClassScreen.start()
 	--[[ Lays the whole screen out for the screen's shape now: the plate,
 	     then the panel under it (so the plate stands on its own, as the
 	     mock-up's does). ]]
+	local chooseButton: GuiObject? = nil
 	local function draw()
 		canvas:ClearAllChildren()
 		local aspect = Instance.new("UIAspectRatioConstraint")
@@ -536,7 +538,7 @@ function ClassScreen.start()
 				local column, row = (index - 1) % 2, math.floor((index - 1) / 2)
 				drawCard(sheet, index, left + column * (w + gap), py + 122 + row * (h + gap), w, h)
 			end
-			Chunky.button(
+			chooseButton = Chunky.button(
 				sheet,
 				"CHOOSE",
 				Chunky.green,
@@ -556,10 +558,17 @@ function ClassScreen.start()
 			for index = 1, count do
 				drawCard(sheet, index, px + 30 + (index - 1) * (w + gap), 254, w, 668)
 			end
-			Chunky.button(sheet, "CHOOSE", Chunky.green, 657, 940, 606, 104, choose)
+			chooseButton = Chunky.button(sheet, "CHOOSE", Chunky.green, 657, 940, 606, 104, choose)
 		end
 		paint()
 		paintLook()
+		--[[ A gamepad starts on CHOOSE, so a first A takes the class shown
+		     and the D-pad goes up to the others (`UI/PadFocus`). ]]
+		PadFocus.screen(canvas, {
+			first = function()
+				return chooseButton
+			end,
+		})
 	end
 
 	local function maybeOpen()

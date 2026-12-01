@@ -44,6 +44,7 @@ local TweenService = game:GetService("TweenService")
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local GearGlory = require(ReplicatedStorage.Shared.Util.GearGlory)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local Palette = require(ReplicatedStorage.Shared.Config.UiPalette)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
@@ -686,6 +687,10 @@ function Chunky.close(sheet: Sheet, x: number, y: number, size: number, action: 
 		local grow = math.max(1, MIN_TOUCH / math.max(size * unit, 1))
 		hit.Size = UDim2.fromScale(grow, grow)
 	end)
+	--[[ On a gamepad B is this X, and the sheet it is on is the screen the
+	     selection stays on while it shows (`UI/PadFocus`). ]]
+	PadFocus.cancel(sheet.canvas, holder, action)
+	PadFocus.hint(holder, Enum.KeyCode.ButtonB, 0.6)
 end
 
 --[[ A tab: a pale piece with dark words, raised on a foot when chosen and

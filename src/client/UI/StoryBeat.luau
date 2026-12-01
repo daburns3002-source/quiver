@@ -27,6 +27,7 @@ local StoryBeats = require(ReplicatedStorage.Shared.Config.StoryBeats)
 local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
 
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 
 local StoryBeat = {}
@@ -302,8 +303,10 @@ local function hintWords(): string
 	if last == Enum.UserInputType.Touch then
 		return StoryBeats.hints.touch
 	end
-	if string.find(last.Name, "^Gamepad") then
-		return StoryBeats.hints.gamepad
+	if string.find(last.Name, "^Gamepad") or PadFocus.inUse() then
+		-- the bottom button by its own name: a PlayStation has no A
+		local a = PadFocus.word(Enum.KeyCode.ButtonA)
+		return (string.gsub(StoryBeats.hints.gamepad, "PRESS A ", "PRESS " .. a .. " "))
 	end
 	return StoryBeats.hints.mouse
 end

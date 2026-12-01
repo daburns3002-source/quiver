@@ -57,6 +57,9 @@ to Mossy Glade's; hard levels open in order (1-1 on hard first).
 - [ ] **Two-player co-op test** on the published game (now possible: the friend needs access,
       public or friends on the Creator Dashboard).
 - [ ] **Phone check** on a real phone (no session can emulate one).
+- [ ] **A controller**, on a console or plugged into a computer (2026-12-01): console is switched on
+      for the experience and was played end to end in Studio's PS5 emulation only
+      (`docs/CONSOLE.md`). Or switch console off for launch. VR is switched on too, untried.
 - [x] **Import the fifteen Thornwood weapons** (done 2026-11-27 by Claude, uploaded through Open Cloud
       once the owner approved `Downloads`): Thornwood's store and crates sell them.
 - [ ] **Rename the experience** ("Archer Legends [TEST]", universe 10772468005). Keep this universe:

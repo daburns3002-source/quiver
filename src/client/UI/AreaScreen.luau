@@ -47,6 +47,7 @@ local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local Chunky = require(script.Parent.Chunky)
 local FirstTips = require(script.Parent.FirstTips)
 local Kit = require(script.Parent.Kit)
+local PadFocus = require(script.Parent.PadFocus)
 local PortalScreen = require(script.Parent.PortalScreen)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 local StationScreen = require(script.Parent.StationScreen)
@@ -410,6 +411,11 @@ local function fill()
 	Chunky.panel(sheet, table.unpack(L.panel))
 	Chunky.ribbon(sheet, "CHOOSE AN AREA", table.unpack(L.ribbon))
 	Chunky.close(sheet, L.close[1], L.close[2], L.close[3], close)
+	PadFocus.screen(c, {
+		first = function()
+			return nextButton
+		end,
+	})
 
 	local list = areas()
 	local p = profile
@@ -553,7 +559,8 @@ function AreaScreen.start()
 		if not AreaScreen.isOpen() then
 			return
 		end
-		if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
+		-- a gamepad's B is the X (`Chunky.close`, `UI/PadFocus`)
+		if input.KeyCode == Enum.KeyCode.Escape then
 			close()
 		elseif
 			not processed

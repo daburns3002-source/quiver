@@ -467,7 +467,7 @@ for `GetAsync` (Roblox's data store docs, read 2026-12-01); that an
 (every try inside 4 s blind, the first one past it not), not what the
 documentation says.
 
-**Built 2026-12-01, not published yet:** between tries the server reads
+**Built 2026-12-01, published as version 1253:** between tries the server reads
 the record past that cache (`GetAsync` with `UseCache` off, every 0.5 s
 for 6 s, then every 2 s) and tries the moment a read shows the lock free
 (`SaveLock.keepTrying`, `looksFree` in `Data/PlayerData`). A try still
@@ -478,17 +478,39 @@ under the same rule, and who may load or write a save is unchanged. A
 player held the whole 40 s costs 29 reads and 11 tries, inside a
 server's 60 reads a minute (40 more for each player).
 
-What it gives is not known. If the lobby lets go within a second, as the
-run's server did on the trip back, the first room comes about 3 to 4 s
-sooner than version 1250's 8.4 s; if the lobby really holds on for
-longer, less. The line to read after the publish says which: `loaded on
-try 2, 0.6 s in (read as free after 0.5 s, 1 fresh reads)`.
+**Measured live after it** (2026-12-01, version 1253, 1-3, new servers;
+the Roblox client's own log and the servers' F9 log):
+
+| | Client ready to the first room |
+|---|---:|
+| Version 1250, the flat 4 s wait | 8.40 s |
+| Version 1251, the early tries (#717) | 11.21 s, 11.55 s |
+| Version 1253, the save free at the first try | 3.54 s |
+| Version 1253, the save held at the first try | 4.01 s |
+
+On the second portal the run's server printed `[Data] <player>'s save was
+still held by their last server: loaded on try 2, 0.9 s in (read as free
+after 0.6 s, ...)` (the end of the line ran off the console). The first
+fresh read, half a second in, saw that the lobby had let go, and the try
+straight after it took the lock. So the reading above held: the lobby
+lets go within about a second of the join, and it was the cache, not the
+lobby, that kept version 1250 waiting 4 s. On the first portal the lobby
+had already let go when the run's server asked (no such line), and the
+stage was `asked for 0.6 s ahead, ready 0.29 s after the run could
+start`. The trip back to the lobby found the save free at its first try,
+as it had on version 1251.
+
+From the CONTINUE press the first room is now about 11 s away, where it
+was about 14 s (the press is timed only to about a second). Roblox
+reserving the server and teleporting, about 6 s and not ours to shorten,
+is now the larger part.
 
 Checked in Studio only as far as Studio goes: it has no data stores, so
 neither the lock nor the cache exists there. The loop runs under a spec
 with its own clock (a release seen at 1.2 s is taken at 1.5 s; no read,
 or a failing one, leaves the 4 s tries; a misleading one is tried once a
-second). **Not measured:** the fresh reads on a live server, and a phone.
+second). **Not measured:** a party of several players arriving together,
+and a phone.
 
 **Left alone, and why:**
 

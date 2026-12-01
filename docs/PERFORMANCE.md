@@ -448,25 +448,47 @@ run start: 4 s, then 5 s), and Studio, which has no lock, starts 1.4 s
 after the join. No log line prints a held lock, so this is read from the
 code and the two timelines, not seen directly.
 
-**Built 2026-11-30 (the owner: "Yes, do it"), not published yet:** the
-lock is tried again 0.5 s, 1 s and 2 s after the first look and every 4 s
-after that (`SaveLock.waits`, followed by `SaveLock.keepTrying`), with the
-same 40 s of patience before the rejoin message: 14 tries at most where
-there were 10, far inside a server's data store budget. Nothing about who
-may load or write a save changed, only how soon the next look comes. It
-helps every teleport, the trip back to the lobby included.
+**Built 2026-11-30 (the owner: "Yes, do it"), published as version 1251,
+and slower:** the lock was tried again 0.5 s, 1.5 s and 3.5 s after the
+first look, then every 4 s (#717), with the same 40 s of patience before
+the rejoin message. Timed live on 2026-12-01, two portals of two took
+longer than before: client ready to the first room 11.21 s and 11.55 s
+(1-3, new servers), where version 1250 took 8.40 s. Both run servers
+printed `[Data] <player>'s save was still held by their last server:
+loaded on try 5, 7.5 s in`: the three early tries all found the lock
+held, and the old flat wait had loaded it at 4 s. The trip back to the
+lobby printed no such line: the lobby's first try found the save free.
 
-With the prefetch already in, the first room could be live about 2 to 4 s
-sooner. That is an estimate: how long the avatar itself takes live has
-been hidden behind this wait. A server that found the save held now says
-so, `[Data] <player>'s save was still held by their last server: loaded on
-try 2, 0.5 s in`, which is the line to read after the publish.
+The reading: Roblox answers a key's reads from a cache each server keeps
+for 4 s, so a try made within 4 s of the first is shown the same held
+lock again, whatever the lobby has written since. The cache is documented
+for `GetAsync` (Roblox's data store docs, read 2026-12-01); that an
+`UpdateAsync`'s own read comes from it is what the two timings show
+(every try inside 4 s blind, the first one past it not), not what the
+documentation says.
+
+**Built 2026-12-01, not published yet:** between tries the server reads
+the record past that cache (`GetAsync` with `UseCache` off, every 0.5 s
+for 6 s, then every 2 s) and tries the moment a read shows the lock free
+(`SaveLock.keepTrying`, `looksFree` in `Data/PlayerData`). A try still
+comes every 4 s whatever the reads say, as it did before any of this, so
+a read that fails or misleads costs nothing against version 1250. The
+read only decides when to try: the lock is taken by the same one write
+under the same rule, and who may load or write a save is unchanged. A
+player held the whole 40 s costs 29 reads and 11 tries, inside a
+server's 60 reads a minute (40 more for each player).
+
+What it gives is not known. If the lobby lets go within a second, as the
+run's server did on the trip back, the first room comes about 3 to 4 s
+sooner than version 1250's 8.4 s; if the lobby really holds on for
+longer, less. The line to read after the publish says which: `loaded on
+try 2, 0.6 s in (read as free after 0.5 s, 1 fresh reads)`.
 
 Checked in Studio only as far as Studio goes: it has no data stores, so
-the lock itself is never held there. The schedule and the loop run under
-a spec with its own clock, and against the real clock a hand-over 0.3 s
-late was loaded on the second try, 0.52 s in. **Not measured:** the retry
-on a live server, and a phone.
+neither the lock nor the cache exists there. The loop runs under a spec
+with its own clock (a release seen at 1.2 s is taken at 1.5 s; no read,
+or a failing one, leaves the 4 s tries; a misleading one is tried once a
+second). **Not measured:** the fresh reads on a live server, and a phone.
 
 **Left alone, and why:**
 

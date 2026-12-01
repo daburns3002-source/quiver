@@ -45,70 +45,106 @@ return function(t: TestRunner.Helper)
 	end)
 
 	--[[ Every teleport finds the save held for a moment by the server just
-	     left. The next look used to come a flat 4 s later: most of the wait
-	     between a portal and its first room (2026-11-30). ]]
-	t.test("a held record is looked at again soon, then every few seconds", function()
-		local waits = SaveLock.waits()
-		t.equal(waits[1], 0.5)
-		t.equal(waits[2], 1)
-		t.equal(waits[3], 2)
-		local total = 0
-		for index, seconds in waits do
-			t.isTrue(seconds > 0, `wait {index} is no wait`)
-			t.isTrue(seconds <= SaveLock.SLOW, `wait {index} is {seconds} s`)
-			total += seconds
-		end
-		-- the patience before the rejoin message is what it was
+	     left. The next try used to come a flat 4 s later: most of the wait
+	     between a portal and its first room (2026-11-30). Trying sooner
+	     was worse: Roblox answers a try made within 4 s of the last read
+	     from its cache, so tries at 0.5 s, 1.5 s and 3.5 s all saw the old
+	     lock and the save loaded at 7.5 s (live 2026-12-01). So the record
+	     is read past the cache between tries. ]]
+	t.test("a held record is read again every half second, then every two", function()
+		t.equal(SaveLock.step(0), 0.5)
+		t.equal(SaveLock.step(5.5), 0.5)
+		t.equal(SaveLock.step(6), 2)
+		-- never past the patience, which is what it was
 		t.equal(SaveLock.PATIENCE, 40)
-		t.equal(total, SaveLock.PATIENCE)
-		-- one UpdateAsync a try: far inside a server's 60 a minute
-		t.isTrue(#waits + 1 <= 15, `{#waits + 1} tries`)
+		t.equal(SaveLock.step(39), 1)
+		-- a try no read asked for waits out the cache
+		t.equal(SaveLock.SLOW, 4)
 	end)
 
-	t.test("a hand-over a moment late is loaded on the second try, half a second in", function()
+	--[[ A hand-over on a clock of its own: the record is free from `freeAt`,
+	     a read sees it as it is, and a try sees it free from `tryFrom` (a try
+	     can be shown an older record than a read is). ]]
+	local function handOver(freeAt: number, peeking: string, tryFrom: number?)
 		local clock = 0
-		local freeAt = 0.3 -- the last server's leaving save lands here
-		local calls = 0
+		local reads = 0
+		local tryTimes: { number } = {}
+		local peek: (() -> boolean?)? = nil
+		if peeking == "true" then
+			peek = function(): boolean?
+				reads += 1
+				return clock >= freeAt
+			end
+		elseif peeking == "failing" then
+			peek = function(): boolean?
+				reads += 1
+				return nil
+			end
+		end
 		local done, tries, waited = SaveLock.keepTrying(function(): boolean
-			calls += 1
-			return clock >= freeAt
+			table.insert(tryTimes, clock)
+			return clock >= (tryFrom or freeAt)
 		end, function(seconds: number)
 			clock += seconds
-		end)
-		t.isTrue(done, "loaded")
-		t.equal(tries, 2)
-		t.equal(calls, 2)
-		t.equal(waited, 0.5)
+		end, peek)
+		return { done = done, tries = tries, waited = waited, reads = reads, tryTimes = tryTimes }
+	end
+
+	t.test("a record nobody holds is loaded on the first try: no wait, no read", function()
+		local run = handOver(0, "true")
+		t.isTrue(run.done, "loaded")
+		t.equal(run.tries, 1)
+		t.equal(run.waited, 0)
+		t.equal(run.reads, 0)
 	end)
 
-	t.test("a record nobody holds is loaded on the first try with no wait", function()
-		local paused = 0
-		local done, tries, waited = SaveLock.keepTrying(function(): boolean
-			return true
-		end, function(seconds: number)
-			paused += seconds
-		end)
-		t.isTrue(done, "loaded")
-		t.equal(tries, 1)
-		t.equal(waited, 0)
-		t.equal(paused, 0)
+	t.test("a hand-over a moment late is loaded half a second in", function()
+		local run = handOver(0.3, "true")
+		t.isTrue(run.done, "loaded")
+		t.equal(run.tries, 2)
+		t.equal(run.waited, 0.5)
+		t.equal(run.reads, 1)
+	end)
+
+	t.test("a release seen 1.2 s in is taken at 1.5 s, not at the 4 s try", function()
+		local run = handOver(1.2, "true")
+		t.isTrue(run.done, "loaded")
+		t.equal(run.tries, 2) -- no try while the reads said held
+		t.equal(run.waited, 1.5)
+		t.equal(run.reads, 3)
+	end)
+
+	t.test("with no read, or one that fails, the tries come 4 s apart as before", function()
+		for _, peeking in { "none", "failing" } do
+			local run = handOver(5, peeking)
+			t.isTrue(run.done, `{peeking}: loaded`)
+			t.equal(run.tries, 3, `{peeking}: tries`)
+			t.equal(run.tryTimes[2], 4, `{peeking}: second try`)
+			t.equal(run.waited, 8, `{peeking}: waited`)
+		end
+	end)
+
+	t.test("a read that says free too soon asks for a try once a second, no more", function()
+		-- the reads see it free from the start; the tries only from 3 s
+		local run = handOver(0, "true", 3)
+		t.isTrue(run.done, "loaded")
+		t.equal(run.tryTimes[2], 0.5)
+		t.equal(run.tryTimes[3], 1.5)
+		t.equal(run.tryTimes[4], 2.5)
+		t.equal(run.waited, 3.5)
+		t.equal(run.tries, 5)
 	end)
 
 	t.test("a record that stays held is given up on after the whole patience", function()
-		local clock = 0
-		local calls = 0
-		local lastAt = -1
-		local done, tries, waited = SaveLock.keepTrying(function(): boolean
-			calls += 1
-			lastAt = clock
-			return false
-		end, function(seconds: number)
-			clock += seconds
-		end)
-		t.isFalse(done)
-		t.equal(tries, calls)
-		t.equal(waited, SaveLock.PATIENCE)
-		-- the last look comes as the patience ends, not before it
-		t.equal(lastAt, SaveLock.PATIENCE)
+		local run = handOver(math.huge, "true")
+		t.isFalse(run.done)
+		t.equal(run.waited, SaveLock.PATIENCE)
+		-- the tries nobody asked for: every 4 s, the last as the patience ends
+		t.equal(run.tries, 11)
+		t.equal(run.tryTimes[2], 4)
+		t.equal(run.tryTimes[#run.tryTimes], SaveLock.PATIENCE)
+		-- inside a server's 60 reads a minute, a try's own read counted
+		t.equal(run.reads, 29)
+		t.isTrue(run.reads + run.tries <= 60, `{run.reads + run.tries} reads`)
 	end)
 end

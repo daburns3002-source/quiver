@@ -16,13 +16,26 @@
 	waited, then sent the player away ("Your progress is still saving
 	from your last server").
 
-	A held record is looked at again soon (`waits`, 2026-11-30). Every
+	A held record is read again every half second (`keepTrying`). Every
 	teleport hands a save from one server to the next: the server left
 	writes its last save as the player goes, and the server joined asks in
-	that same moment and finds the lock held. The second look used to come
-	a flat 4 s later, which was most of the wait between a portal and its
-	first room on a run's own server (`docs/PERFORMANCE.md`). The rules
-	above are untouched; only how soon the next look comes.
+	that same moment and finds the lock held. Its next try used to come a
+	flat 4 s later, which was most of the wait between a portal and its
+	first room on a run's own server (`docs/PERFORMANCE.md`).
+
+	Trying sooner did not help by itself, and made it worse. A try is one
+	`UpdateAsync`, and Roblox answers a key's reads from a cache each
+	server keeps for 4 s: a try inside those 4 s is shown the same held
+	lock again, whatever the other server has written since. Live on
+	2026-12-01 (version 1251, tries 0.5 s, 1.5 s and 3.5 s in, then 7.5 s)
+	two portals of two loaded their save on try 5, 7.5 s in, where the
+	flat wait had loaded it at 4 s. The cache is documented for `GetAsync`;
+	that a try's own read comes from it is what those timings show, not
+	what the documentation says. So between tries the record is read past
+	the cache (`peek`), and a try follows as soon as a read shows it free.
+	The old try every 4 s still comes whatever the reads say.
+
+	The rules above are untouched; only when the next try comes.
 ]]
 
 local SaveLock = {}
@@ -47,49 +60,67 @@ end
      the player is asked to rejoin: a last server still letting go behind a
      queue of saves. ]]
 SaveLock.PATIENCE = 40
---[[ The waits after the first tries, for a hand-over that is a moment
-     late, and the wait after every later try, for one that is stuck. Each
-     try is one `UpdateAsync`, so a player held the whole `PATIENCE` costs
-     14 calls, where a server may make 60 a minute and 40 more for each
-     player (Roblox's data store limits, read 2026-11-30). ]]
-local QUICK = { 0.5, 1, 2 }
+--[[ Seconds from one full try (an `UpdateAsync`) to the next when no fresh
+     read asks for one sooner: as long as Roblox's cache of a key lives, so
+     the try reads the record as it is. ]]
 SaveLock.SLOW = 4
+--[[ Seconds between fresh reads of a held record: `QUICK` for the first
+     `QUICK_FOR` seconds, the hand-over a teleport makes, then `STEADY`
+     for a record that is stuck. A player held the whole `PATIENCE` costs
+     29 reads and 11 tries, where a server may make 60 reads a minute and
+     40 more for each player (Roblox's data store limits, read 2026-11-30). ]]
+SaveLock.QUICK = 0.5
+SaveLock.QUICK_FOR = 6
+SaveLock.STEADY = 2
+--[[ Seconds between tries that a fresh read asked for, once one of them
+     has found the record held after all. ]]
+SaveLock.AGAIN = 1
 
---[[ The seconds to wait after each try that found the record held, in
-     order: `waits()[n]` follows try `n`, and one more try follows the last
-     wait, `PATIENCE` seconds after the first. ]]
-function SaveLock.waits(): { number }
-	local out: { number } = {}
-	local total = 0
-	while total < SaveLock.PATIENCE do
-		local pause = math.min(QUICK[#out + 1] or SaveLock.SLOW, SaveLock.PATIENCE - total)
-		table.insert(out, pause)
-		total += pause
-	end
-	return out
+--[[ The wait that follows `waited` seconds of waiting. ]]
+function SaveLock.step(waited: number): number
+	local step = if waited < SaveLock.QUICK_FOR then SaveLock.QUICK else SaveLock.STEADY
+	return math.min(step, SaveLock.PATIENCE - waited)
 end
 
---[[ Calls `attempt` until it says there is nothing left to try (true: the
-     record was loaded, or the player has gone) or the waits run out, with
-     `pause(seconds)` between tries (`task.wait`, or a spec's own clock).
-     Returns whether it stopped, on which try, and the seconds waited. ]]
+--[[ Calls `attempt` (a full try) until it says there is nothing left to try
+     (true: the record was loaded, or the player has gone) or `PATIENCE`
+     runs out. Between tries it waits `pause(seconds)` (`task.wait`, or a
+     spec's own clock) and asks `peek` how the record reads now: true
+     brings the next try at once; false, nil (the read failed) or no `peek`
+     leaves it to come `SLOW` seconds after the last one. Returns whether
+     it stopped, on which try, and the seconds waited. ]]
 function SaveLock.keepTrying(
 	attempt: () -> boolean,
-	pause: (number) -> ()
+	pause: (number) -> (),
+	peek: (() -> boolean?)?
 ): (boolean, number, number)
-	local waits = SaveLock.waits()
+	local tries = 1
+	if attempt() then
+		return true, tries, 0
+	end
 	local waited = 0
-	for try = 1, #waits + 1 do
-		if attempt() then
-			return true, try, waited
+	local sinceTry = 0
+	-- a try that a read asked for found the record held: ask less often
+	local misled = false
+	while waited < SaveLock.PATIENCE do
+		local seconds = SaveLock.step(waited)
+		pause(seconds)
+		waited += seconds
+		sinceTry += seconds
+		local asked = false
+		if peek and (not misled or sinceTry >= SaveLock.AGAIN) then
+			asked = peek() == true
 		end
-		local seconds = waits[try]
-		if seconds then
-			pause(seconds)
-			waited += seconds
+		if asked or sinceTry >= SaveLock.SLOW then
+			tries += 1
+			sinceTry = 0
+			if attempt() then
+				return true, tries, waited
+			end
+			misled = misled or asked
 		end
 	end
-	return false, #waits + 1, waited
+	return false, tries, waited
 end
 
 return SaveLock

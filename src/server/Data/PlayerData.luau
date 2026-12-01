@@ -127,6 +127,28 @@ local function tryLoad(player: Player): (SaveSchema.Profile?, boolean, boolean)
 	return profile, saving, fresh
 end
 
+--[[ A read past the 4 s cache Roblox keeps of a key on each server. ]]
+local past = Instance.new("DataStoreGetOptions")
+past.UseCache = false
+
+--[[ Whether the stored record reads as free to take right now, or nil when
+     the read failed. Only a hint for when to try (`SaveLock.keepTrying`'s
+     peek): `tryLoad` alone takes a lock, by the same rule, in its one
+     write. ]]
+local function looksFree(player: Player): boolean?
+	local current = store
+	if not current then
+		return nil
+	end
+	local ok, old = pcall(function(): any
+		return current:GetAsync(key(player), past)
+	end)
+	if not ok then
+		return nil
+	end
+	return SaveLock.mayTake(old and old.lock, jobId, os.time())
+end
+
 --[[ Lets go of a lock `tryLoad` took for a player who had left by the time
      it answered. No entry was ever made for them, so the leaving save had
      nothing to release, and the lock stood for `SaveLock.STALE`: quit on
@@ -164,9 +186,13 @@ local function load(player: Player)
 		loaded:Fire(player)
 		return
 	end
-	--[[ Tries at taking the lock, soon at first and then every few seconds
-	     (`SaveLock.waits`), before the player is asked to rejoin. ]]
-	local done, tries, waited = SaveLock.keepTrying(function(): boolean
+	--[[ Tries at taking the lock, with fresh reads between them that bring
+	     the next try as soon as the last server has let go
+	     (`SaveLock.keepTrying`), before the player is asked to rejoin. ]]
+	local began = os.clock()
+	local reads = 0
+	local freeAfter: number? = nil
+	local done, tries = SaveLock.keepTrying(function(): boolean
 		-- gone during the wait: take no lock for them
 		if not player.Parent then
 			return true
@@ -189,16 +215,31 @@ local function load(player: Player)
 		return false
 	end, function(seconds: number)
 		task.wait(seconds)
+	end, function(): boolean?
+		-- gone during the wait: the try this asks for ends it
+		if not player.Parent then
+			return true
+		end
+		reads += 1
+		local free = looksFree(player)
+		if free and not freeAfter then
+			freeAfter = os.clock() - began
+		end
+		return free
 	end)
 	if done then
 		--[[ The line a live server's log is read for: how long a teleport's
 		     hand-over held this join up (`docs/PERFORMANCE.md`). ]]
 		if tries > 1 and entries[player] then
 			log.info(
-				"%s's save was still held by their last server: loaded on try %d, %.1f s in",
+				"%s's save was still held by their last server: loaded on try %d, %.1f s in (%s, %d fresh reads)",
 				player.Name,
 				tries,
-				waited
+				os.clock() - began,
+				if freeAfter
+					then string.format("read as free after %.1f s", freeAfter)
+					else "never read as free",
+				reads
 			)
 		end
 		return

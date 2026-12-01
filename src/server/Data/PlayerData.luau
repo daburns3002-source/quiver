@@ -44,10 +44,6 @@ local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "Playe
 local AUTOSAVE = 60
 --[[ Seconds within which a changed profile is saved. ]]
 local SOON = 6
---[[ Tries at taking the lock before the player is asked to rejoin: about
-     40 s, for a last server still letting go behind a queue of saves. ]]
-local LOAD_TRIES = 10
-local LOAD_WAIT = 4
 --[[ Tries at the leaving save, and the seconds between them: one failed or
      throttled call no longer loses the last of a session and leaves its
      lock held for `SaveLock.STALE` (found 2026-11-28, the bored-player
@@ -168,17 +164,19 @@ local function load(player: Player)
 		loaded:Fire(player)
 		return
 	end
-	for _ = 1, LOAD_TRIES do
+	--[[ Tries at taking the lock, soon at first and then every few seconds
+	     (`SaveLock.waits`), before the player is asked to rejoin. ]]
+	local done, tries, waited = SaveLock.keepTrying(function(): boolean
 		-- gone during the wait: take no lock for them
 		if not player.Parent then
-			return
+			return true
 		end
 		local profile, saving, fresh = tryLoad(player)
 		if not player.Parent then
 			if profile and saving then
 				letGo(player)
 			end
-			return
+			return true
 		end
 		if profile then
 			entries[player] = { profile = profile, saving = saving, dirty = false, fresh = fresh }
@@ -186,9 +184,24 @@ local function load(player: Player)
 				log.warn("%s's save is from a newer version: playing without saving", player.Name)
 			end
 			loaded:Fire(player)
-			return
+			return true
 		end
-		task.wait(LOAD_WAIT)
+		return false
+	end, function(seconds: number)
+		task.wait(seconds)
+	end)
+	if done then
+		--[[ The line a live server's log is read for: how long a teleport's
+		     hand-over held this join up (`docs/PERFORMANCE.md`). ]]
+		if tries > 1 and entries[player] then
+			log.info(
+				"%s's save was still held by their last server: loaded on try %d, %.1f s in",
+				player.Name,
+				tries,
+				waited
+			)
+		end
+		return
 	end
 	log.warn("%s's save stayed locked by another server", player.Name)
 	player:Kick("Your progress is still saving from your last server. Please rejoin in a minute.")

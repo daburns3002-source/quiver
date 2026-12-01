@@ -165,6 +165,7 @@ whatever is touched, to look at the hints and the selection box with a mouse.
 - **Text entry**: A on the CODES box focuses it; the console's own keyboard
   was not seen.
 - **Roblox's purchase and invite prompts** are Roblox's own screens.
-- **Co-op on consoles, VR, and a phone with a controller.**
+- **Co-op on consoles, and a phone with a controller.** VR was never tried and is switched
+  off for the experience (owner, 2026-12-01).
 - First-time tips that fade by themselves have an OK a gamepad cannot press;
   they go after six seconds.

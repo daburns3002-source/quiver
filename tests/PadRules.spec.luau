@@ -124,6 +124,20 @@ return function(t: TestRunner.Helper)
 		t.equal(PadRules.word("Something", "Y"), "Y")
 	end)
 
+	t.test("a tap is not a hold", function()
+		t.equal(PadRules.held(10, 10), 0)
+		t.isTrue(PadRules.held(10, 10.15) < 1, "a tap of B, which closes screens")
+		t.equal(PadRules.held(10, 10 + PadRules.HOLD), 1)
+		t.equal(PadRules.held(10, 20), 1)
+		-- long enough that a tap never skips, short enough to be worth holding
+		t.isTrue(PadRules.HOLD >= 0.5 and PadRules.HOLD <= 1.5)
+	end)
+
+	t.test("a television's margin clears overscan and leaves the HUD its size", function()
+		t.isTrue(PadRules.TV_MARGIN >= 0.02, "inside a set that cuts 2% off each edge")
+		t.isTrue(PadRules.TV_MARGIN * 2 <= 0.1, "no more than a tenth smaller")
+	end)
+
 	t.test("the D-pad reaches the lobby's buttons only when the player is free", function()
 		t.isTrue(PadRules.mayMenu(true, true, false, false))
 		t.isFalse(PadRules.mayMenu(false, true, false, false), "a mouse player")

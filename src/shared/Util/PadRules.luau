@@ -199,4 +199,18 @@ function PadRules.word(name: string, fallback: string): string
 	return WORDS[name] or fallback
 end
 
+--[[ How long a button is held before it does something a tap must not
+     (SKIP TUTORIAL on B: a tap is the way out of every screen), and how far
+     along a hold is, 0 to 1. ]]
+PadRules.HOLD = 0.8
+
+function PadRules.held(since: number, now: number): number
+	return math.clamp((now - since) / PadRules.HOLD, 0, 1)
+end
+
+--[[ The share of the screen kept clear at each edge on a television
+     (`UI/TvSafe`): inside what a set that overscans still shows, without
+     making the HUD more than a tenth smaller. ]]
+PadRules.TV_MARGIN = 0.025
+
 return PadRules

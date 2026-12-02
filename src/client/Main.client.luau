@@ -130,6 +130,7 @@ local TopDownCamera = require(script.Parent.Camera.TopDownCamera)
 local TournamentPrize = require(script.Parent.UI.TournamentPrize)
 local TutorialPrompts = require(script.Parent.UI.TutorialPrompts)
 local TutorialSkip = require(script.Parent.UI.TutorialSkip)
+local TvSafe = require(script.Parent.UI.TvSafe)
 local Types = require(Shared.Types)
 local UpgradeFx = require(script.Parent.Fx.Upgrades.UpgradeFx)
 local VitalFx = require(script.Parent.Fx.Upgrades.VitalFx)
@@ -462,6 +463,8 @@ RobuxOffer.start()
 PurchaseFx.start()
 -- where a gamepad's selection may stand, on every screen (console pass, 2026-12-01)
 PadFocus.start()
+-- on a television the corner pieces come in from the edge
+TvSafe.start()
 SettingsScreen.start()
 -- hatch shout-outs and the once-ever favourite prompt (2026-11-18)
 Shoutout.start()
@@ -799,6 +802,17 @@ player.CharacterRemoving:Connect(function()
 	DraftScreen.hide()
 	RunPaused.set(false)
 	PlayerStats.reset()
+end)
+
+--[[ So does the lobby. A run left from under its cards kept them drawn
+     over the lobby, LEVEL UP! and all (seen 2026-12-01: the tutorial skipped
+     while its opening hand was up). A pointer cannot do that, the cards
+     take its clicks, but nothing should rely on it. ]]
+Workspace:GetAttributeChangedSignal("InLobby"):Connect(function()
+	if Workspace:GetAttribute("InLobby") == true then
+		DraftScreen.hide()
+		RunPaused.set(false)
+	end
 end)
 
 log.info("client ready")

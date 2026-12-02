@@ -16,6 +16,51 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Three leftovers of the console pass, and the cards left over the lobby (2026-12-01)
+
+**Seen:** the three things `docs/CONSOLE.md` listed as not done after the console pass, at the
+owner's "Yes, fix them"; and a fourth found testing the first.
+
+### 1. SKIP TUTORIAL has no gamepad button
+
+**Fix:** hold B for 0.8 s (`PadRules.HOLD`). The button reads HOLD TO SKIP beside the controller's
+own picture of B while a gamepad is in use, and fills along its foot as B is held. A hold, because
+a tap of B is the way out of every other screen; and not under the cards or a tip, where a pointer
+cannot press SKIP either.
+**Measured:** a 0.2 s tap: still in the tutorial. A 1.3 s hold under the opening hand: still in
+the tutorial. The same hold in the room: the lobby, 0.8 s after the press.
+
+### 2. After that skip, LEVEL UP! and its three cards stay drawn over the lobby
+
+**Seen:** the first version of the hold worked under the cards, and the hand of the run just left
+stayed up in the lobby, over PLAY and the rest, with the run's pause still set.
+**Cause:** nothing puts the card screen away when a run is left; it is put away when a card is
+picked or the character dies. A pointer cannot leave a run from under the cards (they take its
+clicks), so it had never happened.
+**Fix:** the lobby arriving puts the cards away and lifts their pause (`Main.client`, on
+`InLobby`), whatever left the run.
+**Measured:** `DraftScreen.Enabled` false in the lobby after a skip.
+
+### 3. On a television the corner pieces sit 8 to 16 pixels from the edge
+
+**Fix:** `UI/TvSafe`: on the ten-foot interface, a 2.5% margin on the screens with a piece at an
+edge (`docs/CONSOLE.md`, "A television's edge").
+**Measured:** at 1920 x 1080 the lobby's nearest button to each edge stands 55 pixels from the
+left (was 8), 71 from the right (26), 39 from the bottom (17); the story's SKIP 63 and 42 from the right and
+top (16, 16).
+
+### 4. A picture changed over the REVIVE offer a moment after it came up (live, 2026-11-30, once)
+
+**Not reproduced.** Recorded frame by frame in Studio, every picture on a layer at or over the end
+screen for the offer's first 102 frames: DEFEAT's art, its hero, and the offer's own winged heart,
+from frame 1. Nothing else is ever drawn there.
+**What the code could do:** neither offer's picture was fetched ahead of time, and a run's own
+server skips the lobby's preload, so on a first live defeat the panel came up with its picture
+still on the way. `RobuxOffer.start` now fetches both. This closes the one late-arriving picture
+there is; it is not proof that what was seen live was that.
+
+In-Roblox tests: 1522 pass.
+
 ## On a console: A did nothing on the title, and the character walked on by itself (2026-12-01)
 
 **Seen:** in Studio as a PS5 with a controller's own presses (`docs/CONSOLE.md` says how), on the

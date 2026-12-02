@@ -24,6 +24,7 @@ how to run one again, and what a run-through in Studio cannot see.
 | Any screen | B (circle) | The screen's way out: its X or back arrow; in the lobby's buttons, back to walking |
 | The cards | D-pad or left stick, A, X | Move, choose, reroll |
 | The three chests | A on the one selected; X, Y, B | Open it; the first, second, third outright |
+| The tutorial | Hold B | SKIP TUTORIAL (it reads HOLD TO SKIP and fills along its foot); a tap does nothing, and neither does a hold under the cards |
 | START | | Roblox's own menu; the game stands down while it is open |
 
 Small pictures of the button show on what it presses, only while a gamepad is
@@ -106,6 +107,20 @@ level from PLAY, the run's menu, defeat and the REVIVE offer.
 
 Each has its entry in `docs/FIXES.md`.
 
+## A television's edge
+
+A set may cut off the outer few percent of the picture. On the ten-foot
+interface `UI/TvSafe` gives the screens with a piece at an edge a margin of
+`PadRules.TV_MARGIN` (2.5%) on every side, as a `UIPadding` on the screen
+itself: the lobby's pills and PLAY, MENU, SETTINGS, SKIP and SKIP TUTORIAL,
+REWARDS, BADGES, the gift and PARTY. Their own layout is untouched; they
+are drawn 5% smaller, inside the margin. Never a screen that must fill the
+picture (a dimmer, a cutscene).
+
+Measured at 1920 x 1080 (the PS5 emulation), the lobby's nearest button to
+each edge: 55 pixels from the left (it was 8), 71 from the right (26), 39
+from the bottom (17); the story's SKIP 63 from the right and 42 from the top (16, 16).
+
 ## Running one again
 
 No console and no controller are needed, and no clicks in Studio.
@@ -114,8 +129,10 @@ No console and no controller are needed, and no clicks in Studio.
    reports the ten-foot interface). `StudioDeviceSimulatorService` does it
    from the MCP too.
 2. Open the Controller Emulator (the MCP's `open_plugin` with
-   `ControlsEmulator` / `Toggle`). In a Play this plugs in an emulated
-   gamepad: `GamepadEnabled` goes true.
+   `ControlsEmulator` / `Toggle`) **after the Play has started**: opening it
+   in a Play is what plugs the emulated gamepad in (`GamepadEnabled` goes
+   true). Left open from before the Play it plugs nothing in and the keys
+   below arrive as plain keyboard keys; close it and open it again.
 3. Send keys with the MCP's `user_keyboard_input`. While the emulator is
    open they arrive in the game as **real gamepad input** (`Gamepad1`), by
    the emulator's own key map:
@@ -149,14 +166,11 @@ whatever is touched, to look at the hints and the selection box with a mouse.
 
 - **A real console and a real controller.** Everything above is Studio's
   emulation: its stick snaps between 0 and 1, where a real one sweeps.
-- **A television's overscan.** SKIP, the wallet pills, MENU and SETTINGS sit
-  8 to 16 pixels from the screen's edge. The emulator reports no safe-area
-  margin for a console beyond the top bar (87 pixels at 1080p); whether a
-  real console adds one, and whether these are cut off on a set that
-  overscans, is not known.
-- **SKIP TUTORIAL** cannot be pressed with a gamepad. It was made
-  unselectable on purpose (2026-11-11: an A meant for the dash pressed it),
-  and it has no button of its own.
+- **A real television.** The corner pieces now keep 2.5% of the screen
+  clear at each edge on a console (below), measured in Studio; whether a
+  given set cuts off more than that is not known. The fight's own bars are
+  centred and were left where they are (the skill bar's foot is about 29
+  pixels from the bottom at 1080p).
 - **A skill's detail card** in a run opens from a click on the skill bar,
   which a gamepad cannot reach.
 - **The three chests, the Endless checkpoint, the party invite** were seen

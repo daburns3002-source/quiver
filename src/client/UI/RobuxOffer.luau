@@ -33,6 +33,7 @@ local Chunky = require(script.Parent.Chunky)
 local EggOdds = require(script.Parent.EggOdds)
 local Kit = require(script.Parent.Kit)
 local PadFocus = require(script.Parent.PadFocus)
+local Preload = require(script.Parent.Parent.Preload)
 local RobuxStore = require(script.Parent.RobuxStore)
 
 local RobuxOffer = {}
@@ -341,6 +342,20 @@ function RobuxOffer.start()
 	screen.Enabled = false
 	screen.Parent = playerGui
 	gui = screen
+
+	--[[ The two offers' pictures, fetched now. Nothing else fetches them (a
+	     run's own server skips the lobby's preload), so a first defeat drew
+	     REVIVE? with its picture still on the way: a blank where the winged
+	     heart belongs until it arrived (a live playtest, 2026-11-30, saw the
+	     offer's picture change a moment after it came up). ]]
+	local pictures: { string } = {}
+	for _, key in { "Revive", "StarterPack" } do
+		local product = StoreRules.product(key)
+		if product then
+			table.insert(pictures, RobuxStore.art(product))
+		end
+	end
+	Preload.fetchAsync(pictures)
 	Remotes.event(Remotes.StoreGranted).OnClientEvent:Connect(function(key: unknown)
 		local answer = onGrant
 		if answer and type(key) == "string" then

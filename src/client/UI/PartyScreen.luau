@@ -34,6 +34,7 @@ local InvitePrompt = require(script.Parent.InvitePrompt)
 local Kit = require(script.Parent.Kit)
 local PortalScreen = require(script.Parent.PortalScreen)
 local RunPaused = require(script.Parent.Parent.RunPaused)
+local StationScreen = require(script.Parent.StationScreen)
 
 local PartyScreen = {}
 
@@ -501,7 +502,8 @@ local function startButton(playerGui: PlayerGui)
 	task.spawn(function()
 		while gui.Parent do
 			local shown = free()
-			gui.Enabled = shown
+			-- a touch layout has PARTY on the bottom bar (`UI/LobbyBar`)
+			gui.Enabled = shown and not StationScreen.touchLayout(gui)
 			if shown then
 				local upright = gui.AbsoluteSize.Y > gui.AbsoluteSize.X
 				if built ~= `{upright}|{signature()}` then

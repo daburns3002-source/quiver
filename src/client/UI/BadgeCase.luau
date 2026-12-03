@@ -426,7 +426,8 @@ local function startButton()
 				and playerGui:FindFirstChild("StoryCutscene") == nil
 				and player:GetAttribute("InStation") ~= true
 				and not PortalScreen.isOpen()
-			gui.Enabled = free
+			-- a touch layout has BADGES on the bottom bar (`UI/LobbyBar`)
+			gui.Enabled = free and not StationScreen.touchLayout(gui)
 			if free then
 				local upright = gui.AbsoluteSize.Y > gui.AbsoluteSize.X
 				if built ~= upright then

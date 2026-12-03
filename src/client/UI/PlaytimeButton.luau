@@ -175,6 +175,8 @@ function PlaytimeButton.start()
 			and not PortalScreen.isOpen()
 			and clock ~= nil
 			and not PlaytimeRules.finished(clock)
+			-- a touch layout has the gift's clock on REWARDS (`UI/LobbyBar`)
+			and not StationScreen.touchLayout(gui)
 		gui.Enabled = show == true
 		if not show or not clock then
 			return

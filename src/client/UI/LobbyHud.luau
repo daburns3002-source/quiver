@@ -6,9 +6,10 @@
 	tray, XP bar and level) put away while in the lobby.
 
 	Laid out in points, not on the 16:9 sheet, so an upright phone (the game
-	is locked portrait) gets full-width buttons a finger can hit: PLAY across
-	the bottom, the station button just above it (`UI/StationScreen`'s
-	prompt). Sizes in `Config/LobbyHud`.
+	is locked portrait) gets buttons a finger can hit. On a touch layout PLAY
+	is the middle of the bottom bar (`UI/LobbyBar`, owner, 2026-12-02), with
+	REWARDS, BADGES, PARTY and SETTINGS beside it and the station button just
+	above it (`UI/StationScreen`'s prompt). Sizes in `Config/LobbyHud`.
 
 	PLAY opens the area list (`UI/AreaScreen`; owner, 2026-11-14: "there
 	should be a screen where they can choose the area and then the level"),
@@ -24,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 local AreaScreen = require(script.Parent.AreaScreen)
 local Chunky = require(script.Parent.Chunky)
 local Config = require(ReplicatedStorage.Shared.Config.LobbyHud)
+local LobbyBar = require(script.Parent.LobbyBar)
 local PadFocus = require(script.Parent.PadFocus)
 local PortalScreen = require(script.Parent.PortalScreen)
 local RobuxStore = require(script.Parent.RobuxStore)
@@ -76,6 +78,7 @@ function LobbyHud.start()
 	local k = 2
 	local g = Config.gutter
 	local drawn = Vector2.zero
+	local barDrawn = false
 	local function sheetOn(frame: Frame): Chunky.Sheet
 		local size = gui.AbsoluteSize
 		return Chunky.pointSheet(frame, math.max(size.X, 1), math.max(size.Y, 1))
@@ -121,28 +124,26 @@ function LobbyHud.start()
 			end
 		end
 		local sheet = sheetOn(canvas)
-		local w, h
-		if StationScreen.touchLayout(gui) then
-			-- across the bottom, under the station button
-			w = math.min(sheet.w - g * 2 * k, Config.barWidth * k)
-			h = Config.playHeight * k
+		barDrawn = StationScreen.touchLayout(gui)
+		local play: Frame
+		if barDrawn then
+			-- the middle of the bottom bar, under the station button
+			play = LobbyBar.draw(sheet, AreaScreen.open)
 		else
 			-- bottom left: a tablet's JUMP and SPRINT have the right corner
-			h = math.clamp(gui.AbsoluteSize.Y * 0.09, 64, 96) * k
-			w = h * 3.2
+			local h = math.clamp(gui.AbsoluteSize.Y * 0.09, 64, 96) * k
+			play = Chunky.button(
+				sheet,
+				"PLAY",
+				Chunky.green,
+				g * k,
+				sheet.h - g * k - h,
+				h * 3.2,
+				h,
+				AreaScreen.open
+			)
+			play.Name = "Play"
 		end
-		local x = if StationScreen.touchLayout(gui) then (sheet.w - w) / 2 else g * k
-		local play = Chunky.button(
-			sheet,
-			"PLAY",
-			Chunky.green,
-			x,
-			sheet.h - g * k - h,
-			w,
-			h,
-			AreaScreen.open
-		)
-		play.Name = "Play"
 		-- a gamepad's D-pad brings the selection here (`UI/PadFocus`)
 		PadFocus.hint(play, Enum.KeyCode.DPadUp, 0.5)
 		drawWallet()
@@ -182,6 +183,9 @@ function LobbyHud.start()
 		if playButton then
 			-- already standing in a portal: its own level screen is the way on
 			playButton.Visible = player:GetAttribute("Portal") == nil
+		end
+		if gui.Enabled and barDrawn then
+			LobbyBar.update(profile)
 		end
 		if inLobby or wasLobby then
 			for _, name in FIGHT_HUD do

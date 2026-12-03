@@ -15,7 +15,7 @@ local FirstTips = require(script.Parent.FirstTips)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local Kit = require(script.Parent.Kit)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
-local LobbyHud = require(ReplicatedStorage.Shared.Config.LobbyHud)
+local LobbyBarRules = require(ReplicatedStorage.Shared.Util.LobbyBarRules)
 local PadFocus = require(script.Parent.PadFocus)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
@@ -183,7 +183,8 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 	end
 	--[[ The station button. On a touch layout there is no E key and the
 	     button is the way in: full width, 60 points tall, above the lobby's
-	     PLAY (Fable's loop review item 3, 2026-11-11). Otherwise it stays on
+	     bottom bar (Fable's loop review item 3, 2026-11-11; the bar,
+	     2026-12-02). Otherwise it stays on
 	     the 16:9 sheet where it always was. Built again when the screen
 	     changes shape. ]]
 	local promptLayer = Instance.new("Frame")
@@ -203,18 +204,16 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 			local sheet = Chunky.pointSheet(promptLayer, math.max(size.X, 1), math.max(size.Y, 1))
 			-- sheet pixels to a point (`Chunky.pointSheet`)
 			local k = 2
-			local g = LobbyHud.gutter
-			local w = math.min(sheet.w - g * 2 * k, LobbyHud.barWidth * k)
-			local h = LobbyHud.stationHeight * k
-			local above = (g + LobbyHud.playHeight + LobbyHud.stackGap) * k
+			-- over the lobby's bottom bar (`Util/LobbyBarRules`)
+			local box = LobbyBarRules.layout(math.max(size.X, 1), math.max(size.Y, 1)).prompt
 			made = Chunky.button(
 				sheet,
 				promptWords,
 				Chunky.orange,
-				(sheet.w - w) / 2,
-				sheet.h - above - h,
-				w,
-				h,
+				box.x * k,
+				box.y * k,
+				box.w * k,
+				box.h * k,
 				self.open
 			)
 		else

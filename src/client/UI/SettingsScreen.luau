@@ -31,6 +31,7 @@ local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 
 local Chunky = require(script.Parent.Chunky)
 local Options = require(script.Parent.Parent.Options)
+local StationScreen = require(script.Parent.StationScreen)
 
 local SettingsScreen = {}
 
@@ -56,7 +57,8 @@ local sentAt = -math.huge
 --[[ Seconds between two REDEEM presses; the server has its own limit. ]]
 local PRESS_GAP = 1
 
---[[ A cog, drawn: four bars through a disc, a hole in its middle. ]]
+--[[ A cog, drawn: four bars through a disc, a hole in its middle. Also the
+     picture on the phone's bottom bar (`UI/LobbyBar`). ]]
 local function cog(parent: GuiObject)
 	local metal = Color3.fromRGB(150, 160, 178)
 	local dark = Chunky.shade(metal)
@@ -234,6 +236,14 @@ local function open()
 	end
 end
 
+SettingsScreen.cog = cog
+
+--[[ Opens the panel, or closes it if it is open: the rail button's press,
+     and SETTINGS on the phone's bottom bar (`UI/LobbyBar`). ]]
+function SettingsScreen.toggle()
+	open()
+end
+
 --[[ Opens the panel, for a look from Studio (a probe cannot press the
      rail button). ]]
 function SettingsScreen.preview()
@@ -289,12 +299,14 @@ function SettingsScreen.start()
 
 	local function inLobby()
 		local lobby = Workspace:GetAttribute("InLobby") == true
-		rail.Visible = lobby
+		-- a touch layout has SETTINGS on the bottom bar (`UI/LobbyBar`)
+		rail.Visible = lobby and not StationScreen.touchLayout(screen)
 		if not lobby then
 			close()
 		end
 	end
 	Workspace:GetAttributeChangedSignal("InLobby"):Connect(inLobby)
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(inLobby)
 	inLobby()
 
 	for _, name in { "LikeGoalNext", "LikeGoalCode" } do

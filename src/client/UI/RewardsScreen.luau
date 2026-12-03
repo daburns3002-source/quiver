@@ -113,6 +113,16 @@ function RewardsScreen.isOpen(): boolean
 	return screen ~= nil and screen.isOpen()
 end
 
+--[[ How many rewards wait to be claimed: the count on the REWARDS button,
+     and on the phone's bottom bar (`UI/LobbyBar`). ]]
+function RewardsScreen.waiting(): number
+	local profile = if screen then screen.profile else nil
+	if not profile or not (profile :: any).rewards then
+		return 0
+	end
+	return RewardRules.ready(profile, today(), RewardsScreen.now()) + SeasonTab.owed(profile)
+end
+
 local function claim(kind: string, key: (string | number)?)
 	Remotes.event(Remotes.RewardClaim):FireServer(kind, key)
 end
@@ -1091,7 +1101,8 @@ local function startButton(s: StationScreen.Screen)
 			     on the story could open the calendar over the tutorial's
 			     first room, and spend the day's opening there. ]]
 			local arrived = player:GetAttribute("Arrived") == true
-			gui.Enabled = free
+			-- a touch layout has REWARDS on the bottom bar (`UI/LobbyBar`)
+			gui.Enabled = free and not StationScreen.touchLayout(gui)
 			if free then
 				local upright = gui.AbsoluteSize.Y > gui.AbsoluteSize.X
 				if built ~= upright then
@@ -1099,10 +1110,8 @@ local function startButton(s: StationScreen.Screen)
 				end
 				local profile = s.profile
 				local day = today()
-				local waiting = 0
+				local waiting = RewardsScreen.waiting()
 				if profile and (profile :: any).rewards then
-					waiting = RewardRules.ready(profile, day, RewardsScreen.now())
-						+ SeasonTab.owed(profile)
 					-- once a day, the calendar's gift opens the screen by itself
 					if
 						arrived

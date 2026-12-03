@@ -3,7 +3,9 @@
 	The lobby's touch buttons (owner, 2026-10-26: "let players sprint and
 	jump in the lobby instead of dash"): JUMP where the dash button stands in
 	a run, and SPRINT above it, a toggle that glows gold while on. Touch only,
-	and only in the lobby; the dash button hides there (`DashButton`).
+	and only in the lobby; the dash button hides there (`DashButton`). On a
+	phone they stand over the bottom bar and its station button instead
+	(`Util/LobbyBarRules`, 2026-12-02).
 
 	Real `TextButton`s, like the dash button, so a finger on one is processed
 	and the movement stick (`Thumbstick`) never takes it.
@@ -26,8 +28,10 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
+local LobbyBarRules = require(ReplicatedStorage.Shared.Util.LobbyBarRules)
 local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
 
+local Device = require(script.Parent.Parent.Device)
 local HudLayout = require(script.Parent.Parent.UI.HudLayout)
 
 local LobbyButtons = {}
@@ -131,12 +135,28 @@ function LobbyButtons.start(jump: () -> (), toggleSprint: () -> (), sprinting: (
 		sprintButton.Position = at - UDim2.fromOffset(0, JUMP_SIZE + GAP)
 	end
 	place(UDim2.new(1, -28, 1, -28))
+	--[[ On a touch layout, over the lobby's bottom bar and the station
+	     button above it (`Util/LobbyBarRules`); otherwise where the dash
+	     button stands. ]]
+	local dashCorner = UDim2.new(1, -28, 1, -28)
+	local function settle()
+		local size = created.AbsoluteSize
+		if LobbyBarRules.applies(size.X, size.Y, Device.isPhone()) then
+			local bar = LobbyBarRules.layout(size.X, size.Y)
+			place(UDim2.new(1, -bar.jumpRight, 1, -bar.jumpBottom))
+		else
+			place(dashCorner)
+		end
+	end
 	local layoutConnection = HudLayout.bind(function(layout)
-		place(layout.dashButtonPosition)
+		dashCorner = layout.dashButtonPosition
+		settle()
 	end)
 	if layoutConnection then
 		table.insert(connections, layoutConnection)
 	end
+	table.insert(connections, created:GetPropertyChangedSignal("AbsoluteSize"):Connect(settle))
+	settle()
 
 	table.insert(
 		connections,

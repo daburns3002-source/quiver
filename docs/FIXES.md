@@ -16,6 +16,32 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## On a phone the lobby's buttons overlapped (2026-12-02)
+
+**Seen:** the owner, on their own phone: "the buttons are overlapping on the phone, i dont like
+the vertical layout for the lobby". Offered a bottom bar or holding the phone sideways in the
+lobby, they chose "Bottom bar".
+**Cause:** on an upright phone REWARDS, BADGES and the playtime gift stood in a column at the left
+on the 16:9 station sheet, which an upright screen shrinks to about 0.37 points a pixel, and the
+SETTINGS rail stood at the left in points, 112 above the middle. On a 402 x 874 phone the gift
+came to about 270 to 361 points down and SETTINGS to 325 to 393, both at the left edge: one over
+the other. Nothing checked the lobby's pieces against each other; each module placed its own.
+**Fix:** on a touch layout (a phone, or any screen held upright: `StationScreen.touchLayout`) the
+lobby has one row along the bottom, REWARDS, BADGES, a big PLAY, PARTY and SETTINGS, round buttons
+with a word under each (`UI/LobbyBar`, laid out by `Util/LobbyBarRules`, sizes in
+`Config/LobbyHud.bar`). The gift is a clock over REWARDS that says GIFT! and pulses REWARDS once a
+gift opens (a press then opens the GIFTS tab); REWARDS keeps its red count and PARTY its green one.
+The station button stands over the bar and JUMP and SPRINT over that, at the right. The old
+buttons put themselves away on a touch layout; a computer, a television and a tablet held
+sideways are as they were. The party's member card under PARTY is not on the bar (the count is).
+**Measured:** `tests/LobbyHud.spec` lays the bar out at eight sizes from 320 x 568 to 768 x 1000
+and finds no two of the five buttons, the station button, JUMP and SPRINT closer than 3 points,
+each round button at least 56 points wide and PLAY the widest. Drawn outside Studio from the same
+rules (Lune and PIL) at the iPhone 17 Pro's safe area (402 x 778) and the Galaxy A06's (360 x 728):
+the smallest gap is 6 points, between REWARDS and BADGES; PLAY is 116 and 96 points wide.
+**Not seen:** the bar in Studio or on a phone (Studio had no place open and computer use was
+declined while the owner was away); the in-Roblox suite was not run.
+
 ## Three leftovers of the console pass, and the cards left over the lobby (2026-12-01)
 
 **Seen:** the three things `docs/CONSOLE.md` listed as not done after the console pass, at the

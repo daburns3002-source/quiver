@@ -118,7 +118,8 @@ local Shop = {
 	--[[ The themed sets, in the order the SETS shelf and the Dex show them.
 	     A set waits on no boss: it is open from the start, whatever the
 	     launch switch says. Never in a crate, an Endless prize or a free
-	     crate (`ShopRules.cratePool`). Prices are starting numbers (owner's
+	     crate (`ShopRules.cratePool`); bought for Soulstones too, every set
+	     in every week (`Util/SoulstoneShopRules`; owner, 2026-12-02). Prices are starting numbers (owner's
 	     yes, 2026-11-18): gems buy nothing above Epic anywhere else, so a
 	     set's Legendary is the one place they do. ]]
 	sets = {

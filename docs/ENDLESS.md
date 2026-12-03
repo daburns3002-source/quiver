@@ -166,7 +166,10 @@ for their class that they have reached (by the launch's gates, whichever way the
 first table had at 30 and 100 do not exist, so those floors pay in eggs and crates too.
 
 Soulstones themselves now buy eggs and crates at the Soulstone shop on the Endless portal's screen
-(`Config/SoulstoneShop`).
+(`Config/SoulstoneShop`). Since 2026-12-02 (owner: "the soulstones shop should also have a weapon
+skin line", then every themed set, always) the shop has three tabs, EGGS, CRATES and SKINS: SKINS
+sells every stocked themed set's weapon for the class played, in any week, one each as the
+Blacksmith sells them, at `setPrice` (1,500, a placeholder: about ten good runs).
 
 ### The reward set — designed, not built
 

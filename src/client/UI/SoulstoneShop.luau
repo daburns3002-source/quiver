@@ -4,8 +4,10 @@
 	`Util/SoulstoneShopRules`; owner, 2026-11-11: Soulstones buy eggs and
 	crates). Opened from the Endless portal's screen (`UI/PortalScreen`).
 
-	A chunky panel (`UI/Chunky`): the Soulstones held, on a pill, and a row
-	for everything on offer with a button for each count a press may buy.
+	A chunky panel (`UI/Chunky`): the Soulstones held, on a pill, the tabs
+	EGGS, CRATES and SKINS (every themed set's weapon for the class played;
+	owner, 2026-12-02), and a row for everything on the tab with a button
+	for each count a press may buy (a set's weapon: one BUY, then OWNED).
 	A button the player cannot afford is grey and still says its price, so
 	the shop also says what the next run is for.
 
@@ -19,9 +21,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage.Shared.Config.SoulstoneShop)
 local EggRules = require(ReplicatedStorage.Shared.Util.EggRules)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
+local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -81,10 +83,16 @@ local function close()
 	end
 end
 
+--[[ The tab showing: EGGS, CRATES or SKINS (`SoulstoneShopRules.TABS`). ]]
+local shelf: SoulstoneShopRules.Kind = "Egg"
+
 --[[ An offer's picture: its area's egg or crate, as the lobby's stands
-     show them (`GearAssets.areaPictures`). ]]
+     show them (`GearAssets.areaPictures`), or a set weapon's 2D art. ]]
 local function artOf(offer: SoulstoneShopRules.Offer): string
 	local pictures = GearAssets.areaPictures
+	if offer.kind == "Set" then
+		return ItemIcons.weapon(offer.weapon or "")
+	end
 	if offer.kind == "Egg" then
 		local egg = EggRules.find(offer.key)
 		return (if egg then pictures.eggs[egg.area] else nil) or pictures.eggs.MossyGlade
@@ -102,10 +110,27 @@ local function draw(): Frame?
 	local p = profile
 	local held = if p then p.soulstones else 0
 	local class = Players.LocalPlayer:GetAttribute("Class")
-	local offers = SoulstoneShopRules.offers(
+	local all = SoulstoneShopRules.offers(
 		if p then p.bossesBeaten else {},
 		if type(class) == "string" then class else nil
 	)
+	--[[ One tab's rows at a time (the SKINS tab's eight sets made twenty
+	     rows, too small to read on a phone), the panel as tall as the
+	     longest tab so it keeps its size when a tab is picked. ]]
+	local offers: { SoulstoneShopRules.Offer } = {}
+	local most = 1
+	for _, tab in SoulstoneShopRules.TABS do
+		local n = 0
+		for _, offer in all do
+			if offer.kind == tab.kind then
+				n += 1
+				if tab.kind == shelf then
+					table.insert(offers, offer)
+				end
+			end
+		end
+		most = math.max(most, n)
+	end
 
 	local camera = Workspace.CurrentCamera
 	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
@@ -114,9 +139,11 @@ local function draw(): Frame?
 	local pad = 36
 	local header = 104
 	local pillTop = header + 22
-	local rowsTop = pillTop + 92
+	local tabsTop = pillTop + 92
+	local tabH = 80
+	local rowsTop = tabsTop + tabH + 18
 	local rowH, rowGap = 132, 14
-	local h = rowsTop + #offers * (rowH + rowGap) + 24 + 12
+	local h = rowsTop + most * (rowH + rowGap) + 24 + 12
 	local fit = RunHudRules.fit(view, WIDTH, h / 2, MARGIN)
 
 	local shade = Instance.new("TextButton")
@@ -164,6 +191,32 @@ local function draw(): Frame?
 	earn.Size = UDim2.fromScale(1 - (2 * pad + 440) / w, 44 / h)
 	earn.TextXAlignment = Enum.TextXAlignment.Right
 
+	local tabGap = 16
+	local tabW = (w - 2 * pad - (#SoulstoneShopRules.TABS - 1) * tabGap) / #SoulstoneShopRules.TABS
+	for i, tab in SoulstoneShopRules.TABS do
+		Chunky.tab(
+			sheet,
+			tab.words,
+			tab.kind == shelf,
+			pad + (i - 1) * (tabW + tabGap),
+			tabsTop,
+			tabW,
+			tabH,
+			function()
+				if shelf ~= tab.kind then
+					shelf = tab.kind
+					draw()
+				end
+			end
+		).Name =
+			`Tab{tab.kind}`
+	end
+	if #offers == 0 then
+		local none = Chunky.text(box, "NOTHING HERE YET", Chunky.inkSoft, 0)
+		none.Position = UDim2.fromScale(pad / w, (rowsTop + 20) / h)
+		none.Size = UDim2.fromScale(1 - 2 * pad / w, 60 / h)
+	end
+
 	for n, offer in offers do
 		local y = rowsTop + (n - 1) * (rowH + rowGap)
 		local card = Chunky.card(sheet, pad, y, w - 2 * pad, rowH)
@@ -185,10 +238,28 @@ local function draw(): Frame?
 		local cap = Instance.new("UITextSizeConstraint")
 		cap.MaxTextSize = math.max(8, math.floor(17 * fit))
 		cap.Parent = name
-		local buttonW, buttonGap = 236, 12
+		local buttonGap = 12
+		local counts = SoulstoneShopRules.countsFor(offer.kind)
+		--[[ A set's one button takes the room of the two. ]]
+		local buttonW = if #counts == 1 then 2 * 236 + buttonGap else 236
 		local right = w - pad - 20
-		for i = #Config.counts, 1, -1 do
-			local count = Config.counts[i]
+		local owned = offer.weapon ~= nil and p ~= nil and p.weapons[offer.weapon] == true
+		if owned then
+			Chunky.button(
+				sheet,
+				"OWNED",
+				Chunky.grey,
+				right - buttonW,
+				y + 22,
+				buttonW,
+				rowH - 44,
+				function() end
+			).Name =
+				"Owned"
+			continue
+		end
+		for i = #counts, 1, -1 do
+			local count = counts[i]
 			local cost = offer.price * count
 			local x = right - buttonW
 			right = x - buttonGap
@@ -196,7 +267,9 @@ local function draw(): Frame?
 			     of what: the words keep to the left of the stone. ]]
 			local button = Chunky.button(
 				sheet,
-				`{count} FOR {Chunky.commas(cost)}`,
+				if offer.kind == "Set"
+					then `BUY FOR {Chunky.commas(cost)}`
+					else `{count} FOR {Chunky.commas(cost)}`,
 				if held >= cost then Chunky.purple else Chunky.grey,
 				x,
 				y + 22,

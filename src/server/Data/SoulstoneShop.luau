@@ -2,7 +2,9 @@
 --[[
 	The Soulstone shop, server side (`Config/SoulstoneShop`,
 	`Util/SoulstoneShopRules`; owner, 2026-11-11): eggs and crates for
-	Soulstones, the Endless currency.
+	Soulstones, the Endless currency; since 2026-12-02 every themed set's
+	weapon too, one each (owner: "the soulstones shop should also have a
+	weapon skin line").
 
 	`Remotes.SoulstoneBuy` is a request and nothing more. Everything in it
 	comes from the client, so everything is checked here against the same
@@ -44,28 +46,35 @@ local function buy(player: Player, kind: unknown, key: unknown, count: unknown)
 	end
 	lastAsk[player] = now
 	local profile = PlayerData.get(player)
-	if not profile or not SoulstoneShopRules.countAllowed(count) then
+	if not profile then
 		return
 	end
-	local n = count :: number
 	local session = RunSession.get(player)
 	local class = if session then session.loadout.class else nil
 	local offer = SoulstoneShopRules.find(profile.bossesBeaten, class, kind, key)
+	if not offer or not SoulstoneShopRules.countAllowed(count, offer.kind) then
+		return
+	end
+	local n = count :: number
+	-- a set's weapon is sold once, as the Blacksmith sells it
+	local setWeapon = if offer.kind == "Set" then offer.weapon else nil
+	if offer.kind == "Set" and (not setWeapon or Wallet.owns(player, setWeapon)) then
+		return
+	end
 	if
-		not offer
-		or not Wallet.pay(
-			player,
-			{ soulstones = offer.price * n },
-			nil,
-			"SoulstoneShop",
-			offer.name
-		)
+		not Wallet.pay(player, { soulstones = offer.price * n }, nil, "SoulstoneShop", offer.name)
 	then
 		return
 	end
 	local pets, weapons = {}, {}
 	if offer.kind == "Egg" then
 		pets = Hatchery.grantMany(player, offer.key, n)
+	elseif setWeapon then
+		weapons = { { weapon = setWeapon, new = Wallet.grantWeapon(player, setWeapon) } }
+		local takeUp = EndlessPrizes.takeUp
+		if takeUp then
+			takeUp(player, { setWeapon })
+		end
 	else
 		weapons = EndlessPrizes.crates(player, tonumber(offer.key) or 1, n)
 	end

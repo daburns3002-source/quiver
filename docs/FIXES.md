@@ -16,6 +16,24 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## On a phone the egg and chest openings were small (2026-12-02)
+
+**Seen:** the owner, on their own phone: "make the models on the phone bigger", "models for opening
+eggs", "the icons and the eggs and chests themselves".
+**Cause:** the hatch and crate reveal (`UI/Reveal`) is laid out on a 1920 x 1080 canvas fitted to
+the screen at 16:9. On a phone held upright that canvas is the phone's width and a quarter of its
+height: one egg came to about 100 points across on a 402-point phone, three in a row about 70, and
+the prize's picture with them.
+**Fix:** on a screen taller than wide the canvas zooms in until what a hatch shows (each egg or
+chest with its banner, name and odds) fills the screen, and three stand in a column instead of a
+row (`Util/RevealLayout`). On a 402 x 874 phone one egg is now about 240 points across and each of
+three about 150. Confetti and the edges of the light rays fall off the screen; nothing else does.
+A computer, a television and a sideways screen are as they were.
+**Measured:** `tests/RevealLayout.spec` lays out one and three at four upright sizes (402 x 874,
+360 x 800, 375 x 667, 768 x 1024) and finds every egg's banner, name and odds on screen and the
+eggs apart; a wider screen keeps the old spots. Passes under Lune.
+**Not seen:** the reveal itself in Studio or on a phone.
+
 ## On a phone the lobby's buttons overlapped (2026-12-02)
 
 **Seen:** the owner, on their own phone: "the buttons are overlapping on the phone, i dont like

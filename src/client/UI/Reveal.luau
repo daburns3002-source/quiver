@@ -38,6 +38,7 @@ local Kit = require(script.Parent.Kit)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local PadFocus = require(script.Parent.PadFocus)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
+local RevealLayout = require(ReplicatedStorage.Shared.Util.RevealLayout)
 local RevealTimeline = require(ReplicatedStorage.Shared.Util.RevealTimeline)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
@@ -539,7 +540,16 @@ local function play(look: Look, prizes: { Prize }, chanceOf: (Prize) -> number, 
 	local gui, dim, shake, canvas, flash, tap = layer()
 	local random = Random.new()
 	local single = #prizes == 1
-	local size = if single then 480 else 330
+	--[[ Upright, the canvas zooms in and three stand in a column, so the
+	     eggs and chests fill a phone rather than a strip across it
+	     (`Util/RevealLayout`; owner, 2026-12-02). ]]
+	local camera = workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize else gui.AbsoluteSize
+	local layout = RevealLayout.place(#prizes, screen.X, screen.Y)
+	if layout.zoom > 1 then
+		canvas.Size = UDim2.fromScale(layout.zoom, layout.zoom * 9 / 16 * screen.X / screen.Y)
+	end
+	local size = layout.size
 	local chest = look.kind == "crate"
 	local model = look.model
 	local template = if model then templates[model.mesh] else nil
@@ -560,8 +570,8 @@ local function play(look: Look, prizes: { Prize }, chanceOf: (Prize) -> number, 
 		root.Parent = canvas
 		local colour = Kit.colour(prize.rarity)
 		local tier = Beats.tiers[prize.rarity] or Beats.tiers.Common
-		local x = if single then 960 else 960 + (index - 2) * 560
-		local y = if single then 470 else 450
+		local spot = layout.spots[index] or layout.spots[1]
+		local x, y = spot.x, spot.y
 		local burst = line.bursts[index]
 		local part: Part = {
 			prize = prize,
@@ -808,8 +818,8 @@ local function play(look: Look, prizes: { Prize }, chanceOf: (Prize) -> number, 
 			if tier.glow then
 				local rain = block(root, palette[(n % #palette) + 1], 12)
 				throw(rain, false, line.banner + random:NextNumber(0, 0.8), {
-					x = random:NextNumber(0, 1920),
-					y = -40,
+					x = random:NextNumber(layout.view.left, layout.view.right),
+					y = layout.view.top - 40,
 					vx = random:NextNumber(-80, 80),
 					vy = 0,
 					g = random:NextNumber(260, 380),
@@ -824,7 +834,7 @@ local function play(look: Look, prizes: { Prize }, chanceOf: (Prize) -> number, 
 		table.insert(parts, part)
 	end
 	local special = centred(Kit.label(canvas, look.special, Kit.colour(line.top)), 12)
-	put(special, 960, 960, 1300, 64)
+	put(special, layout.special.x, layout.special.y, layout.special.w, 64)
 	special.Visible = false
 
 	-- the shake: impacts that ring out, and a rumble under a big build

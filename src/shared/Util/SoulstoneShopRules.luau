@@ -18,14 +18,34 @@ local ShopRules = require(script.Parent.ShopRules)
 
 local SoulstoneShopRules = {}
 
+export type Kind = "Egg" | "Crate" | "Set"
+
 export type Offer = {
-	kind: "Egg" | "Crate",
-	--[[ An egg's key, or a crate's place in `Config/Shop.crates` as text. ]]
+	kind: Kind,
+	--[[ An egg's key, a crate's place in `Config/Shop.crates` as text, or a
+	     themed set's key. ]]
 	key: string,
 	name: string,
 	--[[ The price of one, in Soulstones. ]]
 	price: number,
+	--[[ A set's weapon for the class played: what its press buys. ]]
+	weapon: string?,
 }
+
+--[[ The shop's tabs, in order: eggs, crates and the themed sets' weapons
+     (owner, 2026-12-02: "the soulstones shop should also have a weapon skin
+     line"). ]]
+SoulstoneShopRules.TABS = table.freeze({
+	table.freeze({ kind = "Egg" :: Kind, words = "EGGS" }),
+	table.freeze({ kind = "Crate" :: Kind, words = "CRATES" }),
+	table.freeze({ kind = "Set" :: Kind, words = "SKINS" }),
+})
+
+--[[ How many of a kind one press may buy: a set's weapon is sold once, as
+     the Blacksmith sells it; eggs and crates by `Config.counts`. ]]
+function SoulstoneShopRules.countsFor(kind: unknown): { number }
+	return if kind == "Set" then { 1 } else Config.counts
+end
 
 --[[ An area's place in the campaign (`Config/Shop.crates`' order), 1 for
      the first; 1 for an area that is not listed. ]]
@@ -44,14 +64,19 @@ function SoulstoneShopRules.price(index: number): number
 	return Config.base * 2 ^ (math.max(1, index) - 1)
 end
 
---[[ Whether `count` is a number of them one press may buy. ]]
-function SoulstoneShopRules.countAllowed(count: unknown): boolean
-	return type(count) == "number" and table.find(Config.counts, count) ~= nil
+--[[ Whether `count` is a number of `kind` one press may buy (an egg's or
+     crate's when no kind is named). ]]
+function SoulstoneShopRules.countAllowed(count: unknown, kind: unknown?): boolean
+	return type(count) == "number" and table.find(SoulstoneShopRules.countsFor(kind), count) ~= nil
 end
 
 --[[ Everything for sale to a player who has beaten these bosses and plays
      `class`: each egg open to them that has pets, then each crate open to
-     them that has weapons for the class. In campaign order. ]]
+     them that has weapons for the class, in campaign order; then each
+     stocked themed set's weapon for the class, in the SETS shelf's order.
+     Sets wait on no boss and on no week here (the Blacksmith sells a set
+     only in its week, `Util/SetRotation`); without a class there is no
+     set weapon to name, so none. ]]
 function SoulstoneShopRules.offers(bossesBeaten: { [string]: boolean }, class: string?): { Offer }
 	local out: { Offer } = {}
 	for _, egg in Eggs.list do
@@ -75,6 +100,20 @@ function SoulstoneShopRules.offers(bossesBeaten: { [string]: boolean }, class: s
 				name = `{crate.name} CRATE`,
 				price = SoulstoneShopRules.price(index),
 			})
+		end
+	end
+	if class then
+		for _, set in Shop.sets do
+			local pool = ShopRules.setPool(set.key, class)
+			if set.stocked and #pool > 0 then
+				table.insert(out, {
+					kind = "Set",
+					key = set.key,
+					name = set.name,
+					price = Config.setPrice,
+					weapon = pool[1].weapon,
+				})
+			end
 		end
 	end
 	return out

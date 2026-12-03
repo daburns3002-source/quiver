@@ -47,6 +47,15 @@ return function(t: TestRunner.Helper)
 						t.isTrue(EggRules.open(egg, {}), `{offer.key} is not open to them`)
 						t.isTrue(#EggRules.pool(offer.key) > 0, `{offer.key} is empty`)
 					end
+				elseif offer.kind == "Set" then
+					local weapon = offer.weapon
+					t.notNil(weapon, `{offer.key} names no weapon`)
+					local entry = if weapon then ShopRules.find(weapon) else nil
+					t.notNil(entry, `{offer.key}'s weapon is not in the catalogue`)
+					if entry then
+						t.equal(entry.set, offer.key, `{weapon} is not of set {offer.key}`)
+						t.equal(entry.class, chest.class, `{weapon} is not a {chest.class}'s`)
+					end
 				else
 					local index = tonumber(offer.key)
 					t.notNil(index, "a crate's key is its place")
@@ -80,6 +89,42 @@ return function(t: TestRunner.Helper)
 				end
 			end
 		end
+	end)
+
+	--[[ Owner, 2026-12-02: "the soulstones shop should also have a weapon
+	     skin line", then every themed set, always. ]]
+	t.test("every stocked set's weapon is sold for Soulstones, one at a time", function()
+		for _, chest in Shop.chests do
+			local sold = {}
+			for _, offer in SoulstoneShopRules.offers({}, chest.class) do
+				if offer.kind == "Set" then
+					sold[offer.key] = true
+					t.equal(offer.price, Config.setPrice)
+				end
+			end
+			for _, set in Shop.sets do
+				if set.stocked and #ShopRules.setPool(set.key, chest.class) > 0 then
+					t.isTrue(sold[set.key] == true, `{set.name} is not sold to a {chest.class}`)
+				end
+			end
+		end
+		for _, offer in SoulstoneShopRules.offers({}, nil) do
+			t.isTrue(offer.kind ~= "Set", "a set's weapon is sold with no class to name it")
+		end
+		t.isTrue(SoulstoneShopRules.countAllowed(1, "Set"))
+		for _, count in Config.counts do
+			if count ~= 1 then
+				t.isFalse(
+					SoulstoneShopRules.countAllowed(count, "Set"),
+					`{count} of a set's weapon`
+				)
+			end
+		end
+		local kinds = {}
+		for _, tab in SoulstoneShopRules.TABS do
+			kinds[tab.kind] = true
+		end
+		t.isTrue(kinds.Egg and kinds.Crate and kinds.Set or false, "a kind has no tab")
 	end)
 
 	t.test("each area costs double the one before it", function()

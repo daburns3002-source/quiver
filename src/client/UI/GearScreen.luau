@@ -16,7 +16,6 @@ local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Chunky = require(script.Parent.Chunky)
 local ClassLevelPlate = require(script.Parent.ClassLevelPlate)
 local ClassLevelRules = require(ReplicatedStorage.Shared.Util.ClassLevelRules)
-local ClassLevels = require(ReplicatedStorage.Shared.Config.ClassLevels)
 local ClassList = require(ReplicatedStorage.Shared.Util.ClassList)
 local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local EggRules = require(ReplicatedStorage.Shared.Util.EggRules)
@@ -26,6 +25,7 @@ local GearGlory = require(ReplicatedStorage.Shared.Util.GearGlory)
 local HatchStand = require(script.Parent.HatchStand)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Kit = require(script.Parent.Kit)
+local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
 local PetCombat = require(ReplicatedStorage.Shared.Config.PetCombat)
 local PetPower = require(ReplicatedStorage.Shared.Util.PetPower)
@@ -35,14 +35,17 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
 local RobuxStore = require(script.Parent.RobuxStore)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local SetRotation = require(ReplicatedStorage.Shared.Util.SetRotation)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 local ShopScreen = require(script.Parent.ShopScreen)
+local SoulstoneShop = require(script.Parent.SoulstoneShop)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 local StationScreen = require(script.Parent.StationScreen)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local TrailRules = require(ReplicatedStorage.Shared.Util.TrailRules)
 local Trails = require(ReplicatedStorage.Shared.Config.Trails)
+local UnlockRules = require(ReplicatedStorage.Shared.Util.UnlockRules)
 local WeaponStats = require(ReplicatedStorage.Shared.Config.WeaponStats)
 local GearScreen = {}
 local screen: StationScreen.Screen? = nil
@@ -357,6 +360,22 @@ local lastPower: number? = nil
      a plate in its colour, the item big in its rarity frame, what it does
      on a white card, MERGE (three copies of a tier into one of the next,
      `Util/MergeRules`), and EQUIP (or EQUIPPED / UNEQUIP / LOCKED) and CLOSE. ]]
+--[[ GET IT on a locked weapon's card: the Blacksmith on the weapon's
+     crate, store or set (GEAR shut first, as SMITH does), or the Soulstone
+     shop's SKINS over GEAR. ]]
+local function getIt(go: UnlockRules.Go, entry: ShopRules.Entry)
+	if go == "Soulstones" then
+		SoulstoneShop.openOn("Set")
+		return
+	end
+	if screen then
+		screen.close()
+	end
+	StationScreen.openShortcut(function()
+		ShopScreen.show(go, entry.area, entry.class, entry.set)
+	end)
+end
+
 local function details(
 	sheet: Chunky.Sheet,
 	entry: Entry,
@@ -487,19 +506,25 @@ local function details(
 	--[[ A golden weapon (`Config/ClassLevels`) is earned, not rolled: one
 	     copy ever, so it has no merge tier and no MERGE (`hasTier`). ]]
 	local shopEntry = if isPet then nil else ShopRules.find(entry.key)
-	local earned = shopEntry ~= nil and shopEntry.earned == true
+	--[[ A weapon not held lists every way to have it (`Util/UnlockRules`):
+	     it said OPEN CRATES AT THE BLACKSMITH for all of them, wrong for a
+	     Legendary and a themed set's weapon (2026-12-04). ]]
+	local routes: { UnlockRules.Route } = {}
 	if not entry.owned then
-		table.insert(
-			lines,
-			if isPet
-				then "HATCH IT AT THE EGG HATCHERY"
-				elseif earned and shopEntry and shopEntry.howEarned then shopEntry.howEarned
-				elseif earned and shopEntry then "REACH "
-					.. string.upper(shopEntry.class)
-					.. " LEVEL "
-					.. tostring(ClassLevels.weaponLevel)
-				else "OPEN CRATES AT THE BLACKSMITH"
-		)
+		if isPet then
+			table.insert(lines, "HATCH IT AT THE EGG HATCHERY")
+		elseif shopEntry then
+			local profile = if screen then screen.profile else nil
+			local set = shopEntry.set
+			routes = UnlockRules.routes(
+				shopEntry,
+				if profile then profile.items else nil,
+				set ~= nil and SetRotation.onSale(set, LiveState.now())
+			)
+			for _, route in routes do
+				table.insert(lines, route.words)
+			end
+		end
 	end
 	local card = Chunky.card(pop, table.unpack(L.lines))
 	local count = math.max(#lines, 1)
@@ -508,8 +533,10 @@ local function details(
 		line.Position = UDim2.fromScale(0.05, 0.08 + (i - 1) * 0.84 / count)
 		line.Size = UDim2.fromScale(0.9, 0.84 / math.max(count, 3) * 0.8)
 	end
+	-- where a weapon not held is had, GET IT takes the player there
+	local go: UnlockRules.Go? = if entry.owned then nil else UnlockRules.go(routes)
 	local label = if not entry.owned
-		then "LOCKED"
+		then (if go then "GET IT" else "LOCKED")
 		elseif isEquipped and isPet then "UNEQUIP"
 		elseif isEquipped then "EQUIPPED"
 		else "EQUIP"
@@ -518,7 +545,7 @@ local function details(
 	Chunky.button(
 		pop,
 		label,
-		if can then Chunky.green else Chunky.grey,
+		if can or go then Chunky.green else Chunky.grey,
 		e[1],
 		e[2],
 		e[3],
@@ -527,6 +554,9 @@ local function details(
 			if can then
 				close()
 				onEquip()
+			elseif go and shopEntry and not Reveal.busy() then
+				close()
+				getIt(go, shopEntry)
 			end
 		end
 	)

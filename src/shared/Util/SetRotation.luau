@@ -64,6 +64,12 @@ function SetRotation.featured(now: number, keys: { string }?): { string }
 	return out
 end
 
+--[[ The sets on sale in the week after the one `now` is in: what the
+     SETS shelf says comes next, so a player can save for it. ]]
+function SetRotation.next(now: number, keys: { string }?): { string }
+	return SetRotation.featured(SetRotation.weekStart(SetRotation.week(now) + 1), keys)
+end
+
 --[[ Whether set `key` can be bought at `now`. ]]
 function SetRotation.onSale(key: string, now: number, keys: { string }?): boolean
 	return table.find(SetRotation.featured(now, keys), key) ~= nil

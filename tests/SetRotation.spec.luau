@@ -59,6 +59,20 @@ return function(t: TestRunner.Helper)
 		t.equal(first[2], keys[2])
 	end)
 
+	t.test("next week's sets are the ones the week after brings", function()
+		local now = LiveEvents.firstMonday + 3 * DAY
+		local after = SetRotation.weekStart(SetRotation.week(now) + 1)
+		t.equal(
+			table.concat(SetRotation.next(now), ","),
+			table.concat(SetRotation.featured(after), ",")
+		)
+		t.equal(
+			table.concat(SetRotation.next(after - 1), ","),
+			table.concat(SetRotation.featured(after), ","),
+			"the last second of a week names the wrong sets"
+		)
+	end)
+
 	t.test("every set comes back, and in the same turn", function()
 		local keys = stocked()
 		local cycle = math.ceil(#keys / LiveEvents.setsPerWeek)

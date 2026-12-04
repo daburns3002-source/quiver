@@ -328,6 +328,12 @@ function SoulstoneShop.open()
 	)
 end
 
+--[[ Opens the shop on one of its tabs: GEAR's GET IT opens SKINS. ]]
+function SoulstoneShop.openOn(kind: SoulstoneShopRules.Kind)
+	shelf = kind
+	SoulstoneShop.open()
+end
+
 function SoulstoneShop.start()
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local existing = playerGui:FindFirstChild("SoulstoneShop")

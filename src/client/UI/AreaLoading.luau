@@ -21,6 +21,11 @@
 	The lobby after the title is held the same way (`lobby`): the title's
 	BEGIN ADVENTURE fades to this cover, not to a lobby still arriving, when
 	`Fx/LobbyPreload` is not through yet.
+
+	When the server names an area with it, this player has not seen that
+	area's cutscene (`Config/AreaCutscenes`): it plays over the loading
+	screen while the room loads behind it (`UI/StoryCutscene.playArea`), and
+	`AreaLoaded` says it was watched once it ends or is skipped.
 ]]
 
 local Players = game:GetService("Players")
@@ -31,8 +36,10 @@ local ClassScreen = require(script.Parent.ClassScreen)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local LobbyPreload = require(script.Parent.Parent.Fx.LobbyPreload)
 local Preload = require(script.Parent.Parent.Preload)
+local CutsceneRules = require(ReplicatedStorage.Shared.Util.CutsceneRules)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RoomPreload = require(script.Parent.Parent.Fx.RoomPreload)
+local StoryCutscene = require(script.Parent.StoryCutscene)
 
 --[[ The bar's fill, the longest this waits for the room, the longest it then
      waits for the run to start, and the beat the room gets to draw. ]]
@@ -128,7 +135,7 @@ function AreaLoading.busy(): boolean
 	return holds > 0
 end
 
-local function show()
+local function show(area: unknown)
 	holds += 1
 	local player = Players.LocalPlayer
 	local gui = if player:GetAttribute("ClientReady") == true then cover(ORDER) else nil
@@ -140,11 +147,26 @@ local function show()
 		Preload.fetchInstances(party())
 		partyIn = true
 	end)
+	--[[ The area's cutscene, when the server names the area: over the cover
+	     while the room and the party come down behind it. ]]
+	local cutscene = CutsceneRules.of(area)
+	local watched = false
+	local over = true
+	if cutscene and not StoryCutscene.playing() then
+		over = false
+		watched = true
+		StoryCutscene.playArea(cutscene, function()
+			over = true
+		end)
+	end
 	local _, arena = RoomPreload.awaitNext(FETCH_LIMIT)
 	while not partyIn and os.clock() - began < FETCH_LIMIT do
 		task.wait(0.05)
 	end
-	Remotes.event(Remotes.AreaLoaded):FireServer()
+	while not over do
+		task.wait(0.05)
+	end
+	Remotes.event(Remotes.AreaLoaded):FireServer(watched)
 
 	--[[ Lifts once the run has really started: out of the lobby, and the
 	     room this waited for moved from its park into the Workspace (a
@@ -184,8 +206,8 @@ function AreaLoading.lobby()
 end
 
 function AreaLoading.start()
-	Remotes.event(Remotes.AreaLoading).OnClientEvent:Connect(function()
-		task.spawn(show)
+	Remotes.event(Remotes.AreaLoading).OnClientEvent:Connect(function(area: unknown)
+		task.spawn(show, area)
 	end)
 end
 

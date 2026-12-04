@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local ClassLevelRules = require(ReplicatedStorage.Shared.Util.ClassLevelRules)
+local CutsceneRules = require(ReplicatedStorage.Shared.Util.CutsceneRules)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local HardRules = require(ReplicatedStorage.Shared.Util.HardRules)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
@@ -679,6 +680,23 @@ function Wallet.sawStory(player: Player, area: unknown)
 		return
 	end
 	profile.storySeen[area :: string] = true
+	changed(player, profile)
+end
+
+--[[ Whether `player` is owed `area`'s cutscene (`Util/CutsceneRules`). ]]
+function Wallet.cutsceneOwed(player: Player, area: unknown): boolean
+	local profile = PlayerData.get(player)
+	return profile ~= nil and CutsceneRules.owed(area, profile.cutscenesSeen)
+end
+
+--[[ `area`'s cutscene has played for `player` (watched or skipped, at its
+     loading screen, `Run/Party`): kept, so it never plays again. ]]
+function Wallet.sawCutscene(player: Player, area: unknown)
+	local profile = PlayerData.get(player)
+	if not profile or not CutsceneRules.owed(area, profile.cutscenesSeen) then
+		return
+	end
+	profile.cutscenesSeen[area :: string] = true
 	changed(player, profile)
 end
 

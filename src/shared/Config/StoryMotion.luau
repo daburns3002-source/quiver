@@ -27,7 +27,16 @@
 	- overlays: `ff` fireflies, `fall` falling leaves, `wind` blown leaves
 	  (its strength), `speed` lines, `zoomLines`, `sparkle`, `rustle` (leaves
 	  out of the bush at a point), `steam` puffs {x, y, side}, `roar`
-	  droplets and rings from a point, `wave` rings, `flash` at a frame.
+	  droplets and rings from a point, `wave` rings, `flash` at a frame;
+	- the area cutscenes' overlays (`Config/AreaCutscenes`): `motes` drifting
+	  dark specks and `vig` a stepped vignette (both screen-wide, by
+	  strength), `darken` a black veil from and to, `shift` cut-outs of the
+	  picture that wobble, `glow` eyes lit at frames (`glowStyle`), `twang`
+	  lines either side of a plucked strand, `pulse` a bright spark along a
+	  strand at a height, `webs` strands zipping shut across the screen.
+
+	The King's cutscene is `StoryMotion` itself (a `Look`); each area's has
+	its own `Look` in `Config/AreaCutscenes`.
 ]]
 
 export type Group = {
@@ -53,6 +62,25 @@ export type Group = {
 	shakes: { { number } }?,
 	kicks: { { number } }?,
 	rumble: number?,
+	motes: number?,
+	vig: number?,
+	darken: { number }?,
+	shift: Shift?,
+	glow: { { number } }?,
+	glowStyle: string?,
+	twang: { number }?,
+	pulse: number?,
+	webs: boolean?,
+}
+
+--[[ Boxes cut from frame `frame` (stage pixels {x, y, w, h}) that slide
+     `amp` px along `axis` ("x" or "y"), `freq` radians a second. ]]
+export type Shift = {
+	frame: number,
+	axis: string,
+	amp: number,
+	freq: number,
+	boxes: { { number } },
 }
 
 export type Layout = {
@@ -64,8 +92,40 @@ export type Layout = {
 	--[[ Where the screen-space overlays sit on this stage. ]]
 	fireflies: { count: number, x: number, w: number, h: number },
 	fallX: { number },
-	speed: { x: number, span: number, y: number, h: number, fade: number },
+	--[[ `back`: the lines run right to left. ]]
+	speed: { x: number, span: number, y: number, h: number, fade: number, back: boolean? },
 	zoomFrom: Vector2,
+	--[[ Where the motes drift ({x, w}) and the web strands' ends
+	     ({x0, y0, x1, y1}), on this stage. ]]
+	motes: { number }?,
+	webs: { { number } }?,
+}
+
+--[[ Everything a cutscene's motion is drawn from: its stages, timings,
+     colours and pixel sprites. ]]
+export type Look = {
+	image: Vector2,
+	landscape: Layout,
+	portrait: Layout,
+	fadeIn: number,
+	fadeOut: number,
+	flashFor: number,
+	flashPeak: number,
+	flashColour: Color3,
+	ringColour: Color3,
+	palette: { [string]: Color3 },
+	dim: { [string]: number },
+	sprites: { [string]: { string } },
+	sparks: { { number } },
+	--[[ The area overlays' colours (`glow` eyes, `twang` lines, `pulse`
+	     and its head, `webs`). ]]
+	glowColour: Color3?,
+	--[[ The sprite a `roar` throws (the King's slime `drop` when nil). ]]
+	roarSprite: string?,
+	lineColour: Color3?,
+	pulseColour: Color3?,
+	pulseHead: Color3?,
+	webColour: Color3?,
 }
 
 local LANDSCAPE: { Group } = {
@@ -295,7 +355,7 @@ local function mirror(rows: { string }): { string }
 	return out
 end
 
-local StoryMotion = {
+local StoryMotion: Look = {
 	--[[ Every frame's size on the stage. ]]
 	image = Vector2.new(1280, 720),
 

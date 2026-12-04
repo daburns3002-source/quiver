@@ -50,6 +50,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RoomController = require(script.Parent.RoomController)
 local RunSession = require(script.Parent.RunSession)
 local StageAssets = require(script.Parent.StageAssets)
+local Wallet = require(script.Parent.Parent.Data.Wallet)
 
 local log = Log.forTag("Party")
 
@@ -116,8 +117,11 @@ local function lock(size: number)
 	Workspace:SetAttribute(Coop.ATTRIBUTE, math.clamp(size, 1, Coop.maxParty))
 end
 
---[[ The longest an area's loading screen holds the run for one slow client. ]]
+--[[ The longest an area's loading screen holds the run for one slow client,
+     and the longer it holds when someone is watching the area's cutscene
+     (`Config/AreaCutscenes`: about 32 s, after up to 5 s for its frames). ]]
 local AREA_LOAD_LIMIT = 20
+local CUTSCENE_LOAD_LIMIT = 60
 local areaLoading = false
 
 --[[ Before any level: its first room is sent ahead and everyone holds on a
@@ -127,8 +131,24 @@ local areaLoading = false
      an area's first only, so the tutorial, 1-2 to 1-10, Endless and NEXT
      LEVEL showed their first room as it loaded. With everything fetched
      already this costs the time the room takes to arrive, under a loading
-     screen that is up anyway. ]]
+     screen that is up anyway.
+
+     A player who has not seen the area's cutscene (`Config/AreaCutscenes`)
+     watches it over that loading screen; their `AreaLoaded` after it marks
+     it seen (`Wallet.sawCutscene`). It plays first right after the boss
+     before it falls (`UI/EndScreen`), so this is for a player who was past
+     that boss already. ]]
 local function loadArea(stage: number)
+	local target = Balance.Stages[stage]
+	local area = if target then target.area else nil
+	local owed: { [Player]: boolean } = {}
+	local anyOwed = false
+	for _, player in Players:GetPlayers() do
+		if Wallet.cutsceneOwed(player, area) then
+			owed[player] = true
+			anyOwed = true
+		end
+	end
 	if not RoomController.prepareFirstRoom(stage) then
 		return
 	end
@@ -136,11 +156,16 @@ local function loadArea(stage: number)
 	for _, player in Players:GetPlayers() do
 		waiting[player] = true
 	end
-	local connection = Inbound.on(Remotes.AreaLoaded, function(player)
+	local connection = Inbound.on(Remotes.AreaLoaded, function(player, watched)
 		waiting[player] = nil
+		if owed[player] and watched == true then
+			Wallet.sawCutscene(player, area)
+		end
 	end)
-	Remotes.event(Remotes.AreaLoading):FireAllClients()
-	local deadline = os.clock() + AREA_LOAD_LIMIT
+	for _, player in Players:GetPlayers() do
+		Remotes.event(Remotes.AreaLoading):FireClient(player, if owed[player] then area else nil)
+	end
+	local deadline = os.clock() + (if anyOwed then CUTSCENE_LOAD_LIMIT else AREA_LOAD_LIMIT)
 	while next(waiting) and os.clock() < deadline do
 		task.wait(0.1)
 		for player in waiting do

@@ -234,6 +234,12 @@
 	everything in that time has a full dex and never saw a card (owner:
 	"Yes show again"). An older profile has been shown none, so each card
 	comes up once more; the dex and its gems are untouched.
+
+	Version 38 (2026-12-07, the area cutscenes -- `Config/AreaCutscenes`):
+	`cutscenesSeen`, the areas whose cutscene the player has watched (or
+	skipped), by `Config/Economy` area key. None had played, so an older
+	profile has seen none and sees each after the boss before it falls for the first time, or
+	the next time it loads into a level of that area.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -270,7 +276,7 @@ local function shortenOne(record: { [string]: any }, prefix: string, was: number
 	record[`{prefix}-{now}`] = last
 end
 
-SaveSchema.VERSION = 37
+SaveSchema.VERSION = 38
 
 --[[ A stored `lastPicks`, cleaned: an egg key of at most 40 letters, and a
      crate place from 1 to `Config/Shop.crates`'s count. ]]
@@ -459,6 +465,8 @@ export type Profile = {
 	     the player last stepped the EGGS and CHESTS screens to (version 35),
 	     so they open there again after a run's trip or a rejoin. ]]
 	lastPicks: { egg: string?, crate: number? },
+	--[[ The areas whose cutscene has played (version 38, `Util/CutsceneRules`). ]]
+	cutscenesSeen: { [string]: boolean },
 }
 
 export type RewardState = {
@@ -571,6 +579,7 @@ function SaveSchema.default(): Profile
 		secretDays = {},
 		daily = DailyRules.new(),
 		lastPicks = {},
+		cutscenesSeen = {},
 	}
 end
 
@@ -895,6 +904,9 @@ function SaveSchema.migrate(raw: unknown): Profile
 	if version < 34 then
 		SaveSchema.shorten(profile)
 	end
+	--[[ 37 -> 38: no area cutscene had played, so an older profile has
+	     seen none; a stored copy keeps its yes flags. ]]
+	profile.cutscenesSeen = flags(data.cutscenesSeen)
 	return profile
 end
 

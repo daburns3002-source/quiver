@@ -274,9 +274,10 @@ function ShopRules.crateOpen(
 	return unlock == nil or (bossesBeaten ~= nil and bossesBeaten[unlock] == true)
 end
 
---[[ The weapons of themed set `key` that are for sale, of `class` when
-     one is named: the SETS shelf (`UI/ShopScreen`). Empty for a set that
-     is not stocked. ]]
+--[[ The weapons of themed set `key`, of `class` when one is named: the
+     SETS shelf (`UI/ShopScreen`). Earned ones are in it (a reward pick
+     offers them, `Util/RewardPickRules`), so a seller keeps only those
+     `price` prices. Empty for a set that is not stocked. ]]
 function ShopRules.setPool(key: string, class: string?): { Entry }
 	local out = {}
 	for _, entry in ShopRules.catalog() do

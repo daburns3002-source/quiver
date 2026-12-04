@@ -103,7 +103,11 @@ return function(t: TestRunner.Helper)
 				end
 			end
 			for _, set in Shop.sets do
-				if set.stocked and #ShopRules.setPool(set.key, chest.class) > 0 then
+				local priced = false
+				for _, entry in ShopRules.setPool(set.key, chest.class) do
+					priced = priced or ShopRules.price(entry) ~= nil
+				end
+				if set.stocked and priced then
 					t.isTrue(sold[set.key] == true, `{set.name} is not sold to a {chest.class}`)
 				end
 			end
@@ -125,6 +129,39 @@ return function(t: TestRunner.Helper)
 			kinds[tab.kind] = true
 		end
 		t.isTrue(kinds.Egg and kinds.Crate and kinds.Set or false, "a kind has no tab")
+	end)
+
+	--[[ Found 2026-12-04: a Warden bought the Wishcutter, Nebula and
+	     Petalfall Blades here, which only the season pass and Endless room
+	     100 give. ]]
+	t.test("an earned set weapon is never sold for Soulstones", function()
+		local byWeapon: { [string]: ShopRules.Entry } = {}
+		local earned = 0
+		for _, entry in ShopRules.catalog() do
+			byWeapon[entry.weapon] = entry
+			if entry.set and entry.earned then
+				earned += 1
+			end
+		end
+		t.isTrue(earned > 0, "no earned set weapon to check against")
+		for _, chest in Shop.chests do
+			for _, offer in SoulstoneShopRules.offers({}, chest.class) do
+				if offer.kind == "Set" then
+					local entry = if offer.weapon then byWeapon[offer.weapon] else nil
+					t.isTrue(entry ~= nil, `{offer.name} names no weapon`)
+					if entry then
+						t.isFalse(
+							entry.earned == true,
+							`{entry.weapon} is earned, yet sold to a {chest.class}`
+						)
+						t.notNil(
+							ShopRules.price(entry),
+							`{entry.weapon} has no store price, yet is sold`
+						)
+					end
+				end
+			end
+		end
 	end)
 
 	t.test("each area costs double the one before it", function()

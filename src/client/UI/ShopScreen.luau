@@ -20,6 +20,7 @@ local Kit = require(script.Parent.Kit)
 local LiveBoosts = require(ReplicatedStorage.Shared.Util.LiveBoosts)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
+local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local Purse = require(ReplicatedStorage.Shared.Util.Purse)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -499,7 +500,7 @@ function ShopScreen.start()
 			locked = if #pool == 0
 				then "NO WEAPONS YET"
 				else ShopRules.crateWords(selected, if p then p.bossesBeaten else nil),
-			pity = if p then p.pity.crates else 0,
+			pity = Pity.since(if p then p.pity.crates else nil, tostring(selected)),
 			picture = GearAssets.crates[crate.area].closed,
 			backdrop = GearAssets.backgrounds.blacksmith,
 			counts = Shop.counts,

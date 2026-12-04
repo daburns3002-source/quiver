@@ -311,7 +311,7 @@ return function(t: TestRunner.Helper)
 				`the floor {milestone.floor} milestone is past the hard cap`
 			)
 		end
-		t.equal(table.concat(floors, ","), "10,20,30,50,75,100")
+		t.equal(table.concat(floors, ","), "10,20,30,50,75,100,150,175")
 
 		--[[ **Floor 75 is a mini-boss floor, not a boss floor.** The doc
 		     lists a milestone there and also vests rewards at boss floors,
@@ -328,7 +328,9 @@ return function(t: TestRunner.Helper)
 		t.equal(#Waves.floorMilestones(10), 1)
 		t.equal(#Waves.floorMilestones(30), 3)
 		t.equal(#Waves.floorMilestones(100), 6)
-		t.equal(#Waves.floorMilestones(200), 6, "depth past 100 invents milestones")
+		t.equal(#Waves.floorMilestones(149), 6)
+		t.equal(#Waves.floorMilestones(175), 8)
+		t.equal(#Waves.floorMilestones(200), 8, "depth past 175 invents milestones")
 		-- shallowest first, so claiming walks them in order
 		local previous = 0
 		for _, milestone in Waves.floorMilestones(200) do

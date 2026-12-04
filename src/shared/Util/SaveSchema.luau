@@ -191,13 +191,22 @@
 	(each works once a player), and `favouriteAsked`, whether Roblox's
 	favourite prompt has been shown (it is shown once ever). Nobody had used
 	a code or been asked, so an older profile has neither.
+
+	Version 31 (2026-12-04, the skin-unlock list): `pity` is counted per
+	crate and per egg (`Util/Pity`), by crate place as text ("6") and by egg
+	key, where it was one number for all crates and one for all eggs. An
+	older profile's count goes to the furthest crate and egg open to it,
+	where it rolls now, so nobody loses rolls.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
 local ClassList = require(script.Parent.ClassList)
 local Classes = require(script.Parent.Parent.Config.Classes)
+local EggRules = require(script.Parent.EggRules)
+local Eggs = require(script.Parent.Parent.Config.Eggs)
 local GiftRules = require(script.Parent.GiftRules)
 local InviteRules = require(script.Parent.InviteRules)
+local LaunchLocks = require(script.Parent.LaunchLocks)
 local MergeRules = require(script.Parent.MergeRules)
 local NotifyRules = require(script.Parent.NotifyRules)
 local PlaytimeRules = require(script.Parent.PlaytimeRules)
@@ -211,7 +220,7 @@ local TournamentRules = require(script.Parent.TournamentRules)
 
 local SaveSchema = {}
 
-SaveSchema.VERSION = 30
+SaveSchema.VERSION = 31
 
 --[[ The classes' own weapons, owned from the start: one for every class a
      player can choose (`Util/ClassList`). Given on every load (`migrate`
@@ -240,8 +249,10 @@ export type Profile = {
 	equippedPets: { [number]: string },
 	--[[ The model picked on the class select screen, nil until chosen. ]]
 	look: string?,
-	--[[ Rolls since the last Mythic, crates and eggs apart (version 5). ]]
-	pity: { crates: number, eggs: number },
+	--[[ Rolls since the last Mythic, crates and eggs apart (version 5),
+	     each crate and egg its own (version 31): crates by their place in
+	     `Config/Shop.crates` as text, eggs by key. ]]
+	pity: { crates: { [string]: number }, eggs: { [string]: number } },
 	--[[ The deepest Endless floor ever reached, 0 until the first run
 	     (version 6). Server-decided (`Run/RoomController`), never reported
 	     by a client: it is what the board and the milestones pay on. ]]
@@ -402,7 +413,7 @@ function SaveSchema.default(): Profile
 		pets = {},
 		equippedPets = {},
 		look = nil,
-		pity = { crates = 0, eggs = 0 },
+		pity = { crates = {}, eggs = {} },
 		endlessBest = 0,
 		endlessMilestones = {},
 		soulstones = 0,
@@ -470,6 +481,32 @@ local function counts(value: unknown): { [string]: number }
 		end
 	end
 	return out
+end
+
+--[[ The furthest crate (its place in `Config/Shop.crates`) and egg open to
+     a player who has beaten these bosses, by the launch's gates: where an
+     older profile's one pity count goes (30 -> 31). The first crate and
+     the first egg are open to everybody. ]]
+local function furthestCrate(bossesBeaten: { [string]: boolean }): number
+	local best = 1
+	for index, crate in Shop.crates do
+		local unlock = LaunchLocks.crateUnlock(crate, true)
+		if crate.stocked and (unlock == nil or bossesBeaten[unlock] == true) then
+			best = math.max(best, index)
+		end
+	end
+	return best
+end
+
+local function furthestEgg(bossesBeaten: { [string]: boolean }): string?
+	local best: string? = nil
+	for _, egg in Eggs.list do
+		local unlock = LaunchLocks.eggUnlock(egg, true)
+		if (unlock == nil or bossesBeaten[unlock] == true) and #EggRules.pool(egg.key) > 0 then
+			best = egg.key
+		end
+	end
+	return best
 end
 
 local function flags(value: unknown): { [string]: boolean }
@@ -564,11 +601,17 @@ function SaveSchema.migrate(raw: unknown): Profile
 		profile.look = data.look
 	end
 	if type(data.pity) == "table" then
-		for _, kind in { "crates", "eggs" } do
-			local rolls = data.pity[kind]
-			if type(rolls) == "number" and rolls >= 0 then
-				(profile.pity :: any)[kind] = math.floor(rolls)
-			end
+		profile.pity.crates = counts(data.pity.crates)
+		profile.pity.eggs = counts(data.pity.eggs)
+		--[[ 30 -> 31: one count for all crates and one for all eggs became
+		     one each; the old count goes where the player rolls now. ]]
+		local crates, eggs = count(data.pity.crates), count(data.pity.eggs)
+		if crates > 0 then
+			profile.pity.crates[tostring(furthestCrate(profile.bossesBeaten))] = crates
+		end
+		local egg = furthestEgg(profile.bossesBeaten)
+		if eggs > 0 and egg then
+			profile.pity.eggs[egg] = eggs
 		end
 	end
 	--[[ 5 → 6: Endless did not exist, so an older profile's best is 0 and
@@ -626,7 +669,9 @@ function SaveSchema.migrate(raw: unknown): Profile
 		-- 16 -> 17: no bonus chest was ever opened
 		rewards.bonusDay = count(storedRewards.bonusDay)
 	else
-		rewards.cratesOpened = profile.pity.crates
+		for _, rolls in profile.pity.crates do
+			rewards.cratesOpened += rolls
+		end
 		for kind in profile.enemiesSeen do
 			rewards.dexPaid["Enemies:" .. kind] = true
 		end

@@ -57,9 +57,16 @@ return function(t: TestRunner.Helper)
 	     space and sakura ones"): the Nebula Blade, a Mythic, or its bow,
 	     staff or daggers, one for every class. Its name says so. ]]
 	t.test("a milestone's set pick has a weapon for every class, and its name names it", function()
-		local last = Balance.Endless.milestones[#Balance.Endless.milestones]
-		t.equal(last.floor, 100)
-		t.equal(last.pick, "Voidglass")
+		local picks: { [number]: string } = {}
+		for _, milestone in Balance.Endless.milestones do
+			if milestone.pick then
+				picks[milestone.floor] = milestone.pick
+			end
+		end
+		t.equal(picks[100], "Voidglass")
+		-- the season pass's two blades, for good (2026-12-04)
+		t.equal(picks[150], "LanternBloom")
+		t.equal(picks[175], "Starwish")
 		for _, milestone in Balance.Endless.milestones do
 			local pick = milestone.pick
 			if pick then

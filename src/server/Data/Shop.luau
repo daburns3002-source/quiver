@@ -115,13 +115,13 @@ local function openCrate(player: Player, index: unknown, count: unknown, class: 
 	local results = {}
 	for _ = 1, n do
 		-- the 100th crate since the last Mythic is one (`Util/Pity`)
-		local since = if profile then profile.pity.crates else 0
+		local since = Pity.since(if profile then profile.pity.crates else nil, tostring(index))
 		local entry = if Pity.forced(since) and #mythics > 0
 			then mythics[random:NextInteger(1, #mythics)]
 			else ShopRules.roll(pool, random:NextNumber(), random:NextNumber())
 		if entry then
 			if profile then
-				profile.pity.crates = Pity.after(since, entry.rarity == "Mythic")
+				profile.pity.crates[tostring(index)] = Pity.after(since, entry.rarity == "Mythic")
 			end
 			-- a duplicate is a saved C copy to merge (owner, 2026-10-28), so no refund
 			local new = Wallet.grantWeapon(player, entry.weapon)

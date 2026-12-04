@@ -50,6 +50,24 @@ export type Tile = {
 	     keeps what it is a surprise. ]]
 	silhouette: boolean?,
 }
+--[[ NEW across a card's top left, for a weapon or pet not held yet. ]]
+local function newTag(card: GuiObject)
+	local tag = Instance.new("Frame")
+	tag.Name = "New"
+	tag.BackgroundColor3 = Chunky.gold
+	tag.BorderSizePixel = 0
+	tag.Position, tag.Size = UDim2.fromScale(0.04, 0.04), UDim2.fromScale(0.42, 0.19)
+	tag.ZIndex = 13
+	tag.Parent = card
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = tag
+	Chunky.outline(tag, 3)
+	local words = Chunky.text(tag, "NEW", nil, 3)
+	words.Position, words.Size = UDim2.fromScale(0.1, 0.12), UDim2.fromScale(0.8, 0.76)
+	words.ZIndex = 14
+end
+
 export type Spec = {
 	title: string,
 	price: number,
@@ -458,6 +476,9 @@ function HatchStand.draw(
 		)
 		if entry.owned then
 			Chunky.tier(card, entry.tier)
+		elseif not spec.locked then
+			-- one not held yet says so; a held one has its tick and tier (2026-12-04)
+			newTag(card)
 		end
 	end
 

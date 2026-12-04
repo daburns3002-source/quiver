@@ -35,6 +35,9 @@ local ShopScreen = {}
 local screen: StationScreen.Screen? = nil
 local selected = 1
 local store = false
+--[[ Where GEAR's GET IT asked the Blacksmith to open (`ShopScreen.show`),
+     taken on the next draw; nil once taken. ]]
+local wanted: { go: string, area: number, class: string, set: string? }? = nil
 --[[ The SETS shelf (`Config/Shop.sets`, docs/WEAPONS-THEMED.md): the themed
      sets' weapons, which belong to no area. `setAt` is the one shown, an
      index into the sets that are for sale: this week's two, by the server's
@@ -63,6 +66,15 @@ function ShopScreen.open()
 		screen.open()
 	end
 end
+--[[ Opens the Blacksmith on what a locked weapon's GET IT asked for
+     (`UI/GearScreen`, `Util/UnlockRules`): CRATES on the area's crate and
+     the weapon's class's chest, the STORE on the area, or SETS on the
+     weapon's set. ]]
+function ShopScreen.show(go: string, area: number, class: string, set: string?)
+	wanted = { go = go, area = area, class = class, set = set }
+	ShopScreen.open()
+end
+
 function ShopScreen.close()
 	if screen and not Reveal.busy() then
 		screen.close()
@@ -168,6 +180,15 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 		local label = Chunky.text(soon, "", Chunky.inkSoft, 0)
 		label.Name = "NewSets"
 		local week = SetRotation.week(LiveState.now())
+		-- and which two come next, so a player can save for them (2026-12-04)
+		local names = {}
+		for _, key in SetRotation.next(LiveState.now()) do
+			local each = ShopRules.set(key)
+			if each then
+				table.insert(names, each.name)
+			end
+		end
+		local upcoming = table.concat(names, " + ")
 		task.spawn(function()
 			while label.Parent do
 				local now = LiveState.now()
@@ -178,7 +199,10 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 					end
 					return
 				end
-				label.Text = "NEW SETS IN " .. LiveBoosts.clock(SetRotation.left(now))
+				local clock = LiveBoosts.clock(SetRotation.left(now))
+				label.Text = if upcoming ~= ""
+					then `NEXT: {upcoming} IN {clock}`
+					else "NEW SETS IN " .. clock
 				task.wait(1)
 			end
 		end)
@@ -261,7 +285,9 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 		if not owned and not shut then
 			for item, count in price.items or ({} :: { [string]: number }) do
 				local art = ShopAssets.items[item] or ""
-				local words = "x" .. tostring(count)
+				-- how many are held of how many it asks (2026-12-04)
+				local held = if p then p.items[item] or 0 else 0
+				local words = `{math.min(held, count)}/{count}`
 				itemPrice(row, item, art, words, colW - 264 - asked * 96, 30, 92, colW, rowH)
 				asked += 1
 			end
@@ -416,6 +442,25 @@ function ShopScreen.start()
 			for index, each in Shop.chests do
 				if each.class == mine then
 					chest = index
+				end
+			end
+		end
+		local want = wanted
+		if want then
+			wanted = nil
+			store, sets = want.go == "Store", want.go == "Sets"
+			control.auto = false
+			if not sets and Shop.crates[want.area] then
+				selected = want.area
+			end
+			for index, each in Shop.chests do
+				if each.class == want.class then
+					chest = index
+				end
+			end
+			for index, each in stockedSets() do
+				if each.key == want.set then
+					setAt = index
 				end
 			end
 		end

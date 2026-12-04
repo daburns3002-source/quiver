@@ -291,16 +291,14 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 				itemPrice(row, item, art, words, colW - 264 - asked * 96, 30, 92, colW, rowH)
 				asked += 1
 			end
-			--[[ A set's price is coins and gems: the coins on the button
-			     and the gems as the diamond with their number beside it,
-			     as a boss item is, never "5,000 COINS + 300 GEMS" in words. ]]
-			if price.coins and price.gems then
-				local words = Chunky.commas(price.gems)
-				itemPrice(row, "Gems", ShopAssets.gem, words, colW - 264, 30, 92, colW, rowH)
-				asked += 1
-			end
 		end
-		local wordsW = colW - 156 - 264 - asked * 96
+		--[[ A set's price is coins and gems, both on its green button as
+		     their pictures and numbers: the gems stood beside it as a boss
+		     item does, and it was not clear they were part of the price
+		     (owner, 2026-12-04). The button takes the gems' old place. ]]
+		local both = price.coins ~= nil and price.gems ~= nil
+		local wider = if both and not owned and not shut then 96 else 0
+		local wordsW = colW - 156 - 264 - asked * 96 - wider
 		local nameText = Chunky.text(row, entry.label, Chunky.navy, 0)
 		nameText.TextXAlignment = Enum.TextXAlignment.Left
 		nameText.Position, nameText.Size =
@@ -327,20 +325,21 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 		local buyHolder = Instance.new("Frame")
 		buyHolder.BackgroundTransparency = 1
 		buyHolder.ZIndex = 8
+		local buyW = 220 + wider
 		buyHolder.Position, buyHolder.Size =
-			UDim2.fromScale((colW - 236) / colW, 30 / rowH), UDim2.fromScale(220 / colW, 96 / rowH)
+			UDim2.fromScale((colW - 16 - buyW) / colW, 30 / rowH),
+			UDim2.fromScale(buyW / colW, 96 / rowH)
 		buyHolder.Parent = row
-		local both = price.coins ~= nil and price.gems ~= nil
 		local label = if owned
 			then "OWNED"
 			elseif shut then shut
-			elseif both then Chunky.commas(price.coins or 0)
+			elseif wider > 0 then ""
 			else priceText(price)
 		--[[ The currency's own picture beside the price: the diamond for a
 		     gem price, the coin for a coin one (a Legendary's coins and boss
 		     item keep the coin, with the rest in words). ]]
 		local icon: string? = nil
-		if not owned and not shut then
+		if not owned and not shut and wider == 0 then
 			icon = if price.gems and not price.coins then ShopAssets.gem else ShopAssets.coin
 		end
 		local colour = if owned or shut
@@ -348,8 +347,8 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 			elseif can then Chunky.green
 			else Chunky.grey
 		local miniSheet: Chunky.Sheet =
-			{ canvas = buyHolder :: any, w = 220, h = 96, upright = false }
-		Chunky.button(miniSheet, label, colour, 0, 0, 220, 96, function()
+			{ canvas = buyHolder :: any, w = buyW, h = 96, upright = false }
+		local button = Chunky.button(miniSheet, label, colour, 0, 0, buyW, 96, function()
 			if owned or shut or not can then
 				return
 			end
@@ -357,6 +356,15 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 				Remotes.event(Remotes.ShopBuy):FireServer(entry.weapon)
 			end)
 		end, icon)
+		if wider > 0 then
+			Chunky.spell(button, colour, {
+				{ image = ShopAssets.coin },
+				Chunky.commas(price.coins or 0),
+				"+",
+				{ image = ShopAssets.gem },
+				Chunky.commas(price.gems or 0),
+			})
+		end
 	end
 	if #entries == 0 then
 		local empty = Instance.new("Frame")

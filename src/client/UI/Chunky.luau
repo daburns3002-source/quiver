@@ -52,7 +52,9 @@ local UiContrast = require(ReplicatedStorage.Shared.Util.UiContrast)
 local Chunky = {}
 
 --[[ One piece of what `Chunky.spell` says: words, or a merge tier's badge. ]]
-export type Part = string | { tier: string }
+--[[ One piece of a spelled line (`Chunky.spell`): words, a merge tier's
+     badge, or a picture (a coin, a diamond) one row high. ]]
+export type Part = string | { tier: string } | { image: string }
 
 --[[ The smallest a pressable's hit area may be, in screen points. ]]
 local MIN_TOUCH = 48
@@ -1010,6 +1012,16 @@ function Chunky.spell(button: Frame, colour: Color3, parts: { Part })
 			local t = Chunky.text(row, part, look.text, if look.stroke then 5 else 0, look.stroke)
 			t.Position = UDim2.fromScale(x / total, (1 - TALL) / 2)
 			t.Size = UDim2.fromScale(wide / total, TALL)
+		elseif (part :: any).image then
+			local picture = Instance.new("ImageLabel")
+			picture.Name = "Picture"
+			picture.BackgroundTransparency = 1
+			picture.Image = (part :: any).image
+			picture.ScaleType = Enum.ScaleType.Fit
+			picture.Position, picture.Size =
+				UDim2.fromScale(x / total, 0), UDim2.fromScale(wide / total, 1)
+			picture.ZIndex = 13
+			picture.Parent = row
 		else
 			local box = Instance.new("Frame")
 			box.Name = "Badge"
@@ -1017,7 +1029,7 @@ function Chunky.spell(button: Frame, colour: Color3, parts: { Part })
 			box.Position, box.Size = UDim2.fromScale(x / total, 0), UDim2.fromScale(wide / total, 1)
 			box.ZIndex = 13
 			box.Parent = row
-			Chunky.badge(box, part.tier)
+			Chunky.badge(box, (part :: any).tier)
 		end
 		x += wide
 	end

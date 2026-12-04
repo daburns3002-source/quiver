@@ -76,7 +76,11 @@ end
      stocked themed set's weapon for the class, in the SETS shelf's order.
      Sets wait on no boss and on no week here (the Blacksmith sells a set
      only in its week, `Util/SetRotation`); without a class there is no
-     set weapon to name, so none. ]]
+     set weapon to name, so none. A set weapon the store does not price
+     (`ShopRules.price`: an earned one, the Wishcutter, Nebula and
+     Petalfall Blades) is not sold here either: without that a Warden
+     bought them for Soulstones, past the season pass and Endless room
+     100 (found 2026-12-04, the skin-unlock list). ]]
 function SoulstoneShopRules.offers(bossesBeaten: { [string]: boolean }, class: string?): { Offer }
 	local out: { Offer } = {}
 	for _, egg in Eggs.list do
@@ -104,7 +108,12 @@ function SoulstoneShopRules.offers(bossesBeaten: { [string]: boolean }, class: s
 	end
 	if class then
 		for _, set in Shop.sets do
-			local pool = ShopRules.setPool(set.key, class)
+			local pool = {}
+			for _, entry in ShopRules.setPool(set.key, class) do
+				if ShopRules.price(entry) ~= nil then
+					table.insert(pool, entry)
+				end
+			end
 			if set.stocked and #pool > 0 then
 				table.insert(out, {
 					kind = "Set",

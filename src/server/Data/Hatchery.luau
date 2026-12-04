@@ -81,6 +81,7 @@ type Result = { pet: string, new: boolean }
 local function rollEggs(
 	player: Player,
 	profile: any,
+	key: string,
 	pool: { EggRules.Entry },
 	n: number
 ): { Result }
@@ -89,12 +90,12 @@ local function rollEggs(
 	local mythics = Pity.mythics(pool)
 	for _ = 1, n do
 		-- the 100th egg since the last Mythic hatches one (`Util/Pity`)
-		local since = profile.pity.eggs
+		local since = Pity.since(profile.pity.eggs, key)
 		local entry = if Pity.forced(since) and #mythics > 0
 			then mythics[random:NextInteger(1, #mythics)]
 			else EggRules.roll(pool, random:NextNumber())
 		if entry then
-			profile.pity.eggs = Pity.after(since, entry.rarity == "Mythic")
+			profile.pity.eggs[key] = Pity.after(since, entry.rarity == "Mythic")
 			local new = Wallet.grantPet(player, entry.pet)
 			table.insert(results, { pet = entry.pet, new = new })
 			table.insert(hatched, entry.pet)
@@ -122,7 +123,7 @@ function Hatchery.grantFree(player: Player, key: string): Result?
 	if not profile or not EggRules.find(key) or #pool == 0 then
 		return nil
 	end
-	local results = rollEggs(player, profile, pool, 1)
+	local results = rollEggs(player, profile, key, pool, 1)
 	Analytics.hatched(player, key, results, "Free")
 	log.info("%s was given a free %s", player.Name, key)
 	return results[1]
@@ -143,12 +144,13 @@ function Hatchery.grantMany(player: Player, key: string, n: number, least: strin
 	if least then
 		local sure = PrizeRules.guaranteed(pool, least)
 		local entry = sure[random:NextInteger(1, #sure)]
-		profile.pity.eggs = Pity.after(profile.pity.eggs, entry.rarity == "Mythic")
+		profile.pity.eggs[key] =
+			Pity.after(Pity.since(profile.pity.eggs, key), entry.rarity == "Mythic")
 		table.insert(results, { pet = entry.pet, new = Wallet.grantPet(player, entry.pet) })
 		Shoutouts.rolled(player, "Pet", entry.pet)
 		left -= 1
 	end
-	for _, result in rollEggs(player, profile, pool, left) do
+	for _, result in rollEggs(player, profile, key, pool, left) do
 		table.insert(results, result)
 	end
 	Analytics.hatched(player, key, results, "Prize")
@@ -189,7 +191,7 @@ local function hatch(player: Player, key: unknown, count: unknown)
 	if not Wallet.pay(player, { coins = egg.price * n }, nil, "Egg", key :: string) then
 		return
 	end
-	local results = rollEggs(player, profile, pool, n)
+	local results = rollEggs(player, profile, key, pool, n)
 	Rewards.note(player, "hatches", #results)
 	Analytics.hatched(player, key, results, "Bought")
 	log.info("%s hatched %d %s", player.Name, n, egg.name)

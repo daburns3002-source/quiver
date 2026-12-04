@@ -17,6 +17,14 @@ return function(t: TestRunner.Helper)
 			count = Pity.after(count, false)
 		end
 	end)
+	t.test("each crate and egg counts its own rolls", function()
+		local counts = { ["1"] = 99 }
+		t.equal(Pity.since(counts, "1"), 99)
+		t.equal(Pity.since(counts, "6"), 0, "crate 1's rolls charged crate 6")
+		t.equal(Pity.since(nil, "1"), 0)
+		t.isFalse(Pity.forced(Pity.since(counts, "6")))
+	end)
+
 	t.test("a Mythic resets the count", function()
 		t.equal(Pity.after(57, true), 0)
 		t.equal(Pity.after(57, false), 58)

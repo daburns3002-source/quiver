@@ -68,7 +68,7 @@ function EndlessPrizes.crates(player: Player, index: number, n: number, least: s
 	local mythics = Pity.mythics(pool)
 	local results: { Weapon } = {}
 	for i = 1, n do
-		local since = profile.pity.crates
+		local since = Pity.since(profile.pity.crates, tostring(index))
 		local entry: ShopRules.Entry?
 		if i == 1 and least then
 			local sure = PrizeRules.guaranteed(pool, least)
@@ -79,7 +79,7 @@ function EndlessPrizes.crates(player: Player, index: number, n: number, least: s
 			entry = ShopRules.roll(pool, random:NextNumber(), random:NextNumber())
 		end
 		if entry then
-			profile.pity.crates = Pity.after(since, entry.rarity == "Mythic")
+			profile.pity.crates[tostring(index)] = Pity.after(since, entry.rarity == "Mythic")
 			table.insert(results, {
 				weapon = entry.weapon,
 				new = Wallet.grantWeapon(player, entry.weapon),

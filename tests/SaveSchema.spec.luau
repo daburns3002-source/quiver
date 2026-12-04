@@ -13,8 +13,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClassList = require(ReplicatedStorage.Shared.Util.ClassList)
 local Classes = require(ReplicatedStorage.Shared.Config.Classes)
+local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local Purse = require(ReplicatedStorage.Shared.Util.Purse)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local TestRunner = require(script.Parent.TestRunner)
 local TournamentRules = require(ReplicatedStorage.Shared.Util.TournamentRules)
 
@@ -421,6 +423,45 @@ return function(t: TestRunner.Helper)
 		t.isNil(p.items.RoyalJelly)
 		t.isFalse(Purse.pay(p, { gems = 1 }))
 	end)
+	--[[ 30 -> 31: one Mythic pity count for all crates (and one for all
+	     eggs) became one each, so cheap early crates stop charging a late
+	     one's Mythic (2026-12-04). Nobody loses rolls: the old count goes
+	     to the furthest crate and egg open to them. ]]
+	t.test("version 30's one pity count moves to the furthest crate and egg open", function()
+		local fresh = SaveSchema.migrate({ version = 30, pity = { crates = 42, eggs = 7 } })
+		t.equal(fresh.pity.crates["1"], 42, "a new player's crate rolls went astray")
+		local eggs = 0
+		for _, rolls in fresh.pity.eggs do
+			eggs += rolls
+		end
+		t.equal(eggs, 7, "the egg rolls were lost")
+		local beaten: { [string]: boolean } = {}
+		local last = 1
+		for index, crate in Shop.crates do
+			if crate.atLaunch then
+				beaten[crate.atLaunch] = true
+			end
+			if crate.stocked then
+				last = math.max(last, index)
+			end
+		end
+		local far = SaveSchema.migrate({
+			version = 30,
+			bossesBeaten = beaten,
+			pity = { crates = 42, eggs = 0 },
+		})
+		t.equal(far.pity.crates[tostring(last)], 42, "the rolls did not go to the furthest crate")
+		t.equal(SaveSchema.VERSION >= 31, true)
+		local first = Eggs.list[1].key
+		local kept = SaveSchema.migrate({
+			version = 31,
+			pity = { crates = { ["2"] = 5 }, eggs = { [first] = 3 } },
+		})
+		t.equal(kept.pity.crates["2"], 5, "a crate's own count was not kept")
+		t.equal(kept.pity.eggs[first], 3, "an egg's own count was not kept")
+		t.isNil(kept.pity.crates["1"])
+	end)
+
 	t.test("version 10 migrates up to the rewards: nothing claimed, nothing a windfall", function()
 		local p = SaveSchema.migrate({
 			version = 10,

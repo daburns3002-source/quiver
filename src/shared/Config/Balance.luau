@@ -2722,7 +2722,8 @@ export type EndlessMilestone = {
 	rarity: string?,
 	--[[ A themed set (`Config/Shop.sets`) the player picks any one weapon
 	     of, one for each class (`Util/RewardPickRules`): room 100's
-	     Voidglass, whose Nebula Blade is a Mythic (owner, 2026-11-19). ]]
+	     Voidglass, whose Nebula Blade is a Mythic (owner, 2026-11-19);
+	     room 150's Lantern Bloom and room 175's Starwish (2026-12-04). ]]
 	pick: string?,
 	--[[ Soulstones paid with it. ]]
 	soulstones: number,
@@ -20981,6 +20982,32 @@ local Balance = {
 				rarity = "Mythic",
 				pick = "Voidglass",
 				soulstones = 1200,
+			},
+			--[[ The season pass's two blades, kept within reach for good
+			     (owner, 2026-12-04, "do all of that", on the skin-unlock
+			     list): the Petalfall Blade was premium's alone, a Mythic
+			     behind Robux, and the Wishcutter Blade December's alone, so
+			     a Warden had no lasting way to either. Each is one of its
+			     set's four, picked as room 100's Voidglass is. ]]
+			{
+				floor = 150,
+				kind = "Both",
+				name = "ANY LANTERN BLOOM WEAPON, 10 EGGS AND 10 CRATES",
+				eggs = 10,
+				crates = 10,
+				rarity = "Mythic",
+				pick = "LanternBloom",
+				soulstones = 1600,
+			},
+			{
+				floor = 175,
+				kind = "Both",
+				name = "ANY STARWISH WEAPON, 10 EGGS AND 10 CRATES",
+				eggs = 10,
+				crates = 10,
+				rarity = "Mythic",
+				pick = "Starwish",
+				soulstones = 2000,
 			},
 		} :: { EndlessMilestone },
 

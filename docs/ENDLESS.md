@@ -148,6 +148,13 @@ repeatable currency keeps the mode worth replaying once the milestones are claim
 | 50 | 5 eggs, one guaranteed Legendary or better |
 | 75 | 5 crates, one guaranteed Legendary |
 | 100 | **any one Voidglass weapon, the player's pick** (the Nebula Blade, a Mythic, or the Orbit Bow, Starwell Staff or Comet Daggers, Legendaries), 10 eggs and 10 crates, a Mythic in each |
+| 150 | **any one Lantern Bloom weapon** (the Petalfall Blade among them), 10 eggs and 10 crates, a Mythic in each |
+| 175 | **any one Starwish weapon** (the Wishcutter Blade among them), 10 eggs and 10 crates, a Mythic in each |
+
+**Rooms 150 and 175** (2026-12-04, the skin-unlock list; owner: "do all of that"): the season
+pass's two blades stay within reach for good. The Petalfall Blade was the premium track's alone (a
+Mythic behind Robux) and the Wishcutter Blade December's alone, so a Warden had no lasting way to
+either; the pass still gives them first and far sooner.
 
 **Room 100's pick** (owner, 2026-11-19: "make sure that the player has a choice BETWEEN THE MYTHICS
 AND LEGENDARIES FOR ALL CLASSES for the endless rewards and the battlepass", "the space and sakura

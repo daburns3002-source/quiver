@@ -16,6 +16,7 @@ local Kit = require(script.Parent.Kit)
 local LiveBoosts = require(ReplicatedStorage.Shared.Util.LiveBoosts)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
+local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
 local RobuxStore = require(ReplicatedStorage.Shared.Config.RobuxStore)
@@ -145,7 +146,7 @@ function EggScreen.start()
 				then EggRules.lockWords(egg, if p then p.bossesBeaten else {}) or "LOCKED"
 				elseif #pool == 0 then "COMING SOON"
 				else nil,
-			pity = if p then p.pity.eggs else 0,
+			pity = Pity.since(if p then p.pity.eggs else nil, egg.key),
 			-- its cut frames' whole egg, else its area's one picture
 			picture = if GearAssets.eggs[egg.key]
 				then GearAssets.eggs[egg.key].whole

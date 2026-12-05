@@ -17,8 +17,8 @@ return table.freeze({
 		color = { 0.78039, 0.81961, 0.89412 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.00238, 0.0085, 0.0986 },
-		cframe = { -0.14356, 0.19125, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.01, 0.0085, 0.0986 },
+		cframe = { -0.14737, 0.19125, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "head_mesh",

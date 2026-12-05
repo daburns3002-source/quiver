@@ -24,6 +24,7 @@ local TestRunner = require(script.Parent.TestRunner)
 
 local Client = StarterPlayer.StarterPlayerScripts.Client
 local CardPreload = require(Client.UI.Cards.CardPreload) :: any
+local Preload = require(Client.Preload) :: any
 local RoomPreload = require(Client.Fx.RoomPreload) :: any
 
 local function has(list: { string }, id: string): boolean
@@ -131,4 +132,19 @@ return function(t: TestRunner.Helper)
 			end
 		end
 	)
+
+	--[[ `PreloadAsync` loads what an instance shows. Handed a bare id it
+	     answers Failure at once and fetches nothing (measured in Studio,
+	     2026-12-05), which is what every fetch by id here had been doing. ]]
+	t.test("an id is fetched on an image label of its own; an instance as it is", function()
+		local part = Instance.new("Part")
+		local mixed: { any } = { "rbxassetid://1", "rbxassetid://2", part, "not an id", 7 }
+		local asked, made = Preload.holdersFor(mixed)
+		t.equal(asked, 3)
+		t.equal(made, 2)
+		part:Destroy()
+		local none, labels = Preload.holdersFor({})
+		t.equal(none, 0)
+		t.equal(labels, 0)
+	end)
 end

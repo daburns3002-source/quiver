@@ -37,5 +37,12 @@ if [ -n "$bad" ]; then echo "$bad"; echo "Listen through Net/Inbound: Inbound.on
 bad=$(grep -rnE "Inbound\.on\(Remotes\.Debug" src || true)
 if [ -n "$bad" ]; then echo "$bad"; echo "A Debug remote is Studio's: Inbound.debug."; exit 1; fi
 echo "all through Inbound"
+echo "== preloads"
+# PreloadAsync loads what an instance shows; handed a bare id it fetches nothing
+# (measured 2026-12-05, docs/FIXES.md). Ids go through Client/Preload, which puts
+# each on a label; SoundFx hands it Sound instances, and the first script stands alone.
+bad=$(grep -rnE "PreloadAsync\(|\.PreloadAsync," src | grep -vE "^src/client/(Preload|Fx/SoundFx)\.luau:|^src/first/Loading\.client\.luau:" || true)
+if [ -n "$bad" ]; then echo "$bad"; echo "Fetch through Client/Preload (fetch, fetchAsync, await, fetchInstances)."; exit 1; fi
+echo "through Preload"
 echo "== rojo build"; rojo build -o "${TMPDIR:-/tmp}/check.rbxl" | tail -1
 echo "All gates pass."

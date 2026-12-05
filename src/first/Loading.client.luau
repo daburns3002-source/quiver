@@ -818,10 +818,22 @@ local function parade()
 		if teleportGui == travel.gui then
 			setTeleportGui(travel.gui)
 		end
+		--[[ On labels in no screen: `PreloadAsync` loads what an instance
+		     shows, and given a bare id fetches nothing (measured
+		     2026-12-05, `Client/Preload`). ]]
 		task.spawn(function()
+			local holders: { Instance } = {}
+			for _, image in images do
+				local holder = Instance.new("ImageLabel")
+				holder.Image = image
+				table.insert(holders, holder)
+			end
 			pcall(function()
-				ContentProvider:PreloadAsync(images)
+				ContentProvider:PreloadAsync(holders)
 			end)
+			for _, holder in holders do
+				holder:Destroy()
+			end
 		end)
 	end
 	show(nil)

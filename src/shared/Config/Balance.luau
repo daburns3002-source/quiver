@@ -21852,8 +21852,25 @@ local Balance = {
 		gateHud = 8,
 		--[[ Studs the focus may follow the player either side of the room's
 		     middle when the view is longer than the room (an upright
-		     phone), rather than sitting still. ]]
-		longViewFollow = 14,
+		     phone), rather than sitting still. 14 until 2026-12-05: the
+		     whole room is in view there, and every stud the camera travels
+		     slides the trees outside against the walls (`CameraFit.slide`).
+		     8 either way is about what a wide screen's camera travels (17
+		     studs), which is what was asked for (owner, 2026-10-22: "follow
+		     the player just like it does on the desktop version"). ]]
+		longViewFollow = 8,
+		--[[ On a touch screen (a phone or a tablet, where the camera
+		     travels the room): the camera sits at least this far from its
+		     focus, through a lens narrowed to show the same floor
+		     (`CameraFit.lens`), never narrower than `minFieldOfView`
+		     degrees. 110 is about where an upright phone's camera already
+		     sat (107), so nothing is drawn from further than phones have
+		     always drawn it; a phone held sideways sat at 41 and a tablet
+		     at 74. A computer's camera is as it was. ]]
+		touch = {
+			minDistance = 110,
+			minFieldOfView = 8,
+		},
 		-- How fast the camera catches up, as a per-second lerp factor.
 		followSharpness = 12,
 		--[[ A phone's framing, closer: "everything needs to be zoomed in on

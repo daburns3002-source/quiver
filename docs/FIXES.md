@@ -2914,3 +2914,32 @@ swing its tail through its body; those are the designs' clips.
 taken out showed only the player and the pet changing (`motion_flicker.py` in the notes folder). A camera
 bound after the game's own (`BindToRenderStep` past `Last`), riding with the pet, shows it large while it
 follows. Studio must be in front or the recording has no 3D.
+
+## On a phone the outer arena slid over the room as the camera followed (2026-12-05)
+
+**Symptom** — owner, on a real phone: "the outer arenas and inner arena models are clipping when the camera
+follows the player"; asked what it looks like: pieces slide through each other, the outer arena's trees,
+rocks and cliffs moving over the room's walls and props.
+**Cause** — perspective, not the models. The top of anything tall is drawn away from the point under the
+camera by `height / (camera height - height)` of its distance from there, so as the camera travels the room
+a tree's crown slides against the ground by the camera's travel times that (`CameraFit.slide`). A computer
+shows the whole room and its camera hardly moves. A phone's camera travels: 28 studs upright (following 14
+either way, 99 studs up), and about 48 studs held sideways from only 38 studs up. A 15-stud tree's crown
+slid 5 studs upright and 31 studs sideways, and anything taller than 38 studs stood over the lens.
+**Fix** — `CameraFit.lens`, `Balance.Camera.touch`: on a touch screen the camera sits at least 110 studs
+from its focus (about where an upright phone's already sat, so nothing is drawn from further than phones
+always drew it) and the lens narrows until the same floor fills the screen: 35 degrees upright, 15.5
+sideways, where every screen had 40. And `longViewFollow` 14 to 8: the whole room is in view on an
+upright phone, and 16 studs of travel is what a wide screen's camera does. A computer's camera is untouched.
+**Measured** — Studio's device simulator, iPhone 17 Pro, the player walked up the room and back, a point 15
+studs over the foot of the east wall against that foot: upright the camera travelled 16 studs and the top
+slid 2.64 studs; sideways 40.7 studs and 6.76 (the camera at 101 studs up, where it was 38).
+`tests/CameraFit.spec` holds the framing unchanged and the slide under 60% upright and 35% sideways of what
+it was; `tests/ArenaMargin.spec` runs its prompts and cards through the same lens.
+**Not checked** — on a real phone. The simulator draws with this computer's graphics: how far shadows and
+small details hold at 110 studs on a phone held sideways (it drew them from 41) is the owner's to look at.
+**How it was found** — nothing showed until Studio was given a phone's shape: on a wide screen the camera
+moved a pixel a frame. `StudioDeviceSimulatorService` (the `rbx-device-simulator-lua` skill) sets a real
+phone and its orientation from `execute_luau` in Edit before Play; the keyboard does not walk the player
+there, so a probe moves the root along the room. The two things that would have saved a day: asking what
+"clipping" looks like with pictures in words, and on what device.

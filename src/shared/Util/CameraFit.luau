@@ -12,6 +12,20 @@
 	never shows less depth than `minVisibleDepth`. A phone has its own pair
 	of numbers (`Balance.Camera.phone`): the desktop's framing shrinks the
 	whole 58-stud room onto a six-inch screen.
+
+	**A camera kept back, through a longer lens** (`lens`, owner 2026-12-05:
+	"the outer arenas and inner arena models are clipping when the camera
+	follows the player", on a phone, pieces sliding through each other). The
+	top of anything tall is drawn away from the point under the camera, by
+	its height over the camera's height above it. So as the camera travels
+	the room, a tree's crown slides against the ground: by the camera's
+	travel times `height / (camera height - height)` (`slide`). A phone held
+	sideways framed the room from 41 studs, 38 studs up: a 15-stud tree's
+	crown slid 26 studs over the walls in one walk up the room, and anything
+	taller than the camera towered over it. Where a framing would bring the
+	camera nearer than `minDistance`, the camera stays that far back and the
+	lens narrows until the same floor fills the screen: the picture is framed
+	as before, flatter, and tall things slide a fraction as far.
 ]]
 
 local CameraFit = {}
@@ -21,6 +35,11 @@ export type Framing = {
 	fieldOfView: number,
 	fitWidth: number,
 	minVisibleDepth: number,
+	--[[ For `lens`: the least the camera sits from its focus, and the
+	     narrowest the lens may go to keep it there. Nil: the lens is
+	     `fieldOfView` and the camera as near as the framing puts it. ]]
+	minDistance: number?,
+	minFieldOfView: number?,
 }
 
 --[[ A phone, not a tablet or a computer: a touch screen with a short side
@@ -45,6 +64,38 @@ function CameraFit.offset(viewport: Vector2, framing: Framing): Vector3
 
 	local pitch = math.rad(framing.pitch)
 	return Vector3.new(0, math.sin(pitch), math.cos(pitch)) * distance
+end
+
+--[[ The lens (degrees tall) and the camera's offset from its focus for
+     `framing` on a `viewport`: `framing.fieldOfView` and `offset`, unless
+     that would put the camera nearer than `framing.minDistance`. Then the
+     camera sits at that distance and the lens is the one that shows the
+     same floor from there, never narrower than `framing.minFieldOfView`. ]]
+function CameraFit.lens(viewport: Vector2, framing: Framing): (number, Vector3)
+	local offset = CameraFit.offset(viewport, framing)
+	local least = framing.minDistance
+	local distance = offset.Magnitude
+	if not least or distance >= least or distance <= 0 then
+		return framing.fieldOfView, offset
+	end
+	-- the floor a lens shows is its distance times the tangent of its half angle
+	local tanHalf = math.tan(math.rad(framing.fieldOfView) / 2) * distance / least
+	local narrowed = math.max(math.deg(2 * math.atan(tanHalf)), framing.minFieldOfView or 1)
+	local reach = distance
+		* math.tan(math.rad(framing.fieldOfView) / 2)
+		/ math.tan(math.rad(narrowed) / 2)
+	return narrowed, offset.Unit * reach
+end
+
+--[[ How far the top of something `height` studs tall slides against the
+     floor it stands on while a camera `cameraHeight` studs up travels
+     `travel` studs along the room. Infinite for something as tall as the
+     camera is high: it is beside or over the lens. ]]
+function CameraFit.slide(travel: number, height: number, cameraHeight: number): number
+	if cameraHeight <= height then
+		return math.huge
+	end
+	return travel * height / (cameraHeight - height)
 end
 
 --[[ The focus, along the room (Z), that puts a floor point at `z` on screen

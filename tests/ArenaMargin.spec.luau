@@ -26,13 +26,16 @@ local TOP_BAR = 58
 
 --[[ The run camera on a screen `w` x `h`, its focus `z` down the room: a
      world point on the screen (`TopDownCamera`'s offset and lens). ]]
-local function offsetFor(w: number, h: number, phone: boolean, fitWidth: number?): Vector3
+local function lensFor(w: number, h: number, phone: boolean, fitWidth: number?): (number, Vector3)
 	local camera = Balance.Camera
-	return CameraFit.offset(Vector2.new(w, h), {
+	return CameraFit.lens(Vector2.new(w, h), {
 		pitch = camera.pitch,
 		fieldOfView = camera.fieldOfView,
 		fitWidth = fitWidth or (if phone then camera.phone.fitWidth else camera.fitWidth),
 		minVisibleDepth = if phone then camera.phone.minVisibleDepth else camera.minVisibleDepth,
+		-- a phone is a touch screen: its camera is kept back (`Balance.Camera.touch`)
+		minDistance = if phone then camera.touch.minDistance else nil,
+		minFieldOfView = camera.touch.minFieldOfView,
 	})
 end
 
@@ -43,11 +46,10 @@ local function projector(
 	z: number,
 	fitWidth: number?
 ): (number, number, number) -> Point
-	local camera = Balance.Camera
-	local offset = offsetFor(w, h, phone, fitWidth)
+	local lens, offset = lensFor(w, h, phone, fitWidth)
 	local at = Vector3.new(0, 0, z) + offset
 	local look = CFrame.lookAt(at, Vector3.new(0, 0, z))
-	local tanV = math.tan(math.rad(camera.fieldOfView) / 2)
+	local tanV = math.tan(math.rad(lens) / 2)
 	local tanH = tanV * w / h
 	return function(x: number, y: number, wz: number): Point
 		local v = look:PointToObjectSpace(Vector3.new(x, y, wz))
@@ -64,9 +66,9 @@ end
      than `longViewFollow` either way (`TopDownCamera`). ]]
 local function phoneFocus(w: number, h: number, z: number, fitWidth: number?): number
 	local camera = Balance.Camera
-	local offset = offsetFor(w, h, true, fitWidth)
+	local lens, offset = lensFor(w, h, true, fitWidth)
 	local pitch = math.atan2(offset.Y, offset.Z)
-	local half = math.rad(camera.fieldOfView) / 2
+	local half = math.rad(lens) / 2
 	local near = offset.Z - offset.Y / math.tan(pitch + half)
 	local far = offset.Z - offset.Y / math.tan(pitch - half)
 	local length = Balance.Arena.size.Z / 2
@@ -316,11 +318,10 @@ return function(t: TestRunner.Helper)
 	t.test("the focus that puts a floor point on a screen row puts it there", function()
 		for _, size in PHONES do
 			local w, h = size[1], size[2]
-			local offset = offsetFor(w, h, true, nil)
+			local lens, offset = lensFor(w, h, true, nil)
 			for _, row in { 120, h / 2, h - 150 } do
 				for _, z in { -31, 0, 31 } do
-					local focus =
-						CameraFit.focusPutting(z, row, h, offset, Balance.Camera.fieldOfView)
+					local focus = CameraFit.focusPutting(z, row, h, offset, lens)
 					local seen = projector(w, h, true, focus)(0, 0, z)
 					t.near(seen.y, row, 0.01, `{w} x {h}: z {z} on row {row}`)
 				end
@@ -341,7 +342,7 @@ return function(t: TestRunner.Helper)
 			local g = ArenaMargin.GUTTER
 			for _, size in PHONES do
 				local w, h = size[1], size[2]
-				local offset = offsetFor(w, h, true, pulled)
+				local lens, offset = lensFor(w, h, true, pulled)
 				for id, words in Tutorial.prompts do
 					local want = prompt(words.touch, w, h)
 					local form: ArenaMargin.Form = "Below"
@@ -380,7 +381,7 @@ return function(t: TestRunner.Helper)
 							playerZ,
 							h,
 							offset,
-							Balance.Camera.fieldOfView
+							lens
 						)
 						local screen, quad = scene(w, h, true, focus, playerZ, pulled)
 						local where = `{w} x {h}, {id}, player at {playerZ}, {form}`

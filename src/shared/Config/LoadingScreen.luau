@@ -65,6 +65,10 @@ local LoadingScreen = {
 	--[[ The bar's trough, to the pixel, so the fill sits flush in it. ]]
 	bar = { x = 81, y = 808, w = 1508, h = 13 } :: Box,
 	barFill = Color3.fromRGB(110, 200, 60),
+	--[[ A soft round glow: the motes that rise over the picture and the
+	     bar's glowing head (`Util/LoadingMotion`; the same picture as
+	     `GearAssets.fx.glow`). ]]
+	mote = "rbxassetid://72053512669132",
 	--[[ How long the screen waits for the player's save before choosing
 	     the picture from what every player has met. ]]
 	profileWait = 2,

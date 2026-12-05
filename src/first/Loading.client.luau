@@ -149,8 +149,10 @@ local function build()
 	shared:WaitForChild("Util"):WaitForChild("TipPlate")
 	shared:WaitForChild("Util"):WaitForChild("LoadingPick")
 	shared:WaitForChild("Util"):WaitForChild("SpotlightArt")
+	shared:WaitForChild("Util"):WaitForChild("LoadingMotion")
 	local LoadingScreen = require(ReplicatedStorage.Shared.Config.LoadingScreen)
 	local LoadingTips = require(ReplicatedStorage.Shared.Config.LoadingTips)
+	local LoadingMotion = require(ReplicatedStorage.Shared.Util.LoadingMotion)
 	local LoadingPick = require(ReplicatedStorage.Shared.Util.LoadingPick)
 	local SpotlightArt = require(ReplicatedStorage.Shared.Util.SpotlightArt)
 	local TipPlate = require(ReplicatedStorage.Shared.Util.TipPlate)
@@ -208,14 +210,27 @@ local function build()
 		item.Size = UDim2.fromScale(box.w / size.X, box.h / size.Y)
 	end
 
+	-- the picture, in a frame that pushes in and drifts (`Util/LoadingMotion`)
+	local holder = LoadingMotion.holder(screen, 2)
 	if art then
-		SpotlightArt.draw(screen, art, 2, size, LoadingScreen.tileOverlap, layout.columns)
+		SpotlightArt.draw(holder, art, 2, size, LoadingScreen.tileOverlap, layout.columns)
 	end
 	title.Visible = false
 	loading.Visible = false
 
-	-- one of the tips, on its plate rather than on the picture
-	TipPlate.draw(screen, size, layout.tip, LoadingTips[math.random(1, #LoadingTips)], 3)
+	-- one of the tips, on its plate rather than on the picture, and another
+	-- every few seconds
+	local tipAt = math.random(1, #LoadingTips)
+	local plate = TipPlate.draw(screen, size, layout.tip, LoadingTips[tipAt], 3)
+	local function nextTip(): GuiObject?
+		if #LoadingTips < 2 then
+			return nil
+		end
+		tipAt = tipAt % #LoadingTips + 1
+		plate:Destroy()
+		plate = TipPlate.draw(screen, size, layout.tip, LoadingTips[tipAt], 3)
+		return plate
+	end
 
 	-- the bar
 	local trough = Instance.new("Frame")
@@ -225,7 +240,8 @@ local function build()
 	trough.BorderSizePixel = 0
 	place(trough, layout.bar)
 	trough.ZIndex = 3
-	trough.Parent = screen
+	-- with the picture, on the trough painted into it
+	trough.Parent = holder
 	local bar = Instance.new("Frame")
 	bar.Name = "Fill"
 	bar.BackgroundColor3 = LoadingScreen.barFill
@@ -234,6 +250,7 @@ local function build()
 	bar.ZIndex = 4
 	bar.Parent = trough
 	fill = bar
+	LoadingMotion.start(holder, bar, 2, nextTip)
 end
 
 task.spawn(build)

@@ -33,6 +33,7 @@
 	player's `ClientReady`), and says so if that takes too long.
 ]]
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -71,6 +72,20 @@ local MOTE_COLOURS = { CYAN, CYAN, CYAN_PALE, Color3.fromHex("#FFE49C") }
 local GLOW_PICTURE = "rbxassetid://72053512669132"
 local MOTES = 26
 
+--[[ The pet parade (owner, 2026-12-04, picking "B" of the cover's
+     options): pets hop left to right along a glowing path across the
+     foot of the screen, the player's own once their save is in
+     (`Util/LoadingParade`). The path's height down the screen; a pet's
+     size, a share of the screen's height but never more than this share
+     of its width; seconds for one to cross; how high a hop goes, in pet
+     sizes; and when the still picture of the trip is taken. ]]
+local PATH_Y = 0.92
+local PET_TALL = 0.115
+local PET_WIDE = 0.13
+local WALK = 12.8
+local HOP = 0.16
+local STILL_AT = 3.3
+
 --[[ The cover's middle is drawn at this size in its own pixels, then
      scaled to fit the screen (`fit`): words past 100 would stop growing
      without a UIScale over them. ]]
@@ -87,6 +102,13 @@ type Mote = {
 	phase: number,
 	sway: number,
 	alpha: number,
+}
+
+type Walker = {
+	pet: ImageLabel,
+	shadow: ImageLabel,
+	hop: number,
+	offset: number,
 }
 
 type Cover = {
@@ -106,6 +128,10 @@ type Cover = {
 	loading: TextLabel,
 	note: TextLabel,
 	motes: { Mote },
+	parade: Frame,
+	walkers: { Walker },
+	side: number,
+	still: boolean,
 }
 
 local function frame(parent: Instance, name: string, z: number): Frame
@@ -249,6 +275,28 @@ local function newCover(name: string): Cover
 		})
 	end
 
+	-- the parade's path across the foot of the screen; its pets come with
+	-- the game's modules (`paradeWith`)
+	local parade = frame(back, "Parade", 1)
+	parade.Size = UDim2.fromScale(1, 1)
+	parade.Visible = false
+	local path = frame(parade, "Path", 1)
+	path.BackgroundTransparency = 0
+	path.BackgroundColor3 = CYAN_PALE
+	path.AnchorPoint = Vector2.new(0.5, 0.5)
+	path.Position = UDim2.fromScale(0.5, PATH_Y)
+	path.Size = UDim2.fromScale(0.92, 0.004)
+	local along = Instance.new("UIGradient")
+	along.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	along.Parent = path
+	local pathGlow = picture(parade, "PathGlow", GLOW_PICTURE, CYAN, 0.72)
+	pathGlow.Position = UDim2.fromScale(0.5, PATH_Y)
+	pathGlow.Size = UDim2.fromScale(0.9, 0.04)
+
 	-- the middle, drawn at DESIGN and scaled to the screen (`fit`)
 	local content = frame(back, "Content", 1)
 	content.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -391,6 +439,10 @@ local function newCover(name: string): Cover
 		loading = loading,
 		note = note,
 		motes = motes,
+		parade = parade,
+		walkers = {},
+		side = 0,
+		still = false,
 	}
 end
 
@@ -408,15 +460,65 @@ local function viewport(): Vector2
 	return Vector2.new(1280, 720)
 end
 
---[[ The middle at the size the screen allows. ]]
+--[[ The parade at time `t`: each pet its share of the way across, the
+     line spread evenly, hopping (squashed as it lands, stretched in the
+     air) or, in the still picture, standing with one mid-hop. ]]
+local function walk(cover: Cover, t: number, moving: boolean)
+	local count = #cover.walkers
+	local side = cover.side
+	for index, walker in cover.walkers do
+		local x = -0.08 + ((t / WALK + (index - 1) / count) % 1) * 1.16
+		local phase = if moving
+			then (t / walker.hop + walker.offset) % 1
+			elseif index == 2 then 0.5
+			else 0
+		local up = math.sin(phase * math.pi)
+		local land = math.cos(phase * 2 * math.pi)
+		walker.pet.Position = UDim2.new(x, 0, PATH_Y, -side * (0.03 + HOP * up))
+		walker.pet.Size = UDim2.fromOffset(side * (1 + 0.05 * land), side * (1 - 0.06 * land))
+		walker.shadow.Position = UDim2.fromScale(x, PATH_Y)
+		walker.shadow.Size = UDim2.fromOffset(side * (0.7 - 0.15 * up), side * 0.2)
+		walker.shadow.ImageTransparency = 0.5 + 0.25 * up
+	end
+end
+
+--[[ The middle at the size the screen allows, and the parade's pets. ]]
 local function fit(cover: Cover)
 	local size = viewport()
 	cover.scale.Scale = math.min(size.Y * FILL_TALL / DESIGN.Y, size.X * FILL_WIDE / DESIGN.X)
+	cover.side = math.min(size.Y * PET_TALL, size.X * PET_WIDE)
+	if cover.still then
+		walk(cover, STILL_AT, false)
+	end
+end
+
+--[[ These pictures walk the cover's path, in this order. ]]
+local function paradeWith(cover: Cover, pictures: { string })
+	for _, walker in cover.walkers do
+		walker.pet:Destroy()
+		walker.shadow:Destroy()
+	end
+	table.clear(cover.walkers)
+	for _, image in pictures do
+		local shadow = picture(cover.parade, "Shadow", GLOW_PICTURE, Color3.new(0, 0, 0), 0.5)
+		local pet = picture(cover.parade, "Pet", image, Color3.new(1, 1, 1), 0)
+		pet.AnchorPoint = Vector2.new(0.5, 1)
+		table.insert(cover.walkers, {
+			pet = pet,
+			shadow = shadow,
+			hop = 0.5 + math.random() * 0.16,
+			offset = math.random(),
+		})
+	end
+	cover.parade.Visible = #cover.walkers > 0
+	fit(cover)
 end
 
 --[[ The cover as one still picture, for the trip between servers, where
      nothing of the game's runs. ]]
 local function still(cover: Cover)
+	cover.still = true
+	walk(cover, STILL_AT, false)
 	cover.bar.Visible = false
 	cover.loading.Text = dotted(3)
 	cover.loading.Position += UDim2.fromOffset(0, -26)
@@ -454,6 +556,7 @@ local function animate(cover: Cover, progress: () -> number): () -> ()
 			local show = math.clamp(y / 0.2, 0, 1) * math.clamp((1.06 - y) / 0.12, 0, 1)
 			mote.image.ImageTransparency = 1 - (1 - mote.alpha) * show
 		end
+		walk(cover, t, true)
 	end)
 	return function()
 		connection:Disconnect()
@@ -462,6 +565,9 @@ end
 
 local cover = newCover("LoadingScreen")
 local gui = cover.gui
+--[[ Set once the join cover has given way (to the spotlight, or gone):
+     the parade leaves it alone from then on. ]]
+local coverParked = false
 
 --[[ Every trip between servers (a run starting, a run back to the lobby)
      shows this cover rather than Roblox's own teleport screen, which looked
@@ -638,6 +744,8 @@ local function build()
 	-- the cover's logo and bar give way; its sky and motes stay round the
 	-- picture's edges
 	cover.content.Visible = false
+	coverParked = true
+	cover.parade.Visible = false
 
 	-- one of the tips, on its plate rather than on the picture, and another
 	-- every few seconds
@@ -676,6 +784,59 @@ end
 
 task.spawn(build)
 
+--[[ The parade's pets, once the game's modules are in, and again whenever
+     the save changes which pets it shows (`Util/LoadingParade`): on every
+     cover still up, and on the trip's, whose pictures are fetched ahead so
+     its still picture has them. ]]
+local function parade()
+	local shared = ReplicatedStorage:WaitForChild("Shared", 60)
+	if not shared then
+		return
+	end
+	shared:WaitForChild("Util"):WaitForChild("ItemIcons")
+	shared:WaitForChild("Config"):WaitForChild("Pets")
+	shared:WaitForChild("Util"):WaitForChild("LoadingParade")
+	local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
+	local LoadingParade = require(ReplicatedStorage.Shared.Util.LoadingParade)
+	local Pets = require(ReplicatedStorage.Shared.Config.Pets)
+	local shown: string? = nil
+	local function show(profile: any)
+		local ok, keys = pcall(LoadingParade.pick, profile, Pets, ItemIcons.pet)
+		if not ok or table.concat(keys, ",") == shown then
+			return
+		end
+		shown = table.concat(keys, ",")
+		local images: { string } = {}
+		for _, key in keys do
+			table.insert(images, ItemIcons.pet(key))
+		end
+		paradeWith(travel, images)
+		paradeWith(leaving, images)
+		if not coverParked then
+			paradeWith(cover, images)
+		end
+		if teleportGui == travel.gui then
+			setTeleportGui(travel.gui)
+		end
+		task.spawn(function()
+			pcall(function()
+				ContentProvider:PreloadAsync(images)
+			end)
+		end)
+	end
+	show(nil)
+	local remotes = ReplicatedStorage:WaitForChild("Remotes", 60)
+	local changed = remotes and remotes:WaitForChild("ProfileChanged", 60)
+	if changed and changed:IsA("RemoteEvent") then
+		changed.OnClientEvent:Connect(function(latest)
+			if type(latest) == "table" then
+				show(latest)
+			end
+		end)
+	end
+end
+task.spawn(parade)
+
 --[[ Sent to the tutorial's server on join (`Run/Party.ROUTE`): this screen
      goes along, so the trip reads as the same loading screen. ]]
 local function carryAlong()
@@ -708,6 +869,7 @@ connection = RunService.RenderStepped:Connect(function()
 		connection:Disconnect()
 		task.delay(0.25, function()
 			stopCover()
+			coverParked = true
 			gui:Destroy()
 		end)
 	end

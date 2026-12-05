@@ -213,3 +213,12 @@ the name's row and the in-Roblox tests pass, 1,285. **Not
 seen:** a phone, a real Endless run feeding the board (the floor was
 recorded by the debug remote; `RoomController` calls the same `record`), the
 live store (Studio has no DataStores), and two servers writing one week.
+
+## TODAY'S RUNNERS: the Daily Run
+
+Owner, 2026-12-05 ("add the daily run with a twist too", then "Build as proposed"):
+each player's best Daily Run of the day (rooms cleared, then time), on a
+board past FARTHEST ADVENTURERS that mirrors THIS WEEK'S DELVERS. The same
+build, store shape and write rules as the weekly board: `DailyRun_v1`,
+scoped by the day's date, the YOU row as `Daily`. No place prizes; the
+day's first clear pays its own. All of it is in `docs/DAILY.md`.

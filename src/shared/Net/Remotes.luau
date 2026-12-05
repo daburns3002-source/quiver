@@ -423,7 +423,8 @@ Remotes.DailyStart = "DailyStart"
 --[[ Client → server, Studio only: the Daily Run's checks (`Run/DailyRun`).
      ("shift", seconds) moves the day's clock on (to the next day with no
      seconds); ("rooms", n, seconds) records a run of n rooms for this
-     player; ("rival", n) adds n made-up players to today's board. ]]
+     player; ("clear", n, seconds) a won run of n rooms, its prize paid as
+     a win pays it; ("rival", n) adds n made-up players to today's board. ]]
 Remotes.DebugDaily = "DebugDaily"
 
 --[[

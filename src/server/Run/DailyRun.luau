@@ -26,7 +26,8 @@
 	**Studio** never writes the store (`Leaderboard.writeFromStudio`).
 	`Remotes.DebugDaily` (Studio only): `("shift", s)` moves the day's clock
 	on (with no seconds, to the next day), `("rooms", n, s)` records a run as
-	a room clear would, `("rival", n)` puts n made-up players on today's
+	a room clear would, `("clear", n, s)` a win of n rooms (the prize as a
+	won run pays it), `("rival", n)` puts n made-up players on today's
 	board.
 ]]
 
@@ -490,6 +491,14 @@ local function debugHandler(player: Player, action: unknown, a: unknown, b: unkn
 		tickCountdown()
 	elseif action == "rooms" and n then
 		DailyRun.record(player, day, n, if type(b) == "number" and b == b then b else 60)
+	elseif action == "clear" then
+		-- a win of today's run as `RoomController` reports one
+		DailyRun.clear(
+			player,
+			day,
+			if n then math.floor(n) else 12,
+			if type(b) == "number" and b == b then b else 300
+		)
 	elseif action == "rival" then
 		for i = 1, math.clamp(if n then math.floor(n) else 9, 1, 120) do
 			local id = -i

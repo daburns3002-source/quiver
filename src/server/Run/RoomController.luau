@@ -1118,6 +1118,13 @@ local function endsInBoss(): boolean
 	if current.tutorial then
 		return false
 	end
+	--[[ Nor a Daily Run: its boss is any area's, met before the story gets
+	     there, and `Wallet.beatBoss` would mark it beaten in the save, which
+	     opens the next area, hard mode and crates. Its prize is its own
+	     (`Run/DailyRun.clear`). ]]
+	if current.daily then
+		return false
+	end
 	--[[ Endless never pays a boss this way: it has no `area`, so there is
 	     no boss item or gems to pay, and its depth pays Soulstones at every
 	     boss floor instead (`vestFloor`). ]]

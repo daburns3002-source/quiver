@@ -89,6 +89,66 @@ return function(t: TestRunner.Helper)
 		t.isTrue(checked > 100, "the stages' rosters were read")
 	end)
 
+	--[[ What rides ahead with a stage's first room, for the clients to fetch
+	     behind the loading screen (`StageAssets.firstRoom`,
+	     `RoomController.prepareFirstRoom`; owner, 2026-12-05: "make sure
+	     everything loads correctly before displaying"). A stage of waves
+	     never sends another room, so an enemy of any wave that is not named
+	     here is first fetched as it spawns: seen as nothing, then there. ]]
+	t.test("a stage's first room brings every enemy met before the next is sent", function()
+		local function holds(names: { string }, roster: { Balance.EnemyConfig }, what: string)
+			for _, config in roster do
+				t.isTrue(
+					table.find(names, config.displayName) ~= nil,
+					`{what}: {config.displayName}`
+				)
+				local split = config.split
+				if split then
+					t.isTrue(
+						table.find(names, split.into.displayName) ~= nil,
+						`{what}: {config.displayName} splits into {split.into.displayName}`
+					)
+				end
+				local summon = config.boss and config.boss.summon
+				if summon then
+					t.isTrue(
+						table.find(names, summon.into.displayName) ~= nil,
+						`{what}: {config.displayName} summons {summon.into.displayName}`
+					)
+				end
+			end
+		end
+		local waves, rooms, endless = 0, 0, 0
+		for index, stage in Balance.Stages do
+			local room, names = StageAssets.firstRoom(stage)
+			if stage.mode == "Endless" then
+				endless += 1
+				local first = Waves.floorArea(1)
+				t.isTrue(room == Balance.Rooms[Balance.Endless.areas[first].arena], `stage {index}`)
+				local floor = 1
+				while Waves.floorArea(floor) == first and floor <= 60 do
+					holds(names, Waves.describeFloor(floor).roster, `Endless floor {floor}`)
+					floor += 1
+				end
+				t.isTrue(floor > 1, "Endless's first floors were read")
+			elseif stage.mode == "Waves" then
+				waves += 1
+				t.isTrue(room == Balance.Rooms[stage.arena or 1], `stage {index}: its arena`)
+				for wave, roster in rostersOf(stage) do
+					holds(names, roster, `stage {index} wave {wave}`)
+				end
+			else
+				local first = Balance.Rooms[(stage.rooms or ({} :: { number }))[1]]
+				t.isTrue(room == first, `stage {index}: its first room`)
+				if first and first.roster then
+					rooms += 1
+					holds(names, first.roster, `stage {index} room 1`)
+				end
+			end
+		end
+		t.isTrue(waves >= 5 and rooms >= 5 and endless >= 1, "every kind of stage was read")
+	end)
+
 	t.test("a stage names the arena of every room it plays", function()
 		for index, stage in Balance.Stages do
 			local arenas = StageAssets.arenas(stage)

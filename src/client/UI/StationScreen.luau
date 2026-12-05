@@ -166,7 +166,8 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		fromShortcut = openingShortcut or (active == self and fromShortcut)
 		active = self
 		-- a visit, for the server's funnels (`Data/Analytics.opened`)
-		if not dim.Visible then
+		local fresh = not dim.Visible
+		if fresh then
 			Remotes.event(Remotes.ScreenOpened):FireServer(stationName)
 		end
 		dim.Visible = true
@@ -174,12 +175,25 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		player:SetAttribute("InStation", true)
 		draw()
 		-- the first time each station opens, its tip (`Config/Tips`, keyed by station)
-		FirstTips.show(
-			stationName,
-			FirstTips.header(function()
-				return canvas
-			end, self.isOpen)
-		)
+		local function tip()
+			if not dim.Visible then
+				return
+			end
+			FirstTips.show(
+				stationName,
+				FirstTips.header(function()
+					return canvas
+				end, self.isOpen)
+			)
+		end
+		--[[ A screen just opened comes up once its pictures are in
+		     (`Chunky.hold`): at once but in the lobby's first seconds, when
+		     they are still being fetched. Its tip is placed on it after. ]]
+		if fresh then
+			Chunky.hold(canvas, tip)
+		else
+			tip()
+		end
 	end
 	--[[ The station button. On a touch layout there is no E key and the
 	     button is the way in: full width, 60 points tall, above the lobby's

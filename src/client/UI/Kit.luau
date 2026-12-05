@@ -365,7 +365,7 @@ function Kit.cutTile(
 		glow.ImageColor3 = Kit.gold
 		glow.ZIndex = tile.ZIndex
 		Kit.animate(glow, function(t)
-			glow.ImageTransparency = 0.75 + math.sin(t * 3) * 0.1
+			glow.ImageTransparency = 0.8 + math.sin(t * 3) * 0.08
 		end)
 	end
 	return tile
@@ -743,7 +743,7 @@ function Kit.stage(parent: Instance, x: number, y: number, w: number, moss: bool
 	local glow = Kit.image(parent, GearAssets.fx.glow)
 	Kit.put(glow, x, y - w, w, w)
 	glow.ImageColor3 = if moss then Color3.fromRGB(255, 224, 128) else Color3.fromRGB(255, 128, 32)
-	glow.ImageTransparency = 0.5
+	glow.ImageTransparency = 0.6
 	for i = 1, 3 do
 		local stone = Kit.panel(
 			parent,
@@ -1560,7 +1560,7 @@ function Kit.nativeTile(
 		halo.Color, halo.Thickness = Kit.gold, 3
 		halo.Parent = glow
 		Kit.animate(tile, function(t)
-			halo.Transparency = 0.55 + math.sin(t * 3) * 0.2
+			halo.Transparency = 0.64 + math.sin(t * 3) * 0.16
 			edge.Color = colour:Lerp(Color3.new(1, 1, 1), 0.15 + math.sin(t * 3) * 0.15)
 		end)
 	end

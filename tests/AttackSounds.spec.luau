@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArenaModels = require(ReplicatedStorage.Shared.Config.ArenaModels)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local EnemySounds = require(ReplicatedStorage.Shared.Config.EnemySounds)
+local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local PetAttacks = require(ReplicatedStorage.Shared.Config.PetAttacks)
 local PetSounds = require(ReplicatedStorage.Shared.Config.PetSounds)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
@@ -221,6 +222,15 @@ return function(t: TestRunner.Helper)
 			count += 1
 		end
 		t.equal(count, 6)
+	end)
+
+	t.test("the lobby's floor has its own three footsteps", function()
+		for index = 1, 3 do
+			t.isTrue(
+				(Sounds :: { [string]: Sounds.Sound })[`{LobbyConfig.steps}_step_{index}`] ~= nil,
+				`lobby: {LobbyConfig.steps}_step_{index} is not a sound`
+			)
+		end
 	end)
 
 	t.test("a sprite's sounds do not run into each other", function()

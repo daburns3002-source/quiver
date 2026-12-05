@@ -649,6 +649,12 @@ local Lobby = {
 	fountain = 26,
 	plaza = 44,
 
+	--[[ What the lobby's floor sounds like underfoot: its flagstones, one
+	     of `Config/Sounds`' `<steps>_step_1..3` a stride (`Fx/Footsteps`;
+	     owner, 2026-12-04: "the footstep sounds in the lobby should be their
+	     own not the last footsteps the player had"). ]]
+	steps = "stone",
+
 	--[[
 		Lobby B's ground and ruins (`Run/LobbyCourtyard`), measured off the
 		sheet's plan: the outline the balustrade follows, clockwise from the

@@ -6,7 +6,11 @@
 	`Arena.build`), every stride of the local player plays one of
 	`Config/Sounds`' `<steps>_step_1..3`, and Roblox's own footsteps (the
 	`Running` loop `RbxCharacterSounds` keeps on each root part) are silent
-	for everyone until the room is gone. The lobby keeps Roblox's own.
+	for everyone until the room is gone. The lobby has its own
+	(`Config/Lobby.steps`; owner, 2026-12-04: "the footstep sounds in the
+	lobby should be their own not the last footsteps the player had"): a
+	run's last room stays standing until the next run builds over it, so
+	the Workspace's `InLobby` decides, not the room.
 
 	In shallow water the steps are seen too (owner, 2026-11-05: "the
 	footsteps in the shallow water need to be emphasized"): in a room whose
@@ -21,10 +25,12 @@
 ]]
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local SoundFx = require(script.Parent.SoundFx)
 
 local Footsteps = {}
@@ -252,14 +258,18 @@ local function step(dt: number)
 	end
 end
 
---[[ Follows the room's arena: its floor's sound, and whether it is
-     shallow water. ]]
+--[[ Follows where the player is: in the lobby, its own floor; in a run,
+     the room's arena, its floor's sound and whether it is shallow water. ]]
 function Footsteps.start()
 	local current: Instance? = nil
 	local function follow(arena: Instance?)
 		current = arena
-		wet = arena ~= nil and arena:GetAttribute("ShallowWater") == true
-		local steps = if arena then arena:GetAttribute("Steps") else nil
+		local inLobby = Workspace:GetAttribute("InLobby") == true
+		wet = not inLobby and arena ~= nil and arena:GetAttribute("ShallowWater") == true
+		local steps = if inLobby
+			then LobbyConfig.steps
+			elseif arena then arena:GetAttribute("Steps")
+			else nil
 		floor = if typeof(steps) == "string" then steps else nil
 		if not floor then
 			unhush()
@@ -288,6 +298,10 @@ function Footsteps.start()
 		watch(child)
 	end
 	Workspace.ChildAdded:Connect(watch)
+	Workspace:GetAttributeChangedSignal("InLobby"):Connect(function()
+		follow(current)
+	end)
+	follow(current)
 	Players.PlayerRemoving:Connect(function(player)
 		local character = player.Character
 		if character then

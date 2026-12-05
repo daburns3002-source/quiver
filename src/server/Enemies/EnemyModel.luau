@@ -28,6 +28,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local CreatureGlow = require(ReplicatedStorage.Shared.Config.CreatureGlow)
 local EnemyDesigns = require(ReplicatedStorage.Shared.Config.EnemyDesigns)
 local EnemyRigs = require(ReplicatedStorage.Shared.Config.EnemyRigs)
 local MeshTemplates = require(script.Parent.Parent.Util.MeshTemplates)
@@ -90,9 +91,10 @@ local function shaded(base: Color3, shade: number): Color3
 end
 
 --[[ The colour a part rests at: its fixed colour if the design gives one,
-     otherwise its shade of the archetype's. ]]
+     otherwise its shade of the archetype's; a glowing (Neon) part a step
+     dimmer (`Config/CreatureGlow`). ]]
 local function restingColour(spec: DesignPart, config: EnemyConfig): Color3
-	return spec.color or shaded(config.color, spec.shade)
+	return CreatureGlow.colour(spec.color or shaded(config.color, spec.shade), spec.material)
 end
 
 --[[ Attribute holding a part's resting transparency, so hiding and showing

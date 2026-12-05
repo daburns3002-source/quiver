@@ -91,7 +91,7 @@ return function(t: TestRunner.Helper)
 				local seen: { [number]: boolean } = {}
 				for position, room in rooms do
 					t.isTrue(own[room], `{stage.area}: room {room} is not the area's`)
-					t.isFalse(seen[room], `{stage.area}: room {room} twice`)
+					t.isNil(seen[room], `{stage.area}: room {room} twice`)
 					seen[room] = true
 					local config = Balance.Rooms[room]
 					local boss = false

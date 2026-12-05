@@ -4,12 +4,20 @@
 	so it doesnt show the player when there is supposed to be a cutscene";
 	then "have codex make another loading screen ... with one of the tips").
 
-	Runs from ReplicatedFirst, so a black cover with LOADING is up in the
-	first frame on join, before the rest of the game has arrived, Roblox's
-	own loading screen removed. Once the game's shared modules are in, one
-	of Codex's spotlight screens goes over it (`Config/LoadingScreen`
-	`spotlights`), chosen from the spotlit enemies the player has met
-	(`Util/LoadingPick`, from their save if it comes in time).
+	Runs from ReplicatedFirst, so a cover is up in the first frame on join,
+	before the rest of the game has arrived, Roblox's own loading screen
+	removed. Once the game's shared modules are in, one of Codex's spotlight
+	screens goes over it (`Config/LoadingScreen` `spotlights`), chosen from
+	the spotlit enemies the player has met (`Util/LoadingPick`, from their
+	save if it comes in time).
+
+	The cover (owner, 2026-12-04: "there is another loading screen that is
+	just black with orange text, fix that one and make it look better") is
+	the UI's midnight cyan: a navy sky lit from below, the title's gold
+	ARROW over BORNE with a breathing cyan glow behind it, motes rising and
+	a glowing bar. It is drawn here in code, with the colours copied,
+	since none of the game's modules has arrived on the first frame. The
+	same cover is the trip between servers and the wait to leave a run.
 
 	A spotlight is a finished picture: backdrop, enemy, title and line are
 	painted into it, so this draws only the live furniture over it — one of
@@ -33,82 +41,492 @@ local TeleportService = game:GetService("TeleportService")
 
 local player = Players.LocalPlayer
 
-local BLACK = Color3.new(0, 0, 0)
-local WHITE = Color3.new(1, 1, 1)
-local GOLD = Color3.fromRGB(255, 196, 64)
 --[[ Seconds before the screen says loading is taking long. ]]
 local SLOW = 45
 
-type Box = { x: number, y: number, w: number, h: number }
+--[[ Midnight cyan, the UI's own (`Config/UiPalette`: panelTop,
+     panelBottom, edge, trough, glow, barFill, ink, inkSoft), and the
+     title's logo gold (`Config/TitleScene.logo`). Copied: this runs before
+     either module has arrived. ]]
+local NAVY_TOP = Color3.fromHex("#1C3561")
+local NAVY_MID = Color3.fromHex("#0E1B36")
+local NAVY_DEEP = Color3.fromHex("#08142B")
+local TROUGH = Color3.fromHex("#050C1C")
+local CYAN = Color3.fromHex("#53D8FF")
+local CYAN_FILL = Color3.fromHex("#5FD6FF")
+local CYAN_PALE = Color3.fromHex("#C4F1FF")
+local INK = Color3.fromHex("#EAF6FF")
+local INK_SOFT = Color3.fromHex("#A9CBE3")
+local GOLD = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromHex("#FFFBE6")),
+	ColorSequenceKeypoint.new(0.08, Color3.fromHex("#FFFBE6")),
+	ColorSequenceKeypoint.new(0.55, Color3.fromHex("#FFE49C")),
+	ColorSequenceKeypoint.new(1, Color3.fromHex("#E6AE48")),
+})
+local GOLD_GLOW = Color3.fromHex("#FFCE6E")
+local OUTLINE = Color3.fromHex("#03080D")
+local MOTE_COLOURS = { CYAN, CYAN, CYAN_PALE, Color3.fromHex("#FFE49C") }
+--[[ `Config/GearAssets.fx.glow`, a white round glow, tinted here (the
+     rays picture went blocky at this size). ]]
+local GLOW_PICTURE = "rbxassetid://72053512669132"
+local MOTES = 26
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "LoadingScreen"
-gui.IgnoreGuiInset = true
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 1000
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+--[[ The cover's middle is drawn at this size in its own pixels, then
+     scaled to fit the screen (`fit`): words past 100 would stop growing
+     without a UIScale over them. ]]
+local DESIGN = Vector2.new(480, 300)
+--[[ How much of the screen's height, and of its width, the middle may
+     fill. ]]
+local FILL_TALL = 0.8
+local FILL_WIDE = 0.92
 
-local back = Instance.new("Frame")
-back.Name = "Back"
-back.BackgroundColor3 = BLACK
-back.BorderSizePixel = 0
-back.Size = UDim2.fromScale(1, 1)
-back.Parent = gui
+type Mote = {
+	image: ImageLabel,
+	x: number,
+	speed: number,
+	phase: number,
+	sway: number,
+	alpha: number,
+}
 
-local function text(parent: Instance, name: string, words: string, colour: Color3): TextLabel
+type Cover = {
+	gui: ScreenGui,
+	back: Frame,
+	content: Frame,
+	scale: UIScale,
+	bloom: ImageLabel,
+	glow: ImageLabel,
+	haze: ImageLabel,
+	logo: Frame,
+	shines: { UIGradient },
+	bar: Frame,
+	fill: Frame,
+	shimmer: UIGradient,
+	head: ImageLabel,
+	loading: TextLabel,
+	note: TextLabel,
+	motes: { Mote },
+}
+
+local function frame(parent: Instance, name: string, z: number): Frame
+	local item = Instance.new("Frame")
+	item.Name = name
+	item.BackgroundTransparency = 1
+	item.BorderSizePixel = 0
+	item.ZIndex = z
+	item.Parent = parent
+	return item
+end
+
+local function picture(
+	parent: Instance,
+	name: string,
+	image: string,
+	colour: Color3,
+	clear: number
+): ImageLabel
+	local item = Instance.new("ImageLabel")
+	item.Name = name
+	item.BackgroundTransparency = 1
+	item.Image = image
+	item.ImageColor3 = colour
+	item.ImageTransparency = clear
+	item.AnchorPoint = Vector2.new(0.5, 0.5)
+	item.Parent = parent
+	return item
+end
+
+--[[ Centred at (x, y) in the middle's own pixels, w by h of them. ]]
+local function place(item: GuiObject, x: number, y: number, w: number, h: number)
+	item.AnchorPoint = Vector2.new(0.5, 0.5)
+	item.Position = UDim2.fromOffset(x, y)
+	item.Size = UDim2.fromOffset(w, h)
+end
+
+local function words(
+	parent: Instance,
+	name: string,
+	text: string,
+	size: number,
+	colour: Color3
+): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.FredokaOne
-	label.Text = words
+	label.Text = text
+	label.TextSize = size
 	label.TextColor3 = colour
-	label.TextScaled = true
 	label.Parent = parent
 	return label
 end
 
--- the cover, at once
-local title = text(back, "Title", "ARROWBORNE", GOLD)
-title.AnchorPoint = Vector2.new(0.5, 0.5)
-title.Position = UDim2.fromScale(0.5, 0.44)
-title.Size = UDim2.fromScale(0.8, 0.09)
-local loading = text(back, "Loading", "LOADING", WHITE)
-loading.AnchorPoint = Vector2.new(0.5, 0.5)
-loading.Position = UDim2.fromScale(0.5, 0.56)
-loading.Size = UDim2.fromScale(0.8, 0.04)
-local note = text(back, "Note", "", Color3.fromRGB(170, 170, 170))
-note.AnchorPoint = Vector2.new(0.5, 1)
-note.Position = UDim2.fromScale(0.5, 0.97)
-note.Size = UDim2.fromScale(0.8, 0.03)
-note.ZIndex = 5
+local function stroke(parent: Instance, colour: Color3, thick: number, clear: number)
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	edge.LineJoinMode = Enum.LineJoinMode.Round
+	edge.Color = colour
+	edge.Thickness = thick
+	edge.Transparency = clear
+	edge.Parent = parent
+end
+
+local function corner(parent: Instance, radius: number)
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, radius)
+	round.Parent = parent
+end
+
+--[[ A band of light this wide and this solid, crossing as its Offset runs
+     from -1 to 1. ]]
+local function band(parent: Instance, wide: number, solid: number, tilt: number): UIGradient
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = tilt
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5 - wide, 1),
+		NumberSequenceKeypoint.new(0.5, 1 - solid),
+		NumberSequenceKeypoint.new(0.5 + wide, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	gradient.Offset = Vector2.new(-1, 0)
+	gradient.Parent = parent
+	return gradient
+end
+
+local function newCover(name: string): Cover
+	local gui = Instance.new("ScreenGui")
+	gui.Name = name
+	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 1000
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	-- the sky: navy, darkest at the foot, with a cyan light rising from below
+	local back = frame(gui, "Back", 1)
+	back.BackgroundTransparency = 0
+	back.BackgroundColor3 = Color3.new(1, 1, 1)
+	back.Size = UDim2.fromScale(1, 1)
+	local sky = Instance.new("UIGradient")
+	sky.Rotation = 90
+	sky.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, NAVY_TOP),
+		ColorSequenceKeypoint.new(0.55, NAVY_MID),
+		ColorSequenceKeypoint.new(1, NAVY_DEEP),
+	})
+	sky.Parent = back
+	local horizon = frame(back, "Horizon", 1)
+	horizon.BackgroundTransparency = 0
+	horizon.BackgroundColor3 = CYAN
+	horizon.AnchorPoint = Vector2.new(0, 1)
+	horizon.Position = UDim2.fromScale(0, 1)
+	horizon.Size = UDim2.fromScale(1, 0.45)
+	local rise = Instance.new("UIGradient")
+	rise.Rotation = 90
+	rise.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(1, 0.82),
+	})
+	rise.Parent = horizon
+
+	-- motes over the whole screen, rising (`animate`)
+	local field = frame(back, "Motes", 1)
+	field.Size = UDim2.fromScale(1, 1)
+	local motes: { Mote } = {}
+	for _ = 1, MOTES do
+		local size = 0.012 + math.random() * 0.018
+		local image =
+			picture(field, "Mote", GLOW_PICTURE, MOTE_COLOURS[math.random(1, #MOTE_COLOURS)], 1)
+		image.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		image.Size = UDim2.fromScale(size, size)
+		table.insert(motes, {
+			image = image,
+			x = math.random(),
+			speed = 1 / (9 + math.random() * 8),
+			phase = math.random(),
+			sway = 0.006 + math.random() * 0.014,
+			alpha = 0.15 + math.random() * 0.35,
+		})
+	end
+
+	-- the middle, drawn at DESIGN and scaled to the screen (`fit`)
+	local content = frame(back, "Content", 1)
+	content.AnchorPoint = Vector2.new(0.5, 0.5)
+	content.Position = UDim2.fromScale(0.5, 0.5)
+	content.Size = UDim2.fromOffset(DESIGN.X, DESIGN.Y)
+	local scale = Instance.new("UIScale")
+	scale.Parent = content
+	local middle = DESIGN.X / 2
+
+	-- behind the logo: a wide breathing cyan bloom, a cyan glow and a gold
+	-- haze
+	local bloom = picture(content, "Bloom", GLOW_PICTURE, CYAN, 0.86)
+	place(bloom, middle, 100, 470, 330)
+	local glow = picture(content, "Glow", GLOW_PICTURE, CYAN, 0.72)
+	place(glow, middle, 95, 330, 250)
+	local haze = picture(content, "Haze", GLOW_PICTURE, GOLD_GLOW, 0.84)
+	place(haze, middle, 88, 250, 120)
+
+	--[[ The logo as the title draws it (`UI/TitleScene`): ARROW over BORNE,
+	     pale gold top to bottom, a thick near-black outline with a hard
+	     shadow under it and a soft gold glow round it, and now and then a
+	     band of light across the gold. Its own frame, so it can bob. ]]
+	local logo = frame(content, "Logo", 1)
+	logo.AnchorPoint = Vector2.new(0.5, 0.5)
+	logo.Position = UDim2.fromScale(0.5, 0.5)
+	logo.Size = UDim2.fromScale(1, 1)
+	local lines = {
+		{ text = "ARROW", size = 44, y = 60 },
+		{ text = "BORNE", size = 78, y = 106 },
+	}
+	local OUTLINE_THICK = 3.6
+	local function layer(
+		line: { text: string, size: number, y: number },
+		kind: string,
+		colour: Color3,
+		drop: number
+	)
+		local label = words(logo, kind .. line.text, line.text, line.size, colour)
+		place(label, middle, line.y + drop, DESIGN.X, line.size)
+		return label
+	end
+	for _, ring in { 5, 2.5 } do
+		for _, line in lines do
+			local soft = layer(line, "Glow", GOLD_GLOW, 0)
+			soft.TextTransparency = 0.94
+			stroke(soft, GOLD_GLOW, OUTLINE_THICK + ring, 0.88)
+		end
+	end
+	for _, line in lines do
+		stroke(layer(line, "Shadow", OUTLINE, 4), OUTLINE, OUTLINE_THICK, 0)
+	end
+	for _, line in lines do
+		stroke(layer(line, "Outline", OUTLINE, 0), OUTLINE, OUTLINE_THICK, 0)
+	end
+	local shines: { UIGradient } = {}
+	for _, line in lines do
+		local gold = Instance.new("UIGradient")
+		gold.Rotation = 90
+		gold.Color = GOLD
+		gold.Parent = layer(line, "Face", Color3.new(1, 1, 1), 0)
+		table.insert(shines, band(layer(line, "Shine", Color3.new(1, 1, 1), 0), 0.08, 0.65, 16))
+	end
+
+	-- a streak of cyan light under the words
+	local streak = frame(content, "Streak", 1)
+	streak.BackgroundTransparency = 0
+	streak.BackgroundColor3 = CYAN_PALE
+	place(streak, middle, 150, 230, 2.5)
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fade.Parent = streak
+	local streakGlow = picture(content, "StreakGlow", GLOW_PICTURE, CYAN, 0.75)
+	place(streakGlow, middle, 150, 240, 24)
+
+	-- the bar: a dark trough with a cyan edge, a shimmering fill and a
+	-- glowing head
+	local underGlow = picture(content, "BarGlow", GLOW_PICTURE, CYAN, 0.86)
+	place(underGlow, middle, 200, 300, 56)
+	local bar = frame(content, "Bar", 1)
+	bar.BackgroundTransparency = 0
+	bar.BackgroundColor3 = TROUGH
+	place(bar, middle, 200, 214, 16)
+	corner(bar, 8)
+	stroke(bar, CYAN, 1.5, 0.2)
+	local inset = Instance.new("UIPadding")
+	inset.PaddingTop = UDim.new(0, 3)
+	inset.PaddingBottom = UDim.new(0, 3)
+	inset.PaddingLeft = UDim.new(0, 3)
+	inset.PaddingRight = UDim.new(0, 3)
+	inset.Parent = bar
+	local fill = frame(bar, "Fill", 1)
+	fill.BackgroundTransparency = 0
+	fill.BackgroundColor3 = Color3.new(1, 1, 1)
+	fill.Size = UDim2.fromScale(0, 1)
+	corner(fill, 5)
+	local light = Instance.new("UIGradient")
+	light.Rotation = 90
+	light.Color = ColorSequence.new(CYAN_PALE, CYAN_FILL)
+	light.Parent = fill
+	local sheen = frame(fill, "Shimmer", 1)
+	sheen.BackgroundTransparency = 0
+	sheen.BackgroundColor3 = Color3.new(1, 1, 1)
+	sheen.Size = UDim2.fromScale(1, 1)
+	corner(sheen, 5)
+	local shimmer = band(sheen, 0.12, 0.6, 0)
+	local head = picture(fill, "Head", GLOW_PICTURE, CYAN_PALE, 0.3)
+	head.Position = UDim2.fromScale(1, 0.5)
+	head.Size = UDim2.fromOffset(34, 34)
+
+	local loading = words(content, "Loading", "LOADING", 20, INK)
+	place(loading, middle, 232, 200, 24)
+	loading.RichText = true
+	stroke(loading, NAVY_DEEP, 2, 0)
+
+	local note = words(back, "Note", "", 18, INK_SOFT)
+	note.AnchorPoint = Vector2.new(0.5, 1)
+	note.Position = UDim2.fromScale(0.5, 0.97)
+	note.Size = UDim2.fromScale(0.8, 0.03)
+	note.TextScaled = true
+	note.ZIndex = 5
+
+	return {
+		gui = gui,
+		back = back,
+		content = content,
+		scale = scale,
+		bloom = bloom,
+		glow = glow,
+		haze = haze,
+		logo = logo,
+		shines = shines,
+		bar = bar,
+		fill = fill,
+		shimmer = shimmer,
+		head = head,
+		loading = loading,
+		note = note,
+		motes = motes,
+	}
+end
+
+--[[ LOADING with this many of its three dots showing; the rest are there
+     but clear, so the word stays still. ]]
+local function dotted(shown: number): string
+	return `LOADING{string.rep(".", shown)}<font transparency="1">{string.rep(".", 3 - shown)}</font>`
+end
+
+local function viewport(): Vector2
+	local camera = workspace.CurrentCamera
+	if camera and camera.ViewportSize.X > 1 then
+		return camera.ViewportSize
+	end
+	return Vector2.new(1280, 720)
+end
+
+--[[ The middle at the size the screen allows. ]]
+local function fit(cover: Cover)
+	local size = viewport()
+	cover.scale.Scale = math.min(size.Y * FILL_TALL / DESIGN.Y, size.X * FILL_WIDE / DESIGN.X)
+end
+
+--[[ The cover as one still picture, for the trip between servers, where
+     nothing of the game's runs. ]]
+local function still(cover: Cover)
+	cover.bar.Visible = false
+	cover.loading.Text = dotted(3)
+	cover.loading.Position += UDim2.fromOffset(0, -26)
+	for _, mote in cover.motes do
+		mote.image.Position = UDim2.fromScale(mote.x, 0.1 + math.random() * 0.85)
+		mote.image.ImageTransparency = mote.alpha
+	end
+end
+
+--[[ Sets the cover moving; `progress` gives the bar's share. Returns the
+     call that stops it. ]]
+local function animate(cover: Cover, progress: () -> number): () -> ()
+	local started = os.clock()
+	local connection = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - started
+		cover.bloom.Size =
+			UDim2.fromOffset(470 + math.sin(t * 0.9) * 24, 330 + math.sin(t * 0.9) * 16)
+		cover.glow.ImageTransparency = 0.72 + 0.06 * math.sin(t * 1.7)
+		cover.haze.ImageTransparency = 0.84 + 0.05 * math.sin(t * 1.3 + 1)
+		cover.logo.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 1.3) * 2.5)
+		-- a band of light across the gold every few seconds
+		local phase = (t - 1.2) % 5.5
+		local across = if t > 1.2 and phase < 0.9 then -1 + 2 * phase / 0.9 else -1
+		for _, shine in cover.shines do
+			shine.Offset = Vector2.new(across, 0)
+		end
+		cover.fill.Size = UDim2.fromScale(math.clamp(progress(), 0, 1), 1)
+		cover.shimmer.Offset = Vector2.new(-1 + (t * 0.7 % 1) * 2, 0)
+		cover.head.ImageTransparency = 0.3 + 0.15 * math.sin(t * 5)
+		cover.loading.Text = dotted(math.floor(t * 2.5) % 4)
+		for _, mote in cover.motes do
+			local y = 1.06 - ((t * mote.speed + mote.phase) % 1.12)
+			local x = mote.x + math.sin(t * 0.9 + mote.phase * 6.28) * mote.sway
+			mote.image.Position = UDim2.fromScale(x, y)
+			local show = math.clamp(y / 0.2, 0, 1) * math.clamp((1.06 - y) / 0.12, 0, 1)
+			mote.image.ImageTransparency = 1 - (1 - mote.alpha) * show
+		end
+	end)
+	return function()
+		connection:Disconnect()
+	end
+end
+
+local cover = newCover("LoadingScreen")
+local gui = cover.gui
 
 --[[ Every trip between servers (a run starting, a run back to the lobby)
      shows this cover rather than Roblox's own teleport screen, which looked
      like the game starting over (owner, 2026-11-20: "the game keeps
-     restarting"). The far side's loading screen is the same cover, so the
-     trip reads as one loading screen. A copy, kept for as long as this
-     client is here: the loading screen itself is destroyed once it lifts.
+     restarting"). The far side's loading screen opens on the same cover,
+     so the trip reads as one loading screen. Its own copy, kept for as long
+     as this client is here and still, since nothing runs in it on the way.
      The trip to the tutorial carries the whole loading screen instead
      (`carryAlong`, below). ]]
-local travel = gui:Clone()
-travel.Name = "TravelScreen"
-pcall(function()
-	TeleportService:SetTeleportGui(travel)
-end)
+local travel = newCover("TravelScreen")
+still(travel)
+local teleportGui = travel.gui
+local function setTeleportGui(screen: ScreenGui)
+	teleportGui = screen
+	pcall(function()
+		TeleportService:SetTeleportGui(screen)
+	end)
+end
+setTeleportGui(travel.gui)
 
 --[[ A run's own server builds no lobby (`Main` on the server, 2026-11-29):
      when its run ends it sends the party back and sets the Workspace's
      `Leaving`, and this same cover goes up at once, so the wait for the
      trip reads as the trip. It comes down only if the trip failed and the
      lobby there stands in after all (`Run/Party.standIn`). ]]
-local leaving = gui:Clone()
-leaving.Name = "LeavingScreen"
+local leaving = newCover("LeavingScreen")
+local stopLeaving: (() -> ())? = nil
 local function showLeaving()
-	leaving.Parent = if workspace:GetAttribute("Leaving") == true
-		then player:FindFirstChild("PlayerGui")
-		else nil
+	local on = workspace:GetAttribute("Leaving") == true
+	leaving.gui.Parent = if on then player:FindFirstChild("PlayerGui") else nil
+	local stop = stopLeaving
+	if on and not stop then
+		local since = os.clock()
+		stopLeaving = animate(leaving, function()
+			return 0.9 * (1 - math.exp(-(os.clock() - since) / 4))
+		end)
+	elseif not on and stop then
+		stop()
+		stopLeaving = nil
+	end
 end
 workspace:GetAttributeChangedSignal("Leaving"):Connect(showLeaving)
+
+--[[ Each cover's middle fits the screen, as it is and when it changes. ]]
+local function refit()
+	fit(cover)
+	fit(travel)
+	fit(leaving)
+	if teleportGui == travel.gui then
+		setTeleportGui(travel.gui)
+	end
+end
+local watching: RBXScriptConnection? = nil
+local function watchCamera()
+	if watching then
+		watching:Disconnect()
+	end
+	local camera = workspace.CurrentCamera
+	watching = if camera
+		then camera:GetPropertyChangedSignal("ViewportSize"):Connect(refit)
+		else nil
+	refit()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
 
 gui.Parent = player:WaitForChild("PlayerGui")
 ReplicatedFirst:RemoveDefaultLoadingScreen()
@@ -135,6 +553,8 @@ local function awaitProfile(wait: number): any
 	connection:Disconnect()
 	return profile
 end
+
+type Box = { x: number, y: number, w: number, h: number }
 
 --[[ The designed screen, once the game's modules have arrived. ]]
 local function build()
@@ -175,9 +595,9 @@ local function build()
 	     the composed window that used to draw those over the shared art is
 	     gone with them.
 
-	     None met leaves `entry` nil and the screen is the bar, LOADING and
-	     a tip on black. That is a real state only if every spotlit enemy is
-	     benched, since the tutorial meets the Mossy Glade's. ]]
+	     None met leaves `entry` nil and the screen is the bar and a tip on
+	     the cover's sky. That is a real state only if every spotlit enemy
+	     is benched, since the tutorial meets the Mossy Glade's. ]]
 	local spotlit: { LoadingPick.Entry } = {}
 	for _, candidate in pool do
 		if LoadingScreen.spotlights[candidate.name] then
@@ -190,8 +610,8 @@ local function build()
 	     upright picture (owner, 2026-11-05: "make new loading screens for
 	     mobile"). ]]
 	local camera = workspace.CurrentCamera
-	local viewport = if camera then camera.ViewportSize else Vector2.new(16, 9)
-	local layout, art = LoadingScreen.pick(viewport, if entry then entry.name else "")
+	local view = if camera then camera.ViewportSize else Vector2.new(16, 9)
+	local layout, art = LoadingScreen.pick(view, if entry then entry.name else "")
 	local size: Vector2 = layout.size
 	local screen = Instance.new("Frame")
 	screen.Name = "Screen"
@@ -203,9 +623,9 @@ local function build()
 	local aspect = Instance.new("UIAspectRatioConstraint")
 	aspect.AspectRatio = size.X / size.Y
 	aspect.Parent = screen
-	screen.Parent = back
+	screen.Parent = cover.back
 
-	local function place(item: GuiObject, box: Box)
+	local function put(item: GuiObject, box: Box)
 		item.Position = UDim2.fromScale(box.x / size.X, box.y / size.Y)
 		item.Size = UDim2.fromScale(box.w / size.X, box.h / size.Y)
 	end
@@ -215,8 +635,9 @@ local function build()
 	if art then
 		SpotlightArt.draw(holder, art, 2, size, LoadingScreen.tileOverlap, layout.columns)
 	end
-	title.Visible = false
-	loading.Visible = false
+	-- the cover's logo and bar give way; its sky and motes stay round the
+	-- picture's edges
+	cover.content.Visible = false
 
 	-- one of the tips, on its plate rather than on the picture, and another
 	-- every few seconds
@@ -238,7 +659,7 @@ local function build()
 	trough.BackgroundTransparency = if art then 1 else 0
 	trough.BackgroundColor3 = Color3.fromRGB(24, 32, 26)
 	trough.BorderSizePixel = 0
-	place(trough, layout.bar)
+	put(trough, layout.bar)
 	trough.ZIndex = 3
 	-- with the picture, on the trough painted into it
 	trough.Parent = holder
@@ -259,32 +680,34 @@ task.spawn(build)
      goes along, so the trip reads as the same loading screen. ]]
 local function carryAlong()
 	if player:GetAttribute("JoinRoute") == "Tutorial" then
-		pcall(function()
-			TeleportService:SetTeleportGui(gui)
-		end)
+		setTeleportGui(gui)
 	end
 end
 player:GetAttributeChangedSignal("JoinRoute"):Connect(carryAlong)
 carryAlong()
 
 local started = os.clock()
+local progress = 0
+local stopCover = animate(cover, function()
+	return progress
+end)
 local connection: RBXScriptConnection
 connection = RunService.RenderStepped:Connect(function()
 	local elapsed = os.clock() - started
 	local ready = player:GetAttribute("ClientReady") == true
+	-- creeps toward the end while loading, full once ready
+	progress = if ready then 1 else 0.9 * (1 - math.exp(-elapsed / 6))
 	local bar = fill
 	if bar then
-		-- creeps toward the end while loading, full once ready
-		local progress = if ready then 1 else 0.9 * (1 - math.exp(-elapsed / 6))
 		bar.Size = UDim2.fromScale(progress, 1)
 	end
-	loading.Text = "LOADING" .. string.rep(".", math.floor(elapsed * 2) % 4)
 	if elapsed > SLOW and not ready then
-		note.Text = "TAKING A WHILE... IF IT STAYS HERE, REJOIN"
+		cover.note.Text = "TAKING A WHILE... IF IT STAYS HERE, REJOIN"
 	end
 	if ready then
 		connection:Disconnect()
 		task.delay(0.25, function()
+			stopCover()
 			gui:Destroy()
 		end)
 	end

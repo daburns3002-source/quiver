@@ -218,6 +218,7 @@ local Trails = {
 		"GulpsBubbles",
 		"Starfall",
 		"WishRibbon",
+		"LostKeys",
 	},
 
 	--[[ Starfall's: this floor of Endless, reached as each of these
@@ -1866,6 +1867,81 @@ local Trails = {
 			light = hex("2f6bff"),
 			lightBrightness = 2,
 			icon = "rbxassetid://116548860955448",
+		},
+		-- every secret found (`Config/Secrets`, given by `Data/Secrets`): a
+		-- gold ribbon with little gold voxel keys tumbling off it, and gold
+		-- sparks rising; it glows, as every Legendary does
+		LostKeys = {
+			name = "LOST KEYS",
+			rarity = "Legendary",
+			area = "Secret",
+			earn = "Secret",
+			design = "",
+			ribbon = {
+				columns = {
+					{ colour = hex("b8860b"), height = 0.1, gone = { 14, 18 } },
+					{ colour = hex("ffd75e"), height = 0.14, gone = { 28, 32 } },
+					{ colour = hex("ffd75e"), height = 0.14 },
+					{ colour = hex("b8860b"), height = 0.1, gone = { 18, 22 } },
+				},
+				fade = { 8, 36 },
+				curve = 1.2,
+				alpha = 0.95,
+				jitter = { 0.95, 1.05 },
+			},
+			pieces = {
+				-- a key lying flat: a square ring, a shaft and two teeth;
+				-- off the ribbon's edge it tumbles once or twice, lands
+				-- beside it, lies and fades
+				{
+					blocks = {
+						{ size = V(0.5, 0.12, 0.13), at = V(-0.45, 0, -0.19) },
+						{ size = V(0.5, 0.12, 0.13), at = V(-0.45, 0, 0.19) },
+						{ size = V(0.13, 0.12, 0.38), at = V(-0.64, 0, 0) },
+						{ size = V(0.13, 0.12, 0.38), at = V(-0.26, 0, 0) },
+						{ size = V(0.75, 0.12, 0.13), at = V(0.17, 0, 0) },
+						{ size = V(0.12, 0.12, 0.2), at = V(0.4, 0, 0.16), shade = 0.85 },
+						{ size = V(0.12, 0.12, 0.14), at = V(0.52, 0, 0.13), shade = 0.85 },
+					},
+					colours = { hex("ffd24a"), hex("f5b82e") },
+					jitter = { 0.95, 1.05 },
+					size = { 1.2, 1.5 },
+					rate = 3.2,
+					life = { 2.6, 2.6 },
+					back = { 0, 0.5 },
+					side = { 2, 2.2 },
+					out = { 0.3, 3.6 },
+					outAt = { 0, 0.2 },
+					height = { 1.4, 2.8 },
+					settle = { 0.06, 0.06 },
+					settleAt = { 0.18, 0.41 },
+					turns = { 1, 2 },
+					turnEnd = 0.25,
+					grow = 0.03,
+					fadeFrom = 0.55,
+				},
+				-- small glowing gold sparks drifting up beside it
+				{
+					blocks = {
+						{ size = V(1, 1, 1), colour = hex("fff0a0"), neon = true },
+					},
+					colours = { hex("fff0a0") },
+					size = { 0.18, 0.4 },
+					rate = 2.6,
+					life = { 3, 6 },
+					back = { 1, 24 },
+					side = { 2.2, 4.8 },
+					out = { 0.5, 0.5 },
+					height = { 0.3, 1.2 },
+					settle = { 1.3, 3.2 },
+					grow = 0.5,
+					shrink = 0.5,
+				},
+			},
+			glow = true,
+			light = hex("ffc83a"),
+			lightBrightness = 1.6,
+			icon = "",
 		},
 		-- Season 1 (Starwish)'s, its premium track's tier 15 (`Config/Season`)
 		WishRibbon = {

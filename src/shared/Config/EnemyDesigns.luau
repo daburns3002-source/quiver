@@ -534,6 +534,193 @@ local babySlime: Design = {
 }
 
 --[[
+	The Golden Bloblin, a secret (`Config/Secrets`): a little gold voxel
+	slime in a crown, all blocks (owner: smooth shapes look "AI"), with
+	glowing eyes. It never attacks; it runs. Its sparkle and light are the
+	client's (`Fx/SecretsFx`). 2.6 x 2.6 x 2.6 in a 2.8 x 2.6 x 2.8 box.
+]]
+local GOLD = Color3.fromRGB(255, 196, 40)
+local GOLD_LIGHT = Color3.fromRGB(255, 222, 96)
+local GOLD_DEEP = Color3.fromRGB(214, 140, 18)
+local function goldBlock(name: string, size: Vector3, offset: Vector3, colour: Color3): DesignPart
+	return {
+		name = name,
+		shape = "Block",
+		size = size,
+		offset = offset,
+		shade = 1,
+		color = colour,
+	}
+end
+local goldenBloblin: Design = {
+	shadow(2.8, 2.8, 2.6),
+	goldBlock("Body", Vector3.new(2.6, 1.4, 2.6), Vector3.new(0, -0.6, 0), GOLD),
+	goldBlock("Top", Vector3.new(2, 0.45, 2), Vector3.new(0, 0.325, 0), GOLD_LIGHT),
+	mark("Band", "Block", Vector3.new(1.2, 0.3, 1.2), Vector3.new(0, 0.7, 0), GOLD_DEEP),
+	mark(
+		"PointFL",
+		"Block",
+		Vector3.new(0.3, 0.45, 0.3),
+		Vector3.new(-0.45, 1.075, -0.45),
+		GOLD_DEEP
+	),
+	mark(
+		"PointFR",
+		"Block",
+		Vector3.new(0.3, 0.45, 0.3),
+		Vector3.new(0.45, 1.075, -0.45),
+		GOLD_DEEP
+	),
+	mark(
+		"PointBL",
+		"Block",
+		Vector3.new(0.3, 0.45, 0.3),
+		Vector3.new(-0.45, 1.075, 0.45),
+		GOLD_DEEP
+	),
+	mark(
+		"PointBR",
+		"Block",
+		Vector3.new(0.3, 0.45, 0.3),
+		Vector3.new(0.45, 1.075, 0.45),
+		GOLD_DEEP
+	),
+	{
+		name = "Gem",
+		shape = "Block",
+		size = Vector3.new(0.3, 0.2, 0.1),
+		offset = Vector3.new(0, 0.7, -0.62),
+		shade = 1,
+		color = Color3.fromRGB(255, 70, 90),
+		material = Enum.Material.Neon,
+		tint = false,
+	},
+	{
+		name = "EyeLeft",
+		shape = "Block",
+		size = Vector3.new(0.34, 0.46, 0.1),
+		offset = Vector3.new(-0.5, -0.4, -1.3),
+		shade = 1,
+		color = Color3.fromRGB(255, 252, 228),
+		material = Enum.Material.Neon,
+		tint = false,
+		eye = true,
+	},
+	{
+		name = "EyeRight",
+		shape = "Block",
+		size = Vector3.new(0.34, 0.46, 0.1),
+		offset = Vector3.new(0.5, -0.4, -1.3),
+		shade = 1,
+		color = Color3.fromRGB(255, 252, 228),
+		material = Enum.Material.Neon,
+		tint = false,
+		eye = true,
+	},
+	mark(
+		"CheekLeft",
+		"Block",
+		Vector3.new(0.4, 0.2, 0.06),
+		Vector3.new(-0.9, -0.72, -1.31),
+		Color3.fromRGB(255, 128, 60)
+	),
+	mark(
+		"CheekRight",
+		"Block",
+		Vector3.new(0.4, 0.2, 0.06),
+		Vector3.new(0.9, -0.72, -1.31),
+		Color3.fromRGB(255, 128, 60)
+	),
+	mark(
+		"Mouth",
+		"Block",
+		Vector3.new(0.42, 0.12, 0.06),
+		Vector3.new(0, -0.82, -1.31),
+		Color3.fromRGB(120, 60, 10)
+	),
+	mark(
+		"Shine",
+		"Block",
+		Vector3.new(0.3, 0.06, 0.2),
+		Vector3.new(-0.8, 0.58, -0.75),
+		Color3.fromRGB(255, 250, 220)
+	),
+}
+
+--[[
+	The cracked rock and the hidden chest, secrets that stand still
+	(`Config/Secrets`): voxel blocks. The rock is grey stone in two
+	stacked slabs with a lump and moss, and cracks that glow warm gold on
+	its faces, the one thing that sets it apart from cover. The chest is
+	wood with gold bands and a glowing lock; it is turned to face the room
+	by `Run/Secrets`.
+]]
+local STONE = Color3.fromRGB(128, 122, 116)
+local STONE_LIGHT = Color3.fromRGB(150, 144, 136)
+local CRACK = Color3.fromRGB(255, 186, 72)
+local function crack(name: string, size: Vector3, offset: Vector3, tilt: number): DesignPart
+	return {
+		name = name,
+		shape = "Block",
+		size = size,
+		offset = offset,
+		rotation = Vector3.new(0, 0, tilt),
+		shade = 1,
+		color = CRACK,
+		material = Enum.Material.Neon,
+		tint = false,
+	}
+end
+local function sideCrack(name: string, size: Vector3, offset: Vector3, tilt: number): DesignPart
+	local part = crack(name, size, offset, 0)
+	part.rotation = Vector3.new(tilt, 0, 0)
+	return part
+end
+local crackedRock: Design = {
+	shadow(3.6, 3.6, 3),
+	goldBlock("Base", Vector3.new(3.4, 1.4, 3.4), Vector3.new(0, -0.8, 0), STONE),
+	goldBlock("Middle", Vector3.new(2.9, 1, 2.9), Vector3.new(0.1, 0.4, 0.05), STONE_LIGHT),
+	goldBlock("Top", Vector3.new(1.7, 0.6, 1.9), Vector3.new(0.35, 1.2, -0.15), STONE),
+	goldBlock("Lump", Vector3.new(1, 0.9, 1.3), Vector3.new(-1.3, -0.65, 0.75), STONE_LIGHT),
+	mark(
+		"Moss",
+		"Block",
+		Vector3.new(1.1, 0.14, 1.2),
+		Vector3.new(-0.8, 0.97, 0.6),
+		Color3.fromRGB(92, 140, 60)
+	),
+	crack("CrackFrontLow", Vector3.new(0.14, 0.8, 0.08), Vector3.new(-0.45, -0.85, -1.73), 20),
+	crack("CrackFrontMid", Vector3.new(0.14, 0.6, 0.08), Vector3.new(-0.25, -0.25, -1.73), -25),
+	crack("CrackFrontUp", Vector3.new(0.12, 0.7, 0.08), Vector3.new(0.55, 0.4, -1.43), 30),
+	sideCrack("CrackSide", Vector3.new(0.08, 0.9, 0.14), Vector3.new(1.73, -0.7, 0.3), 25),
+	crack("CrackBack", Vector3.new(0.14, 0.7, 0.08), Vector3.new(0.3, -0.75, 1.73), -15),
+}
+
+local CHEST_WOOD = Color3.fromRGB(150, 96, 48)
+local WOOD_DARK = Color3.fromRGB(116, 70, 34)
+local BAND = Color3.fromRGB(232, 178, 44)
+local secretChest: Design = {
+	shadow(2.4, 1.8, 2),
+	goldBlock("Box", Vector3.new(2.2, 1.1, 1.6), Vector3.new(0, -0.45, 0), CHEST_WOOD),
+	goldBlock("Lid", Vector3.new(2.3, 0.6, 1.7), Vector3.new(0, 0.4, 0), WOOD_DARK),
+	goldBlock("Hump", Vector3.new(2, 0.3, 1.4), Vector3.new(0, 0.85, 0), WOOD_DARK),
+	mark("BandLeft", "Block", Vector3.new(0.25, 1.1, 0.06), Vector3.new(-0.7, -0.45, -0.83), BAND),
+	mark("BandRight", "Block", Vector3.new(0.25, 1.1, 0.06), Vector3.new(0.7, -0.45, -0.83), BAND),
+	mark("LidBandLeft", "Block", Vector3.new(0.25, 0.6, 0.04), Vector3.new(-0.7, 0.4, -0.87), BAND),
+	mark("LidBandRight", "Block", Vector3.new(0.25, 0.6, 0.04), Vector3.new(0.7, 0.4, -0.87), BAND),
+	{
+		name = "Lock",
+		shape = "Block",
+		size = Vector3.new(0.36, 0.42, 0.08),
+		offset = Vector3.new(0, 0.1, -0.86),
+		shade = 1,
+		color = Color3.fromRGB(255, 214, 80),
+		material = Enum.Material.Neon,
+		tint = false,
+	},
+}
+
+--[[
 	The Hollow Fisherman, Drowned Village's caster: one textured Tripo mesh
 	(`skeleton fisherman arena 3`), not a Claude Design build, so it comes
 	as a single part with its own texture rather than a body and separate
@@ -701,6 +888,9 @@ local EnemyDesigns = {
 	Lurker = lurker,
 	BroodSlime = broodSlime,
 	BabySlime = babySlime,
+	GoldenBloblin = goldenBloblin,
+	CrackedRock = crackedRock,
+	SecretChest = secretChest,
 	SlimeKing = slimeKing,
 	BrambleBoar = brambleBoar,
 	BurrThistle = burrThistle,

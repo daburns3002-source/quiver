@@ -29,6 +29,7 @@ local CodeList = require(script.Parent.CodeList)
 local LikeGoal = require(script.Parent.LikeGoal)
 local PlayerData = require(script.Parent.PlayerData)
 local Rewards = require(script.Parent.Rewards)
+local Secrets = require(script.Parent.Secrets)
 local Wallet = require(script.Parent.Wallet)
 
 local log = Log.forTag("Codes")
@@ -90,6 +91,10 @@ function Codes.redeem(
 		give(player, eggs, crates)
 	end
 	Wallet.send(player)
+	-- the lobby's carved code is a secret's find too (`Config/Secrets`)
+	if code.secret then
+		Secrets.found(player, code.secret)
+	end
 	log.info("%s redeemed a code: %s", player.Name, CodeRules.prizeWords(prize))
 	return "Ok", CodeRules.answer("Ok", prize)
 end

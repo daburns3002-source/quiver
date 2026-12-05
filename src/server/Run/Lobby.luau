@@ -36,6 +36,7 @@ local LevelUnlocks = require(ReplicatedStorage.Shared.Util.LevelUnlocks)
 local LobbyBackdrop = require(script.Parent.LobbyBackdrop)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyCourtyard = require(script.Parent.LobbyCourtyard)
+local LobbySecrets = require(script.Parent.LobbySecrets)
 local MeshTemplates = require(script.Parent.Parent.Util.MeshTemplates)
 local PalaceBuildings = require(ReplicatedStorage.Shared.Config.PalaceBuildings)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -1597,6 +1598,8 @@ function Lobby.build(parent: Instance)
 
 	root.Parent = parent
 	folder = root
+	-- the secrets, placed against the lobby as it now stands (`Config/Secrets`)
+	LobbySecrets.build(root)
 end
 
 --[[ Puts a body on the arrival circle. Nothing while no lobby stands: a

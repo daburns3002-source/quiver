@@ -772,6 +772,15 @@ export type EnemyConfig = {
 	     still, never attacks, and every hit refills its health, so it is
 	     struck for as long as anyone likes and never dies. ]]
 	dummy: boolean?,
+	--[[ A secret (`Config/Secrets`, `Run/Secrets`): "Flee" runs from the
+	     nearest player (the Golden Bloblin); "Still" stands where it was put
+	     and cannot be shoved (the cracked rock, the hidden chest), and is a
+	     target only while a player is within `near` studs, though a stray
+	     shot still hits it. Neither attacks, is counted in its fight
+	     (`EnemyManager.aliveCount`), is pushed by or pushes other enemies,
+	     or has a NEW ENEMY! screen. ]]
+	secret: string?,
+	near: number?,
 }
 
 local meleeCharger: EnemyConfig = {
@@ -21282,6 +21291,8 @@ local Balance = {
 			BroodSlime = { hop = 3.6, height = 0.6 },
 			-- A quick skitter.
 			BabySlime = { hop = 1.6, height = 0.5 },
+			-- the secret Golden Bloblin (`Config/Secrets`), quick little hops
+			GoldenBloblin = { hop = 1.8, height = 0.7 },
 			--[[ Bogheart Caverns' single-mesh Tripo bodies move whole, by
 			     this hop (they have no clips): the Spore Puff bounces like
 			     the puffball it is, the Shellback plods in long, low

@@ -107,9 +107,11 @@ local QuestChest = require(script.Parent.Data.QuestChest)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Net.Remotes)
 local Rewards = require(script.Parent.Data.Rewards)
 local RoomController = require(script.Parent.Run.RoomController)
+local RunSecrets = require(script.Parent.Run.Secrets)
 local RunSession = require(script.Parent.Run.RunSession)
 local Sandbox = require(ReplicatedStorage.Shared.Config.Sandbox)
 local Season = require(script.Parent.Data.Season)
+local Secrets = require(script.Parent.Data.Secrets)
 local Shoutouts = require(script.Parent.Data.Shoutouts)
 local SoulLink = require(script.Parent.Combat.SoulLink)
 local SoulstoneShop = require(script.Parent.Data.SoulstoneShop)
@@ -157,6 +159,9 @@ Invites.start()
 Season.start()
 -- the CODES box, the favourite prompt and the hatch shout-outs (2026-11-18)
 Codes.start()
+-- the secrets' finds and Studio switch, and the run's four (`Config/Secrets`)
+Secrets.start()
+RunSecrets.start()
 LikeGoal.start()
 Favourite.start()
 Shoutouts.start()
@@ -1170,6 +1175,9 @@ RunService.Heartbeat:Connect(function(deltaTime: number)
 	     nobody is left standing (`Shared/Util/Coop`). ]]
 	RunSession.stepDowned(deltaTime, now)
 
+	--[[ The run's secrets (`Run/Secrets`): what this fight holds, and what
+	     broke or got away, read off the room before it moves on. ]]
+	RunSecrets.step(deltaTime)
 	--[[ Last, so a room is only ever declared clear after everything that
 	     could still kill something has had its turn this frame. ]]
 	RoomController.step(now)

@@ -137,6 +137,13 @@ local Season = {
 			colour = hex("#FFD45C"),
 			stroke = hex("#6B2C55"),
 		},
+		--[[ Not a season's: every secret found (`Config/Secrets`), held
+		     for good and worn as a season's title is. ]]
+		SecretKeeper = {
+			text = "SECRET KEEPER",
+			colour = hex("#7CF2D8"),
+			stroke = hex("#173A4A"),
+		},
 	} :: { [string]: Title },
 
 	--[[ Tier 1 to 30. ]]

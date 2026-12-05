@@ -171,7 +171,7 @@ local function draw()
 	label("CODES", codeY)
 	local field = Instance.new("TextBox")
 	field.Name = "CodeBox"
-	field.BackgroundColor3 = Chunky.white
+	field.BackgroundColor3 = Chunky.cardFill
 	field.BorderSizePixel = 0
 	field.ClearTextOnFocus = false
 	field.Font = Chunky.font

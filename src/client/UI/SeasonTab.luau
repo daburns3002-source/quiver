@@ -263,7 +263,7 @@ local function scroller(
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 10
-	list.ScrollBarImageColor3 = Chunky.navy
+	list.ScrollBarImageColor3 = Chunky.glow
 	list.CanvasSize = UDim2.fromScale(0, tall / sheet.h)
 	list.ScrollingDirection = Enum.ScrollingDirection.Y
 	list.ZIndex = 6

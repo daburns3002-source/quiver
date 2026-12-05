@@ -164,10 +164,11 @@ return function(t: TestRunner.Helper)
 	end)
 
 	t.test("the highlights and the words stand out on the panel they are read on", function()
-		for _, ground in PANEL do
+		-- the midnight panel is dark (2026-12-04); a light ground still reads too
+		for _, ground in { PANEL[1], PANEL[2], Color3.fromRGB(247, 255, 253) } do
 			local palette = PromptText.palette(ground)
-			t.isTrue(PromptText.isLight(ground))
-			-- no outline on a light panel: the colours carry it alone
+			t.equal(PromptText.isLight(ground), ground == Color3.fromRGB(247, 255, 253))
+			-- no outline on the panel: the colours carry it alone
 			t.isTrue(PromptText.contrast(palette.words, ground) >= 7, "words on the panel")
 			t.isTrue(PromptText.contrast(palette.control, ground) >= 4.5, "control on the panel")
 			t.isTrue(PromptText.contrast(palette.action, ground) >= 4.5, "action on the panel")

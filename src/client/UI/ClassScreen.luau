@@ -201,7 +201,7 @@ function ClassScreen.start()
 	--[[ Each class's own level (`Config/ClassLevels`), from the profile. ]]
 	local classLevels: ClassLevelRules.Levels = {}
 	local cards: { { holder: Frame, ring: Frame, scale: UIScale, portrait: ImageLabel } } = {}
-	local halves: { { face: Frame, ring: UIStroke, look: string } } = {}
+	local halves: { { face: Frame, ring: UIStroke, look: string, words: TextLabel } } = {}
 
 	local function choose()
 		local card = cardList[selected]
@@ -274,6 +274,7 @@ function ClassScreen.start()
 		for _, half in halves do
 			local on = half.look == look
 			half.face.BackgroundColor3 = if on then Chunky.gold else Chunky.panelBottom
+			half.words.TextColor3 = if on then Chunky.inkDark else Chunky.ink
 			half.ring.Enabled = on
 		end
 	end
@@ -341,7 +342,8 @@ function ClassScreen.start()
 		scale.Parent = tile
 		local light = Instance.new("UIGradient")
 		light.Rotation = 90
-		light.Color = ColorSequence.new(Chunky.white, Chunky.white:Lerp(Chunky.panelBottom, 0.4))
+		-- a navy card under midnight cyan (2026-12-04), so its light words read
+		light.Color = ColorSequence.new(Chunky.cardFill:Lerp(Chunky.white, 0.1), Chunky.cardFill)
 		light.Parent = tile
 		Chunky.round(tile, 22)
 		Chunky.outline(tile, 5)
@@ -431,7 +433,7 @@ function ClassScreen.start()
 			local row = Instance.new("Frame")
 			row.Name = stat.words
 			row.BorderSizePixel = 0
-			row.BackgroundColor3 = Chunky.white
+			row.BackgroundColor3 = Chunky.panelBottom
 			row.Position = UDim2.fromScale(0.037, 0.752 + (n - 1) * 0.077)
 			row.Size = UDim2.fromScale(0.926, 0.066)
 			row.ZIndex = 10
@@ -508,7 +510,7 @@ function ClassScreen.start()
 			local words = Chunky.text(half, entry.words, Chunky.ink, 0)
 			words.Position, words.Size = UDim2.fromScale(0.4, 0.2), UDim2.fromScale(0.5, 0.6)
 			words.ZIndex = 22
-			table.insert(halves, { face = half, ring = ring, look = entry.look })
+			table.insert(halves, { face = half, ring = ring, look = entry.look, words = words })
 			Chunky.press(half, function()
 				setLook(entry.look)
 			end)

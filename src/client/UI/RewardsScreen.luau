@@ -361,7 +361,7 @@ local function scroller(
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 10
-	list.ScrollBarImageColor3 = Chunky.navy
+	list.ScrollBarImageColor3 = Chunky.glow
 	-- a canvas is sized against the frame's parent, the sheet, not the frame
 	list.CanvasSize = UDim2.fromScale(0, tall / sheet.h)
 	list.ScrollingDirection = Enum.ScrollingDirection.Y

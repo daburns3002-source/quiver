@@ -241,7 +241,7 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 10
-	list.ScrollBarImageColor3 = Chunky.navy
+	list.ScrollBarImageColor3 = Chunky.glow
 	-- a canvas's scale is against the frame's parent, the sheet
 	list.CanvasSize = UDim2.fromScale(0, contentH / sheet.h)
 	list.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -261,7 +261,7 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 		local can = p ~= nil and Purse.canAfford(p, price)
 		local row = Instance.new("Frame")
 		row.BorderSizePixel = 0
-		row.BackgroundColor3 = Chunky.white
+		row.BackgroundColor3 = Chunky.cardFill
 		row.ZIndex = 6
 		inList(row, x, y, colW, rowH)
 		Chunky.round(row, 22)
@@ -299,7 +299,7 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 		local both = price.coins ~= nil and price.gems ~= nil
 		local wider = if both and not owned and not shut then 96 else 0
 		local wordsW = colW - 156 - 264 - asked * 96 - wider
-		local nameText = Chunky.text(row, entry.label, Chunky.navy, 0)
+		local nameText = Chunky.text(row, entry.label, Chunky.ink, 0)
 		nameText.TextXAlignment = Enum.TextXAlignment.Left
 		nameText.Position, nameText.Size =
 			UDim2.fromScale(156 / colW, 14 / rowH), UDim2.fromScale(wordsW / colW, 64 / rowH)

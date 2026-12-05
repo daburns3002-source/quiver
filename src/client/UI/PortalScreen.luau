@@ -531,7 +531,7 @@ local function node(
 		local chip = Instance.new("Frame")
 		chip.Name = "Cleared"
 		chip.BorderSizePixel = 0
-		chip.BackgroundColor3 = Chunky.white
+		chip.BackgroundColor3 = Chunky.cardFill
 		chip.Position, chip.Size = UDim2.fromScale(0.08, 0.72), UDim2.fromScale(0.84, 0.19)
 		chip.ZIndex = 10
 		chip.Parent = ball

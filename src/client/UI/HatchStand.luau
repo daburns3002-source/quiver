@@ -286,6 +286,35 @@ function HatchStand.draw(
 		end
 	end
 
+	--[[ The stand stands on a framed card of its own (midnight cyan,
+	     2026-12-04): a cyan edge, a deep blue wash and slowly turning
+	     rays, as the owner's chosen preview has it. ]]
+	local stand = Instance.new("Frame")
+	stand.Name = "Stand"
+	stand.BorderSizePixel = 0
+	stand.BackgroundColor3 = Color3.new(1, 1, 1)
+	stand.ClipsDescendants = true
+	stand.ZIndex = 3
+	Chunky.put(sheet, stand, cx - 12, cy - 12, cw + 24, cBottom - cy + 24)
+	local wash = Instance.new("UIGradient")
+	wash.Rotation = 90
+	wash.Color =
+		ColorSequence.new(Chunky.headerBottom:Lerp(Chunky.panelBottom, 0.55), Chunky.panelBottom)
+	wash.Parent = stand
+	Chunky.round(stand, 20)
+	Chunky.outline(stand, 4, Chunky.glow)
+	local rays = Kit.image(stand, GearAssets.fx.rays)
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position, rays.Size = UDim2.fromScale(0.5, 0.36), UDim2.fromScale(1.2, 1.2)
+	rays.ImageTransparency = 0.88
+	rays.ZIndex = 3
+	local round = Instance.new("UIAspectRatioConstraint")
+	round.Parent = rays
+	Kit.animate(rays, function(t)
+		rays.Rotation = (t * 6) % 360
+	end)
+
 	-- the picker row: the chests as tabs, or the one picker for an egg
 	local y = cy
 	if #spec.tabs > 0 then
@@ -378,10 +407,8 @@ function HatchStand.draw(
 		open = Chunky.button(
 			sheet,
 			`{spec.verb} {count}{key}`,
-			if not affordable(count)
-				then Chunky.grey
-				elseif i == 1 then Chunky.green
-				else Chunky.gold,
+			-- midnight cyan (2026-12-04): both presses blue, the first with a shine
+			if not affordable(count) then Chunky.grey else Chunky.blue,
 			cx + (i - 1) * (bw + gap),
 			y,
 			bw,
@@ -394,11 +421,17 @@ function HatchStand.draw(
 				press(count)
 			end
 		)
+		if i == 1 and open and affordable(count) then
+			local face = open:FindFirstChild("Face", true)
+			if face and face:IsA("GuiObject") then
+				Chunky.gleam(face)
+			end
+		end
 	end
 	Chunky.button(
 		sheet,
 		(if control.auto then "AUTO ON" else "AUTO") .. (if keys then " [T]" else ""),
-		if control.auto then Chunky.green else Chunky.blue,
+		if control.auto then Chunky.green else Chunky.orange,
 		cx + #spec.counts * (bw + gap),
 		y,
 		bw,
@@ -406,12 +439,12 @@ function HatchStand.draw(
 		control.toggle
 	)
 
-	-- what is inside, on the white card
+	-- what is inside, on the card
 	Chunky.card(sheet, kx, ky, kw, kh)
 	if spec.luck or spec.boost then
 		-- the head shared: what is inside on the left, the luck on the right
 		local head =
-			words(sheet, `{spec.noun} INSIDE`, kx + 24, ky + 14, kw * 0.4 - 24, 62, Chunky.navy, 0)
+			words(sheet, `{spec.noun} INSIDE`, kx + 24, ky + 14, kw * 0.4 - 24, 62, Chunky.ink, 0)
 		head.TextXAlignment = Enum.TextXAlignment.Left
 		local right = kx + kw - 24
 		if spec.boost then
@@ -444,7 +477,7 @@ function HatchStand.draw(
 			tag.TextXAlignment = Enum.TextXAlignment.Right
 		end
 	else
-		words(sheet, `{spec.noun} INSIDE`, kx + 24, ky + 14, kw - 48, 62, Chunky.navy, 0)
+		words(sheet, `{spec.noun} INSIDE`, kx + 24, ky + 14, kw - 48, 62, Chunky.ink, 0)
 	end
 	local held = #spec.tiles
 	local gx, gy, gw, gh = kx + 28, ky + 88, kw - 56, kh - 88 - 120 - ROUNDED_H
@@ -513,7 +546,7 @@ function HatchStand.draw(
 	-- the tally and the guaranteed Mythic along the card's foot
 	local left2 = math.max(1, Pity.EVERY - spec.pity)
 	local tally =
-		words(sheet, `{held} {spec.noun}`, kx + 30, ky + kh - 112, kw - 60, 44, Chunky.navy, 0)
+		words(sheet, `{held} {spec.noun}`, kx + 30, ky + kh - 112, kw - 60, 44, Chunky.ink, 0)
 	tally.TextXAlignment = Enum.TextXAlignment.Left
 	local line = words(
 		sheet,
@@ -522,7 +555,7 @@ function HatchStand.draw(
 		ky + kh - 112,
 		kw - 60,
 		44,
-		Chunky.shade(Chunky.purple),
+		Chunky.purple:Lerp(Chunky.white, 0.55),
 		0
 	)
 	line.Name = "PityLine"

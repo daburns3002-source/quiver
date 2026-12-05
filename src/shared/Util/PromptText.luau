@@ -28,19 +28,20 @@ export type Palette = {
 	action: Color3,
 }
 
---[[ On a light ground (the mint-white panel): dark ink words, the control
-     in a deep orange and the action in a violet, which differ by hue, not
-     brightness. On a dark one: white words, gold and a light green.
-     `words` is only the fallback: the panel passes its own ink. ]]
+--[[ On a dark ground (the midnight panel, 2026-12-04): light words, the
+     control in orange and the action in a light violet
+     (`UiPalette.tipControl`, `tipAction`), which differ by hue, not
+     brightness. On a light one: dark ink words, a deep orange and a deep
+     violet. `words` is only the fallback: the panel passes its own ink. ]]
 local LIGHT: Palette = {
+	words = UiPalette.inkDark,
+	control = Color3.fromRGB(179, 64, 15),
+	action = Color3.fromRGB(107, 47, 192),
+}
+local DARK: Palette = {
 	words = UiPalette.ink,
 	control = UiPalette.tipControl,
 	action = UiPalette.tipAction,
-}
-local DARK: Palette = {
-	words = Color3.fromRGB(250, 251, 255),
-	control = Color3.fromRGB(255, 208, 60),
-	action = Color3.fromRGB(150, 255, 130),
 }
 
 --[[ A colour's relative luminance, 0 (black) to 1 (white), as WCAG has it. ]]

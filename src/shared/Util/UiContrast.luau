@@ -58,7 +58,7 @@ function UiContrast.faceFor(colour: Color3): Face
 	return {
 		top = colour,
 		bottom = bottom,
-		text = if bright then WHITE else UiPalette.ink,
+		text = if bright then WHITE else UiPalette.inkDark,
 		stroke = if bright then dark else nil,
 		edge = dark,
 	}

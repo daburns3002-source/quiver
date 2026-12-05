@@ -1085,7 +1085,7 @@ local function draw(s: StationScreen.Screen)
 	grid.BackgroundTransparency = 1
 	grid.BorderSizePixel = 0
 	grid.ScrollBarThickness = 10
-	grid.ScrollBarImageColor3 = Chunky.navy
+	grid.ScrollBarImageColor3 = Chunky.glow
 	grid.ScrollingDirection = Enum.ScrollingDirection.Y
 	grid.ZIndex = 6
 	Chunky.put(sheet, grid, gx, gy, gw, gh)

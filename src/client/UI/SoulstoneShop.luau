@@ -172,7 +172,7 @@ local function draw(): Frame?
 	local pill = Instance.new("Frame")
 	pill.Name = "Held"
 	pill.BorderSizePixel = 0
-	pill.BackgroundColor3 = Chunky.white
+	pill.BackgroundColor3 = Chunky.cardFill
 	pill.ZIndex = 6
 	Chunky.put(sheet, pill, pad, pillTop, 420, 72)
 	Chunky.round(pill, 36)

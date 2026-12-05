@@ -51,7 +51,7 @@ return function(t: TestRunner.Helper)
 			t.notNil(face.stroke, name .. "'s white words have no outline")
 		end
 		-- the sunny button is the one with dark, unstroked words
-		t.equal(UiPalette.primary.text, UiPalette.ink)
+		t.equal(UiPalette.primary.text, UiPalette.inkDark)
 		t.isNil(UiPalette.primary.stroke)
 	end)
 

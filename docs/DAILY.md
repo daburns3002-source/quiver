@@ -91,11 +91,11 @@ It is marked in the save and paid in one step, with nothing yielding in between 
 ## The PLAY card
 
 The card is DAILY RUN, the last card on the PLAY screen (`UI/AreaScreen`):
-- an orange vortex;
+- the vortex tinted sunrise orange;
 - the twist's name on the pill;
 - the day's area and what the twist does, on two lines;
 - "NEW IN 5H 12M" over the window, or CLEARED TODAY;
-- an orange PLAY button.
+- PLAY in the kit's action colour (purple).
 
 It is locked as Endless is, with the same words. The day and Studio's clock shift come from the lobby server (`Workspace.DailyToday`, `DailyShift`), so the card never trusts the device's clock.
 
@@ -108,3 +108,24 @@ It is locked as Endless is, with the same words. The day and Studio's clock shif
 - `("rival", n)` puts `n` made-up players on today's board.
 
 Studio never writes the store (`Leaderboard.writeFromStudio`).
+
+**Seen in Studio Play, 2026-12-05 (by probe):**
+- Bloodthirst in Thornwood.
+- Giants in the Mossy Glade, at room 10/12: hitboxes 1.8x and health 1.5x. A split's babies keep their own size.
+- Mythic Loan: the Skyrender Bow, then the Twig Bow again in the lobby.
+- No Choice: one-card hands.
+- Fast Forward: walk 20.2, which is 13.5 × 1.5.
+- Double Trouble: 7 enemies in the first room.
+- Lone Wolf: no pet in the run, the pet back in the lobby.
+- Head Start: three cards at room 1, with the twist's toast.
+- Lucky Draft: a Legendary in the first hand.
+- The PLAY card, CLEARED TODAY, the board's rows and the YOU row, and a room clear recorded.
+- A reported win paid +1,500 coins, +30 gems and a free egg once; the second paid nothing.
+- The in-Roblox suite: 1,605 pass.
+
+**Not seen:**
+- Glass Cannon's one-hit death.
+- A whole run won by play.
+- A real teleport.
+- The live store.
+- A phone.

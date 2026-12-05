@@ -69,6 +69,7 @@ Chunky.navy = Chunky.edge
      `inkSoft` is for the small grey ones. ]]
 Chunky.ink = Palette.ink
 Chunky.inkSoft = Palette.inkSoft
+Chunky.inkDark = Palette.inkDark
 Chunky.white = Palette.white
 --[[ The button colours, each the top of its face (`Chunky.face` knows the
      rest): leaf-green go, sunny primary, coral action, teal secondary, red
@@ -90,6 +91,8 @@ Chunky.trough = Palette.trough
 Chunky.lime = Palette.barFill
 --[[ A pale piece on a panel or a card that is not a button (an unchosen
      tab, a detail pill): dark words. ]]
+Chunky.cardFill = Palette.card
+Chunky.glow = Palette.glow
 Chunky.pale = Palette.tabOff
 
 --[[ How a piece in `colour` is drawn: the two colours its face is lit
@@ -333,9 +336,10 @@ local function stripes(parent: GuiObject, z: number, radius: number): Frame
 	return wash
 end
 
---[[ The mint-white panel: a deep-sea outline, a white rim just inside its
-     edge, and a darker foot under it so it stands off the screen. A
-     `Chunky.ribbon` drawn after it becomes its header bar. ]]
+--[[ The navy panel (midnight cyan, owner 2026-12-04: "i like b"): a cyan
+     edge that glows and slowly breathes, a faint cyan rim just inside it,
+     and a dark foot under it so it stands off the screen. A
+     `Chunky.ribbon` drawn after it becomes its head: the title plate. ]]
 function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number): Frame
 	local foot = Instance.new("Frame")
 	foot.Name = "ChunkyPanelFoot"
@@ -353,7 +357,21 @@ function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number):
 	Chunky.put(sheet, p, x, y, w, h)
 	gradient(p, Chunky.panelTop, Chunky.panelBottom)
 	Chunky.round(p, 24)
-	Chunky.outline(p, 7)
+	local edge = Chunky.outline(p, 5, Palette.glow)
+	local halo = Instance.new("Frame")
+	halo.Name = "Glow"
+	halo.BackgroundTransparency = 1
+	halo.Size = UDim2.fromScale(1, 1)
+	halo.ZIndex = 1
+	halo.Parent = p
+	Chunky.round(halo, 24)
+	local glow = Chunky.outline(halo, 16, Palette.glow)
+	glow.Transparency = 0.75
+	Kit.animate(halo, function(t)
+		local breath = (math.sin(t * 2) + 1) / 2
+		glow.Transparency = 0.84 - breath * 0.22
+		edge.Transparency = 0.2 - breath * 0.2
+	end)
 	local rim = Instance.new("Frame")
 	rim.Name = "Rim"
 	rim.BackgroundTransparency = 1
@@ -362,7 +380,7 @@ function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number):
 	rim.ZIndex = 2
 	rim.Parent = p
 	Chunky.round(rim, 18)
-	Chunky.outline(rim, 3, Color3.new(1, 1, 1)).Transparency = 0.25
+	Chunky.outline(rim, 3, Palette.glow).Transparency = 0.8
 	sheet.panel = { x = x, y = y, w = w, h = h }
 	sheet.panelFrame = p
 	sheet.panelFoot = foot
@@ -370,7 +388,7 @@ function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number):
 	return p
 end
 
---[[ A white card inside a panel. ]]
+--[[ A card inside a panel: a deeper navy well with a soft cyan line. ]]
 function Chunky.card(sheet: Sheet, x: number, y: number, w: number, h: number): Frame
 	local c = Instance.new("Frame")
 	c.Name = "ChunkyCard"
@@ -380,7 +398,7 @@ function Chunky.card(sheet: Sheet, x: number, y: number, w: number, h: number): 
 	Chunky.put(sheet, c, x, y, w, h)
 	gradient(c, Palette.card, Palette.card:Lerp(Palette.panelBottom, 0.4))
 	Chunky.round(c, 18)
-	Chunky.outline(c, 5)
+	Chunky.outline(c, 3, Palette.glow).Transparency = 0.55
 	return c
 end
 
@@ -450,17 +468,46 @@ function Chunky.ribbon(sheet: Sheet, words: string, x: number, y: number, w: num
 	end
 	local deep = math.min(natural + grow, on.h * 0.3)
 	sheet.header = deep
-	local bar = headerBar(frame, 24, true)
+	--[[ Midnight cyan (2026-12-04): no bar across the panel. The title
+	     sits on a blue plate with a pointed end at the head's left, over a
+	     thin glowing line, as the owner's chosen preview has it. ]]
+	local bar = Instance.new("Frame")
+	bar.Name = "Header"
+	bar.BackgroundTransparency = 1
 	bar.Size = UDim2.fromScale(1, deep / on.h)
-	local line = fill(bar, Chunky.edge, 5)
+	bar.ZIndex = 3
+	bar.Parent = frame
+	local line = fill(bar, Palette.glow, 4)
 	line.Name = "Line"
-	line.AnchorPoint = Vector2.new(0, 0.5)
-	line.Position, line.Size = UDim2.fromScale(0, 1), UDim2.fromScale(1, 7 / deep)
-	local t = Chunky.text(bar, words, Palette.header.text, 6, Palette.header.stroke)
+	line.BackgroundTransparency = 0.55
+	line.AnchorPoint = Vector2.new(0.5, 0.5)
+	line.Position, line.Size = UDim2.fromScale(0.5, 1), UDim2.fromScale(1 - 48 / on.w, 3 / deep)
+	local tall = deep * 0.7
+	local size = TextService:GetTextSize(words, 100, Chunky.font, Vector2.new(10000, 1000))
+	local wordsW = size.X / math.max(size.Y, 1) * tall * 0.8
+	local plateW = math.min(wordsW + tall * 0.9, on.w * 0.45)
+	local tip = fill(bar, Chunky.headerBottom, 4)
+	tip.Name = "Point"
+	tip.AnchorPoint = Vector2.new(0.5, 0.5)
+	tip.Rotation = 45
+	local side = tall * 0.7
+	tip.Position = UDim2.fromScale((18 + plateW - side * 0.08) / on.w, 0.5)
+	tip.Size = UDim2.fromScale(side / on.w, side / deep)
+	Chunky.round(tip, 6)
+	Chunky.outline(tip, 5)
+	local plate = fill(bar, Color3.new(1, 1, 1), 5)
+	plate.Name = "TitlePlate"
+	plate.Position = UDim2.fromScale(18 / on.w, (deep - tall) / 2 / deep)
+	plate.Size = UDim2.fromScale(plateW / on.w, tall / deep)
+	gradient(plate, Chunky.headerTop, Chunky.headerBottom)
+	Chunky.round(plate, 14)
+	Chunky.outline(plate, 5)
+	stripes(plate, 6, 14)
+	local t = Chunky.text(plate, words, Palette.header.text, 6, Palette.header.stroke)
 	t.Name = "Title"
-	t.Position, t.Size = UDim2.fromScale(28 / on.w, 0.16), UDim2.fromScale(0.72, 0.66)
+	t.Position, t.Size = UDim2.fromScale(0.1, 0.12), UDim2.fromScale(0.84, 0.76)
 	t.TextXAlignment = Enum.TextXAlignment.Left
-	t.ZIndex = 6
+	t.ZIndex = 7
 end
 
 --[[ A few sparks thrown out of a pressed piece: small diamonds in white
@@ -635,26 +682,10 @@ function Chunky.repaint(button: Frame, colour: Color3, words: string?)
 	end
 end
 
---[[ A regular hexagon filling `share` of a square `parent`: three bars
-     through its middle, a third of a turn apart. ]]
-local function hexagon(parent: GuiObject, colour: Color3, share: number, z: number)
-	for turn = 0, 2 do
-		local bar = Instance.new("Frame")
-		bar.Name = "Hex"
-		bar.AnchorPoint = Vector2.new(0.5, 0.5)
-		bar.BorderSizePixel = 0
-		bar.BackgroundColor3 = colour
-		bar.Position = UDim2.fromScale(0.5, 0.5)
-		bar.Size = UDim2.fromScale(share * 0.5, share * 0.866)
-		bar.Rotation = turn * 60
-		bar.ZIndex = z
-		bar.Parent = parent
-	end
-end
-
---[[ The red hexagon X. With a header on the sheet it sits at the bar's
-     right end, as the reference has it, whatever box it was given; without
-     one it hangs where it was told, `size` square at (`x`, `y`). ]]
+--[[ The close orb (midnight cyan, 2026-12-04): a lit cyan ball with a
+     white X, its glow breathing. With a header on the sheet it sits at the
+     head's right end whatever box it was given; without one it hangs where
+     it was told, `size` square at (`x`, `y`). ]]
 function Chunky.close(sheet: Sheet, x: number, y: number, size: number, action: () -> ())
 	local on, deep = sheet.panel, sheet.header
 	if on and deep then
@@ -672,12 +703,32 @@ function Chunky.close(sheet: Sheet, x: number, y: number, size: number, action: 
 	body.Size = UDim2.fromScale(1, 1)
 	body.ZIndex = 30
 	body.Parent = holder
-	local red = Palette.danger
-	hexagon(body, red.edge, 1, 30)
-	hexagon(body, red.bottom, 0.82, 31)
-	hexagon(body, red.top, 0.6, 32)
-	local cross = Chunky.text(body, "X", red.text, 5, red.stroke)
-	cross.Position, cross.Size = UDim2.fromScale(0.24, 0.24), UDim2.fromScale(0.52, 0.52)
+	local halo = fill(body, Palette.glow, 30)
+	halo.Name = "Glow"
+	halo.BackgroundTransparency = 1
+	local haloRound = Instance.new("UICorner")
+	haloRound.CornerRadius = UDim.new(0.5, 0)
+	haloRound.Parent = halo
+	local glow = Chunky.outline(halo, 9, Palette.glow)
+	Kit.animate(halo, function(t)
+		glow.Transparency = 0.55 + (math.sin(t * 3) + 1) * 0.15
+	end)
+	local orb = fill(body, Color3.new(1, 1, 1), 31)
+	orb.Name = "Orb"
+	local orbRound = Instance.new("UICorner")
+	orbRound.CornerRadius = UDim.new(0.5, 0)
+	orbRound.Parent = orb
+	local light = Instance.new("UIGradient")
+	light.Rotation = 90
+	light.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(201, 246, 255)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(95, 214, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 134, 196)),
+	})
+	light.Parent = orb
+	Chunky.outline(orb, 5)
+	local cross = Chunky.text(body, "X", Chunky.white, 6, Chunky.edge)
+	cross.Position, cross.Size = UDim2.fromScale(0.22, 0.2), UDim2.fromScale(0.56, 0.56)
 	cross.ZIndex = 33
 	--[[ In a header the X is drawn only as tall as the bar, about 24 points
 	     on an upright phone, so the area that takes the press grows round
@@ -739,9 +790,8 @@ function Chunky.tab(
 	return holder
 end
 
---[[ A currency: its icon, larger than the white pill and overlapping the
-     pill's left end, and the amount in dark ink (a gold or blue amount is
-     lost on a pale pill). ]]
+--[[ A currency: its icon, larger than the dark pill and overlapping the
+     pill's left end, and the amount in light ink. ]]
 function Chunky.pill(
 	sheet: Sheet,
 	icon: string,
@@ -760,7 +810,7 @@ function Chunky.pill(
 	pill.Position, pill.Size =
 		UDim2.fromScale(h * 0.45 / w, 0.14), UDim2.fromScale(1 - h * 0.45 / w, 0.72)
 	Chunky.round(pill, h)
-	Chunky.outline(pill, 5)
+	Chunky.outline(pill, 4, Palette.glow).Transparency = 0.5
 	local picture = Kit.image(holder, icon)
 	picture.Position, picture.Size = UDim2.fromScale(0, 0), UDim2.fromScale(h / w, 1)
 	picture.ZIndex = 22
@@ -827,10 +877,10 @@ function Chunky.bar(
 end
 
 --[[
-	One item in its rarity's frame, as the style sheet's tiles: a pale wash
+	One item in its rarity's frame, as the style sheet's tiles: a deep wash
 	of the rarity's colour under the picture (a pet's is 2D like a weapon's,
 	owner 2026-11-19), a thick frame in the colour, a small caption (the odds, a level)
-	in dark ink on a white chip along the bottom, since small words do not
+	in light ink on a dark chip along the bottom, since small words do not
 	stand 4.5:1 on a tile's wash. Legendary glows gold and Mythic's frame
 	turns rainbow with a glow (owner's standing rule). `hidden` draws it
 	black.
@@ -850,6 +900,27 @@ function Chunky.tile(
 	gradient(t, wash.top, wash.bottom)
 	Chunky.round(t, 16)
 	local edge = Chunky.outline(t, 6, tone)
+	--[[ The picture's ground has some detail (owner, 2026-12-04: "the
+	     background of the icon itself should have some detail"): a glow of
+	     the rarity's colour, faint rays and a sheen over the top. ]]
+	local bloom = Kit.image(t, GearAssets.fx.glow)
+	bloom.Name = "Bloom"
+	bloom.AnchorPoint = Vector2.new(0.5, 0.5)
+	bloom.Position, bloom.Size = UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.95, 0.95)
+	bloom.ImageColor3 = tone
+	bloom.ImageTransparency = 0.45
+	bloom.ZIndex = 7
+	local rays = Kit.image(t, GearAssets.fx.rays)
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position, rays.Size = UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.9, 0.9)
+	rays.ImageTransparency = 0.86
+	rays.ZIndex = 7
+	local sheen = fill(t, Color3.new(1, 1, 1), 7)
+	sheen.Name = "Sheen"
+	sheen.BackgroundTransparency = 0.9
+	sheen.Size = UDim2.fromScale(1, 0.42)
+	Chunky.round(sheen, 16)
 	if art ~= "" then
 		local picture = Kit.image(t, art)
 		picture.Name = "Picture"

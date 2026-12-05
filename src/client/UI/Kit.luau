@@ -377,7 +377,7 @@ function Kit.button(parent: Instance, words: string, colour: Color3, action: () 
 	l.Position = UDim2.fromScale(0.04, 0.12)
 	l.Size = UDim2.fromScale(0.92, 0.76)
 	if pale(colour) then
-		l.TextColor3, l.TextStrokeTransparency = Palette.ink, 1
+		l.TextColor3, l.TextStrokeTransparency = Palette.inkDark, 1
 	else
 		l.TextStrokeColor3 = UiContrast.faceOf(colour).edge
 	end

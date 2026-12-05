@@ -200,7 +200,7 @@ function LobbyButtons.start(jump: () -> (), toggleSprint: () -> (), sprinting: (
 			local on = sprinting()
 			sprintFace.BackgroundColor3 = if on then SPRINT_ON else SPRINT_OFF
 			if sprintWord then
-				sprintWord.TextColor3 = if on then UiPalette.ink else UiPalette.white
+				sprintWord.TextColor3 = if on then UiPalette.inkDark else UiPalette.white
 			end
 			if sprintStroke then
 				sprintStroke.Enabled = not on

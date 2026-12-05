@@ -263,7 +263,7 @@ local function build(gui: ScreenGui)
 	pill.AnchorPoint = Vector2.new(0, 0.5)
 	pill.Position = UDim2.new(0, T.coinHeight * 0.4, 0.5, 0)
 	pill.Size = UDim2.new(1, -T.coinHeight * 0.4, 0.8, 0)
-	pill.BackgroundColor3 = Chunky.white
+	pill.BackgroundColor3 = Chunky.cardFill
 	pill.BorderSizePixel = 0
 	pill.Parent = coins
 	round(pill, T.coinHeight / 2)

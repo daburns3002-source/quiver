@@ -58,7 +58,7 @@ local function plate(root: BasePart): BillboardGui
 	back.BorderSizePixel = 0
 	back.Font = Enum.Font.FredokaOne
 	back.Text = "ELITE"
-	back.TextColor3 = UiPalette.ink
+	back.TextColor3 = UiPalette.inkDark
 	back.TextScaled = true
 	back.Parent = gui
 	local corner = Instance.new("UICorner")

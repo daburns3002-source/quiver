@@ -13,6 +13,7 @@ local ClassSelect = require(ReplicatedStorage.Shared.Config.ClassSelect)
 local ClassStats = require(ReplicatedStorage.Shared.Util.ClassStats)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local Kit = require(script.Parent.Kit)
+local LoadingMotion = require(ReplicatedStorage.Shared.Util.LoadingMotion)
 local LoadingPick = require(ReplicatedStorage.Shared.Util.LoadingPick)
 local LoadingScreen = require(ReplicatedStorage.Shared.Config.LoadingScreen)
 local LoadingTips = require(ReplicatedStorage.Shared.Config.LoadingTips)
@@ -79,14 +80,29 @@ function ClassScreen.loadingCover(parent: Instance, seconds: number?): Frame
 		object.ZIndex = 51
 		object.Parent = screen
 	end
+	-- the picture, in a frame that pushes in and drifts (`Util/LoadingMotion`)
+	local holder = LoadingMotion.holder(screen, 50)
 	if art then
-		SpotlightArt.draw(screen, art, 50, size, LoadingScreen.tileOverlap, layout.columns)
+		SpotlightArt.draw(holder, art, 50, size, LoadingScreen.tileOverlap, layout.columns)
 	end
 	-- the tip, on its plate rather than on the picture (`Util/TipPlate`)
-	TipPlate.draw(screen, size, layout.tip, LoadingTips[math.random(1, #LoadingTips)], 51)
+	-- and another every few seconds (`Util/LoadingMotion`)
+	local tipAt = math.random(1, #LoadingTips)
+	local plate = TipPlate.draw(screen, size, layout.tip, LoadingTips[tipAt], 51)
+	local function nextTip(): GuiObject?
+		if #LoadingTips < 2 then
+			return nil
+		end
+		tipAt = tipAt % #LoadingTips + 1
+		plate:Destroy()
+		plate = TipPlate.draw(screen, size, layout.tip, LoadingTips[tipAt], 51)
+		return plate
+	end
 	local trough = Instance.new("Frame")
 	trough.BackgroundTransparency = 1
 	place(trough, layout.bar)
+	-- with the picture, on the trough painted into it
+	trough.Parent = holder
 	local bar = Instance.new("Frame")
 	bar.BackgroundColor3 = LoadingScreen.barFill
 	bar.BorderSizePixel = 0
@@ -98,6 +114,7 @@ function ClassScreen.loadingCover(parent: Instance, seconds: number?): Frame
 			Size = UDim2.fromScale(1, 1),
 		})
 		:Play()
+	LoadingMotion.start(holder, bar, 50, nextTip)
 	return cover
 end
 

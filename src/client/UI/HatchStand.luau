@@ -302,12 +302,12 @@ function HatchStand.draw(
 		ColorSequence.new(Chunky.headerBottom:Lerp(Chunky.panelBottom, 0.55), Chunky.panelBottom)
 	wash.Parent = stand
 	Chunky.round(stand, 20)
-	Chunky.outline(stand, 4, Chunky.glow)
+	Chunky.outline(stand, 4, Chunky.glow).Transparency = 0.2
 	local rays = Kit.image(stand, GearAssets.fx.rays)
 	rays.Name = "Rays"
 	rays.AnchorPoint = Vector2.new(0.5, 0.5)
 	rays.Position, rays.Size = UDim2.fromScale(0.5, 0.36), UDim2.fromScale(1.2, 1.2)
-	rays.ImageTransparency = 0.88
+	rays.ImageTransparency = 0.9
 	rays.ZIndex = 3
 	local round = Instance.new("UIAspectRatioConstraint")
 	round.Parent = rays
@@ -348,7 +348,7 @@ function HatchStand.draw(
 	Chunky.round(pedestal, size)
 	local glow = Kit.image(sheet.canvas, GearAssets.fx.glow)
 	Chunky.put(sheet, glow, cx + cw / 2 - size * 0.7, y - size * 0.1, size * 1.4, size * 1.2)
-	glow.ImageTransparency = 0.55
+	glow.ImageTransparency = 0.64
 	glow.ZIndex = 4
 	if spec.picture ~= "" then
 		local picture = Kit.image(sheet.canvas, spec.picture)

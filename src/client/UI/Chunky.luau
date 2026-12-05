@@ -366,11 +366,11 @@ function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number):
 	halo.Parent = p
 	Chunky.round(halo, 24)
 	local glow = Chunky.outline(halo, 16, Palette.glow)
-	glow.Transparency = 0.75
+	glow.Transparency = 0.8
 	Kit.animate(halo, function(t)
 		local breath = (math.sin(t * 2) + 1) / 2
-		glow.Transparency = 0.84 - breath * 0.22
-		edge.Transparency = 0.2 - breath * 0.2
+		glow.Transparency = 0.872 - breath * 0.176
+		edge.Transparency = 0.36 - breath * 0.16
 	end)
 	local rim = Instance.new("Frame")
 	rim.Name = "Rim"
@@ -380,7 +380,7 @@ function Chunky.panel(sheet: Sheet, x: number, y: number, w: number, h: number):
 	rim.ZIndex = 2
 	rim.Parent = p
 	Chunky.round(rim, 18)
-	Chunky.outline(rim, 3, Palette.glow).Transparency = 0.8
+	Chunky.outline(rim, 3, Palette.glow).Transparency = 0.84
 	sheet.panel = { x = x, y = y, w = w, h = h }
 	sheet.panelFrame = p
 	sheet.panelFoot = foot
@@ -398,7 +398,7 @@ function Chunky.card(sheet: Sheet, x: number, y: number, w: number, h: number): 
 	Chunky.put(sheet, c, x, y, w, h)
 	gradient(c, Palette.card, Palette.card:Lerp(Palette.panelBottom, 0.4))
 	Chunky.round(c, 18)
-	Chunky.outline(c, 3, Palette.glow).Transparency = 0.55
+	Chunky.outline(c, 3, Palette.glow).Transparency = 0.64
 	return c
 end
 
@@ -711,7 +711,7 @@ function Chunky.close(sheet: Sheet, x: number, y: number, size: number, action: 
 	haloRound.Parent = halo
 	local glow = Chunky.outline(halo, 9, Palette.glow)
 	Kit.animate(halo, function(t)
-		glow.Transparency = 0.55 + (math.sin(t * 3) + 1) * 0.15
+		glow.Transparency = 0.64 + (math.sin(t * 3) + 1) * 0.12
 	end)
 	local orb = fill(body, Color3.new(1, 1, 1), 31)
 	orb.Name = "Orb"
@@ -810,7 +810,7 @@ function Chunky.pill(
 	pill.Position, pill.Size =
 		UDim2.fromScale(h * 0.45 / w, 0.14), UDim2.fromScale(1 - h * 0.45 / w, 0.72)
 	Chunky.round(pill, h)
-	Chunky.outline(pill, 4, Palette.glow).Transparency = 0.5
+	Chunky.outline(pill, 4, Palette.glow).Transparency = 0.6
 	local picture = Kit.image(holder, icon)
 	picture.Position, picture.Size = UDim2.fromScale(0, 0), UDim2.fromScale(h / w, 1)
 	picture.ZIndex = 22
@@ -908,17 +908,17 @@ function Chunky.tile(
 	bloom.AnchorPoint = Vector2.new(0.5, 0.5)
 	bloom.Position, bloom.Size = UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.95, 0.95)
 	bloom.ImageColor3 = tone
-	bloom.ImageTransparency = 0.45
+	bloom.ImageTransparency = 0.56
 	bloom.ZIndex = 7
 	local rays = Kit.image(t, GearAssets.fx.rays)
 	rays.Name = "Rays"
 	rays.AnchorPoint = Vector2.new(0.5, 0.5)
 	rays.Position, rays.Size = UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.9, 0.9)
-	rays.ImageTransparency = 0.86
+	rays.ImageTransparency = 0.89
 	rays.ZIndex = 7
 	local sheen = fill(t, Color3.new(1, 1, 1), 7)
 	sheen.Name = "Sheen"
-	sheen.BackgroundTransparency = 0.9
+	sheen.BackgroundTransparency = 0.92
 	sheen.Size = UDim2.fromScale(1, 0.42)
 	Chunky.round(sheen, 16)
 	if art ~= "" then
@@ -951,7 +951,7 @@ function Chunky.tile(
 			halo.Parent = t
 			Chunky.round(halo, 18)
 			local glow = Chunky.outline(halo, spread * 2 + 6, tone)
-			glow.Transparency = ({ 0.76, 0.54, 0.24 })[ring]
+			glow.Transparency = ({ 0.81, 0.63, 0.39 })[ring]
 		end
 	end
 	if rarity == "Mythic" then
@@ -1143,7 +1143,7 @@ function Chunky.grand(tile: GuiObject, rarity: string?, tier: string?)
 	rays.Position, rays.Size = UDim2.fromScale(0.5, 0.42), UDim2.fromScale(1.8, 1.8)
 	rays.ScaleType = Enum.ScaleType.Stretch
 	rays.ImageColor3 = bright
-	rays.ImageTransparency = if strong then 0.3 else 0.5
+	rays.ImageTransparency = if strong then 0.44 else 0.6
 	local glow = Kit.image(back, GearAssets.fx.glow)
 	glow.Name = "Glow"
 	glow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1186,7 +1186,7 @@ function Chunky.grand(tile: GuiObject, rarity: string?, tier: string?)
 	Kit.animate(back, function(t)
 		rays.Rotation = (t * turn + phase * 57) % 360
 		local pulse = 0.5 + 0.5 * math.sin(t * quick + phase)
-		glow.ImageTransparency = (if strong then 0.2 else 0.4) + 0.3 * (1 - pulse)
+		glow.ImageTransparency = (if strong then 0.36 else 0.52) + 0.24 * (1 - pulse)
 		local wide = 0.82 + 0.22 * pulse
 		glow.Size = UDim2.fromScale(wide, wide)
 		if rainbow then

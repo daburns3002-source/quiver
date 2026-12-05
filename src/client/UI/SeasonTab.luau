@@ -413,7 +413,7 @@ function SeasonTab.draw(profile: SaveSchema.Profile, area: Area)
 		t.TextColor3 = colour
 	end
 	trackName("FREE", 0, Chunky.ink)
-	trackName("PREMIUM", 1, Chunky.shade(Chunky.gold))
+	trackName("PREMIUM", 1, Chunky.gold)
 
 	-- the tiers, from 1, the list starting where the player is
 	local owed = if running and s.key == running.key then #SeasonRules.owed(s) else 0

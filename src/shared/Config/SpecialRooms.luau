@@ -140,7 +140,7 @@ local SpecialRooms = {
 	signs = {
 		Vault = { "TREASURE VAULT", "Beat the elite to open the chest!" },
 		Wheel = { "FORTUNE WHEEL", "Step on the pad to spin!" },
-		Altar = { "CURSED ALTAR", "Step on the pad: harder fight, double coins and XP!" },
+		Altar = { "CURSED ALTAR", "Step on: harder fight, 2x loot!" },
 	} :: { [string]: { string } },
 
 	--[[ What each pays, per area. Coins go through `RunSession.payEarned`,
@@ -167,8 +167,12 @@ local SpecialRooms = {
 			Curse = Color3.fromRGB(59, 42, 79),
 		} :: { [string]: Color3 },
 		--[[ The disc: a voxel circle of `cell`-stud blocks, `radius` studs
-		     across from its hub at `hub`, with a rim of `rim` studs. ]]
-		hub = Vector3.new(0, 4.7, -0.3),
+		     out from its hub at `hub`, with a rim of `rim` studs. ]]
+		hub = Vector3.new(0, 2.9, 0),
+		--[[ The disc leans back this many degrees, its face turned up to the
+		     game's camera, which looks down at 68 degrees: stood upright it
+		     was seen edge on, a smear of colour (Studio, 2026-12-05). ]]
+		lean = 60,
 		radius = 3.2,
 		cell = 0.64,
 		rim = 0.6,
@@ -180,20 +184,21 @@ local SpecialRooms = {
 		turns = 3,
 		--[[ How many fights the curse slice lasts. ]]
 		curseFights = 2,
-		--[[ The stand: a base, two posts behind the disc and the pointer at
-		     its top, which does not turn. ]]
+		--[[ The stand, an easel: a base, a pillar holding the axle behind
+		     the disc, and a post at the back whose arm holds the pointer over
+		     the disc's top. None of it turns. ]]
 		blocks = {
-			block(Vector3.new(5.6, 0.6, 2.6), Vector3.new(0, 0.3, 0.2), WOOD_DARK),
-			-- two posts and the axle bar, all behind the disc
-			block(Vector3.new(0.8, 8.4, 0.8), Vector3.new(-2.4, 4.8, 0.6), WOOD),
-			block(Vector3.new(0.8, 8.4, 0.8), Vector3.new(2.4, 4.8, 0.6), WOOD),
-			block(Vector3.new(4, 0.7, 0.8), Vector3.new(0, 4.7, 0.6), WOOD),
-			-- the top bar, and the arm the pointer hangs from over the disc
-			block(Vector3.new(5.6, 0.7, 0.8), Vector3.new(0, 9.35, 0.6), WOOD),
-			block(Vector3.new(0.6, 0.6, 1.35), Vector3.new(0, 9.35, -0.475), WOOD),
-			-- the pointer, in front of the disc's top
-			block(Vector3.new(0.9, 1, 0.5), Vector3.new(0, 8.55, -0.9), POINTER),
-			block(Vector3.new(0.45, 0.5, 0.5), Vector3.new(0, 7.8, -0.9), POINTER),
+			block(Vector3.new(5.4, 0.6, 7), Vector3.new(0, 0.3, 0.6), WOOD_DARK),
+			block(Vector3.new(1, 1.5, 1), Vector3.new(0, 1.35, 0.45), WOOD),
+			block(Vector3.new(0.8, 5.8, 0.8), Vector3.new(0, 3.5, 3.6), WOOD),
+			block(Vector3.new(0.6, 0.6, 2.1), Vector3.new(0, 6.1, 2.75), WOOD),
+			-- the pointer, hanging in front of the disc's top
+			block(Vector3.new(0.8, 0.9, 0.6), Vector3.new(0, 5.4, 2), POINTER),
+			block(Vector3.new(0.4, 0.4, 0.4), Vector3.new(0, 4.75, 2), POINTER),
+		} :: { Block },
+		--[[ The axle behind the disc's middle, from the disc's own frame. ]]
+		axle = {
+			block(Vector3.new(1, 1, 1.2), Vector3.new(0, 0, 0.85), WOOD),
 		} :: { Block },
 		pad = GOLD,
 	},
@@ -248,9 +253,11 @@ local SpecialRooms = {
 
 	--[[ The pad in front of the wheel and the altar: where, how big, and
 	     how close a player must stand to it. ]]
-	pad = { offset = Vector3.new(0, 0.1, -4.6), size = Vector3.new(4, 0.2, 4), radius = 2.4 },
-	--[[ The sign's height over the floor point. ]]
-	signHeight = 10.5,
+	pad = { offset = Vector3.new(0, 0.1, -5.2), size = Vector3.new(4, 0.2, 4), radius = 2.4 },
+	--[[ Where the sign stands: high, and behind the model, so that from the
+	     game's camera it shows above it rather than over the wheel's
+	     pointer or the altar's flame (Studio, 2026-12-05). ]]
+	signOffset = Vector3.new(0, 8, 4),
 
 	--[[ How long a Waves level's special wave waits for players who walk
 	     past it before the next wave comes. ]]

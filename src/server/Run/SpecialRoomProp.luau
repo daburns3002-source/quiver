@@ -133,10 +133,17 @@ local function disc(model: Model, hub: BasePart)
 	end
 end
 
+--[[ Where the wheel's disc stands at rest: over its hub point, leaning
+     back to face the camera. It turns about its own Z from here. ]]
+local function discFrame(base: CFrame): CFrame
+	local wheel = SpecialRooms.wheel
+	return base * CFrame.new(wheel.hub) * CFrame.Angles(math.rad(wheel.lean), 0, 0)
+end
+
 local function sign(model: Model, base: CFrame, kind: SpecialRooms.Kind): (TextLabel, TextLabel)
 	local anchor = part("Sign", Vector3.new(0.2, 0.2, 0.2), Color3.new(1, 1, 1))
 	anchor.Transparency = 1
-	anchor.CFrame = base * CFrame.new(0, SpecialRooms.signHeight, 0)
+	anchor.CFrame = base * CFrame.new(SpecialRooms.signOffset)
 	anchor.Parent = model
 
 	local board = Instance.new("BillboardGui")
@@ -224,7 +231,9 @@ function SpecialRoomProp.build(
 	if kind == "Wheel" then
 		local wheel = SpecialRooms.wheel
 		blocks(model, base, wheel.blocks, "Stand")
-		local hub = root("Hub", base * CFrame.new(wheel.hub), model)
+		local rest = discFrame(base)
+		blocks(model, rest, wheel.axle, "Axle")
+		local hub = root("Hub", rest, model)
 		disc(model, hub)
 		-- the hub's cap, proud of the disc's face
 		local cap = part("Cap", Vector3.new(1.1, 1.1, 0.3), wheel.hubColor)
@@ -279,7 +288,7 @@ function SpecialRoomProp.spin(prop: Prop, target: number, seconds: number)
 	if not hub then
 		return
 	end
-	local rest = prop.base * CFrame.new(SpecialRooms.wheel.hub)
+	local rest = discFrame(prop.base)
 	local value = Instance.new("NumberValue")
 	value.Value = prop.angle
 	value.Changed:Connect(function(angle: number)
@@ -348,7 +357,7 @@ function SpecialRoomProp.centre(prop: Prop): Vector3
 	if prop.kind == "Vault" then
 		return (prop.base * CFrame.new(SpecialRooms.vault.hinge)).Position
 	end
-	return (prop.base * CFrame.new(SpecialRooms.wheel.hub)).Position
+	return discFrame(prop.base).Position
 end
 
 return SpecialRoomProp

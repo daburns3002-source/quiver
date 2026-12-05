@@ -11,7 +11,9 @@
 	The server builds the models once (`Server/Dev/PetPreview`, from
 	`Config/PetModels`); this clones them into the Workspace, scales them to
 	pet size, tags them for `Fx/ModelAnimator`, and takes them after the
-	player in rows behind it, each in its own way (`Config/PetGaits`).
+	player in rows behind it (`Util/PetRows`: each clear of the player and of
+	the pet beside it by its own size), each in its own way
+	(`Config/PetGaits`).
 
 	In a run the server's pet attacks (`Combat/PetCombat`) play here too. A
 	pet that dashes (the Glade Fox) runs the server's plan
@@ -33,6 +35,7 @@ local PetCombat = require(ReplicatedStorage.Shared.Config.PetCombat)
 local PetDash = require(ReplicatedStorage.Shared.Util.PetDash)
 local PetGait = require(ReplicatedStorage.Shared.Util.PetGait)
 local PetGaits = require(ReplicatedStorage.Shared.Config.PetGaits)
+local PetRows = require(ReplicatedStorage.Shared.Util.PetRows)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 local PetAura = require(script.Parent.PetAura)
@@ -41,14 +44,13 @@ local PetPreview = {}
 
 --[[ How tall a pet stands, in studs. ]]
 local PET_HEIGHT = 2.4
---[[ Pets per row behind the player, the gap between them, and how far
-     behind the player the first row walks. A row is centred on its own
-     pets, so a lone pet walks straight behind (owner, 2026-11-13: "make the
-     pets follow the player closer"; it walked 4.2 studs to the side and 4
-     back). `Combat/PetShots.HEEL` is the lone pet's place. ]]
-local PER_ROW = 4
-local SPACING = 2.8
-local BEHIND = 2.5
+--[[ Where each pet walks is `Util/PetRows`: rows behind the player, a row
+     centred on its own pets, so a lone pet walks straight behind (owner,
+     2026-11-13: "make the pets follow the player closer"; it walked 4.2
+     studs to the side and 4 back). A small pet's place is
+     `Combat/PetShots.HEEL`, where the server measures its shots from; a
+     long pet stands back from it by what its front needs, so it does not
+     walk inside the player (2026-12-05). ]]
 --[[ Seconds a pet stands between fidgets (`Config/PetGaits`). ]]
 local FIDGET_MIN = 7
 local FIDGET_MAX = 15
@@ -79,6 +81,9 @@ type Dash = {
 type Pet = {
 	model: Model,
 	lift: number,
+	--[[ How far it reaches ahead of and behind the point it is placed by,
+	     and how wide it is, drawn at pet size (`Util/PetRows`). ]]
+	size: PetRows.Size,
 	idle: string?,
 	move: string?,
 	--[[ How it moves (`Config/PetGaits`) and how far along it is, and how
@@ -108,6 +113,9 @@ type Pet = {
 }
 
 local pets: { Pet } = {}
+--[[ Each pet's place in the player's frame (`PetRows.places`), worked out
+     again when the pets change. ]]
+local rowPlaces: { Vector3 }? = nil
 local rng = Random.new()
 local holder: Folder? = nil
 local stepping: RBXScriptConnection? = nil
@@ -246,6 +254,8 @@ local function spawnAll(source: Instance, only: { string }?)
 		end
 		local box, scaled = model:GetBoundingBox()
 		local lift = model:GetPivot().Position.Y - (box.Position.Y - scaled.Y / 2)
+		-- its box about its pivot: a pet faces -Z, so its front is the low end
+		local middle = model:GetPivot():PointToObjectSpace(box.Position)
 		local key = model:GetAttribute("ModelClips")
 		local dataKey = if type(key) == "string" then key else model.Name
 		local idle, move, attack = clipNames(dataKey)
@@ -262,9 +272,15 @@ local function spawnAll(source: Instance, only: { string }?)
 		-- a Mythic or Legendary pet glows, sparkles and trails (`Config/PetAuras`)
 		PetAura.wear(model, template.Name)
 		local combat = PetCombat.pets[template.Name]
+		rowPlaces = nil
 		table.insert(pets, {
 			model = model,
 			lift = lift,
+			size = {
+				front = math.max(scaled.Z / 2 - middle.Z, 0),
+				back = math.max(scaled.Z / 2 + middle.Z, 0),
+				wide = scaled.X + math.abs(middle.X) * 2,
+			},
 			idle = idle,
 			move = move,
 			gait = gait,
@@ -347,14 +363,21 @@ local function step(dt: number)
 	end
 	local ignore: { Instance } = { holder, character :: Instance }
 	local base = root.CFrame
+	local places: { Vector3 }
+	local kept = rowPlaces
+	if kept and #kept == #pets then
+		places = kept
+	else
+		local sizes: { PetRows.Size } = table.create(#pets)
+		for i, pet in pets do
+			sizes[i] = pet.size
+		end
+		places = PetRows.places(sizes)
+		rowPlaces = places
+	end
 	for i, pet in pets do
-		local row = (i - 1) // PER_ROW
-		local inRow = math.min(PER_ROW, #pets - row * PER_ROW)
-		local column = (i - 1) % PER_ROW - (inRow - 1) / 2
 		local guarding = pet.guards and os.clock() < pet.actingUntil
-		local place = if guarding
-			then base * Vector3.new(0, 0, -GUARD_AHEAD)
-			else base * Vector3.new(column * SPACING, 0, BEHIND + row * SPACING)
+		local place = if guarding then base * Vector3.new(0, 0, -GUARD_AHEAD) else base * places[i]
 		local goal = Vector3.new(place.X, ground(place, ignore) + pet.lift, place.Z)
 		local dash = pet.dash
 		if dash then
@@ -434,6 +457,7 @@ local function putAway()
 		holder = nil
 	end
 	table.clear(pets)
+	rowPlaces = nil
 end
 
 --[[ The server's pets, asking it to build them (once) and waiting until

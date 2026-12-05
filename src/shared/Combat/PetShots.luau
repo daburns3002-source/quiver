@@ -23,9 +23,10 @@ local PetShots = {}
 
 PetShots.MIN_FLIGHT = 0.15
 PetShots.DEFAULT_SPEED = 25
---[[ Where `Fx/PetPreview` stands a lone pet, in its owner's root frame
-     (straight behind, `BEHIND` back): the server measures flights from
-     here. ]]
+--[[ Where `Fx/PetPreview` stands a lone small pet, in its owner's root
+     frame (straight behind, `Util/PetRows.behind` back): the server
+     measures flights from here. A long pet is drawn a little further back,
+     so its front is where this is. ]]
 PetShots.HEEL = Vector3.new(0, 0, 2.5)
 
 --[[ The pet's first piece, if it is a projectile: its blows wait for it. ]]

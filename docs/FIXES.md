@@ -2892,3 +2892,25 @@ Firefly Bun (9), Stumpy (5). Those need the pass run on the mesh before merging,
 `python -I tools/imports_to_luau.py --verbose` lists them.
 **Watch for** — a wider pass (anything within 1% of the model's height) moved 1,080 faces on 37 models and
 was thrown away: nothing that far apart flickers. Measure before widening it.
+
+## Pets walked inside the player (2026-12-05)
+
+**Symptom** — owner: "fix the clipping on everything", then "it happens when i move". A close recording of
+the Glade Fox at heel in the lobby showed its head and ears in the player's legs as they walked.
+**Cause** — every pet followed at one place, 2.5 studs behind (2.8 apart in a row), whatever its size. A pet
+is scaled to its height, 2.4 studs, not its length: the fox is 3.3 studs long, so its front stood 0.84 studs
+from the player's middle. Measured off `Config/PetModels`, 14 of 53 pets had their front within a stud of
+the player's middle and 16 are wider than the 2.8 between pets.
+**Fix** — `Shared/Util/PetRows` (`tests/PetRows.spec`): a small pet stands where it did; a longer one stands
+back until its front is 1.3 studs behind the player's middle, a wider one takes a wider place in the row,
+and a second row starts behind the first row's longest back. `Fx/PetPreview` reads each pet's front, back
+and width off its scaled model.
+**Measured** — the fox, 404 frames of walking all four ways in the lobby: no part nearer than 1.68 studs to
+the player's middle.
+**Not changed** — `Combat/PetShots.HEEL`, where the server measures a pet's shots from, stays 2.5 back: a
+long pet's front is about there. A pet still runs into enemies to attack, and a pet's own clip can still
+swing its tail through its body; those are the designs' clips.
+**How it was found** — nothing flickers with the camera still, and a recording with the camera's slide
+taken out showed only the player and the pet changing (`motion_flicker.py` in the notes folder). A camera
+bound after the game's own (`BindToRenderStep` past `Last`), riding with the pet, shows it large while it
+follows. Studio must be in front or the recording has no 3D.

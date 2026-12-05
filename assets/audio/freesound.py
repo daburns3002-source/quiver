@@ -18,6 +18,7 @@ touch higher too), as the owner asked of the clip.
 """
 import json
 import os
+from fractions import Fraction
 import subprocess
 import sys
 import urllib.request
@@ -59,7 +60,29 @@ SOURCES = {
     "244926": ("hnhnh", "fire-whoosh.wav"),
     "178886": ("martian", "red whoosh gladiator 04.wav"),
     "186374": ("samararaine", "Bonfire Being Lit"),
+    # Round 37, the war cry (owner, 2026-12-05: the synthesised horn Battle
+    # Cry and Bellow shared was "wrong"; a man's shout instead). CC0, checked
+    # 2026-12-05 on each sound's page.
+    "521830": ("joelcarrsound", "Middle Ages War Cry.wav"),
+    "521831": ("joelcarrsound", "Middle Ages War Cry 3.wav"),
+    "521832": ("joelcarrsound", "Middle Ages War Cry 2.wav"),
+    "396230": ("zatar", "Elf Male Warcry.wav"),
+    "866006": ("Simonus18", "Battle cry scream 01 - male screaming - before the battle, warcry"),
+    "866007": ("Simonus18", "Battle cry scream 02 - male screaming - before the battle, warcry"),
+    "621352": ("WelvynZPorterSamples", "Male Yelling out a War Cry 3 - WITH reverb.wav"),
+    # Round 38, the same war cry made cartoony (owner, 2026-12-05: none of
+    # round 37's real shouts fit; "cartoony"). CC0, checked 2026-12-05.
+    "712116": ("A_kn", "Cartoon-like male attack effort vocal sfx"),
+    "343950": ("Reitanna", "HYAH!.wav"),
+    "149267": ("spenseriv", "Hi-ya!"),
+    "249807": ("spookymodem", "Battlecry.wav"),
+    "588659": ("ThePig01", "CHARGE.wav"),
+    "97977": ("oldedgar", "Kung Fu Yell.aif"),
 }
+
+# Rounds whose takes keep the recording's own speed (a voice sped up 10%
+# sounds smaller).
+NATURAL = {"37", "38"}
 
 # The slam's whoosh sits under its impact, as in the clip.
 WHOOSH, IMPACT = 0.5, 1.0
@@ -112,6 +135,35 @@ ROUNDS = {
             ("d", [("186374", 1.30, 1.90, 0, 0.9), ("260555", 0.10, 0.95, 0.05, 0.6), ("823066", 30.52, 31.05, 0.15, 1.0)], "A flame catching, then a hawk's squawk over the roar (samararaine + LookIMadeAThing + Filmscore)."),
         ],
     },
+    # Round 37 (owner, 2026-12-05): a real war cry for Battle Cry and Bellow.
+    # Battle Cry shouts on kills, so the takes are short; a cut inside a long
+    # scream fades out over its sixth number (seconds).
+    "37": {
+        "fx_battle_cry": [
+            ("a", [("521832", 0.08, 0.70, 0, 1)], "A short, sharp shout (joelcarrsound)."),
+            ("b", [("521830", 0.08, 1.16, 0, 1)], "A medieval soldier's war cry, about a second (joelcarrsound)."),
+            ("c", [("521831", 0.18, 1.90, 0, 1)], "A longer medieval war cry (joelcarrsound)."),
+            ("d", [("396230", 0.54, 1.56, 0, 1)], "A warrior's battle shout (zatar)."),
+            ("e", [("866006", 0.26, 1.30, 0, 1)], "A short, rough battle scream (Simonus18)."),
+            ("f", [("866007", 0.10, 1.40, 0, 1, 0.35)], "The start of a long battle scream, faded (Simonus18)."),
+            ("g", [("621352", 0.32, 1.60, 0, 1, 0.40)], "A man yelling a war cry in a big hall, faded (WelvynZPorterSamples)."),
+        ],
+    },
+    # Round 38 (owner, 2026-12-05): none of round 37 fit; "cartoony". Short,
+    # light shouts, and round 37's sharpest one played higher (a seventh
+    # number is the speed, so 1.35 is 35% quicker and higher).
+    "38": {
+        "fx_battle_cry": [
+            ("a", [("712116", 0.36, 0.70, 0, 1)], "A cartoon hero's 'Hah!' (A_kn)."),
+            ("b", [("712116", 3.30, 3.78, 0, 1)], "A longer cartoon attack shout (A_kn)."),
+            ("c", [("343950", 0.02, 0.32, 0, 1)], "A quick 'HYAH!' (Reitanna)."),
+            ("d", [("149267", 0.02, 1.76, 0, 1)], "A big 'Hi-ya!' (spenseriv)."),
+            ("e", [("249807", 0.46, 1.68, 0, 1)], "A goofy battle cry (spookymodem)."),
+            ("f", [("588659", 0.28, 1.92, 0, 1)], "Someone yelling 'CHARGE!' (ThePig01)."),
+            ("g", [("97977", 0.28, 1.00, 0, 1)], "A kung fu yell (oldedgar)."),
+            ("h", [("521832", 0.08, 0.70, 0, 1, 0.04, 1.35)], "Round 37's short shout, higher and quicker, like a little hero (joelcarrsound)."),
+        ],
+    },
 }
 
 
@@ -131,19 +183,22 @@ def source(cache, sid):
     return np.frombuffer(raw, np.int16).astype(float) / 32768
 
 
-def render(cache, layers):
+def render(cache, layers, quick=True):
     parts = []
-    for sid, start, end, offset, gain in layers:
+    for sid, start, end, offset, gain, *rest in layers:
         x = source(cache, sid)[int(start * SR):int(end * SR)].copy()
         fade = int(SR * 0.004)
         x[:fade] *= np.linspace(0, 1, fade)
-        tail = int(SR * 0.04)
+        tail = int(SR * (rest[0] if rest else 0.04))
         x[-tail:] *= np.linspace(1, 0, tail)
+        if len(rest) > 1:
+            step = Fraction(1 / rest[1]).limit_denominator(100)
+            x = resample_poly(x, step.numerator, step.denominator)
         parts.append((int(offset * SR), x / (np.abs(x).max() + 1e-9) * gain))
     out = np.zeros(max(o + len(x) for o, x in parts))
     for o, x in parts:
         out[o:o + len(x)] += x
-    return resample_poly(out, *QUICK)
+    return resample_poly(out, *QUICK) if quick else out
 
 
 if __name__ == "__main__":
@@ -157,7 +212,7 @@ if __name__ == "__main__":
     for name, takes in ROUNDS[rnd].items():
         manifest[name] = []
         for letter, layers, note in takes:
-            x = finish(render(cache, layers), target_rms=LEVEL.get(name, 0.14))
+            x = finish(render(cache, layers, rnd not in NATURAL), target_rms=LEVEL.get(name, 0.14))
             base = os.path.join(out, f"{name}_{letter}")
             wavfile.write(base + ".wav", SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
             subprocess.run([FF, "-y", "-loglevel", "error", "-i", base + ".wav", "-b:a", "160k", base + ".mp3"], check=True)

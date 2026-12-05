@@ -465,7 +465,21 @@ ROUND_18 = [
     }),
 ]
 
+ROUND_37 = [
+    ("Round 37 · the war cry (Battle Cry and Bellow share it)", {
+        "fx_battle_cry": ("War cry", "The Warden's shout: on every kill that adds a Battle Cry stack, and with Bellow's white rings on every fifth blow. Real voices this time, in place of the horn.", (0.9, 3)),
+    }),
+]
+
+ROUND_38 = [
+    ("Round 38 · the war cry, cartoony this time", {
+        "fx_battle_cry": ("War cry", "The Warden's shout: on every kill that adds a Battle Cry stack, and with Bellow's white rings on every fifth blow. Lighter and more fun than round 37's real screams.", (0.9, 3)),
+    }),
+]
+
 PAGES = {
+    "38": (ROUND_38, "picks38warcry", []),
+    "37": (ROUND_37, "picks37warcry", []),
     "36": (ROUND_36, "picks36heights", []),
     "35": (ROUND_35, "picks35attacks", []),
     "34":(ROUND_34, "picks34daggers", []),

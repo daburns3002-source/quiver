@@ -56,6 +56,12 @@ export type ArenaModel = {
 	surround: { ArenaPart }?,
 	surroundSpacing: number?,
 	outsideColor: Color3?,
+	--[[ Where that floor's top sits, for an area whose ground lies far
+	     below the room's: the Cliffs' cloud sea, which a floor at the
+	     room's own height hid, all but the spires' tops (owner,
+	     2026-12-04: "i need the windswept cliffs outer arena to be
+	     better"). Without it, just under the outer forest's ground. ]]
+	outsideDepth: number?,
 	--[[ The life drawn in the scenery past the walls, a `Balance.Ambience`
 	     entry (`Fx/ForestAmbience`): leaves, fireflies, mist, birds. ]]
 	ambience: string?,
@@ -76,6 +82,10 @@ export type ArenaModel = {
 	     kit's room is never toned. ]]
 	outerShade: number?,
 	outerGlow: number?,
+	--[[ Its matte pieces toned this much instead, where they want it
+	     different: the Cliffs' cloud, white as the room's own cloud gap,
+	     while its slate spires keep the sheet's darker grey-blue. ]]
+	outerMatteShade: number?,
 	--[[ The floor is shallow water: every step splashes and leaves a ring
 	     (`Fx/Footsteps`; owner, 2026-11-05: "the footsteps in the shallow
 	     water need to be emphasized"). ]]
@@ -256,18 +266,26 @@ end
      wind, with its own life (`Balance.Ambience.Windswept`). Its low boxes
      are drops into the cloud (`void`), drawn as the kit's cloud gap, with a
      plank bridge over the middle; a push can send a player over one, or
-     over the plateau's edge (`edges`, `Arena/CliffFalls`). Past it all,
-     the cloud's own white. Bright high daylight. ]]
-local CLOUD_SEA = Color3.fromRGB(226, 234, 246)
+     over the plateau's edge (`edges`, `Arena/CliffFalls`). Under it all,
+     at the cloud's base far below, the blue-grey of the cloud's creases
+     (the second pass, 2026-12-04: blocky voxel cloud banks and the
+     sheet's spire clusters, drifting clouds and wind streaks in
+     `Fx/SkyDrift`). Bright high daylight. ]]
+local CLOUD_SEA = Color3.fromRGB(196, 210, 236)
 local function cliffs(): ArenaModel
 	return {
 		parts = WINDSWEPT_OUTER,
 		outsideColor = CLOUD_SEA,
+		outsideDepth = -17.2,
 		ambience = "Windswept",
 		steps = "stone",
 		kit = "Windswept",
 		lowCover = "Water",
-		outerShade = OUTER_SHADE,
+		--[[ The spires toned a little less than the other areas, to the
+		     sheet's slate; the cloud not at all, as white as the room's
+		     own cloud gap (at the shared share it read grey, 2026-12-04). ]]
+		outerShade = 0.8,
+		outerMatteShade = 1,
 		outerGlow = OUTER_GLOW,
 		edges = true,
 		lighting = {

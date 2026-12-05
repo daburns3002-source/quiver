@@ -21607,14 +21607,40 @@ local Balance = {
 			mistColor = Color3.fromRGB(236, 242, 250),
 			butterflies = 0,
 			butterflyColors = { Color3.fromRGB(245, 241, 230) },
-			birds = 3,
-			birdGap = { 12, 22 },
+			--[[ A bigger flock, oftener: the sky is the scenery here (owner,
+			     2026-12-04, the outer arena's second pass; was 3 every 12-22 s). ]]
+			birds = 5,
+			birdGap = { 8, 14 },
 			birdHeight = 24,
 			birdSpeed = 22,
 			birdColor = Color3.fromRGB(60, 66, 90),
 			lightShafts = 2,
 			shaftColor = Color3.fromRGB(255, 250, 230),
 			shaftTransparency = 0.88,
+			--[[ Clouds drifting downwind under the plateau's edge
+			     (`Fx/SkyDrift`): this many at once, at the cloud sea's
+			     height (the outer's puffs top out about -6), this fast
+			     (studs a second) and this wide, across this much sky (x and
+			     z either side of the room's centre; the screen shows about
+			     66 studs either side at that depth). ]]
+			driftClouds = 8,
+			driftHeight = { -9, -4.5 },
+			driftSpeed = { 2.5, 4.5 },
+			driftSize = { 7, 11 },
+			driftSpan = { 95, 75 },
+			driftColor = Color3.fromRGB(248, 250, 255),
+			driftShade = Color3.fromRGB(196, 210, 236),
+			--[[ Pale wind streaks blowing across the strips past the walls:
+			     at most this many at once, one every this many seconds,
+			     each this long, sliding this far downwind in this long, this
+			     high over the floor. ]]
+			windStreaks = 4,
+			streakEvery = { 0.5, 1.2 },
+			streakLength = { 5, 9 },
+			streakTravel = 22,
+			streakTime = 1.2,
+			streakHeight = { 1, 5 },
+			streakColor = Color3.fromRGB(200, 236, 255),
 		},
 		--[[ Frostpeak Pass (2026-11-28): snow falling steadily where
 		     other areas drop leaves, a thin cold mist, no fireflies,

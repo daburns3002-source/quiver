@@ -27,6 +27,8 @@ local CliffFalls = require(script.Parent.Parent.Arena.CliffFalls)
 local CombatTuning = require(ReplicatedStorage.Shared.Config.CombatTuning)
 local Coop = require(ReplicatedStorage.Shared.Util.Coop)
 local CurrentStage = require(ReplicatedStorage.Shared.Util.CurrentStage)
+local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local DeepAccord = require(ReplicatedStorage.Shared.Util.DeepAccord)
 local EnemyDesigns = require(ReplicatedStorage.Shared.Config.EnemyDesigns)
 local EnemyModel = require(script.Parent.EnemyModel)
@@ -405,8 +407,29 @@ local function difficulty(): { damage: number, health: number, fireRate: number 
 			* healthScale
 			* tough.health
 			* curseScale.health,
-		fireRate = 1,
+		-- FAST FORWARD (a Daily Run's twist) attacks as much sooner
+		fireRate = DailyTwist.pace(),
 	}
+end
+
+--[[ GIANTS (a Daily Run's twist, `Config/Daily.giant`): an archetype grown,
+     one copy each, kept. Its body is fitted to its hitbox
+     (`EnemyModel.importedDesign`), so a bigger box is a bigger enemy; it is
+     tougher and a little slower. A boss grows less: its moves are measured
+     for its own body. ]]
+local giants: { [EnemyConfig]: EnemyConfig } = {}
+local function giant(config: EnemyConfig): EnemyConfig
+	local made = giants[config]
+	if made then
+		return made
+	end
+	local spec = Daily.giant
+	local grown = table.clone(config)
+	grown.hitboxSize = config.hitboxSize * (if config.boss then spec.bossSize else spec.size)
+	grown.health = config.health * spec.health
+	grown.moveSpeed = config.moveSpeed * spec.speed
+	giants[config] = grown
+	return grown
 end
 
 --[[ Makes `model` its fight's elite on hard (`Util/HardRules.eliteSlot`):
@@ -1541,6 +1564,14 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: b
 		log.warn("room has no roster, nothing to spawn")
 		return
 	end
+	-- GIANTS (a Daily Run's twist): the fight's bodies grown
+	if DailyTwist.is("Giants") then
+		local grown = {}
+		for index, config in roster do
+			grown[index] = giant(config)
+		end
+		roster = grown
+	end
 
 	--[[ Co-op brings more of them (`Shared/Util/Coop`), but never a second
 	     boss: a fight with a boss in it keeps its count. ]]
@@ -1552,6 +1583,10 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: b
 	end
 	if not hasBoss then
 		count = Coop.enemyCount(count, Coop.partySize())
+		-- DOUBLE TROUBLE (a Daily Run's twist): twice the fight
+		if DailyTwist.is("Double") then
+			count *= Daily.double
+		end
 	end
 
 	local clusterSize = math.max(Balance.Spawning.clusterSize, 1)
@@ -4178,10 +4213,12 @@ function EnemyManager.step(deltaTime: number, now: number)
 	stepPillars(now)
 	stepClouds(now)
 	stepBogHazards(now)
+	-- FAST FORWARD (a Daily Run's twist): every enemy walks and moves faster
+	local paced = deltaTime * DailyTwist.pace()
 	for _, enemy in enemies do
-		stepEnemy(enemy, deltaTime, now)
+		stepEnemy(enemy, paced, now)
 		if enemy.arrivesAt == nil then
-			animate(enemy, deltaTime, now)
+			animate(enemy, paced, now)
 			stepWake(enemy, now)
 		end
 	end

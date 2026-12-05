@@ -72,6 +72,7 @@ local ClassList = require(ReplicatedStorage.Shared.Util.ClassList)
 local ClassUpgrades = require(script.Parent.Combat.ClassUpgrades)
 local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local Codes = require(script.Parent.Data.Codes)
+local DailyRun = require(script.Parent.Run.DailyRun)
 local DashCut = require(ReplicatedStorage.Shared.Combat.DashCut)
 local EndlessLeaderboard = require(script.Parent.Run.EndlessLeaderboard)
 local EnemyFiring = require(script.Parent.Combat.EnemyFiring)
@@ -338,6 +339,8 @@ StoryLeaderboard.start()
 EndlessLeaderboard.start()
 -- The weekly tournament's board and prizes (`Run/WeeklyTournament`).
 WeeklyTournament.start()
+-- The Daily Run's board and prize (`Run/DailyRun`).
+DailyRun.start()
 --[[ The three boards, written on the lobby's faces: as the lobby is built,
      which on a run's own server is only if it has to stand in. ]]
 local function attachBoards()
@@ -366,6 +369,10 @@ local function attachBoards()
 	local weekly = Lobby.weeklyLeaderboardFace()
 	if weekly then
 		WeeklyTournament.attach(weekly)
+	end
+	local today = Lobby.dailyLeaderboardFace()
+	if today then
+		DailyRun.attach(today)
 	end
 end
 if not runServer then
@@ -987,6 +994,21 @@ Inbound.on(Remotes.PortalStart, function(player, index, level, hard)
 			PlayPortal.alone(standing, index :: number),
 			onHard
 		)
+	end
+end)
+
+--[[ DAILY RUN on the PLAY screen (`UI/AreaScreen`): today's Daily Run,
+     alone. The server decides: only in the lobby, off the title, and only
+     for a player whose save has it open (`DailyRun.open`: the Endless
+     portal's gate). The day, its stage and its twist are the server's
+     (`Run/Party.startDaily`). ]]
+Inbound.on(Remotes.DailyStart, function(player)
+	local session = RunSession.get(player)
+	if not session or session.atTitle or not session.root or not RoomController.inLobby() then
+		return
+	end
+	if DailyRun.open(player) then
+		Party.startDaily(player)
 	end
 end)
 

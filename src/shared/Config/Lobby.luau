@@ -838,6 +838,16 @@ local Lobby = {
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
+	--[[ The TODAY'S RUNNERS board (`Run/DailyRun`, the Daily Run,
+	     2026-12-05) past FARTHEST ADVENTURERS on the other side, mirroring
+	     the weekly board, so the walk south from the spawn has two boards
+	     each side. Same build, same face, same turn. ]]
+	dailyLeaderboard = {
+		at = plan(-52, 78),
+		turn = 0,
+		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
+	},
+
 	--[[ The look, off the layout sheet's swatches: flat, warm, smooth. ]]
 	--[[ The far scenery (`Run/LobbyBackdrop`), after the enemy spotlight
 	     loading screens: `cliffs` stepped stone cliffs in a ring `reach` studs

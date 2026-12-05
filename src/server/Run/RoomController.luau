@@ -56,6 +56,10 @@ local ClassLevels = require(ReplicatedStorage.Shared.Config.ClassLevels)
 local ClassUpgrades = require(script.Parent.Parent.Combat.ClassUpgrades)
 local Coop = require(ReplicatedStorage.Shared.Util.Coop)
 local CurrentStage = require(ReplicatedStorage.Shared.Util.CurrentStage)
+local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local DailyRules = require(ReplicatedStorage.Shared.Util.DailyRules)
+local DailyRun = require(script.Parent.DailyRun)
+local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local EndlessLeaderboard = require(script.Parent.EndlessLeaderboard)
 local EndlessPrizes = require(script.Parent.Parent.Data.EndlessPrizes)
 local EnemyManager = require(script.Parent.Parent.Enemies.EnemyManager)
@@ -153,8 +157,29 @@ local function setHard(on: boolean)
 	workspace:SetAttribute(HardRules.ATTRIBUTE, if on then true else nil)
 end
 
+--[[ A Daily Run's stage as its day plays it (`Util/DailyRules.config`: the
+     day's rooms), nil on any other run. Set by `setDaily`. ]]
+local daily: Balance.StageConfig? = nil
+
 local function stage(): Balance.StageConfig
-	return Balance.Stages[stageIndex]
+	return daily or Balance.Stages[stageIndex]
+end
+
+--[[ A Daily Run's day starts, or (nil) no daily run is played: the day's
+     stage, and its day and twist published on Workspace for the enemies,
+     the players' stats and the clients (`Util/DailyTwist`). Kept by TRY
+     AGAIN, dropped in the lobby. ]]
+local function setDaily(day: number?)
+	local base = Balance.Stages[stageIndex]
+	if day and base and base.daily then
+		daily = DailyRules.config(day, stageIndex, Balance.Stages, Balance.Rooms)
+		workspace:SetAttribute(Daily.dayAttribute, day)
+		workspace:SetAttribute(Daily.twistAttribute, DailyRules.twistOf(day).key)
+	else
+		daily = nil
+		workspace:SetAttribute(Daily.dayAttribute, nil)
+		workspace:SetAttribute(Daily.twistAttribute, nil)
+	end
 end
 
 --[[ How far through the stage the run is: a position in its room list, or a
@@ -293,6 +318,18 @@ local function recordStory()
 	local start = StoryProgress.score(Balance.campaign, Balance.Stages, stageIndex, 0) or 0
 	for _, session in RunSession.all() do
 		StoryLeaderboard.record(session.player, score, start)
+	end
+end
+
+--[[ A Daily Run: each player's rooms cleared so far and the time, for the
+     day's board (`Run/DailyRun`). A death still counts the rooms reached. ]]
+local function recordDaily()
+	local day = if daily then DailyTwist.day() else nil
+	if not day or sandbox or jumped or progress < 1 then
+		return
+	end
+	for _, session in RunSession.all() do
+		DailyRun.record(session.player, day, progress, os.clock() - session.stageStartedAt)
 	end
 end
 
@@ -679,6 +716,22 @@ local function startStage()
 		end
 		return true
 	end)
+	--[[ A Daily Run: the day's card draws and the twist's own start on
+	     every player (`RunSession.dailyStart`); any other run gives back a
+	     weapon a daily one lent. ]]
+	local dailyDay = if daily then DailyTwist.day() else nil
+	for _, session in RunSession.all() do
+		RunSession.dailyStart(session, dailyDay)
+	end
+	if dailyDay then
+		-- the day's twist, said once the room is up
+		local twist = DailyRules.twistOf(dailyDay)
+		task.delay(BONUS_SAID_AFTER, function()
+			for _, session in RunSession.all() do
+				Rewards.say(session.player, `DAILY RUN: {twist.name}! {twist.line}`)
+			end
+		end)
+	end
 	for _, session in RunSession.all() do
 		Analytics.runStarted(session.player, stageIndex, session.loadout.class)
 		Analytics.step(session.player, if current.tutorial then "Tutorial" else "FirstRun")
@@ -731,6 +784,9 @@ function RoomController.beginStage(index: number, onHard: boolean?)
 	end
 	stageIndex = index
 	setHard(onHard == true and Balance.Stages[index].level ~= nil)
+	--[[ A Daily Run: the day `Run/Party` published as it started it, or
+	     today's. ]]
+	setDaily(if Balance.Stages[index].daily then DailyTwist.day() or DailyRun.today() else nil)
 	workspace:SetAttribute(CurrentStage.ATTRIBUTE, stageIndex)
 	for _, session in RunSession.all() do
 		RunSession.resetRun(session)
@@ -746,7 +802,8 @@ end
      Before 2026-12-05 a waves stage sent its arena's own roster, which is
      not what its waves bring, and Endless sent nothing. ]]
 function RoomController.prepareFirstRoom(index: number): boolean
-	local target = Balance.Stages[index]
+	-- a daily stage's own first room, not its stand-in's
+	local target = DailyTwist.stage(index)
 	if not target or (state ~= "Lobby" and not RoomController.isOver()) then
 		return false
 	end
@@ -1165,6 +1222,22 @@ local function complete(now: number)
 			local pet = Hatchery.grantFree(session.player, eggKey)
 			if pet then
 				eggs[session.player] = { key = eggKey, pet = pet.pet, new = pet.new }
+			end
+		end
+	end
+	--[[ A Daily Run won: the day's board, and the day's prize for each
+	     player's first clear of it (`Run/DailyRun.clear`). ]]
+	local dailyDay = if daily then DailyTwist.day() else nil
+	if dailyDay and not sandbox and not jumped then
+		for _, session in RunSession.all() do
+			local seconds = os.clock() - session.stageStartedAt
+			if DailyRun.clear(session.player, dailyDay, total(), seconds) then
+				local prize = Daily.prize
+				session.stageGems += prize.gems
+				Rewards.say(
+					session.player,
+					`DAILY RUN CLEARED: +{prize.gems} GEMS, +{prize.coins} COINS`
+				)
 			end
 		end
 	end
@@ -1633,6 +1706,7 @@ local function toLobby()
 	end
 	workspace:SetAttribute(Coop.ATTRIBUTE, nil)
 	setHard(false)
+	setDaily(nil)
 	for _, session in RunSession.all() do
 		-- a run still under way is given up (nothing if it already ended)
 		Analytics.runEnded(session.player, "Left")
@@ -1640,6 +1714,8 @@ local function toLobby()
 		     level (nothing if the run ended: it was paid with its summary). ]]
 		payClassXp(session, false)
 		RunSession.resetRun(session)
+		-- a weapon a Daily Run lent goes back
+		RunSession.dailyStart(session, nil)
 	end
 	RunSession.setTutorial(false)
 	--[[ Nothing of the fight comes along: a boss left alive here kept its
@@ -1736,6 +1812,13 @@ function RoomController.requestRestart(): boolean
 	if state == "Complete" and stage().tutorial then
 		toLobby()
 		log.info("tutorial won: to the lobby")
+		return true
+	end
+	--[[ A Daily Run won: there is no next level, only tomorrow's run
+	     (`EndScreenRules.goesOn` says LOBBY). ]]
+	if state == "Complete" and daily then
+		toLobby()
+		log.info("daily run won: to the lobby")
 		return true
 	end
 
@@ -1963,6 +2046,7 @@ function RoomController.step(now: number)
 		end
 		resumeAt = now + clearPause()
 		recordStory()
+		recordDaily()
 		broadcast()
 		return
 	end
@@ -1983,6 +2067,7 @@ function RoomController.step(now: number)
 		ProjectileSystem.clearEnemyShotsNear(Vector3.zero, everywhere)
 		shotsParried:FireAllClients(Vector3.zero, everywhere)
 		recordStory()
+		recordDaily()
 		--[[ Endless: the floor's best, what it owes, and a boss floor's
 		     rewards, before anything moves the run on. ]]
 		if stage().mode == "Endless" then

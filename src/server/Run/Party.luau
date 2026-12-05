@@ -38,6 +38,8 @@ local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Coop = require(ReplicatedStorage.Shared.Util.Coop)
+local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local DailyRun = require(script.Parent.DailyRun)
 local Inbound = require(script.Parent.Parent.Net.Inbound)
 local Lobby = require(script.Parent.Lobby)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -210,7 +212,8 @@ local function send(
 	level: number,
 	leader: Player,
 	hard: boolean,
-	carry: PartyRules.Party?
+	carry: PartyRules.Party?,
+	daily: boolean?
 )
 	local ids = {}
 	for _, member in members do
@@ -232,6 +235,8 @@ local function send(
 			leader = leader.UserId,
 			party = ids,
 			groups = if carry then { carry } else nil,
+			-- the Daily Run: the run's server decides which day and stage
+			daily = if daily then true else nil,
 		})
 		TeleportService:TeleportAsync(game.PlaceId, members, options)
 	end)
@@ -338,6 +343,23 @@ function Party.start(
 	log.info("%s starts portal %d level %d with %d", starter.Name, index, level, #members)
 	Parties.depart(starter, plan)
 	task.spawn(send, members, index, level, starter, onHard, plan.carry)
+end
+
+--[[ DAILY RUN on the PLAY screen (`Remotes.DailyStart`, already checked by
+     `Run/DailyRun.open`): today's Daily Run, alone. In place in Studio, the
+     day published first so its rooms are the ones fetched; otherwise to a
+     server of its own, which decides the day and the stage itself. ]]
+function Party.startDaily(starter: Player)
+	if busy[starter] then
+		return
+	end
+	if not teleports() then
+		Workspace:SetAttribute(Daily.dayAttribute, DailyRun.today())
+		startHere(DailyRun.stageToday(), 1)
+		return
+	end
+	log.info("%s starts the daily run", starter.Name)
+	task.spawn(send, { starter }, 0, 0, starter, false, nil, true)
 end
 
 --[[ The tutorial: always solo. On BEGIN ADVENTURE's end, or with `story` on
@@ -512,7 +534,9 @@ local function runServer()
 		     client's word here, so this only fetches: which stage is played
 		     is decided below, from the leader's save (`Lobby.levelOpen`). ]]
 		if data and data.leader == player.UserId and data.tutorial == nil then
-			local asked = Lobby.levelStage(data.portal, data.level)
+			local asked = if data.daily == true
+				then DailyRun.stageToday()
+				else Lobby.levelStage(data.portal, data.level)
 			if asked then
 				StageAssets.prefetch(asked)
 			end
@@ -587,8 +611,18 @@ local function runServer()
 			--[[ Only ever the tutorial: the number came through the client.
 			     Hard is asked of the leader's own save again, as the level is. ]]
 			local hard = data.hard == true and data.tutorial == nil
-			local stage = if data.tutorial ~= nil
-				then (if data.tutorial == Balance.tutorialStage then Balance.tutorialStage else nil)
+			--[[ The Daily Run: today's, as this server reckons it, if the
+			     leader's save may play it. ]]
+			local daily = data.daily == true and data.tutorial == nil
+			if daily then
+				hard = false
+			end
+			local stage = if daily
+				then (if leader and DailyRun.open(leader) then DailyRun.stageToday() else nil)
+				elseif data.tutorial ~= nil then (if data.tutorial
+						== Balance.tutorialStage
+					then Balance.tutorialStage
+					else nil)
 				elseif hard then Lobby.hardOpen(
 					data.portal,
 					data.level,
@@ -604,6 +638,9 @@ local function runServer()
 				return
 			end
 			log.info("run server: %d of the party here, stage %d", #Players:GetPlayers(), stage)
+			if daily then
+				Workspace:SetAttribute(Daily.dayAttribute, DailyRun.today())
+			end
 			startHere(stage, #Players:GetPlayers(), hard)
 		end
 	end)

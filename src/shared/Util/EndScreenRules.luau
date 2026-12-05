@@ -79,6 +79,11 @@ function EndScreenRules.goesOn(stage: number, hard: boolean?): boolean
 	if stage == Balance.tutorialStage then
 		return false
 	end
+	-- a Daily Run is won into the lobby (`Run/RoomController`)
+	local config = Balance.Stages[stage]
+	if config and config.daily then
+		return false
+	end
 	if hard then
 		return HardRules.nextIndex(LobbyConfig.portals, stage) ~= nil
 	end

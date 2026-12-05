@@ -415,6 +415,16 @@ Remotes.RewardPick = "RewardPick"
      records a floor for this player as a run would; ("rival", n) adds n
      made-up players to this week's board. ]]
 Remotes.DebugTournament = "DebugTournament"
+--[[ Client → server: DAILY RUN on the PLAY screen (`UI/AreaScreen`):
+     today's Daily Run, alone. Nothing is sent but the ask: the server
+     decides the day, its stage and its twist, and whether this player may
+     play it (`Run/DailyRun.open`, `Run/Party.startDaily`). ]]
+Remotes.DailyStart = "DailyStart"
+--[[ Client → server, Studio only: the Daily Run's checks (`Run/DailyRun`).
+     ("shift", seconds) moves the day's clock on (to the next day with no
+     seconds); ("rooms", n, seconds) records a run of n rooms for this
+     player; ("rival", n) adds n made-up players to today's board. ]]
+Remotes.DebugDaily = "DebugDaily"
 
 --[[
 	Client → server. "I pressed BUY on this": a `Config/RobuxStore` key and

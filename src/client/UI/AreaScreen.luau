@@ -38,6 +38,8 @@ local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local BossBanners = require(ReplicatedStorage.Shared.Config.BossBanners)
+local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local DailyRules = require(ReplicatedStorage.Shared.Util.DailyRules)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local PlayPortal = require(ReplicatedStorage.Shared.Util.PlayPortal)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -176,6 +178,53 @@ local function continueOn()
 	close()
 end
 
+--[[ The Daily Run's card (`Config/Daily`, owner 2026-12-05: "a button on
+     PLAY"): the day the lobby's server reckons it is (`Run/DailyRun`), the
+     clock it goes by (Studio's shifted), the area a stage is in by its
+     portal's name, and DAILY RUN's press. The server decides the day, the
+     stage and the twist, and whether this player may play
+     (`Remotes.DailyStart`). ]]
+local function dailyToday(): number
+	local published = Workspace:GetAttribute(Daily.todayAttribute)
+	if type(published) == "number" then
+		return published
+	end
+	return DailyRules.day(Workspace:GetServerTimeNow())
+end
+
+local function dailyNow(): number
+	local shift = Workspace:GetAttribute(Daily.shiftAttribute)
+	return Workspace:GetServerTimeNow() + (if type(shift) == "number" then shift else 0)
+end
+
+local function areaName(key: string?): string
+	for _, portal in LobbyConfig.portals do
+		local first = portal.levels and portal.levels[1]
+		local stage = if first then Balance.Stages[first] else nil
+		if stage and stage.area == key and portal.name then
+			return portal.name
+		end
+	end
+	return ""
+end
+
+local function dailyCleared(): boolean
+	return Players.LocalPlayer:GetAttribute(Daily.clearedAttribute) == dailyToday()
+end
+
+local function startDaily()
+	if starting then
+		return
+	end
+	starting = true
+	task.delay(2, function()
+		starting = false
+	end)
+	SoundFx.play("card_click")
+	Remotes.event(Remotes.DailyStart):FireServer()
+	close()
+end
+
 --[[ A locked card says no: a quick shake from side to side. ]]
 local function shake(card: GuiObject)
 	local home = card.Position
@@ -219,7 +268,12 @@ end
      the one every vortex is drawn from), turning a frame at a time as it
      does in the lobby. A locked area's stands still and blacked out under a
      lock, as its portal does in the lobby (`Fx/PortalLocks`). ]]
-local function portalWindow(sheet: Chunky.Sheet, area: PlayPortal.Area, box: { number })
+local function portalWindow(
+	sheet: Chunky.Sheet,
+	area: PlayPortal.Area,
+	box: { number },
+	daily: boolean?
+)
 	local vortex = LobbyConfig.portalVortex
 	local model = LobbyConfig.portalModels[area.name]
 		or LobbyConfig.portalModels["Bogheart Caverns"]
@@ -244,6 +298,10 @@ local function portalWindow(sheet: Chunky.Sheet, area: PlayPortal.Area, box: { n
 		image.Size = UDim2.fromScale(0.94, 0.94)
 		image.ZIndex = 7
 		image.Parent = window
+		-- the Daily Run's in its sunrise orange
+		if daily and area.open then
+			image.ImageColor3 = Daily.colors.card
+		end
 		if area.open then
 			local shownFrame = -1
 			Kit.animate(image, function(now)
@@ -279,10 +337,11 @@ local function card(
 	x: number,
 	y: number,
 	w: number,
-	h: number
+	h: number,
+	daily: boolean?
 ): TextButton
 	local frame = Chunky.card(sheet, x, y, w, h)
-	frame.Name = `Area{area.index}`
+	frame.Name = if daily then "DailyRun" else `Area{area.index}`
 	local on: Chunky.Sheet = {
 		canvas = frame,
 		w = w,
@@ -307,7 +366,29 @@ local function card(
 	end
 
 	local art = within(L.art, w, h)
-	portalWindow(on, area, art)
+	portalWindow(on, area, art, daily)
+	local day = dailyToday()
+	local twist = DailyRules.twistOf(day)
+	if daily and area.open then
+		--[[ Over the window: when the next day's run comes, or that today's
+		     is cleared (its prize paid), kept to the minute. ]]
+		local tw, th = math.min(art[3] * 0.9, 300), math.min(art[4] * 0.2, 60)
+		local cleared = dailyCleared()
+		local clock = pill(
+			on,
+			if cleared then "CLEARED TODAY" else DailyRules.newIn(DailyRules.resetsIn(dailyNow())),
+			{ art[1] + (art[3] - tw) / 2, art[2] + art[4] - th * 0.7, tw, th },
+			if cleared then Chunky.gold else Chunky.orange
+		)
+		if not cleared then
+			Kit.animate(clock, function()
+				local words = DailyRules.newIn(DailyRules.resetsIn(dailyNow()))
+				if clock.Text ~= words then
+					clock.Text = words
+				end
+			end)
+		end
+	end
 	if area.suggested then
 		local tw, th = math.min(art[3] * 0.86, 250), math.min(art[4] * 0.2, 60)
 		pill(on, "NEXT UP", { art[1] + (art[3] - tw) / 2, art[2] - th * 0.3, tw, th }, Chunky.gold)
@@ -324,8 +405,9 @@ local function card(
 	Chunky.put(on, name, table.unpack(within(L.name, w, h)))
 
 	local banner = bannerFor(area.name)
-	local act = if area.mode
-		then "ENDLESS FLOORS"
+	local act = if daily
+		then twist.name
+		elseif area.mode then "ENDLESS FLOORS"
 		elseif banner then string.upper(banner.act)
 		else ""
 	if act ~= "" then
@@ -340,6 +422,18 @@ local function card(
 			pill(on, area.words, { top[1], top[2], top[3], bar[2] + bar[4] - top[2] }, Chunky.grey)
 		words.TextWrapped = true
 		words.Position, words.Size = UDim2.fromScale(0.06, 0.1), UDim2.fromScale(0.88, 0.8)
+	elseif daily then
+		--[[ The day's area and what the twist does, on two lines, where an
+		     area's count and bar go. ]]
+		local top, bar = within(L.progress, w, h), within(L.bar, w, h)
+		local stage = Balance.Stages[DailyRules.stageFor(day, Balance.Stages)]
+		local words = pill(
+			on,
+			`{string.upper(areaName(stage and stage.area))}: {twist.line}`,
+			{ top[1], top[2], top[3], bar[2] + bar[4] - top[2] }
+		)
+		words.TextWrapped = true
+		words.Position, words.Size = UDim2.fromScale(0.05, 0.08), UDim2.fromScale(0.9, 0.84)
 	elseif not area.mode and area.levels > 0 then
 		local complete = area.beaten >= area.levels
 		local words = Chunky.text(
@@ -369,7 +463,11 @@ local function card(
 	local button = Chunky.button(
 		on,
 		if area.open then "PLAY" else "LOCKED",
-		if not area.open then Chunky.grey elseif area.suggested then Chunky.gold else Chunky.green,
+		if not area.open
+			then Chunky.grey
+			elseif daily then Chunky.orange
+			elseif area.suggested then Chunky.gold
+			else Chunky.green,
 		box[1],
 		box[2],
 		box[3],
@@ -385,7 +483,9 @@ local function card(
 	     ring still stands inside the panel (at 3% the ring reached 10
 	     points past the panel's foot, seen in Studio). ]]
 	Chunky.press(frame, function()
-		if area.open then
+		if area.open and daily then
+			startDaily()
+		elseif area.open then
 			enter(area.index)
 		else
 			shake(frame)
@@ -439,7 +539,25 @@ local function fill()
 		)
 		go.Name = "Continue"
 	end
-	local count = math.max(#list, 1)
+	--[[ The Daily Run, last: open as Endless is (the same gate), so its card
+	     takes Endless's open and words. ]]
+	local endless: PlayPortal.Area? = nil
+	for _, area in list do
+		if area.mode then
+			endless = area
+		end
+	end
+	local daily: PlayPortal.Area = {
+		index = 0,
+		name = "Daily Run",
+		open = if endless then endless.open else true,
+		words = if endless then endless.words else "",
+		levels = 0,
+		beaten = 0,
+		mode = true,
+		suggested = false,
+	}
+	local count = math.max(#list + 1, 1)
 	local columns = math.min(count, L.most)
 	local lines = math.ceil(count / columns)
 	local bx, by, bw, bh = L.cards[1], L.cards[2], L.cards[3], L.cards[4]
@@ -454,6 +572,10 @@ local function fill()
 			nextButton = button
 		end
 	end
+	local position = #list + 1
+	local column = (position - 1) % columns
+	local line = (position - 1) // columns
+	card(sheet, L, daily, bx + column * (w + L.gap), by + line * (h + L.gap), w, h, true)
 end
 
 function AreaScreen.isOpen(): boolean
@@ -555,6 +677,14 @@ function AreaScreen.start()
 			fill()
 		end
 	end)
+	-- the Daily Run's card: a clear ticks it, a new day redraws it
+	local function refill()
+		if AreaScreen.isOpen() then
+			fill()
+		end
+	end
+	player:GetAttributeChangedSignal(Daily.clearedAttribute):Connect(refill)
+	Workspace:GetAttributeChangedSignal(Daily.todayAttribute):Connect(refill)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not AreaScreen.isOpen() then
 			return

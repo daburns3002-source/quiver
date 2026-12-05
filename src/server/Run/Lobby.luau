@@ -50,6 +50,7 @@ local folder: Folder? = nil
 local leaderboardFace: Part? = nil
 local endlessLeaderboardFace: Part? = nil
 local weeklyLeaderboardFace: Part? = nil
+local dailyLeaderboardFace: Part? = nil
 
 --[[ The courtyard's floor, which the buildings and the terrace stand on, and
      the ground past the balustrade, below it. ]]
@@ -1434,6 +1435,7 @@ function Lobby.build(parent: Instance)
 	leaderboardFace = buildBoard("Leaderboard", LobbyConfig.leaderboard)
 	endlessLeaderboardFace = buildBoard("EndlessLeaderboard", LobbyConfig.endlessLeaderboard)
 	weeklyLeaderboardFace = buildBoard("WeeklyLeaderboard", LobbyConfig.weeklyLeaderboard)
+	dailyLeaderboardFace = buildBoard("DailyLeaderboard", LobbyConfig.dailyLeaderboard)
 
 	-- waterfalls down the corner cliffs into round pools
 	for _, at in LobbyConfig.waterfalls do
@@ -1760,6 +1762,11 @@ end
 --[[ The THIS WEEK'S DELVERS board's face (`Run/WeeklyTournament`). ]]
 function Lobby.weeklyLeaderboardFace(): Part?
 	return weeklyLeaderboardFace
+end
+
+--[[ The TODAY'S RUNNERS board's face (`Run/DailyRun`). ]]
+function Lobby.dailyLeaderboardFace(): Part?
+	return dailyLeaderboardFace
 end
 
 function Lobby.folder(): Folder?

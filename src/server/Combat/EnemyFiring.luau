@@ -19,6 +19,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local EnemyManager = require(script.Parent.Parent.Enemies.EnemyManager)
 local ProjectileSystem = require(script.Parent.ProjectileSystem)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -57,6 +58,19 @@ end
 
 --[[ Spawns `specs` of `volley` now and tells every client to draw them. ]]
 local function release(volley: EnemyManager.Volley, specs: { Types.ShotSpec }, now: number)
+	--[[ FAST FORWARD (a Daily Run's twist): every shot flies faster, as
+	     far as before. Copies: a spec may be the pipeline's own. ]]
+	local pace = DailyTwist.pace()
+	if pace ~= 1 then
+		local quick = {}
+		for index, spec in specs do
+			local copy = table.clone(spec)
+			copy.speed *= pace
+			copy.lifetime /= pace
+			quick[index] = copy
+		end
+		specs = quick
+	end
 	for _, spec in specs do
 		ProjectileSystem.spawn({
 			faction = "Enemy" :: Types.Faction,

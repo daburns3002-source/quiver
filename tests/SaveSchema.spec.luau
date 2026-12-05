@@ -774,4 +774,24 @@ return function(t: TestRunner.Helper)
 			t.isFalse(SaveSchema.migrate({ version = 30, favouriteAsked = "yes" }).favouriteAsked)
 		end
 	)
+
+	t.test("version 32: no secret found; a stored copy keeps its found set and days", function()
+		local fresh = SaveSchema.default()
+		t.isTrue(next(fresh.secrets) == nil and next(fresh.secretDays) == nil)
+		local old = SaveSchema.migrate({ version = 31, gems = 7 })
+		t.isTrue(next(old.secrets) == nil, "an older profile has found none")
+		t.equal(old.gems, 7)
+		local stored = SaveSchema.migrate({
+			version = 32,
+			secrets = { Stowaway = true, GoldRush = "yes", [2] = true },
+			secretDays = { HiddenButton = 20400, FountainWish = -3, Bad = "x" },
+		})
+		t.isTrue(stored.secrets.Stowaway == true)
+		t.isNil(stored.secrets.GoldRush, "only yes flags are kept")
+		t.equal(stored.secretDays.HiddenButton, 20400)
+		t.isNil(stored.secretDays.FountainWish, "no day before the first")
+		t.isNil(stored.secretDays.Bad)
+		local again = SaveSchema.migrate(stored)
+		t.isTrue(again.secrets.Stowaway == true and again.secretDays.HiddenButton == 20400)
+	end)
 end

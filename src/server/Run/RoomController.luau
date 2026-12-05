@@ -763,6 +763,13 @@ function RoomController.inLobby(): boolean
 	return state == "Lobby"
 end
 
+--[[ For `Run/Secrets`, read each step: the run's state ("Fighting",
+     "Cleared", ...), the fight it is on, and whether it is a real run's
+     (the sandbox's is not). ]]
+function RoomController.phase(): (string, number, boolean)
+	return state, progress, not sandbox
+end
+
 --[[ Testing only, from `Remotes.DebugRoom` in Studio: straight into room
      `position` of a Rooms stage, so a late room (the boss) can be tested
      without fighting through the rest. ]]

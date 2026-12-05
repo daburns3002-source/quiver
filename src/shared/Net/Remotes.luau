@@ -249,6 +249,11 @@ Remotes.DebugDay = "DebugDay"
      check skipped (`Data/Invites`). ]]
 Remotes.DebugPlaytime = "DebugPlaytime"
 Remotes.DebugPremium = "DebugPremium"
+--[[ The secrets (`Config/Secrets`): server → clients, a secret's moment to
+     draw (kind, where, and what it needs), `Fx/SecretsFx`; and Studio's
+     switch, client → server: ("find", key), ("reset"), ("force", kind). ]]
+Remotes.SecretFx = "SecretFx"
+Remotes.DebugSecret = "DebugSecret"
 Remotes.DebugInvite = "DebugInvite"
 --[[ Client → server: the REWARDS screen's SEASON tab (`Server/Data/Season`):
      claim a tier ("free" or "premium" and its number, or "all" for every

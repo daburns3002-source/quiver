@@ -54,6 +54,9 @@ function TrailRules.from(key: string): string
 		local def = SeasonRules.ofTrail(key)
 		return if def then string.format("FROM SEASON %d", def.number) else "FROM A SEASON"
 	end
+	if trail.earn == "Secret" then
+		return "FROM THE SECRETS"
+	end
 	for _, crate in Shop.crates do
 		if crate.area == trail.area then
 			return "FROM " .. crate.name
@@ -149,6 +152,9 @@ function TrailRules.howTo(key: string, held: Held, locks: boolean?): string?
 		return "BEAT " .. string.upper(if item then item.boss else trail.area)
 	elseif trail.earn == "Season" then
 		return seasonWords(key)
+	elseif trail.earn == "Secret" then
+		-- given by `Data/Secrets` for the last one found; nothing says where
+		return "FIND EVERY SECRET"
 	elseif trail.earn == "Endless" then
 		return string.format(
 			"REACH FLOOR %d IN ENDLESS WITH EVERY CLASS (%d/%d)",

@@ -33,6 +33,9 @@ local list: { [string]: CodeRules.Code } = {
 	WILFPACK = { prize = { eggs = 1, gems = 25 }, expires = "2027-02-28" },
 	-- a story nod (the King Bloblin cutscene), no end date
 	WANTED = { prize = { gems = 40 } },
+	-- a secret: carved low on the lobby's terrace wall (`Run/LobbySecrets`),
+	-- never shared; typing it is the find (`Config/Secrets` CarvedCode)
+	OLDROOTS = { prize = { gems = 30 }, secret = "CarvedCode" },
 	-- the like goal, in the areas' order; each shown once its goal is hit
 	MOSSYGLADE = { prize = { coins = 500, gems = 25 }, likes = 100 },
 	SLIMEKING = { prize = { eggs = 1, gems = 50 }, likes = 250 },

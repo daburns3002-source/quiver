@@ -197,6 +197,11 @@
 	key, where it was one number for all crates and one for all eggs. An
 	older profile's count goes to the furthest crate and egg open to it,
 	where it rolls now, so nobody loses rolls.
+
+	Version 32 (2026-12-05, the secrets -- `Config/Secrets`): `secrets`, the
+	secrets found (by key, once each), and `secretDays`, the reward day a
+	daily one (the lobby's button and the fountain's wish) last paid. An
+	older profile has found none.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -220,7 +225,7 @@ local TournamentRules = require(script.Parent.TournamentRules)
 
 local SaveSchema = {}
 
-SaveSchema.VERSION = 31
+SaveSchema.VERSION = 32
 
 --[[ The classes' own weapons, owned from the start: one for every class a
      player can choose (`Util/ClassList`). Given on every load (`migrate`
@@ -354,6 +359,10 @@ export type Profile = {
 	codesUsed: { [string]: boolean },
 	--[[ Roblox's favourite prompt has been shown (version 30, once ever). ]]
 	favouriteAsked: boolean,
+	--[[ The secrets found, by `Config/Secrets` key (version 32), and the
+	     reward day each daily one last paid. ]]
+	secrets: { [string]: boolean },
+	secretDays: { [string]: number },
 }
 
 export type RewardState = {
@@ -461,6 +470,8 @@ function SaveSchema.default(): Profile
 		rewardPicks = {},
 		codesUsed = {},
 		favouriteAsked = false,
+		secrets = {},
+		secretDays = {},
 	}
 end
 
@@ -768,6 +779,10 @@ function SaveSchema.migrate(raw: unknown): Profile
 	     stored copy keeps its yes flags. ]]
 	profile.codesUsed = flags(data.codesUsed)
 	profile.favouriteAsked = data.favouriteAsked == true
+	--[[ 31 -> 32: no secret was found; a stored copy keeps its yes flags
+	     and its days. ]]
+	profile.secrets = flags(data.secrets)
+	profile.secretDays = counts(data.secretDays)
 	return profile
 end
 

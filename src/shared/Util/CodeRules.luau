@@ -20,7 +20,9 @@ local CodeRules = {}
 
 export type Prize = { coins: number?, gems: number?, eggs: number?, crates: number? }
 --[[ `likes`: the game's likes before it works, for a like-goal code. ]]
-export type Code = { prize: Prize, expires: string?, likes: number? }
+--[[ `secret`: a `Config/Secrets` key the code is the find of (the lobby's
+     carved code), marked found as it is redeemed (`Data/Codes`). ]]
+export type Code = { prize: Prize, expires: string?, likes: number?, secret: string? }
 export type Result = "Ok" | "Unknown" | "Expired" | "Used"
 
 --[[ The prize's parts in the order they are said. ]]

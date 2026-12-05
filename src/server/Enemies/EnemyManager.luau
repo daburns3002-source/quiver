@@ -1376,7 +1376,11 @@ function EnemyManager.spawn(
 		routeClearance = nil,
 	}
 	positions[model] = position
-	aliveCount += 1
+	--[[ A secret (`EnemyConfig.secret`) is no part of its fight: the room
+	     is won without it. ]]
+	if not config.secret then
+		aliveCount += 1
+	end
 
 	--[[ An imported model with its own clips and no boss's moves walks,
 	     winds up and dies by them (`animate`), drawn by each client. ]]
@@ -1482,6 +1486,12 @@ function EnemyManager.spawn(
 	]]
 	local enemy = enemies[model]
 	local radius = math.max(config.hitboxSize.X, config.hitboxSize.Z) / 2
+
+	--[[ A secret has no marker and no wait: it is simply there
+	     (`Run/Secrets` draws its own moment). ]]
+	if config.secret then
+		return model
+	end
 
 	if splitFrom then
 		--[[ No marker: the piece flying out is the warning. The direction
@@ -1856,7 +1866,9 @@ function EnemyManager.damage(
 
 	enemies[model] = nil
 	positions[model] = nil
-	aliveCount -= 1
+	if not enemy.config.secret then
+		aliveCount -= 1
+	end
 
 	--[[ A boss killed mid-grab lets go at once. ]]
 	local holding = enemy.boss and enemy.boss.holding
@@ -3339,6 +3351,85 @@ local function stepLunge(
 	return true
 end
 
+--[[ A standing secret's step (`EnemyConfig.secret` "Still": the cracked
+     rock, the hidden chest): no shove moves it, and it is in `positions`
+     and `Targetable` -- what every aim reads, the server's and each
+     client's -- only while a living player is within its `near` studs, so
+     nobody's arrows turn to it from across the room. Its hitbox stays in
+     the query all along, so a stray shot still lands. ]]
+local function stand(enemy: Enemy)
+	enemy.knockbackVelocity = Vector3.zero
+	local _, distance = nearestAlivePlayerRoot(enemy.position)
+	local near = distance <= (enemy.config.near or 0)
+	if near ~= (enemy.model:GetAttribute("Targetable") ~= false) then
+		if near then
+			positions[enemy.model] = enemy.position
+		else
+			positions[enemy.model] = nil
+		end
+		enemy.model:SetAttribute("Targetable", near)
+	end
+end
+
+--[[ Studs from a wall where a fleeing secret starts to turn along it, and
+     how hard it slips sideways, so it circles the room rather than
+     pressing itself into a corner where it would be caught at once. ]]
+local FLEE_WALL = 6
+local FLEE_SWIRL = 0.55
+
+--[[ A fleeing secret's step (`EnemyConfig.secret` "Flee", the Golden Bloblin):
+     away from the nearest living player, turned off the walls and a little
+     to one side, at its own pace and its own turn. Cover and walls stop it
+     as they stop any walk. It never attacks. ]]
+local function flee(enemy: Enemy, deltaTime: number)
+	local targetRoot = nearestAlivePlayerRoot(enemy.position)
+	if not targetRoot then
+		return
+	end
+	local config = enemy.config
+	local away = Vector3.new(
+		enemy.position.X - targetRoot.Position.X,
+		0,
+		enemy.position.Z - targetRoot.Position.Z
+	)
+	if away.Magnitude < 1e-3 then
+		away = Vector3.xAxis
+	end
+	away = away.Unit
+	local half = Arena.halfSize()
+	local push = Vector3.zero
+	if enemy.position.X > half.X - FLEE_WALL then
+		push -= Vector3.xAxis * (enemy.position.X - (half.X - FLEE_WALL)) / FLEE_WALL
+	elseif enemy.position.X < -half.X + FLEE_WALL then
+		push += Vector3.xAxis * ((-half.X + FLEE_WALL) - enemy.position.X) / FLEE_WALL
+	end
+	if enemy.position.Z > half.Y - FLEE_WALL then
+		push -= Vector3.zAxis * (enemy.position.Z - (half.Y - FLEE_WALL)) / FLEE_WALL
+	elseif enemy.position.Z < -half.Y + FLEE_WALL then
+		push += Vector3.zAxis * ((-half.Y + FLEE_WALL) - enemy.position.Z) / FLEE_WALL
+	end
+	local swirl = Vector3.new(-away.Z, 0, away.X) * FLEE_SWIRL
+	local heading = away + push * 1.6 + swirl
+	if heading.Magnitude < 1e-3 then
+		heading = swirl
+	end
+	heading = heading.Unit
+
+	local target = math.atan2(-heading.X, -heading.Z)
+	local current = enemy.yaw
+	if current == nil then
+		enemy.yaw = target
+	else
+		local delta = ((target - current + math.pi) % (2 * math.pi)) - math.pi
+		local maxStep = math.rad(config.turnRate) * deltaTime
+		enemy.yaw = current + math.clamp(delta, -maxStep, maxStep)
+	end
+	enemy.position =
+		settle(config, enemy.position + heading * config.moveSpeed * deltaTime, enemy.yaw)
+	positions[enemy.model] = enemy.position
+	placeHitbox(enemy)
+end
+
 local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 	local arrivesAt = enemy.arrivesAt
 	if arrivesAt then
@@ -3350,7 +3441,7 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 		setArriving(enemy, false)
 		--[[ Its NEW ENEMY! screen, for whoever has not met its kind; the
 		     run holds from the next step until they close it. ]]
-		if not enemy.config.boss and not enemy.config.dummy then
+		if not enemy.config.boss and not enemy.config.dummy and not enemy.config.secret then
 			RunSession.meetEnemy(enemy.config.displayName)
 		end
 	end
@@ -3358,6 +3449,12 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 	local boss = enemy.boss
 	if boss then
 		stepBoss(enemy, boss, now)
+		return
+	end
+
+	--[[ A standing secret never moves, and is a target only near a player. ]]
+	if enemy.config.secret == "Still" then
+		stand(enemy)
 		return
 	end
 
@@ -3371,6 +3468,12 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 
 	--[[ A training dummy only takes its knockback, then settles. ]]
 	if enemy.config.dummy then
+		return
+	end
+
+	--[[ A fleeing secret runs (`flee`), even while a hit's shove carries it. ]]
+	if enemy.config.secret == "Flee" then
+		flee(enemy, deltaTime)
 		return
 	end
 
@@ -3890,7 +3993,7 @@ local function separate()
 	local now = os.clock()
 	local live: { Enemy } = {}
 	for _, enemy in enemies do
-		if not enemy.submerged and not enemy.arrivesAt then
+		if not enemy.submerged and not enemy.arrivesAt and not enemy.config.secret then
 			table.insert(live, enemy)
 		end
 	end
@@ -4097,6 +4200,19 @@ end
 ]]
 function EnemyManager.resolveOverlaps()
 	separate()
+end
+
+--[[ Takes a secret away without a death (`EnemyConfig.secret`: the Golden
+     Bloblin getting away). Nothing else is ever taken this way: an enemy
+     that goes dies, and its fight counts it. ]]
+function EnemyManager.removeSecret(model: Model)
+	local enemy = enemies[model]
+	if not enemy or not enemy.config.secret then
+		return
+	end
+	enemies[model] = nil
+	positions[model] = nil
+	model:Destroy()
 end
 
 --[[

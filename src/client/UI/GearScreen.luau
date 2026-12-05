@@ -30,6 +30,7 @@ local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
 local PetCombat = require(ReplicatedStorage.Shared.Config.PetCombat)
 local PetPower = require(ReplicatedStorage.Shared.Util.PetPower)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
+local PowerBoosts = require(ReplicatedStorage.Shared.Util.PowerBoosts)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
@@ -885,11 +886,15 @@ local function draw(s: StationScreen.Screen)
 	local held = if p and tiered(equipped, false)
 		then MergeRules.best(p.tiers.weapons[equipped])
 		else nil
+	--[[ The class's level and the pets in the slots (`Util/PowerBoosts`):
+	     the damage and health they add, as the run will have them. ]]
+	local boost = PowerBoosts.of(p, currentClass())
 	local atk = math.round(
 		Balance.Player.baseDamage
 			* chosenClass.damageScale
 			* scale
 			* (MergeRules.weaponScale[held or "C"] or 1)
+			* (1 + boost.damage)
 	)
 	--[[ What the pets in the slots add, so the plate moves when a pet goes
 	     in or is merged up (2026-11-14, the kid playtest: it read ATK 100
@@ -909,7 +914,7 @@ local function draw(s: StationScreen.Screen)
 		.. Chunky.commas(atk)
 		.. (if #petKeys > 0 then "   PETS " .. Chunky.commas(pets) else "")
 		.. "   HP "
-		.. Chunky.commas(Balance.Player.maxHealth)
+		.. Chunky.commas(math.round(Balance.Player.maxHealth * (1 + boost.health)))
 	-- spaces that cannot break: scaled words otherwise wrap HP's number under it
 	local words = Chunky.textOn(power, (string.gsub(line, " ", "\u{A0}")), Chunky.gold, 6)
 	-- a rise since it was last drawn pops the plate

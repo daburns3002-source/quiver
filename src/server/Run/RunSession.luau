@@ -38,6 +38,8 @@ local NewEnemies = require(ReplicatedStorage.Shared.Config.NewEnemies)
 local Passes = require(script.Parent.Parent.Data.Passes)
 local PetCombat = require(ReplicatedStorage.Shared.Config.PetCombat)
 local Pickups = require(script.Parent.Pickups)
+local PlayerData = require(script.Parent.Parent.Data.PlayerData)
+local PowerBoosts = require(ReplicatedStorage.Shared.Util.PowerBoosts)
 local Premium = require(script.Parent.Parent.Data.Premium)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -545,9 +547,13 @@ function RunSession.applyLoadout(session: Session)
 	-- the held weapon's merge tier (`Util/MergeRules`, owner 2026-10-28)
 	local own = Classes[class]
 	local tier = Wallet.weaponTier(session.player, equipped or (own and own.weapon))
-	session.damage = stats.damage * (MergeRules.weaponScale[tier] or 1)
-	session.maxHealth = stats.maxHealth
-	session.health = math.clamp(stats.maxHealth * ratio, 1, stats.maxHealth)
+	--[[ The class's level and the pets in its slots, carried into every
+	     run (`Util/PowerBoosts`; owner, 2026-12-04). ]]
+	local boost = PowerBoosts.of(PlayerData.get(session.player), class)
+	local maxHealth = stats.maxHealth * (1 + boost.health)
+	session.damage = stats.damage * (MergeRules.weaponScale[tier] or 1) * (1 + boost.damage)
+	session.maxHealth = maxHealth
+	session.health = math.clamp(maxHealth * ratio, 1, maxHealth)
 	session.attackCooldown = stats.attackCooldown
 	session.projectileSpeed = stats.projectileSpeed
 	session.projectileLifetime = stats.projectileLifetime

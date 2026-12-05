@@ -239,7 +239,20 @@ export type Spec = {
 	sweep: boolean?,
 }
 
-local PetCombat: { damageScale: number, pets: { [string]: Spec } } = {
+local PetCombat: { damageScale: number, health: { [string]: number }, pets: { [string]: Spec } } = {
+	--[[ The max health each pet in a slot adds to its owner, by rarity, as
+	     a share (owner, 2026-12-04: "pets should give hp also"), times its
+	     merge tier (`Util/MergeRules.petScale`, S is 2.16x): a Common at C
+	     is +4%, a Mythic at S about +35% (`Util/PowerBoosts`). Starting
+	     numbers. ]]
+	health = {
+		Common = 0.04,
+		Uncommon = 0.06,
+		Rare = 0.08,
+		Epic = 0.10,
+		Legendary = 0.13,
+		Mythic = 0.16,
+	},
 	--[[ Every pet's damage, all of it, times this: its blows, burns,
 	     bleeds and wake (`Combat/PetCombat`), what `Util/PetPower` credits
 	     it with, and the numbers its card prints (`Util/PetBlurb`). The

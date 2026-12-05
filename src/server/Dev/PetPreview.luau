@@ -19,6 +19,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CreatureGlow = require(ReplicatedStorage.Shared.Config.CreatureGlow)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MeshTemplates = require(script.Parent.Parent.Util.MeshTemplates)
 
@@ -81,8 +82,10 @@ local function make(key: string, parts: { PartSpec }, templates: { [string]: Mes
 		local c = p.cframe
 		part.CFrame =
 			CFrame.new(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], c[12])
-		part.Color = Color3.new(p.color[1], p.color[2], p.color[3])
 		part.Material = (Enum.Material :: any)[p.material] or Enum.Material.SmoothPlastic
+		-- a glowing (Neon) part a step dimmer (`Config/CreatureGlow`)
+		part.Color =
+			CreatureGlow.colour(Color3.new(p.color[1], p.color[2], p.color[3]), part.Material)
 		part.Transparency = p.transparency
 		if p.textureId ~= "" then
 			part.TextureID = p.textureId

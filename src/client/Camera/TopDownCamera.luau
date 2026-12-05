@@ -12,6 +12,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
@@ -92,17 +93,24 @@ end
 	frame rather than cached, because the viewport changes when a phone
 	rotates or a window is resized, and the maths is four trig calls.
 ]]
-local function cameraOffset(camera: Camera): Vector3
+--[[ The lens and the camera's offset from its focus on this screen
+     (`CameraFit.lens`). On a touch screen the camera is kept back and the
+     lens narrowed (`Balance.Camera.touch`), so the scenery outside the room
+     does not slide over its walls as the camera follows the player. ]]
+local function cameraLens(camera: Camera): (number, Vector3)
 	local config = Balance.Camera
 	local viewport = camera.ViewportSize
 	local phone = Device.isPhone()
+	local touch = UserInputService.TouchEnabled
 	local phoneWidth = config.phone.fitWidth
 		+ (config.phone.promptFitWidth - config.phone.fitWidth) * pull
-	return CameraFit.offset(viewport, {
+	return CameraFit.lens(viewport, {
 		pitch = config.pitch,
 		fieldOfView = config.fieldOfView,
 		fitWidth = if phone then phoneWidth else config.fitWidth,
 		minVisibleDepth = if phone then config.phone.minVisibleDepth else config.minVisibleDepth,
+		minDistance = if touch then config.touch.minDistance else nil,
+		minFieldOfView = config.touch.minFieldOfView,
 	})
 end
 
@@ -240,7 +248,10 @@ local function step(deltaTime: number, getRoot: () -> BasePart?)
 	if math.abs(pulled - pull) < 1e-3 then
 		pull = pulled
 	end
-	local offset = cameraOffset(camera)
+	local lens, offset = cameraLens(camera)
+	if math.abs(camera.FieldOfView - lens) > 0.01 then
+		camera.FieldOfView = lens
+	end
 	local far, near = viewSpan(camera, offset)
 	local half = Balance.Arena.size.Z / 2
 	-- Further past the north wall (−Z), where the exit gate stands.

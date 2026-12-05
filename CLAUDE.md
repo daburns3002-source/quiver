@@ -404,7 +404,12 @@ What exists and works, all verified in Studio rather than only by the gates:
   room's width and follows depth only, spawn markers, orb enemy shots.
   **Phones are framed closer** (`Balance.Camera.phone`, `Util/CameraFit`):
   about 1.8× closer held sideways and the floor at ~97% of an upright
-  phone's width, still all of it. Studio cannot emulate a phone over MCP, so `CameraFit.spec` pins it.
+  phone's width, still all of it. `CameraFit.spec` pins it; Studio's device simulator shows it
+  (`StudioDeviceSimulatorService`, set in Edit before Play). **On a touch screen the camera is kept back**
+  (owner, 2026-12-05, on a phone: "the outer arenas and inner arena models are clipping when the camera follows
+  the player"): at least `Balance.Camera.touch.minDistance` (110) studs from its focus, the lens narrowed until
+  the same floor fills the screen (`CameraFit.lens`), so the trees outside slide a fraction as far over the walls
+  as the camera travels the room (`CameraFit.slide`); an upright phone's camera follows 8 studs either way.
   **The phone UI is larger too** (`Device.isPhone`, `Config/Hud`,
   `UI/HudLayout`): either way it is held, the skill bar is centred at the
   bottom with health and dash right above it, inside the device's safe area

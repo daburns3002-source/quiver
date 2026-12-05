@@ -67,8 +67,14 @@ local roll: SecretRules.Roll? = nil
 local placeIn: number? = nil
 local bossFight = false
 local props: { Prop } = {}
---[[ This fight's gold rush: the enemies made gold, counted. ]]
-local rush: { seen: { [Model]: boolean }, kills: number }? = nil
+--[[ This fight's gold rush: the enemies made gold, counted, and each
+     tinted part's own colour and its gold. ]]
+type Rush = {
+	seen: { [Model]: boolean },
+	kills: number,
+	parts: { [BasePart]: { own: Color3, gold: Color3 } },
+}
+local rush: Rush? = nil
 --[[ Studio's "force": kinds put into the next fight whatever it rolls. ]]
 local forced: { [string]: boolean } = {}
 
@@ -206,11 +212,13 @@ local function putChest()
 	end
 end
 
-local function goldOver(model: Model)
+local function goldOver(going: Rush, model: Model)
 	local tint = SecretsConfig.rushTint
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part:GetAttribute(EnemyDesigns.TintTag) then
-			part.Color = part.Color:Lerp(tint, SecretsConfig.rushMix)
+			local gold = part.Color:Lerp(tint, SecretsConfig.rushMix)
+			going.parts[part] = { own = part.Color, gold = gold }
+			part.Color = gold
 		end
 	end
 	model:SetAttribute("GoldRush", true)
@@ -235,7 +243,16 @@ local function watchRush()
 		end
 		going.seen[model] = true
 		going.kills += 1
-		goldOver(model)
+		goldOver(going, model)
+	end
+	--[[ A wind-up's tell ends by putting the design's colours back
+	     (`EnemyModel.restore`): gold again, whenever a part is its own. ]]
+	for part, colours in going.parts do
+		if not part.Parent then
+			going.parts[part] = nil
+		elseif part.Color == colours.own then
+			part.Color = colours.gold
+		end
 	end
 end
 
@@ -332,7 +349,7 @@ local function place()
 		putChest()
 	end
 	if rolled.rush then
-		rush = { seen = {}, kills = 0 }
+		rush = { seen = {}, kills = 0, parts = {} }
 		watchRush()
 		fx:FireAllClients("Rush", Vector3.zero)
 		for _, session in RunSession.all() do

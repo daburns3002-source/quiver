@@ -35,7 +35,9 @@ local PlayerStats = require(script.Parent.Parent.Parent.PlayerStats)
 local ProjectileRenderer = require(script.Parent.Parent.ProjectileRenderer)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local SoundFx = require(script.Parent.Parent.SoundFx)
+local TopDownCamera = require(script.Parent.Parent.Parent.Camera.TopDownCamera)
 local UpgradeFx = require(script.Parent.UpgradeFx)
+local Voxel = require(script.Parent.Voxel)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 local K = Balance.UpgradeFx
@@ -208,6 +210,66 @@ local function onSpin()
 	end)
 end
 
+--[[ Earthsplitter (docs/EVOLUTIONS.md): a glowing crack opens down the
+     lane behind the wave and, once the wave has run, erupts along its whole
+     length, as the server's eruption lands. ]]
+local MAGMA =
+	{ Color3.fromRGB(255, 120, 30), Color3.fromRGB(255, 200, 70), Color3.fromRGB(200, 40, 20) }
+local function earthsplit(
+	look: Vector3,
+	from: Vector3,
+	ahead: number,
+	length: number,
+	width: number
+)
+	local wave = Balance.Player.shockwave
+	local split = Balance.Player.evolutions.earthsplitter
+	local step = 1.4
+	local count = math.max(1, math.floor(length / step))
+	local eruptAt = (ahead + length) / wave.speed + split.eruptDelay
+	local across = Vector3.new(-look.Z, 0, look.X)
+	local pieces: { Part } = {}
+	for index = 1, count do
+		local piece = Voxel.cube(Vector3.new(0.5, 0.12, step * 1.05), MAGMA[index % 2 + 1], true)
+		piece.Transparency = 1
+		table.insert(pieces, piece)
+	end
+	local erupted = false
+	Voxel.run(eruptAt + 0.5, function(t)
+		local time = t * (eruptAt + 0.5)
+		for index, piece in pieces do
+			local distance = ahead + (index - 0.5) * step
+			if time < distance / wave.speed then
+				continue
+			end
+			-- a jagged crack: each piece a little off the line
+			local wiggle = math.sin(index * 2.3) * width * 0.12
+			piece.CFrame = CFrame.lookAt(
+				UpgradeFx.floor(from, 0.08) + look * distance + across * wiggle,
+				UpgradeFx.floor(from, 0.08) + look * (distance + 1) + across * wiggle
+			)
+			local glow = 0.5 + 0.5 * math.sin(time * 14 + index)
+			piece.Transparency = if time < eruptAt
+				then 0.35 - glow * 0.3
+				else math.clamp((time - eruptAt) / 0.5, 0, 1)
+		end
+		if not erupted and time >= eruptAt then
+			erupted = true
+			SoundFx.play("fx_earthbreaker")
+			TopDownCamera.shake(0.35, 0.25)
+			for index = 1, count, 2 do
+				local distance = ahead + (index - 0.5) * step
+				Voxel.burst(UpgradeFx.floor(from, 0.3) + look * distance, 3, MAGMA, 6, 0.5, 0.45, 9)
+			end
+		end
+		return nil
+	end, function()
+		for _, piece in pieces do
+			piece:Destroy()
+		end
+	end)
+end
+
 --[[ Shockwave: earth bursting up down the lane as the wave passes. ]]
 local function onWave(look: Vector3, from: Vector3)
 	local level = UpgradeFx.level("Shockwave")
@@ -226,6 +288,12 @@ local function onWave(look: Vector3, from: Vector3)
 	local count = math.max(1, math.floor(length / step))
 	local across = Vector3.new(-look.Z, 0, look.X)
 	local life = (ahead + length) / wave.speed + K.shockwaveRise
+	--[[ Earthsplitter: the wave twice as wide, its crack erupting behind. ]]
+	local width = wave.width
+	if UpgradeFx.level("Earthsplitter") > 0 then
+		width *= Balance.Player.evolutions.earthsplitter.widthScale
+		earthsplit(look, from, ahead, length, width)
+	end
 	local colours =
 		{ Color3.fromRGB(122, 86, 52), Color3.fromRGB(146, 140, 132), Color3.fromRGB(98, 70, 44) }
 	cubes(count * 2, 1.1, colours, life, function(index, t, part)
@@ -240,7 +308,7 @@ local function onWave(look: Vector3, from: Vector3)
 			return
 		end
 		local lift = math.sin(local01 * math.pi) * 1.4 - 0.5
-		local at = UpgradeFx.floor(from, lift) + look * distance + across * side * (wave.width / 4)
+		local at = UpgradeFx.floor(from, lift) + look * distance + across * side * (width / 4)
 		part.CFrame = CFrame.new(at) * CFrame.Angles(row * 0.7, row * 1.3, side * 0.4)
 		part.Transparency = 0
 	end)

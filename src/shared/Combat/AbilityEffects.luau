@@ -29,6 +29,7 @@ local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local CombatTuning = require(ReplicatedStorage.Shared.Config.CombatTuning)
 local DashCut = require(ReplicatedStorage.Shared.Combat.DashCut)
+local Evolutions = require(ReplicatedStorage.Shared.Combat.Evolutions)
 local ShotPipeline = require(ReplicatedStorage.Shared.Combat.ShotPipeline)
 local Stages = require(ReplicatedStorage.Shared.Combat.Stages)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -117,6 +118,19 @@ export type MeleeStats = {
 	reapersHarvest: number,
 	--[[ 1 while he is a giant. Colossus. ]]
 	colossus: number,
+	--[[ The Warden's and the Assassin's evolutions (docs/EVOLUTIONS.md):
+	     1 while held, 0 not. Earthsplitter, the slam's wave twice as wide
+	     and its crack erupting; Hemorrhage, a crit tearing the bleed open. ]]
+	earthsplitter: number,
+	hemorrhage: number,
+	--[[ The Legendary evolutions on a swing (docs/EVOLUTIONS.md): 1 while
+	     held. Mirror Guard, parried shots thrown back; Guillotine, the badly
+	     hurt finished; War Frenzy, Battle Cry's stacks higher and longer;
+	     Assassinate, the marked enemy backstabbed from any side. ]]
+	mirrorGuard: number,
+	guillotine: number,
+	warFrenzy: number,
+	assassinate: number,
 }
 
 --[[ The class upgrades of 2026-10-27 that act beside the shot rather than
@@ -228,6 +242,22 @@ export type UpgradeStats = {
 	starfallEvery: number,
 	--[[ 1 when held. Singularity. ]]
 	singularity: number,
+	--[[ The evolutions on a volley, a cast, a spin or a strike
+	     (docs/EVOLUTIONS.md): 1 while held, 0 not. Their numbers are
+	     `Balance.Player.evolutions`. ]]
+	sunfire: number,
+	eventHorizon: number,
+	deepFreeze: number,
+	steelTempest: number,
+	bladeHalo: number,
+	--[[ The Legendary ones that need a flag of their own (the rest change
+	     their Legendary's own number here): 1 while held. ]]
+	arrowStorm: number,
+	spectralLegion: number,
+	twinTurrets: number,
+	stasisField: number,
+	spiritLegion: number,
+	soulReaper: number,
 }
 
 --[[ What the server applies. ]]
@@ -337,7 +367,9 @@ end
 --[[ The class's innate skills and the weapon's (a Legendary's or Mythic's
      extra effect) added to the drafted ones. ]]
 local function withGear(counts: Counts, class: string?, weapon: string?): Counts
-	local merged = withClass(counts, class)
+	--[[ An evolution held counts as its pair at their cap
+	     (`Combat/Evolutions`). ]]
+	local merged = withClass(Evolutions.expand(counts), class)
 	local stats = weaponStats(weapon)
 	local innate = stats and stats.innate
 	if not innate then
@@ -477,7 +509,14 @@ function AbilityEffects.stages(drafted: Counts, class: string?, weapon: string?)
 		end
 		table.insert(
 			out,
-			Stages.mirror("DiagonalArrows", offsets, CombatTuning.extraProjectileDamage)
+			Stages.mirror(
+				"DiagonalArrows",
+				offsets,
+				--[[ Starburst Volley: the diagonal arrows hit in full. ]]
+				if at(counts, "StarburstVolley") > 0
+					then player.evolutions.starburst.diagonalDamage
+					else CombatTuning.extraProjectileDamage
+			)
 		)
 	end
 
@@ -498,7 +537,10 @@ function AbilityEffects.stages(drafted: Counts, class: string?, weapon: string?)
 
 	--[[ Radius grows with the level; the share does not. A splash that also
 	     scaled its damage would overtake the arrow that delivered it. ]]
-	local blast = at(counts, "BlastArrows") * (1 + at(counts, "BiggerOrbs"))
+	local blast = at(counts, "BlastArrows")
+		* (1 + at(counts, "BiggerOrbs"))
+		-- Starburst Volley: every blast half again as big
+		* (if at(counts, "StarburstVolley") > 0 then player.evolutions.starburst.blastScale else 1)
 	if blast > 0 then
 		table.insert(out, Stages.splash(blast, 0.4))
 	end
@@ -506,7 +548,9 @@ function AbilityEffects.stages(drafted: Counts, class: string?, weapon: string?)
 	--[[ Chain Lightning arcs an orb on as Ricochet bounces an arrow, but as
 	     lightning: its arcs leave at a bolt's speed
 	     (`Balance.Projectile.arcSpeed`). ]]
+	--[[ Storm Seeker: every hit arcs on further. ]]
 	local arcs = at(counts, "ChainLightning")
+		+ (if at(counts, "StormSeeker") > 0 then player.evolutions.stormSeeker.arcs else 0)
 	local ricochet = at(counts, "Ricochet") + arcs
 	if ricochet > 0 then
 		table.insert(
@@ -543,7 +587,9 @@ function AbilityEffects.stages(drafted: Counts, class: string?, weapon: string?)
 	--[[ The link counts the enemy hit; the stage wants the others. ]]
 	local link = at(counts, "SoulChain")
 	if link > 0 then
-		table.insert(out, Stages.link(link - 1))
+		--[[ Soul Web: twice the others linked. ]]
+		local web = if at(counts, "SoulWeb") > 0 then player.evolutions.soulWeb.times else 1
+		table.insert(out, Stages.link((link - 1) * web))
 	end
 
 	--[[ Every archer crits a little; Precision raises the chance and Deadly
@@ -613,8 +659,13 @@ function AbilityEffects.serverStats(drafted: Counts, class: string?, weapon: str
 			quickstep = at(counts, "Quickstep"),
 			poisonTrail = at(counts, "PoisonTrail"),
 			fanOfKnives = at(counts, "FanOfKnives"),
-			deathMark = at(counts, "DeathMark"),
-			phantomBlades = at(counts, "PhantomBlades"),
+			--[[ Assassinate: the mark is worth more. ]]
+			deathMark = at(counts, "DeathMark") * (if at(counts, "Assassinate") > 0
+				then player.evolutions.assassinate.markScale
+				else 1),
+			--[[ Blade Halo: twice as many circle. ]]
+			phantomBlades = at(counts, "PhantomBlades")
+				* (if at(counts, "BladeHalo") > 0 then player.evolutions.bladeHalo.blades else 1),
 			thousandCuts = at(counts, "ThousandCuts"),
 			wishingStar = at(counts, "WishingStar"),
 			spurRowel = at(counts, "SpurRowel"),
@@ -625,17 +676,30 @@ function AbilityEffects.serverStats(drafted: Counts, class: string?, weapon: str
 			lavaBurst = at(counts, "LavaBurst"),
 			splitOrb = at(counts, "SplitOrb"),
 			gravityWell = at(counts, "GravityWell"),
-			orbitingOrb = at(counts, "OrbitingOrb"),
+			--[[ Orbit Nova: more circle. ]]
+			orbitingOrb = at(counts, "OrbitingOrb")
+				* (if at(counts, "OrbitNova") > 0 then player.evolutions.orbitNova.times else 1),
 			thornfall = at(counts, "Thornfall"),
 			--[[ Inverted as Whirlwind's is: the card's levels are the share
-			     of shots that crit, so they rise as a card's levels must. ]]
-			headhunterEvery = if at(counts, "Headhunter") > 0
-				then math.round(1 / at(counts, "Headhunter"))
+			     of shots that crit, so they rise as a card's levels must.
+			     Deadeye: every few shots. ]]
+			headhunterEvery = if at(counts, "Deadeye") > 0
+				then player.evolutions.deadeye.every
+				elseif at(counts, "Headhunter") > 0 then math.round(
+					1 / at(counts, "Headhunter")
+				)
 				else 0,
 			ghostQuiver = at(counts, "GhostQuiver"),
 			twinElements = at(counts, "TwinElements"),
-			timeDilation = at(counts, "TimeDilation"),
-			prismaticBurst = at(counts, "PrismaticBurst"),
+			--[[ Stasis Field: the fields last longer (and reach further,
+			     `stasisField`). ]]
+			timeDilation = at(counts, "TimeDilation") * (if at(counts, "StasisField") > 0
+				then player.evolutions.stasisField.durationScale
+				else 1),
+			--[[ Prism Cascade: more shards. ]]
+			prismaticBurst = at(counts, "PrismaticBurst") * (if at(counts, "PrismCascade") > 0
+				then player.evolutions.prismCascade.times
+				else 1),
 			vengefulSpirit = at(counts, "VengefulSpirit"),
 			huntersMark = at(counts, "HuntersMark"),
 			pinDown = at(counts, "PinDown"),
@@ -648,10 +712,33 @@ function AbilityEffects.serverStats(drafted: Counts, class: string?, weapon: str
 			manaBurn = at(counts, "ManaBurn"),
 			runeCircle = at(counts, "RuneCircle"),
 			arcaneTether = at(counts, "ArcaneTether"),
+			--[[ Meteor Shower: the falls come sooner. ]]
 			starfallEvery = if at(counts, "Starfall") > 0
-				then math.round(1 / at(counts, "Starfall"))
+				then math.max(
+					1,
+					math.round(
+						1
+							/ at(counts, "Starfall")
+							* (
+								if at(counts, "MeteorShower") > 0
+									then player.evolutions.meteorShower.waitScale
+									else 1
+							)
+					)
+				)
 				else 0,
 			singularity = at(counts, "Singularity"),
+			sunfire = at(counts, "SunfirePhoenix"),
+			eventHorizon = at(counts, "EventHorizon"),
+			deepFreeze = at(counts, "DeepFreeze"),
+			steelTempest = at(counts, "SteelTempest"),
+			bladeHalo = at(counts, "BladeHalo"),
+			arrowStorm = at(counts, "ArrowStorm"),
+			spectralLegion = at(counts, "SpectralLegion"),
+			twinTurrets = at(counts, "TwinTurrets"),
+			stasisField = at(counts, "StasisField"),
+			spiritLegion = at(counts, "SpiritLegion"),
+			soulReaper = at(counts, "SoulReaper"),
 		},
 		melee = {
 			widthScale = 1 + at(counts, "Cleave"),
@@ -685,8 +772,17 @@ function AbilityEffects.serverStats(drafted: Counts, class: string?, weapon: str
 			stoneSkin = at(counts, "StoneSkin"),
 			graveChains = at(counts, "GraveChains"),
 			bladeCyclone = at(counts, "BladeCyclone"),
-			reapersHarvest = at(counts, "ReapersHarvest"),
+			--[[ Soul Reaper: a kill brings the next swing all but at once. ]]
+			reapersHarvest = if at(counts, "SoulReaper") > 0
+				then player.evolutions.soulReaper.haste
+				else at(counts, "ReapersHarvest"),
 			colossus = at(counts, "Colossus"),
+			earthsplitter = at(counts, "Earthsplitter"),
+			hemorrhage = at(counts, "Hemorrhage"),
+			mirrorGuard = at(counts, "MirrorGuard"),
+			guillotine = at(counts, "Guillotine"),
+			warFrenzy = at(counts, "WarFrenzy"),
+			assassinate = at(counts, "Assassinate"),
 		},
 		healPerKill = at(counts, "Bloodthirst"),
 		regenPerSecond = at(counts, "Mending"),

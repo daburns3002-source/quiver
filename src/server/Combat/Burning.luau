@@ -116,6 +116,21 @@ function Burning.bleed(model: Model, bleed: Bleed.Bleed, owner: Player?, now: nu
 	model:SetAttribute(BLEED_ATTRIBUTE, stacks)
 end
 
+--[[ Hemorrhage (docs/EVOLUTIONS.md): the bleed on `model` torn open. It is
+     stanched, and what it had left to deal is returned for the caller to
+     deal at once; 0 when nothing bleeds. ]]
+function Burning.rupture(model: Model, now: number): number
+	local held = bleeds[model]
+	if not held then
+		return 0
+	end
+	bleeds[model] = nil
+	if model.Parent then
+		model:SetAttribute(BLEED_ATTRIBUTE, nil)
+	end
+	return held.rate * math.max(held.expiresAt - now, 0)
+end
+
 local function extinguish(model: Model)
 	burns[model] = nil
 	if model.Parent then

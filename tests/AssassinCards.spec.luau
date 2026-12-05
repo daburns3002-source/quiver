@@ -41,7 +41,8 @@ return function(t: TestRunner.Helper)
 	t.test("the Assassin has its ten cards, each its own and with its icon", function()
 		local own = 0
 		for _, ability in Abilities.all do
-			if ability.group == "dagger" and not ability.weaponOnly then
+			-- the evolutions are `tests/Evolutions.spec`'s
+			if ability.group == "dagger" and not ability.weaponOnly and not ability.evolvesFrom then
 				own += 1
 				t.notNil(table.find(CARDS, ability.id), `{ability.id} is not one of the ten`)
 				local classes: { string } = ability.classes or {}

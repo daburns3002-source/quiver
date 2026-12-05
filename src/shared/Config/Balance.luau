@@ -18635,6 +18635,70 @@ local Balance = {
 			radius = 2.4,
 			damage = 0.7,
 		},
+		--[[ The evolutions (docs/EVOLUTIONS.md; the owner's eight,
+		     2026-12-05). Each counts as its pair at their cap, and changes
+		     them as follows. Damage is times the player's own or the blow's.
+		     - Starburst Volley: the diagonal arrows' damage (1, in full) and
+		       the blast's radius, times.
+		     - Sunfire Phoenix: a phoenix every `every`th volley, its fire
+		       patches `trailRadius` wide for `trailDuration`, the bird
+		       `scale` times as big.
+		     - Event Horizon: a black hole every `every`th cast, dragging
+		       from `pullRadius`, imploding within `implodeRadius` for
+		       `implodeDamage`.
+		     - Deep Freeze: a chilled enemy struck again is frozen for
+		       `seconds` and takes `extra` more from everything; not again
+		       for `again` seconds. A boss is slowed to `bossSlow` instead.
+		     - Steel Tempest: the spin flings `swords` blades out in a star.
+		     - Earthsplitter: the wave `widthScale` times as wide; its crack
+		       erupts `eruptDelay` seconds after the wave for `eruptShare`
+		       of the blow.
+		     - Hemorrhage: a crit deals the bleed left times `burst`.
+		     - Blade Halo: `blades` times the ghost daggers; the fan flings
+		       them with it, `spread` degrees wide, and they are back in
+		       `back` seconds. ]]
+		evolutions = {
+			starburst = { diagonalDamage = 1, blastScale = 1.5 },
+			sunfire = { every = 4, trailRadius = 2.7, trailDuration = 4, scale = 1.4 },
+			eventHorizon = { every = 4, pullRadius = 16, implodeRadius = 7, implodeDamage = 3.6 },
+			deepFreeze = { seconds = 1.5, extra = 0.25, again = 4, bossSlow = 0.3 },
+			steelTempest = { swords = 3 },
+			earthsplitter = { widthScale = 2, eruptDelay = 0.55, eruptShare = 0.6 },
+			hemorrhage = { burst = 1.5 },
+			bladeHalo = { blades = 2, spread = 150, back = 0.9 },
+			--[[ The Legendary sixteen (owner, 2026-12-05: "as many as
+			     possible"). Multipliers on their Legendary's own numbers
+			     where a number is named "Scale" or "times"; counts and
+			     clocks otherwise. ]]
+			-- a rain every `every`th volley, `arrows` of them within `radius`
+			arrowStorm = { every = 3, arrows = 20, radius = 6.5 },
+			-- a guaranteed crit every `every`th shot
+			deadeye = { every = 3 },
+			-- the ghost archers, `side` studs either side of the one behind
+			spectralLegion = { side = 2.8 },
+			-- the second crystal mirrors the first; each casts a pair `apart`
+			twinTurrets = { apart = 0.9 },
+			-- more arcs on every hit
+			stormSeeker = { arcs = 2 },
+			-- times the orbs that circle
+			orbitNova = { times = 2 },
+			-- the fields' reach and time, times
+			stasisField = { radiusScale = 1.5, durationScale = 2 },
+			-- times the shards
+			prismCascade = { times = 2 },
+			-- times the wait between falls
+			meteorShower = { waitScale = 0.5 },
+			-- Battle Cry's most stacks and how long they last
+			warFrenzy = { maxStacks = 10, duration = 6 },
+			-- swords a kill raises, and the most at once
+			spiritLegion = { perKill = 2, most = 4 },
+			-- the share of the next swing's wait a kill takes off, and times the heal
+			soulReaper = { haste = 0.9, healScale = 3 },
+			-- times the mark's extra
+			assassinate = { markScale = 2 },
+			-- times the enemies a hit links
+			soulWeb = { times = 2 },
+		},
 		--[[ Sunder: how long a struck enemy takes more; how much is the
 		     card's. ]]
 		sunder = {

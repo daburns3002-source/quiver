@@ -83,6 +83,9 @@ type State = {
 	     how many blades were last published on the player. ]]
 	cutAgain: { [Model]: number },
 	shownBlades: number,
+	--[[ Blade Halo: until when (os.clock) the ghost daggers are away with
+	     the fan, cutting nothing round her. ]]
+	haloAwayUntil: number,
 	--[[ Thousand Cuts: when the next round starts (os.clock); nil before
 	     the first fight. ]]
 	cutsNextAt: number?,
@@ -121,6 +124,7 @@ local function state(session: Session): State
 			blows = 0,
 			cutAgain = {},
 			shownBlades = 0,
+			haloAwayUntil = 0,
 			run = session.loadout,
 			landed = 0,
 			combo = 0,
@@ -210,6 +214,25 @@ local function fanOfKnives(session: Session, origin: Vector3, direction: Vector3
 			"Knife",
 			now
 		)
+	end
+	--[[ Blade Halo: the ghost daggers go with the fan, a wider one of their
+	     own, and are back round her a moment later. ]]
+	local ghosts = session.upgrades.phantomBlades
+	if session.upgrades.bladeHalo > 0 and ghosts > 0 then
+		local halo = Balance.Player.evolutions.bladeHalo
+		for _, angle in AssassinRules.fan(ghosts, halo.spread) do
+			ClassUpgrades.invent(
+				session,
+				from,
+				AssassinRules.turned(flat.Unit, angle),
+				spec,
+				session.damage * config.damage,
+				"PhantomKnife",
+				now
+			)
+		end
+		own.haloAwayUntil = now + halo.back
+		session.player:SetAttribute("HaloAwayUntil", Workspace:GetServerTimeNow() + halo.back)
 	end
 end
 
@@ -529,7 +552,7 @@ local function phantomBlades(session: Session, own: State, now: number, moving: 
 		session.player:SetAttribute("PhantomBlades", if count > 0 then count else nil)
 	end
 	local root = session.root
-	if count <= 0 or not root or not moving then
+	if count <= 0 or not root or not moving or now < own.haloAwayUntil then
 		return
 	end
 	ClassUpgrades.orbitCuts(session, count, Balance.Player.assassin.phantom, own.cutAgain, now)

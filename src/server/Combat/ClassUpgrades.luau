@@ -198,6 +198,11 @@ local states: { [Session]: State } = setmetatable({}, { __mode = "k" }) :: any
 type Hole = {
 	session: Session,
 	at: Vector3,
+	--[[ Its reach and its implosion: Black Hole's, or Event Horizon's
+	     (`Balance.Player.evolutions.eventHorizon`). ]]
+	pullRadius: number,
+	implodeRadius: number,
+	implodeDamage: number,
 	opensAt: number,
 	endsAt: number,
 	tickAt: number,
@@ -205,7 +210,14 @@ type Hole = {
 local holes: { Hole } = {}
 
 --[[ A patch of the phoenix's fire, dropped as the phoenix passes. ]]
-type Ember = { session: Session, at: Vector3, dropAt: number }
+type Ember = {
+	session: Session,
+	at: Vector3,
+	dropAt: number,
+	--[[ The patch: the phoenix's, or Sunfire Phoenix's wider, longer one. ]]
+	radius: number,
+	duration: number,
+}
 local embers: { Ember } = {}
 
 --[[ One hop of a thrown shield: the enemy it was sent at, where the
@@ -239,7 +251,7 @@ type Spirit = { session: Session, endsAt: number, strikeAt: number, slot: number
 local spirits: { Spirit } = {}
 
 --[[ Time Dilation: a patch of crawling ground, left where a shot landed. ]]
-type Field = { session: Session, at: Vector3, endsAt: number }
+type Field = { session: Session, at: Vector3, endsAt: number, radius: number }
 local fields: { Field } = {}
 
 --[[ Singularity: the great orb rolling out, dragging what is near it along
@@ -556,13 +568,27 @@ local function phoenix(session: Session, origin: Vector3, direction: Vector3, no
 		return
 	end
 	local spec = plainSpec(config.speed, length / config.speed, math.huge)
-	invent(session, origin, direction, spec, session.damage * config.damage, "Phoenix", now)
+	--[[ Sunfire Phoenix: a bigger, white-gold bird and wider, longer fire
+	     (`RangerBuildFx` draws the "Sunfire" look). ]]
+	local sunfire = session.upgrades.sunfire > 0
+	local evolved = Balance.Player.evolutions.sunfire
+	invent(
+		session,
+		origin,
+		direction,
+		spec,
+		session.damage * config.damage,
+		if sunfire then "Sunfire" else "Phoenix",
+		now
+	)
 	local along = config.trailStep / 2
 	while along <= length do
 		table.insert(embers, {
 			session = session,
 			at = origin + direction * along,
 			dropAt = now + along / config.speed,
+			radius = if sunfire then evolved.trailRadius else config.trailRadius,
+			duration = if sunfire then evolved.trailDuration else config.trailDuration,
 		})
 		along += config.trailStep
 	end
@@ -604,10 +630,15 @@ end
      from one event. ]]
 local function rain(session: Session, origin: Vector3, target: Vector3, now: number)
 	local config = Balance.Player.arrowRain
+	--[[ Arrow Storm: more arrows over a wider circle. ]]
+	local storm = session.upgrades.arrowStorm > 0
+	local evolved = Balance.Player.evolutions.arrowStorm
+	local arrows = if storm then evolved.arrows else config.arrows
+	local radius = if storm then evolved.radius else config.radius
 	local points: { Vector3 } = {}
-	for index = 1, config.arrows do
+	for index = 1, arrows do
 		local angle = session.random:NextNumber() * math.pi * 2
-		local distance = config.radius * math.sqrt(session.random:NextNumber())
+		local distance = radius * math.sqrt(session.random:NextNumber())
 		local point = Arena.clampToWalls(
 			Vector3.new(
 				target.X + math.cos(angle) * distance,
@@ -634,7 +665,7 @@ local function rain(session: Session, origin: Vector3, target: Vector3, now: num
 		points,
 		config.delay,
 		config.stagger,
-		config.radius
+		radius
 	)
 end
 
@@ -642,12 +673,20 @@ end
      the hole opens where it arrives. ]]
 local function blackHole(session: Session, origin: Vector3, target: Vector3, now: number)
 	local config = Balance.Player.blackHole
+	--[[ Event Horizon: further reach, a harder implosion. ]]
+	local horizon = if session.upgrades.eventHorizon > 0
+		then Balance.Player.evolutions.eventHorizon
+		else nil
+	local pullRadius = if horizon then horizon.pullRadius else config.pullRadius
 	local at = Vector3.new(target.X, 0, target.Z)
 	local flight = Vector3.new(at.X - origin.X, 0, at.Z - origin.Z).Magnitude
 		/ math.max(session.projectileSpeed, 1)
 	table.insert(holes, {
 		session = session,
 		at = at,
+		pullRadius = pullRadius,
+		implodeRadius = if horizon then horizon.implodeRadius else config.implodeRadius,
+		implodeDamage = if horizon then horizon.implodeDamage else config.implodeDamage,
 		opensAt = now + flight,
 		endsAt = now + flight + config.duration,
 		tickAt = now + flight + config.tickEvery,
@@ -659,7 +698,7 @@ local function blackHole(session: Session, origin: Vector3, target: Vector3, now
 		at,
 		flight,
 		config.duration,
-		config.pullRadius
+		pullRadius
 	)
 end
 
@@ -809,6 +848,10 @@ end
      the Warden already has all he may have at once. ]]
 local function raiseSpirit(session: Session, now: number)
 	local config = Balance.Player.vengefulSpirit
+	--[[ Spirit Legion: more at once. ]]
+	local most = if session.upgrades.spiritLegion > 0
+		then Balance.Player.evolutions.spiritLegion.most
+		else config.most
 	local mine, oldest = 0, nil :: Spirit?
 	for _, spirit in spirits do
 		if spirit.session == session then
@@ -818,7 +861,7 @@ local function raiseSpirit(session: Session, now: number)
 			end
 		end
 	end
-	if mine >= config.most and oldest then
+	if mine >= most and oldest then
 		oldest.endsAt = now + config.duration
 		return
 	end
@@ -850,26 +893,44 @@ function ClassUpgrades.onKillAt(session: Session, at: Vector3)
 	end
 	if held.vengefulSpirit > 0 then
 		raiseSpirit(session, now)
+		-- Spirit Legion: two a kill
+		if held.spiritLegion > 0 then
+			for _ = 2, Balance.Player.evolutions.spiritLegion.perKill do
+				raiseSpirit(session, now)
+			end
+		end
 	end
 	--[[ Reaper's Harvest: the next swing comes sooner (spent as it starts,
 	     `FiringSystem`), and a little health comes back. ]]
 	local harvest = session.melee.reapersHarvest
 	if harvest > 0 then
 		session.nextAttackHaste = 1 / (1 - harvest)
-		RunSession.heal(session, session.maxHealth * Balance.Player.reapersHarvest.heal)
+		--[[ Soul Reaper: more health back. ]]
+		local scale = if held.soulReaper > 0
+			then Balance.Player.evolutions.soulReaper.healScale
+			else 1
+		RunSession.heal(session, session.maxHealth * Balance.Player.reapersHarvest.heal * scale)
 		upgradeFx:FireAllClients("ReapersHarvest", session.player, at)
 	end
 	if held.timeDilation > 0 then
+		--[[ Stasis Field: wider (and longer, in `held.timeDilation`). ]]
+		local radius = Balance.Player.timeDilation.radius
+			* (
+				if held.stasisField > 0
+					then Balance.Player.evolutions.stasisField.radiusScale
+					else 1
+			)
 		table.insert(fields, {
 			session = session,
 			at = Vector3.new(at.X, 0, at.Z),
 			endsAt = now + held.timeDilation,
+			radius = radius,
 		})
 		upgradeFx:FireAllClients(
 			"TimeField",
 			session.player,
 			Vector3.new(at.X, 0, at.Z),
-			Balance.Player.timeDilation.radius,
+			radius,
 			held.timeDilation
 		)
 	end
@@ -946,19 +1007,29 @@ function ClassUpgrades.afterVolley(
 	if held.ghostQuiver > 0 and specs then
 		local ghost = Balance.Player.ghostQuiver
 		local behind = origin - direction * ghost.behind
-		upgradeFx:FireAllClients("GhostQuiver", session.player, behind, ghost.behind)
-		for _, spec in specs do
-			local copy = table.clone(spec)
-			copy.delay = (copy.delay or 0) + ghost.delay
-			invent(
-				session,
-				behind,
-				direction,
-				copy,
-				session.damage * copy.damageScale * ghost.damage,
-				"Arrow",
-				now
-			)
+		--[[ Spectral Legion: two ghosts, one each side of where the one
+		     would stand. ]]
+		local spots = { behind }
+		if held.spectralLegion > 0 then
+			local across = Vector3.new(-direction.Z, 0, direction.X)
+			local side = Balance.Player.evolutions.spectralLegion.side
+			spots = { behind + across * side, behind - across * side }
+		end
+		for _, spot in spots do
+			upgradeFx:FireAllClients("GhostQuiver", session.player, spot, ghost.behind)
+			for _, spec in specs do
+				local copy = table.clone(spec)
+				copy.delay = (copy.delay or 0) + ghost.delay
+				invent(
+					session,
+					spot,
+					direction,
+					copy,
+					session.damage * copy.damageScale * ghost.damage,
+					"Arrow",
+					now
+				)
+			end
 		end
 	end
 	if sniperReady(session, own, now) then
@@ -984,13 +1055,22 @@ function ClassUpgrades.afterVolley(
 	if held.skyfall > 0 and own.volleys % Balance.Player.skyfall.every == 0 then
 		skyfall(session)
 	end
-	if held.phoenix > 0 and own.volleys % Balance.Player.phoenix.every == 0 then
+	local phoenixEvery = if held.sunfire > 0
+		then Balance.Player.evolutions.sunfire.every
+		else Balance.Player.phoenix.every
+	if held.phoenix > 0 and own.volleys % phoenixEvery == 0 then
 		phoenix(session, origin, direction, now)
 	end
-	if held.arrowRain > 0 and own.volleys % Balance.Player.arrowRain.every == 0 then
+	local rainEvery = if held.arrowStorm > 0
+		then Balance.Player.evolutions.arrowStorm.every
+		else Balance.Player.arrowRain.every
+	if held.arrowRain > 0 and own.volleys % rainEvery == 0 then
 		rain(session, origin, target, now)
 	end
-	if held.blackHole > 0 and own.volleys % Balance.Player.blackHole.every == 0 then
+	local holeEvery = if held.eventHorizon > 0
+		then Balance.Player.evolutions.eventHorizon.every
+		else Balance.Player.blackHole.every
+	if held.blackHole > 0 and own.volleys % holeEvery == 0 then
 		blackHole(session, origin, target, now)
 	end
 	if held.elemental > 0 then
@@ -1037,6 +1117,10 @@ function ClassUpgrades.dress(session: Session, params: ProjectileSystem.SpawnPar
 	if held.frost > 0 then
 		params.slow = math.min(params.slow or 1, 1 - held.frost)
 		params.slowDuration = math.max(params.slowDuration or 0, Balance.Player.frost.duration)
+		--[[ Deep Freeze: and a chilled enemy it hits freezes solid. ]]
+		if held.deepFreeze > 0 then
+			params.freeze = Balance.Player.evolutions.deepFreeze.seconds
+		end
 	end
 	--[[ Thornwood's four on a shot. `afterVolley` counts a volley once it
 	     has left, so the one being dressed now is the next. ]]
@@ -1345,7 +1429,33 @@ end
 
 --[[ Blade Storm: a blow landed (`Combat/MeleeSystem`); every `every`th
      throws the sword along the swing and back. ]]
-function ClassUpgrades.afterBlow(session: Session, origin: Vector3, direction: Vector3, now: number)
+--[[ One sword thrown by Blade Storm (or Steel Tempest) along `flat`. ]]
+local function throwBlade(session: Session, origin: Vector3, flat: Vector3, now: number)
+	local config = Balance.Player.bladeStorm
+	local start = Vector3.new(origin.X, 0, origin.Z)
+	local length = flightLength(Aim.shotOrigin(origin), flat, config.length)
+	if length < 2 then
+		return
+	end
+	table.insert(blades, {
+		session = session,
+		origin = start,
+		direction = flat,
+		length = length,
+		startsAt = now,
+		struckOut = {},
+		struckBack = {},
+	})
+	upgradeFx:FireAllClients("BladeStorm", session.player, start, flat, length, config.duration)
+end
+
+function ClassUpgrades.afterBlow(
+	session: Session,
+	origin: Vector3,
+	direction: Vector3,
+	now: number,
+	spin: boolean?
+)
 	--[[ Bellow: every few blows a shout hurts and shoves everything round
 	     him, away from him. ]]
 	local shout = session.melee.bellow
@@ -1378,31 +1488,27 @@ function ClassUpgrades.afterBlow(session: Session, origin: Vector3, direction: V
 		return
 	end
 	local config = Balance.Player.bladeStorm
-	local own = state(session)
-	own.blows += 1
-	if own.blows % config.every ~= 0 then
-		return
-	end
 	local flat = Vector3.new(direction.X, 0, direction.Z)
 	if flat.Magnitude < 1e-3 then
 		return
 	end
 	flat = flat.Unit
-	local start = Vector3.new(origin.X, 0, origin.Z)
-	local length = flightLength(Aim.shotOrigin(origin), flat, config.length)
-	if length < 2 then
+	--[[ Steel Tempest: every spin flings swords out in a star, the first
+	     along the swing. ]]
+	local swords = Balance.Player.evolutions.steelTempest.swords
+	if spin and session.upgrades.steelTempest > 0 then
+		upgradeFx:FireAllClients("SteelTempest", session.player, origin)
+		for index = 0, swords - 1 do
+			local turn = CFrame.Angles(0, index * 2 * math.pi / swords, 0)
+			throwBlade(session, origin, turn:VectorToWorldSpace(flat), now)
+		end
+	end
+	local own = state(session)
+	own.blows += 1
+	if own.blows % config.every ~= 0 then
 		return
 	end
-	table.insert(blades, {
-		session = session,
-		origin = start,
-		direction = flat,
-		length = length,
-		startsAt = now,
-		struckOut = {},
-		struckBack = {},
-	})
-	upgradeFx:FireAllClients("BladeStorm", session.player, start, flat, length, config.duration)
+	throwBlade(session, origin, flat, now)
 end
 
 --[[ Counter Strike and Blood Pact: a hit really landed on the player
@@ -1537,22 +1643,43 @@ local function turret(session: Session, own: State, now: number)
 		own.turretNextAt = now + config.every
 		own.turretCastAt = now + config.castEvery
 		player:SetAttribute("TurretUntil", serverIn(config.duration))
+		-- whether its mirror rises with it (`ArcanistBuildFx`)
+		player:SetAttribute("TwinTurrets", session.upgrades.twinTurrets > 0)
 	end
 	if own.turretUntil <= now or now < own.turretCastAt or not root then
 		return
 	end
 	own.turretCastAt = now + config.castEvery
-	local origin = Aim.shotOrigin(root.Position + config.offset)
-	local target = Targeting.nearest(origin, EnemyManager.positions(), Balance.Player.attackRange)
-	if not target then
-		return
-	end
-	local direction = Targeting.flatDirection(origin, target.position)
-	if not direction then
-		return
+	--[[ Twin Turrets: a second crystal, the first's mirror across the
+	     Arcanist, and each casts a pair side by side. ]]
+	local twin = session.upgrades.twinTurrets > 0
+	local offsets = { config.offset }
+	if twin then
+		table.insert(offsets, Vector3.new(-config.offset.X, config.offset.Y, config.offset.Z))
 	end
 	local spec = plainSpec(session.projectileSpeed, session.projectileLifetime, 0)
-	invent(session, origin, direction, spec, session.damage * config.damage, "TurretOrb", now)
+	local apart = Balance.Player.evolutions.twinTurrets.apart
+	for _, offset in offsets do
+		local origin = Aim.shotOrigin(root.Position + offset)
+		local target =
+			Targeting.nearest(origin, EnemyManager.positions(), Balance.Player.attackRange)
+		local direction = target and Targeting.flatDirection(origin, target.position)
+		if not direction then
+			continue
+		end
+		local across = Vector3.new(-direction.Z, 0, direction.X)
+		for _, side in (if twin then { -apart, apart } else { 0 }) :: { number } do
+			invent(
+				session,
+				origin + across * side,
+				direction,
+				spec,
+				session.damage * config.damage,
+				"TurretOrb",
+				now
+			)
+		end
+	end
 end
 
 --[[ The nineteen's per-player clocks and what they show, every step:
@@ -1813,7 +1940,7 @@ function ClassUpgrades.step(deltaTime: number, now: number)
 		end
 		for model, position in EnemyManager.positions() do
 			local away = Vector3.new(position.X - field.at.X, 0, position.Z - field.at.Z).Magnitude
-			if away <= dilation.radius then
+			if away <= field.radius then
 				EnemyManager.slow(model, dilation.slow, now + 0.2)
 			end
 		end
@@ -1885,10 +2012,10 @@ function ClassUpgrades.step(deltaTime: number, now: number)
 				AreaStrikes.zone(
 					ember.session.player,
 					ember.at,
-					fire.trailRadius,
+					ember.radius,
 					ember.session.damage * fire.trailDamage,
 					fire.trailEvery,
-					fire.trailDuration,
+					ember.duration,
 					now,
 					nil,
 					false
@@ -1911,8 +2038,8 @@ function ClassUpgrades.step(deltaTime: number, now: number)
 				hitWithin(
 					session,
 					open.at,
-					hole.implodeRadius,
-					session.damage * hole.implodeDamage,
+					open.implodeRadius,
+					session.damage * open.implodeDamage,
 					open.at
 				)
 			end
@@ -1920,15 +2047,15 @@ function ClassUpgrades.step(deltaTime: number, now: number)
 				"BlackHoleImplode",
 				session.player,
 				open.at,
-				hole.implodeRadius
+				open.implodeRadius
 			)
 			continue
 		end
 		for model, position in EnemyManager.positions() do
 			local away = Vector3.new(position.X - open.at.X, 0, position.Z - open.at.Z).Magnitude
-			if away <= hole.pullRadius then
+			if away <= open.pullRadius then
 				-- harder the nearer the middle, as a well pulls
-				local pull = hole.pullSpeed * (0.5 + 0.5 * (1 - away / hole.pullRadius))
+				local pull = hole.pullSpeed * (0.5 + 0.5 * (1 - away / open.pullRadius))
 				EnemyManager.pull(model, open.at, pull * deltaTime, 0.6)
 			end
 		end
@@ -1938,7 +2065,7 @@ function ClassUpgrades.step(deltaTime: number, now: number)
 				hitWithin(
 					session,
 					open.at,
-					hole.pullRadius * 0.5,
+					open.pullRadius * 0.5,
 					session.damage * hole.tickDamage,
 					nil
 				)

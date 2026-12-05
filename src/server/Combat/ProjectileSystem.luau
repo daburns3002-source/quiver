@@ -106,6 +106,8 @@ type Projectile = {
 	thorn: boolean,
 	root: number,
 	blight: number,
+	--[[ Deep Freeze's seconds on a chilled enemy it hits (0 none). ]]
+	freeze: number,
 	--[[ Long Shot's extra damage at full range, and where the flight began,
 	     which is what "range" is measured from. ]]
 	farBonus: number,
@@ -261,8 +263,11 @@ end
 --[[ Removes every enemy shot within `radius` of `centre`, measured flat,
      and returns how many. For a revive: the volley that killed the player
      must not land again. ]]
-function ProjectileSystem.clearEnemyShotsNear(centre: Vector3, radius: number): number
-	local cleared = 0
+function ProjectileSystem.clearEnemyShotsNear(
+	centre: Vector3,
+	radius: number
+): (number, { Projectile })
+	local cleared: { Projectile } = {}
 	for index = #active, 1, -1 do
 		local projectile = active[index]
 		local offset = projectile.position - centre
@@ -272,10 +277,12 @@ function ProjectileSystem.clearEnemyShotsNear(centre: Vector3, radius: number): 
 		then
 			active[index] = active[#active]
 			active[#active] = nil
-			cleared += 1
+			table.insert(cleared, projectile)
 		end
 	end
-	return cleared
+	--[[ The count, and the shots themselves (Mirror Guard throws them
+	     back, `Combat/MeleeSystem`). ]]
+	return #cleared, cleared
 end
 
 --[[
@@ -341,6 +348,9 @@ export type SpawnParams = {
 	thorn: boolean?,
 	root: number?,
 	blight: number?,
+	--[[ Deep Freeze (`dress`): seconds a chilled enemy it hits is frozen.
+	     Omitted means none. ]]
+	freeze: number?,
 	--[[ Split Orb's shards and Gravity Well's pull (`dress` again). Omitted
 	     means none. ]]
 	shards: number?,
@@ -407,6 +417,7 @@ function ProjectileSystem.spawn(params: SpawnParams)
 		thorn = params.thorn == true,
 		root = params.root or 0,
 		blight = params.blight or 0,
+		freeze = params.freeze or 0,
 		farBonus = params.farBonus or 0,
 		origin = params.origin,
 		link = params.link or 0,
@@ -553,6 +564,7 @@ local function fireOnward(projectile: Projectile, onward: Onward)
 			slowDuration = projectile.slowDuration,
 			web = projectile.web,
 			blight = projectile.blight,
+			freeze = projectile.freeze,
 			farBonus = projectile.farBonus,
 			link = projectile.link,
 			look = projectile.look,
@@ -830,6 +842,8 @@ local function throwBack(projectile: Projectile, session: RunSession.Session)
 		look = "Riposte",
 	} :: Types.ShotEvent)
 end
+--[[ Mirror Guard's too (`Combat/MeleeSystem`). ]]
+ProjectileSystem.throwBack = throwBack
 
 local function applyHit(projectile: Projectile, model: Model): boolean
 	if projectile.faction == "Player" then
@@ -924,6 +938,12 @@ local function applyHit(projectile: Projectile, model: Model): boolean
 				projectile.owner,
 				currentNow
 			)
+			--[[ Deep Freeze: an enemy already chilled is frozen solid, before
+			     this orb's own chill lands on it. ]]
+			if projectile.freeze > 0 and EnemyManager.chilled(model) then
+				local deep = Balance.Player.evolutions.deepFreeze
+				EnemyManager.freeze(model, projectile.freeze, deep.extra, deep.again, deep.bossSlow)
+			end
 			if projectile.slow < 1 then
 				--[[ Web Snare's slow is silk, not ice: `WebbedUntil` for the
 				     strands (`Fx/Upgrades/ThornwoodFx`), no chill. ]]

@@ -182,6 +182,12 @@ type Enemy = {
 	     until `sunderUntil` (os.clock), beside any pet's mark. ]]
 	sunder: number?,
 	sunderUntil: number?,
+	--[[ Deep Freeze (docs/EVOLUTIONS.md): frozen until `frozenUntil`
+	     (os.clock), taking `1 + frozenExtra` times the damage meanwhile, and
+	     not frozen again before `freezeAgainAt`. ]]
+	frozenUntil: number?,
+	frozenExtra: number?,
+	freezeAgainAt: number?,
 	--[[ The Inkpot's Ink Blink: until `blindUntil` (os.clock) this enemy
 	     cannot pick a target further than `blindRange` studs away. It
 	     still walks and still swings at whatever is close. ]]
@@ -592,6 +598,45 @@ function EnemyManager.root(model: Model, seconds: number, by: string): boolean
 	return true
 end
 
+--[[ Whether a live enemy is chilled: a Frost Orb's or an ice orb's slow
+     still on it (`FrostUntil`). ]]
+function EnemyManager.chilled(model: Model): boolean
+	if not enemies[model] then
+		return false
+	end
+	local frost = model:GetAttribute("FrostUntil")
+	return type(frost) == "number" and frost > Workspace:GetServerTimeNow()
+end
+
+--[[ Deep Freeze (docs/EVOLUTIONS.md): a live enemy frozen solid for
+     `seconds`, taking `1 + extra` times the damage while it is, and not
+     frozen again for `again` seconds after. A boss is slowed to `bossSlow`
+     instead of held. Published as `FrozenUntil` (server time) for the ice
+     round it (`Fx/Upgrades/EvolutionFx`). Returns whether it froze. ]]
+function EnemyManager.freeze(
+	model: Model,
+	seconds: number,
+	extra: number,
+	again: number,
+	bossSlow: number
+): boolean
+	local enemy = enemies[model]
+	local now = os.clock()
+	if not enemy or seconds <= 0 or (enemy.freezeAgainAt or 0) > now then
+		return false
+	end
+	enemy.frozenUntil = now + seconds
+	enemy.frozenExtra = extra
+	enemy.freezeAgainAt = now + again
+	if enemy.boss then
+		EnemyManager.slow(model, bossSlow, now + seconds)
+	else
+		EnemyManager.root(model, seconds, "Ice")
+	end
+	model:SetAttribute("FrozenUntil", Workspace:GetServerTimeNow() + seconds)
+	return true
+end
+
 --[[ The way a live enemy faces, flat and unit length; nil for one that is
      gone. One that has not turned to anyone yet (a training dummy never
      does) faces the way it is drawn, down -Z. Backstab asks it
@@ -804,6 +849,13 @@ function EnemyManager.healthFraction(model: Model): number?
 		return nil
 	end
 	return enemy.health / enemy.maxHealth
+end
+
+--[[ A live enemy's health left, 0 for anything that is not one (Guillotine,
+     `Combat/MeleeSystem`). ]]
+function EnemyManager.health(model: Model): number
+	local enemy = enemies[model]
+	return if enemy then math.max(enemy.health, 0) else 0
 end
 
 function EnemyManager.folder(): Folder?
@@ -1730,6 +1782,9 @@ function EnemyManager.damage(
 	local bossState = enemy.boss
 	if bossState and bossState.open ~= 1 then
 		amount *= bossState.open
+	end
+	if (enemy.frozenUntil or 0) > os.clock() then
+		amount *= 1 + (enemy.frozenExtra or 0)
 	end
 	if (enemy.sunderUntil or 0) > os.clock() then
 		amount *= 1 + (enemy.sunder or 0)

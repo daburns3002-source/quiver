@@ -413,6 +413,17 @@ function RunSession.create(player: Player): Session
 			arcaneTether = 0,
 			starfallEvery = 0,
 			singularity = 0,
+			sunfire = 0,
+			eventHorizon = 0,
+			deepFreeze = 0,
+			steelTempest = 0,
+			bladeHalo = 0,
+			arrowStorm = 0,
+			spectralLegion = 0,
+			twinTurrets = 0,
+			stasisField = 0,
+			spiritLegion = 0,
+			soulReaper = 0,
 		},
 		windrunner = 0,
 		surgeReady = false,
@@ -449,6 +460,12 @@ function RunSession.create(player: Player): Session
 			bladeCyclone = 0,
 			reapersHarvest = 0,
 			colossus = 0,
+			earthsplitter = 0,
+			hemorrhage = 0,
+			mirrorGuard = 0,
+			guillotine = 0,
+			warFrenzy = 0,
+			assassinate = 0,
 		},
 		secondWind = 0,
 		secondWindUsed = false,
@@ -1033,8 +1050,12 @@ function RunSession.onEnemyKilled(session: Session, position: Vector3?)
 		if now > session.battleCryUntil then
 			session.battleCryStacks = 0
 		end
-		session.battleCryStacks = math.min(session.battleCryStacks + 1, config.maxStacks)
-		session.battleCryUntil = now + config.duration
+		--[[ War Frenzy: higher, and for longer. ]]
+		local frenzy = if session.melee.warFrenzy > 0
+			then Balance.Player.evolutions.warFrenzy
+			else config
+		session.battleCryStacks = math.min(session.battleCryStacks + 1, frenzy.maxStacks)
+		session.battleCryUntil = now + frenzy.duration
 		local cries = session.player:GetAttribute("BattleCry")
 		session.player:SetAttribute("BattleCry", (if type(cries) == "number" then cries else 0) + 1)
 	end

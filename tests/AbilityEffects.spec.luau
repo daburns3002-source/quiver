@@ -406,7 +406,10 @@ return function(t: TestRunner.Helper)
 		)
 
 		for _, ability in Abilities.all do
-			if ability.id ~= "Blaze" then
+			-- an evolution made of Blaze is Blaze at its cap (Sunfire Phoenix)
+			local fromBlaze = ability.evolvesFrom ~= nil
+				and table.find(ability.evolvesFrom, "Blaze") ~= nil
+			if ability.id ~= "Blaze" and not fromBlaze then
 				for _, spec in volley({ [ability.id] = 1 }) do
 					t.equal(spec.burn, 0, `{ability.id} sets arrows burning`)
 				end
@@ -419,7 +422,10 @@ return function(t: TestRunner.Helper)
 		t.isTrue(volley({ TrackingEye = 1 })[1].homing > 0, "Tracking Eye granted no homing")
 
 		for _, ability in Abilities.all do
-			if ability.id ~= "TrackingEye" then
+			-- an evolution made of Tracking Eye is Tracking Eye (Storm Seeker)
+			local fromEye = ability.evolvesFrom ~= nil
+				and table.find(ability.evolvesFrom, "TrackingEye") ~= nil
+			if ability.id ~= "TrackingEye" and not fromEye then
 				for _, spec in volley({ [ability.id] = 1 }) do
 					t.equal(spec.homing, 0, `{ability.id} makes arrows home`)
 				end

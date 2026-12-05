@@ -350,18 +350,18 @@ local function phantomsStep()
 		end
 		if root then
 			local centre = Vector3.new(root.Position.X, root.Position.Y, root.Position.Z)
+			--[[ Blade Halo (docs/EVOLUTIONS.md): away with the fan until
+			     `HaloAwayUntil`, then back, spiralling out from her. ]]
+			local away = player:GetAttribute("HaloAwayUntil")
+			local since = if type(away) == "number" then clock - away else math.huge
+			local gone = since < 0
+			local radius = config.radius * math.clamp(0.25 + since / 0.3, 0.25, 1)
 			for index, blade in blades do
-				local at =
-					AssassinRules.orbit(centre, config.radius, config.turn, clock, index, wanted)
-				local ahead = AssassinRules.orbit(
-					centre,
-					config.radius,
-					config.turn,
-					clock + 0.1,
-					index,
-					wanted
-				)
+				local at = AssassinRules.orbit(centre, radius, config.turn, clock, index, wanted)
+				local ahead =
+					AssassinRules.orbit(centre, radius, config.turn, clock + 0.1, index, wanted)
 				blade.CFrame = CFrame.lookAt(at, ahead)
+				blade.Transparency = if gone then 1 else 0.3
 			end
 		end
 		if wanted == 0 then
@@ -383,6 +383,11 @@ function AssassinFx.start()
 		function(part: BasePart, _pool: string, _aim: Vector3, _from: Model?, look: string?)
 			if look == "Knife" then
 				knife(part)
+			elseif look == "PhantomKnife" then
+				-- Blade Halo: a ghost dagger flung out with the fan
+				part.Color = GHOST
+				part.Material = Enum.Material.Neon
+				Voxel.burst(part.Position, 2, { GHOST, PALE }, 5, 0.2, 0.25, 2)
 			end
 		end
 	)

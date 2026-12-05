@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local Evolutions = require(ReplicatedStorage.Shared.Combat.Evolutions)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 
@@ -148,7 +149,9 @@ end
 --[[
 	The skills that may legally be dealt right now: under their cap, not
 	excluded by something held, and not a filler card, a benched one or a
-	weapon's own (`weaponOnly`, carried only by its weapon). `chosen` is a hand
+	weapon's own (`weaponOnly`, carried only by its weapon). Never an evolution
+	(dealt by `rollOffer` once its pair is held, not by rarity) or a card one
+	held took in. `chosen` is a hand
 	dealt on purpose (the tutorial's fixed hands), which may hold a rarity the
 	run's rolls are banned from: Multishot on the tutorial's room 3.
 ]]
@@ -156,7 +159,11 @@ local function candidates(state: State, chosen: boolean?): { Ability }
 	local out: { Ability } = {}
 
 	for _, ability in Abilities.all do
-		if ability.filler or ability.benched or ability.weaponOnly then
+		if ability.filler or ability.benched or ability.weaponOnly or ability.evolvesFrom then
+			continue
+		end
+
+		if Evolutions.absorbedBy(state.counts, ability.id) then
 			continue
 		end
 
@@ -183,6 +190,30 @@ local function candidates(state: State, chosen: boolean?): { Ability }
 		table.insert(out, ability)
 	end
 
+	return out
+end
+
+--[[ The evolutions this player could be dealt now (docs/EVOLUTIONS.md):
+     their class's, not yet held, their pair held as they ask
+     (`Evolutions.pairHeld`), and not of a rarity the run is banned from. ]]
+function Loadout.evolutionsReady(state: State): { Ability }
+	local out: { Ability } = {}
+	for _, evolution in Evolutions.all do
+		if (state.counts[evolution.id] or 0) > 0 then
+			continue
+		end
+		local classes = evolution.classes
+		if classes and not table.find(classes, state.class) then
+			continue
+		end
+		local banned = state.banned
+		if banned and table.find(banned, evolution.rarity) then
+			continue
+		end
+		if Evolutions.pairHeld(state.counts, evolution) then
+			table.insert(out, evolution)
+		end
+	end
 	return out
 end
 
@@ -247,6 +278,20 @@ function Loadout.rollOffer(
 				end
 				break
 			end
+		end
+	end
+
+	--[[ An evolution whose pair is held takes the middle slot of every
+	     hand until it is taken (owner, 2026-12-05): one a hand, the ready
+	     ones in turn when there are several. ]]
+	local ready = Loadout.evolutionsReady(state)
+	if #ready > 0 then
+		local evolution = ready[random:NextInteger(1, #ready)].id
+		local middle = math.ceil(wanted / 2)
+		if #picked >= wanted then
+			picked[middle] = evolution
+		else
+			table.insert(picked, math.min(middle, #picked + 1), evolution)
 		end
 	end
 
@@ -482,6 +527,13 @@ function Loadout.choose(state: State, index: number): Ability?
 	--[[ Instant abilities are resolved by the caller and never recorded as
 	     held, but they still count towards their own cap. ]]
 	state.counts[ability.id] = (state.counts[ability.id] or 0) + 1
+	--[[ An evolution replaces its pair: they leave the loadout, and it
+	     counts as both at their cap from now on (`Evolutions.expand`). ]]
+	if ability.evolvesFrom then
+		for _, parent in ability.evolvesFrom do
+			state.counts[parent] = nil
+		end
+	end
 	--[[ Only a level-up spends a level. A Valkyrie's, an Angel's or an
 	     Endless floor's card is a gift, and charging it to a level would
 	     quietly cost the player their next draft. ]]

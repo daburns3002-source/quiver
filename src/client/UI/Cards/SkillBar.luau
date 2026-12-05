@@ -25,6 +25,7 @@ local CardAssets = require(ReplicatedStorage.Shared.Config.CardAssets)
 local CardTheme = require(ReplicatedStorage.Shared.Config.CardTheme)
 local DetailPanel = require(script.Parent.DetailPanel)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Evolutions = require(ReplicatedStorage.Shared.Combat.Evolutions)
 local HudLayout = require(script.Parent.Parent.HudLayout)
 local Kit = require(script.Parent.Parent.Kit)
 local PlayerStats = require(script.Parent.Parent.Parent.PlayerStats)
@@ -305,6 +306,26 @@ end
 local function onLoadout()
 	local held = PlayerStats.get().abilities
 	local now = os.clock()
+
+	--[[ A skill no longer held has gone into an evolution
+	     (docs/EVOLUTIONS.md): the evolution takes the first of its pair's
+	     slots, and the other slot closes up. ]]
+	local index = 1
+	while index <= #order do
+		local id = order[index]
+		if (held[id] or 0) > 0 then
+			index += 1
+			continue
+		end
+		known[id] = nil
+		local by = Evolutions.absorbedBy(held, id)
+		if by and not table.find(order, by) then
+			order[index] = by
+			index += 1
+		else
+			table.remove(order, index)
+		end
+	end
 
 	for id, level in held do
 		local ability = Abilities.byId[id]

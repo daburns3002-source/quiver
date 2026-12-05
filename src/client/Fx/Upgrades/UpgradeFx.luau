@@ -27,6 +27,7 @@ local Players = game:GetService("Players")
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Device = require(script.Parent.Parent.Parent.Device)
 local DeviceTiers = require(ReplicatedStorage.Shared.Config.DeviceTiers)
+local Evolutions = require(ReplicatedStorage.Shared.Combat.Evolutions)
 local PlayerStats = require(script.Parent.Parent.Parent.PlayerStats)
 
 local UpgradeFx = {}
@@ -93,9 +94,10 @@ local function template(key: string): Model?
 	return model
 end
 
---[[ Levels of a card this player holds; 0 for none. ]]
+--[[ Levels of a card this player holds; 0 for none. An evolution held counts its
+     pair at their cap (`Combat/Evolutions`), as the server does. ]]
 function UpgradeFx.level(id: string): number
-	return PlayerStats.get().abilities[id] or 0
+	return Evolutions.level(PlayerStats.get().abilities, id)
 end
 
 --[[ This player's class ("Ranger", "Arcanist", "Warden"). ]]

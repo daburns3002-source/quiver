@@ -300,20 +300,23 @@ end
 
 --[[ Arcane Turret ]]
 
-type Turret = { owner: Player, parts: { Part }, tip: Part, built: number }
+type Turret = { owner: Player, parts: { Part }, tip: Part, built: number, side: number }
 local turrets: { [Player]: Turret } = {}
+--[[ Twin Turrets (docs/EVOLUTIONS.md): each owner's mirrored second crystal. ]]
+local twins: { [Player]: Turret } = {}
 
-local function turretFrame(owner: Player, time: number): CFrame?
+local function turretFrame(owner: Player, time: number, side: number?): CFrame?
 	local character = owner.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return nil
 	end
-	local at = root.Position + Balance.Player.turret.offset
+	local offset = Balance.Player.turret.offset
+	local at = root.Position + Vector3.new(offset.X * (side or 1), offset.Y, offset.Z)
 	return CFrame.new(at.X, at.Y + 0.6 + math.sin(time * 2.5) * 0.3, at.Z)
 end
 
-local function buildTurret(owner: Player)
+local function buildTurret(owner: Player, side: number, store: { [Player]: Turret })
 	SoundFx.play("fx_turret")
 	local parts: { Part } = {}
 	-- a tall diamond: widening, then narrowing to a point
@@ -333,21 +336,22 @@ local function buildTurret(owner: Player)
 		rune:SetAttribute("Rune", index)
 		table.insert(parts, rune)
 	end
-	turrets[owner] = { owner = owner, parts = parts, tip = parts[#rows], built = os.clock() }
-	local frame = turretFrame(owner, 0)
+	store[owner] =
+		{ owner = owner, parts = parts, tip = parts[#rows], built = os.clock(), side = side }
+	local frame = turretFrame(owner, 0, side)
 	if frame then
 		Voxel.burst(frame.Position, 14, CRYSTAL, 9, 0.6, 0.45, 9)
 		Voxel.flash(frame.Position, 3.5, CRYSTAL[2], 0.3)
 	end
 end
 
-local function shatter(owner: Player)
-	local turret = turrets[owner]
+local function shatter(owner: Player, store: { [Player]: Turret })
+	local turret = store[owner]
 	if not turret then
 		return
 	end
-	turrets[owner] = nil
-	local frame = turretFrame(owner, os.clock() - turret.built)
+	store[owner] = nil
+	local frame = turretFrame(owner, os.clock() - turret.built, turret.side)
 	if frame then
 		Voxel.burst(frame.Position + Vector3.new(0, 1.5, 0), 16, CRYSTAL, 10, 0.7, 0.5, 8)
 	end
@@ -362,18 +366,38 @@ local function turretStep()
 		local untilTime = owner:GetAttribute("TurretUntil")
 		local up = type(untilTime) == "number" and untilTime > now
 		if up and not turrets[owner] then
-			buildTurret(owner)
+			buildTurret(owner, 1, turrets)
 		elseif not up and turrets[owner] then
-			shatter(owner)
+			shatter(owner, turrets)
+		end
+		local twin = up and owner:GetAttribute("TwinTurrets") == true
+		if twin and not twins[owner] then
+			buildTurret(owner, -1, twins)
+		elseif not twin and twins[owner] then
+			shatter(owner, twins)
 		end
 	end
-	for owner, turret in turrets do
-		if not owner.Parent then
-			shatter(owner)
-			continue
+	for _, store in { turrets, twins } do
+		for owner in store do
+			if not owner.Parent then
+				shatter(owner, store)
+			end
 		end
+	end
+	for _, turret in
+		(function(): { Turret }
+			local all: { Turret } = {}
+			for _, store in { turrets, twins } do
+				for _, one in store do
+					table.insert(all, one)
+				end
+			end
+			return all
+		end)()
+	do
+		local owner = turret.owner
 		local time = os.clock() - turret.built
-		local frame = turretFrame(owner, time)
+		local frame = turretFrame(owner, time, turret.side)
 		if not frame then
 			continue
 		end
@@ -406,9 +430,11 @@ end
 local function onLaunched(part: BasePart, pool: string, _aim: Vector3, from: Model?, look: string?)
 	if look == "TurretOrb" then
 		-- the nearest crystal flashes at its tip as it casts
-		for _, turret in turrets do
-			if (turret.tip.Position - part.Position).Magnitude < 6 then
-				Voxel.flash(turret.tip.Position, 1.8, CRYSTAL[2], 0.15)
+		for _, store in { turrets, twins } do
+			for _, turret in store do
+				if (turret.tip.Position - part.Position).Magnitude < 6 then
+					Voxel.flash(turret.tip.Position, 1.8, CRYSTAL[2], 0.15)
+				end
 			end
 		end
 		part.Color = CRYSTAL[1]

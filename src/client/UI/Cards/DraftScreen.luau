@@ -105,8 +105,14 @@ type Slot = {
 	shadow: Frame,
 	dealAt: number,
 	--[[ A Mythic is dealt face down: its back, when its reveal starts, and
-	     the lightning round its face once it is up. ]]
-	mythic: { back: Frame, start: number, lightning: MythicReveal.Lightning? }?,
+	     the lightning round its face once it is up. An evolution is too, in
+	     gold (`evolution`; docs/EVOLUTIONS.md). ]]
+	mythic: {
+		back: Frame,
+		start: number,
+		lightning: MythicReveal.Lightning?,
+		evolution: boolean,
+	}?,
 }
 
 --[[ How the player is pointing: a mouse, a finger, or a gamepad. Decided
@@ -713,7 +719,11 @@ local function confirm()
 	     flies into the skill bar before the pick is applied. The design drew
 	     this for phones; the owner asked for it on every device. ]]
 	local taken = slots[index]
-	local mythic = taken ~= nil and Abilities.byId[taken.id].rarity == "Mythic"
+	local mythic = taken ~= nil
+		and (
+			Abilities.byId[taken.id].rarity == "Mythic"
+			or Abilities.byId[taken.id].evolvesFrom ~= nil
+		)
 	local length = if mythic then TIMING.celebrateLength else TIMING.pickApplyAt
 	leaving = {
 		kind = "Celebrate",
@@ -1013,15 +1023,23 @@ local function buildSlot(index: number, id: string, count: number, now: number):
 	local dealAt = now + (index - 1) * TIMING.dealStagger
 
 	local mythic = nil
-	if ability and ability.rarity == "Mythic" then
-		local back = MythicReveal.buildBack()
+	local evolution = ability ~= nil and ability.evolvesFrom ~= nil
+	if ability and (ability.rarity == "Mythic" or evolution) then
+		local back = if evolution
+			then MythicReveal.buildEvolutionBack(id)
+			else MythicReveal.buildBack()
 		back.AnchorPoint = Vector2.new(0.5, 0.5)
 		back.Position = UDim2.fromScale(0.5, 0.5)
 		back.Parent = group
 		local backScale = Instance.new("UIScale")
 		backScale.Parent = back
 		card.root.Visible = false
-		mythic = { back = back, start = dealAt + TIMING.dealDuration + 0.2, lightning = nil }
+		mythic = {
+			back = back,
+			start = dealAt + TIMING.dealDuration + 0.2,
+			lightning = nil,
+			evolution = evolution,
+		}
 	end
 
 	local slot: Slot = {
@@ -1260,9 +1278,11 @@ stepOverlay = function(now: number)
 				elseif t < MythicReveal.settleEnd + 0.3 then 1
 				else math.max(0, 1 - (t - MythicReveal.settleEnd - 0.3) / 0.4)
 			mythicTitle = true
-			words.TextSize = 64
-			words.Text = "MYTHIC!"
-			words.TextColor3 = CardTheme.colors.mythicTitle
+			words.TextSize = if mythic.evolution then 46 else 64
+			words.Text = if mythic.evolution then "EVOLUTION!" else "MYTHIC!"
+			words.TextColor3 = if mythic.evolution
+				then CardTheme.colors.evolutionTitle
+				else CardTheme.colors.mythicTitle
 			tag.Text = ""
 			break
 		end
@@ -1301,13 +1321,18 @@ stepOverlay = function(now: number)
 	tag.BackgroundTransparency = if tag.Text == "" then 1 else 1 - wordsAlpha;
 	(tag:FindFirstChildOfClass("UIScale") :: UIScale).Scale = math.max(wordsPop, 0.01)
 
-	-- The panel darkens to crimson while a Mythic is revealed.
+	-- The panel darkens to crimson while a Mythic is revealed, to deep
+	-- gold while an evolution is.
 	local p = panel
 	if p then
 		local crimson = 0
+		local shade = Color3.fromRGB(58, 8, 18)
 		for _, slot in slots do
 			local mythic = slot.mythic
 			if mythic then
+				if mythic.evolution then
+					shade = Color3.fromRGB(96, 60, 6)
+				end
 				local t = now - mythic.start
 				crimson = math.max(
 					crimson,
@@ -1320,7 +1345,7 @@ stepOverlay = function(now: number)
 		end
 		--[[ Repaints all three faces, so the bevel darkens with the panel
 		     rather than the base alone going crimson under a blue front. ]]
-		paintPanel(panelBase:Lerp(Color3.fromRGB(58, 8, 18), crimson))
+		paintPanel(panelBase:Lerp(shade, crimson))
 	end
 end
 
@@ -1425,7 +1450,7 @@ local function step(deltaTime: number)
 					and not mythic.lightning
 					and t < MythicReveal.lightningEnd
 				then
-					mythic.lightning = MythicReveal.lightning(slot.card.root)
+					mythic.lightning = MythicReveal.lightning(slot.card.root, mythic.evolution)
 				end
 				local bolts = mythic.lightning
 				if bolts then
@@ -2180,15 +2205,23 @@ function DraftScreen.show(offer: { string }, level: number, source: string?, rer
 	paintPanel(panelBase)
 
 	-- The big cards announce themselves: a Mythic's sound is timed to its
-	-- reveal from its start, a Legendary's plays as the gold hand is dealt.
-	if rarest >= 6 then
+	-- reveal from its start, a Legendary's plays as the gold hand is dealt;
+	-- an evolution's is a Legendary's, at its reveal.
+	local evolving = false
+	for _, slot in slots do
+		if slot.mythic and slot.mythic.evolution then
+			evolving = true
+		end
+	end
+	if rarest >= 6 or evolving then
 		local token = dealToken
 		for _, slot in slots do
 			local mythic = slot.mythic
-			if mythic then
+			if mythic and (rarest < 6 or not mythic.evolution) then
+				local sound = if mythic.evolution then "card_legendary" else "card_mythic"
 				task.delay(math.max(0, mythic.start - now), function()
 					if dealToken == token and gui and gui.Enabled then
-						SoundFx.play("card_mythic")
+						SoundFx.play(sound)
 					end
 				end)
 				break

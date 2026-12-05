@@ -35,18 +35,25 @@ local FIRE = {
 	Color3.fromRGB(255, 160, 40),
 	Color3.fromRGB(255, 225, 90),
 }
+--[[ Sunfire Phoenix (docs/EVOLUTIONS.md): white-gold fire. ]]
+local SUNFIRE = {
+	Color3.fromRGB(255, 190, 50),
+	Color3.fromRGB(255, 232, 140),
+	Color3.fromRGB(255, 252, 225),
+}
 local GOLD = Color3.fromRGB(255, 205, 70)
 local DUST = { Color3.fromRGB(196, 170, 120), Color3.fromRGB(150, 128, 92) }
 
 --[[ One patch of the phoenix's burning ground: flame cubes licking up for
      `life` seconds, then shrinking away. ]]
-local function firePatch(at: Vector3, radius: number, life: number)
+local function firePatch(at: Vector3, radius: number, life: number, fire: { Color3 }?)
+	local colours = fire or FIRE
 	local count = Voxel.share(5)
 	local flames: { { part: Part, x: number, z: number, phase: number } } = {}
 	for index = 1, count do
 		local angle = math.random() * math.pi * 2
 		local r = radius * 0.7 * math.sqrt(math.random())
-		local part = Voxel.cube(0.7, FIRE[(index - 1) % #FIRE + 1], true)
+		local part = Voxel.cube(0.7, colours[(index - 1) % #colours + 1], true)
 		table.insert(flames, {
 			part = part,
 			x = at.X + math.cos(angle) * r,
@@ -70,7 +77,7 @@ local function firePatch(at: Vector3, radius: number, life: number)
 			flame.part.Size = Vector3.one * math.max(0.05, size)
 			flame.part.CFrame = CFrame.new(flame.x, 0.35 + height, flame.z)
 				* CFrame.Angles(0, elapsed * 2 + flame.phase, 0)
-			flame.part.Color = FIRE[math.floor(cycle * #FIRE) % #FIRE + 1]
+			flame.part.Color = colours[math.floor(cycle * #colours) % #colours + 1]
 		end
 		scorch.Transparency = 0.35 + 0.65 * (1 - fade)
 		return nil
@@ -85,19 +92,27 @@ end
 --[[ The phoenix: a body of fire cubes round the arrow, a gold beak, two
      beating wings of three blocks each and a tail; returns the model and
      a function posing it at a frame for a time. ]]
-local function buildPhoenix(): (Model, (frame: CFrame, time: number) -> ())
+local function buildPhoenix(
+	fire: { Color3 },
+	k: number
+): (Model, (frame: CFrame, time: number) -> ())
 	local model = Instance.new("Model")
 	model.Name = "Phoenix"
 	model.Parent = Voxel.folder()
-	local body = Voxel.cube(Vector3.new(1.3, 1.1, 2.4), FIRE[2], true, model)
-	local head = Voxel.cube(Vector3.new(0.9, 0.9, 0.9), FIRE[3], true, model)
-	local beak = Voxel.cube(Vector3.new(0.4, 0.4, 0.7), Color3.fromRGB(255, 200, 40), false, model)
-	local crest = Voxel.cube(Vector3.new(0.25, 0.7, 0.5), FIRE[1], true, model)
+	local body = Voxel.cube(Vector3.new(1.3, 1.1, 2.4) * k, fire[2], true, model)
+	local head = Voxel.cube(Vector3.new(0.9, 0.9, 0.9) * k, fire[3], true, model)
+	local beak =
+		Voxel.cube(Vector3.new(0.4, 0.4, 0.7) * k, Color3.fromRGB(255, 200, 40), false, model)
+	local crest = Voxel.cube(Vector3.new(0.25, 0.7, 0.5) * k, fire[1], true, model)
 	local wings: { Part } = {}
 	for side = -1, 1, 2 do
 		for segment = 1, 3 do
-			local wing =
-				Voxel.cube(Vector3.new(1.1, 0.25, 1.3 - segment * 0.25), FIRE[segment], true, model)
+			local wing = Voxel.cube(
+				Vector3.new(1.1, 0.25, 1.3 - segment * 0.25) * k,
+				fire[segment],
+				true,
+				model
+			)
 			wing:SetAttribute("Side", side)
 			wing:SetAttribute("Segment", segment)
 			table.insert(wings, wing)
@@ -107,13 +122,18 @@ local function buildPhoenix(): (Model, (frame: CFrame, time: number) -> ())
 	for segment = 1, 4 do
 		table.insert(
 			tail,
-			Voxel.cube(Vector3.one * (0.8 - segment * 0.12), FIRE[(segment % 3) + 1], true, model)
+			Voxel.cube(
+				Vector3.one * (0.8 - segment * 0.12) * k,
+				fire[(segment % 3) + 1],
+				true,
+				model
+			)
 		)
 	end
-	Voxel.light(body, FIRE[2], 16, 3)
+	Voxel.light(body, fire[2], 16 * k, 3)
 
 	local embers = Instance.new("ParticleEmitter")
-	embers.Color = ColorSequence.new(FIRE[3], FIRE[1])
+	embers.Color = ColorSequence.new(fire[3], fire[1])
 	embers.LightEmission = 1
 	embers.Size = NumberSequence.new(0.5, 0)
 	embers.Lifetime = NumberRange.new(0.3, 0.6)
@@ -124,9 +144,9 @@ local function buildPhoenix(): (Model, (frame: CFrame, time: number) -> ())
 
 	local function pose(frame: CFrame, time: number)
 		body.CFrame = frame
-		head.CFrame = frame * CFrame.new(0, 0.35, -1.5)
-		beak.CFrame = frame * CFrame.new(0, 0.3, -2.15)
-		crest.CFrame = frame * CFrame.new(0, 1, -1.3) * CFrame.Angles(math.rad(-25), 0, 0)
+		head.CFrame = frame * CFrame.new(0, 0.35 * k, -1.5 * k)
+		beak.CFrame = frame * CFrame.new(0, 0.3 * k, -2.15 * k)
+		crest.CFrame = frame * CFrame.new(0, 1 * k, -1.3 * k) * CFrame.Angles(math.rad(-25), 0, 0)
 		local flap = math.sin(time * 18) * math.rad(35)
 		for _, wing in wings do
 			local side = wing:GetAttribute("Side") :: number
@@ -135,9 +155,9 @@ local function buildPhoenix(): (Model, (frame: CFrame, time: number) -> ())
 			local angle = flap * (0.6 + segment * 0.25)
 			local out = 0.65 + (segment - 0.5) * 1.0
 			wing.CFrame = frame
-				* CFrame.new(side * 0.6, 0.2, 0.1 + segment * 0.25)
+				* CFrame.new((side * 0.6) * k, 0.2 * k, (0.1 + segment * 0.25) * k)
 				* CFrame.Angles(0, 0, side * angle)
-				* CFrame.new(side * out, 0, 0)
+				* CFrame.new((side * out) * k, 0, 0)
 			-- the outermost blocks cycle the rainbow: a Mythic's glow
 			if segment == 3 then
 				wing.Color = Voxel.rainbow(time, if side > 0 then 0 else 0.5)
@@ -145,22 +165,28 @@ local function buildPhoenix(): (Model, (frame: CFrame, time: number) -> ())
 		end
 		for index, piece in tail do
 			local sway = math.sin(time * 10 - index) * 0.25 * index
-			piece.CFrame = frame * CFrame.new(sway, 0.1, 1.2 + index * 0.65)
+			piece.CFrame = frame * CFrame.new(sway * k, 0.1 * k, (1.2 + index * 0.65) * k)
 		end
 	end
 	return model, pose
 end
 
 local function onLaunched(part: BasePart, _pool: string, aim: Vector3, _from: Model?, look: string?)
-	if look ~= "Phoenix" then
+	if look ~= "Phoenix" and look ~= "Sunfire" then
 		return
 	end
 	local config = Balance.Player.phoenix
-	local model, pose = buildPhoenix()
+	--[[ Sunfire Phoenix: a bigger, white-gold bird and wider, longer fire. ]]
+	local sunfire = look == "Sunfire"
+	local evolved = Balance.Player.evolutions.sunfire
+	local colours = if sunfire then SUNFIRE else FIRE
+	local trailRadius = if sunfire then evolved.trailRadius else config.trailRadius
+	local trailDuration = if sunfire then evolved.trailDuration else config.trailDuration
+	local model, pose = buildPhoenix(colours, if sunfire then evolved.scale else 1)
 	local heading = Vector3.new(aim.X, 0, aim.Z).Unit
 	SoundFx.play("fx_phoenix")
-	Voxel.flash(part.Position, 4, FIRE[2], 0.3)
-	Voxel.burst(part.Position, 14, FIRE, 12, 0.6, 0.5, 6)
+	Voxel.flash(part.Position, 4, colours[2], 0.3)
+	Voxel.burst(part.Position, 14, colours, 12, 0.6, 0.5, 6)
 	TopDownCamera.shake(0.25, 0.2)
 
 	local started = os.clock()
@@ -182,15 +208,15 @@ local function onLaunched(part: BasePart, _pool: string, aim: Vector3, _from: Mo
 		if travelled >= config.trailStep or dropped == 0 then
 			dropped += 1
 			lastDrop = position
-			firePatch(position, config.trailRadius, config.trailDuration)
+			firePatch(position, trailRadius, trailDuration, colours)
 		end
 		return nil
 	end, function()
 		-- it bursts into embers where it ends
 		local at = model:FindFirstChildWhichIsA("BasePart") :: BasePart?
 		if at then
-			Voxel.burst(at.Position, 18, FIRE, 14, 0.7, 0.6, 8)
-			Voxel.flash(at.Position, 5, FIRE[3], 0.35)
+			Voxel.burst(at.Position, 18, colours, 14, 0.7, 0.6, 8)
+			Voxel.flash(at.Position, 5, colours[3], 0.35)
 		end
 		model:Destroy()
 	end)

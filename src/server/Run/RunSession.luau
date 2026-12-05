@@ -270,6 +270,9 @@ local sessions: { [Player]: Session } = {}
      player after the last boss of any area is defeated"). The levels are
      kept, owed, and dealt in the next stage. Set by `RoomController`. ]]
 local offersHeld = false
+--[[ What a kill's coins and XP are multiplied by: 2 in a fight under the
+     Cursed Altar's curse (`Run/SpecialRooms`), 1 otherwise. ]]
+local rewardScale = 1
 --[[ Whether the stage being played is the tutorial (`Config/Tutorial`), and
      which of its rooms the run is in: its hands are fixed, not rolled. ]]
 local tutorial = false
@@ -981,6 +984,41 @@ function RunSession.offerEncounter(session: Session, source: "Valkyrie" | "Angel
 	end
 end
 
+--[[ What kills pay in coins and XP from now on, times the usual: a cursed
+     fight's double (`Run/SpecialRooms`), or 1. ]]
+function RunSession.setRewardScale(scale: number)
+	rewardScale = scale
+end
+
+--[[
+	A special room's free skill (`Run/SpecialRooms`): `size` cards from the
+	ordinary pool, as a Valkyrie deals, under the room's own title. Returns
+	whether a hand opened; nothing does while another is up.
+]]
+function RunSession.offerGift(session: Session, source: string, size: number): boolean
+	if not session.alive then
+		return false
+	end
+	local offer = Loadout.openValkyrie(
+		session.loadout,
+		session.health >= session.maxHealth - 1e-3,
+		session.random,
+		size,
+		source :: any
+	)
+	if not offer then
+		return false
+	end
+	abilityOffer:FireClient(
+		session.player,
+		offer,
+		session.loadout.level,
+		source,
+		session.loadout.rerolls
+	)
+	return true
+end
+
 --[[
 	An Endless floor's draft (`docs/ENDLESS.md`): dealt on clearing every
 	third floor, and once more for each extra card a checkpoint grants.
@@ -1040,7 +1078,7 @@ end
 function RunSession.onEnemyKilled(session: Session, position: Vector3?)
 	session.stageKills += 1
 	Rewards.note(session.player, "kills", 1)
-	RunSession.payEarned(session, RunSession.areaPay().killCoins, position)
+	RunSession.payEarned(session, RunSession.areaPay().killCoins * rewardScale, position)
 	--[[ Battle Cry: a stack per kill, up to the cap; they lapse together
 	     `duration` seconds after the last kill. The attribute tells the
 	     client to play its cry. ]]
@@ -1194,6 +1232,7 @@ function RunSession.creditKill(owner: Player?, xp: number, position: Vector3?)
 	if xp <= 0 or not owner then
 		return
 	end
+	xp *= rewardScale
 
 	local session = RunSession.get(owner)
 	if not session then
@@ -1207,7 +1246,7 @@ function RunSession.creditKill(owner: Player?, xp: number, position: Vector3?)
 	if Coop.partySize() > 1 then
 		for _, other in sessions do
 			if other ~= session then
-				RunSession.payEarned(other, RunSession.areaPay().killCoins)
+				RunSession.payEarned(other, RunSession.areaPay().killCoins * rewardScale)
 			end
 		end
 	end

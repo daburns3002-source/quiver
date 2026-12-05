@@ -28,7 +28,7 @@ local Loadout = {}
 
 --[[ Who is offering the cards on screen. A level-up spends a level it was
      owed; a Valkyrie or an Angel is a gift, and spends nothing. ]]
-export type OfferSource = "Level" | "Valkyrie" | "Angel" | "Endless"
+export type OfferSource = "Level" | "Valkyrie" | "Angel" | "Endless" | "Wheel" | "Vault"
 
 export type State = {
 	--[[ Ability id to how many copies have been taken. Instant abilities are
@@ -382,7 +382,10 @@ function Loadout.openValkyrie(
 	state: State,
 	atFullHealth: boolean,
 	random: Random,
-	size: number
+	size: number,
+	--[[ A special room's free skill deals the same hand under its own
+	     title (`RunSession.offerGift`). ]]
+	source: OfferSource?
 ): { string }?
 	if state.offer then
 		return nil
@@ -394,7 +397,7 @@ function Loadout.openValkyrie(
 	end
 
 	state.offer = offer
-	state.offerSource = "Valkyrie"
+	state.offerSource = source or "Valkyrie"
 	return offer
 end
 

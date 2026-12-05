@@ -152,13 +152,13 @@ return table.freeze({
 	},
 	{
 		name = "M_Torso_BarkDark",
-		meshId = "rbxassetid://126802234592964",
+		meshId = "rbxassetid://128758372723786",
 		textureId = "",
 		color = { 0.41176, 0.28235, 0.20784 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 1.012, 0.86, 0.912 },
-		cframe = { 0, 0.68, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 1.012, 0.86596, 0.912 },
+		cframe = { 0, 0.67702, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "M_Torso_GrowthRing",
@@ -182,7 +182,7 @@ return table.freeze({
 	},
 	{
 		name = "M_Torso_MossDark",
-		meshId = "rbxassetid://109619644589354",
+		meshId = "rbxassetid://93397796875562",
 		textureId = "",
 		color = { 0.38824, 0.50196, 0.23529 },
 		material = "SmoothPlastic",

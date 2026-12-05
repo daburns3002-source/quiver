@@ -257,8 +257,8 @@ return table.freeze({
 		color = { 0.07843, 0.09412, 0.17255 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.095, 0.0325, 0.011 },
-		cframe = { 0, 0.47375, -0.3555, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.095, 0.0325, 0.005 },
+		cframe = { 0, 0.47375, -0.3525, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "mouth_open_mesh",

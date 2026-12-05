@@ -140,6 +140,7 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 - **The level grid.** 2 x 5, locked dimmed under a lock, CLEARED in gold. After beating 1-1, rejoining should go straight to the lobby.
 - **1-10 as rooms** rather than waves (1-6..1-9 went back to waves, 2026-11-05). Does 1-10 feel starved of upgrades?
 - **1-8, 1-9 and 1-10: still long?** Enemy health now rises 0.04 a level instead of 0.1, so 1-10 asks 87,074 health instead of 119,280.
+- **Special rooms** (2026-12-05, `Config/SpecialRooms`): every Mossy Glade level swaps one mid-level fight for a Treasure Vault (one elite guards a chest: coins, gems, a free skill), a Fortune Wheel (step on the pad: a skill, coins, gems or a curse on the next two fights) or a Cursed Altar (step on the pad: the next fight is tougher, its coins and XP doubled). Are they easy to read from the top-down camera, is the wheel's spin long enough, are the rewards worth it? Other areas get them by adding a line to `SpecialRooms.chance` and `pay`.
 - **The Angel** (1-1 room 9 is the first). Does the cream hold up under the glade's light, is it the right size next to you, is the bob too much? Should the halo be part of the mesh?
 - **The pet ladder.** Hatch down the Mossy Egg: Common 16 damage a second against a room, Rare 24, Epic 34, Legendary 44, Glimmerhorn 56. Does the climb read?
 - **Stumpy's hold** (roots the nearest enemy every 4 s for 1.75 s, bosses excepted) and the **Glade Fox's dash** (crouch, run to three in turn round the cover, slash each, run back).

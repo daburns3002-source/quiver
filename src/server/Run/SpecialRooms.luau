@@ -109,7 +109,8 @@ end
 	`isFight` says which are plain fights), and lifts any curse left from
 	the last stage. In Studio the Workspace attributes `SpecialRoomKind`
 	("Vault", "Wheel" or "Altar") and `SpecialRoomAt` (a place) force one,
-	for testing.
+	and `SpecialWheelResult` ("Card", "Coins", "Gems" or "Curse") what the
+	wheel gives, for testing.
 ]]
 function SpecialRooms.plan(stage: Balance.StageConfig, total: number, isFight: (number) -> boolean)
 	reset()
@@ -353,6 +354,15 @@ local function onPad(current: Active, now: number)
 					current.used[session.player] = true
 					local wheel = SpecialConfig.wheel
 					local result = SpecialRoomRules.roll(random)
+					-- Studio's test attribute picks the result
+					local forced = workspace:GetAttribute("SpecialWheelResult")
+					if
+						RunService:IsStudio()
+						and type(forced) == "string"
+						and wheel.weights[forced] ~= nil
+					then
+						result = forced
+					end
 					local slice = SpecialRoomRules.sliceFor(result, random)
 					local target = SpecialRoomRules.spinTo(
 						slice,

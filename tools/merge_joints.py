@@ -13,9 +13,12 @@ tears as the two fight for the same pixels. tools/imports_to_luau.py sets
 those apart in a model's config by sizing the detail's part, which it
 cannot do once the detail is inside a joint's merged mesh. So the same
 pass (its `separate_layers`: LAYER_NEAR, LAYER_GAP, only a smaller detail
-moves, never a buried face) runs here on the primitives as the design drew
-them, before they are merged, and its moves go into the vertices. The
-config pass then finds nothing left to move on a merged model.
+moves, never a buried face or an edge) runs here on the primitives as the
+design drew them, before they are merged, and its moves go into the
+vertices of every piece, merged or kept apart. The GLB is marked
+(`extras.layers_set_apart`), and the config pass then only reports on it:
+run again on these plates, thicker now than the design's, it would read
+their edges as layers.
 
     python -I tools/merge_joints.py --report              # every model: parts now and merged
     python -I tools/merge_joints.py <Name>... [--out DIR] # writes DIR/<glb stem>_merged.glb

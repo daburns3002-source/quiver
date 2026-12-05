@@ -150,7 +150,7 @@ return table.freeze({
 		material = "Neon",
 		transparency = 0,
 		size = { 0.18601, 0.142, 0.04268 },
-		cframe = { -0.20225, 0.272, -0.4279, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		cframe = { -0.19801, 0.272, -0.42366, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlow",
 	},
 	{
@@ -160,8 +160,8 @@ return table.freeze({
 		color = { 1, 1, 1 },
 		material = "Neon",
 		transparency = 0,
-		size = { 0.04, 0.04, 0.02 },
-		cframe = { -0.142, 0.302, -0.455, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.04, 0.04, 0.014 },
+		cframe = { -0.142, 0.302, -0.452, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlint",
 	},
 	{
@@ -171,8 +171,8 @@ return table.freeze({
 		color = { 0.22745, 0.12549, 0.06275 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.076, 0.08, 0.011 },
-		cframe = { -0.172, 0.268, -0.4495, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.076, 0.08, 0.005 },
+		cframe = { -0.172, 0.268, -0.4465, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "Pupil",
 	},
 	{
@@ -194,7 +194,7 @@ return table.freeze({
 		material = "Neon",
 		transparency = 0,
 		size = { 0.18601, 0.142, 0.04268 },
-		cframe = { 0.20225, 0.272, -0.4279, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		cframe = { 0.19801, 0.272, -0.42366, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlow",
 	},
 	{
@@ -204,8 +204,8 @@ return table.freeze({
 		color = { 1, 1, 1 },
 		material = "Neon",
 		transparency = 0,
-		size = { 0.04, 0.04, 0.02 },
-		cframe = { 0.202, 0.302, -0.455, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.04, 0.04, 0.014 },
+		cframe = { 0.202, 0.302, -0.452, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlint",
 	},
 	{
@@ -215,8 +215,8 @@ return table.freeze({
 		color = { 0.22745, 0.12549, 0.06275 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.076, 0.08, 0.011 },
-		cframe = { 0.172, 0.268, -0.4495, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.076, 0.08, 0.005 },
+		cframe = { 0.172, 0.268, -0.4465, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "Pupil",
 	},
 	{

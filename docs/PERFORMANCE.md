@@ -276,7 +276,10 @@ textured part, a part resting at zero size, and a joint's pieces whose
 merged box would drift from the true shape when a clip shears it (see the
 tool). The merged GLBs were uploaded through Open Cloud, read back in
 Studio (`tools/studio/dump_assets.luau`, `tools/assets_to_imports.py`) and
-the configs regenerated.
+the configs regenerated. Since 2026-12-05 the tool also sets apart layers
+that lie in one plane, in the mesh, before it merges (`set_apart`, the
+config's own layer pass: `docs/FIXES.md`); five of the pets below were
+rebuilt and uploaded again for it, with the same part counts.
 
 | Model | Parts before | After | Worst distance from the true pose, before / after (studs) |
 |---|---:|---:|---|

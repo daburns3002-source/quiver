@@ -42,8 +42,18 @@ everything else comes from the GLB, because the importer loses it:
   piece's face is moved out until it clears what is under it by LAYER_GAP,
   stacks keeping their order; faces buried inside the model, which nobody
   sees, are left. Only a detail on something larger is moved, and never a
-  joint's merged mesh: what is left is printed with `--verbose`, and needs
-  the mesh itself changed. `--layers` only reports.
+  joint's merged mesh, whose other faces would move with it: there
+  tools/merge_joints.py runs this same pass on the pieces before it merges
+  them, into the mesh (and marks the GLB, so this pass only reports on
+  it). What is left is printed with `--verbose`; `--layers` only reports.
+  Three things keep the pass from changing how a model looks (2026-12-05,
+  after its first day stretched the Firefly Bun's pupils out of its eyes):
+  the distances are studs as the game draws the model (`drawn_scale`: a
+  pet stands 2 to 4 times its import's size, so a design's own 0.002 is
+  already clear); two plates that meet edge to edge are not layers
+  (LAYER_WIDTH: moving one stretches it in its own plane, to cure a strip
+  a hair wide); and a pair counts by the design's geometry, not by what
+  earlier moves made of it.
 
 Writes one module per model found in both, each part holding its name, mesh
 id, colour, material, transparency, size and place relative to the model's
@@ -53,6 +63,7 @@ half round so its front faces -Z.
 import collections
 import json
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -87,22 +98,45 @@ NEON_GLOW = 0.6
 #: 2026-10-24: "make sure the pets glow where they need to in game").
 PET_NEON_GLOW = 0.44
 #: Two faces of different looks that face the same way, overlap, and lie
-#: closer than LAYER_NEAR studs (at the import's size) fight, and are moved
-#: apart to LAYER_GAP. Measured in Studio, 2026-12-05, from the run camera's
-#: 70 studs: flush faces tear, and 0.001 studs apart they are already clean
-#: on a desktop. The margins are for a phone's coarser depth and for a pet
-#: drawn smaller than it was imported.
+#: closer than LAYER_NEAR studs fight, and are moved apart to LAYER_GAP:
+#: studs as the game draws the model (`drawn_scale`), which is where it was
+#: measured. In Studio, 2026-12-05, from the run camera's 70 studs: flush
+#: faces tear, and 0.001 studs apart they are already clean on a desktop.
+#: The margins are for a phone's coarser depth and for a posed part, whose
+#: size is only rewritten every thousandth of a stud.
 LAYER_NEAR = 0.004
 LAYER_GAP = 0.01
+#: Closer than this the two are one plane to a depth buffer, whichever the
+#: design's arithmetic left a hair in front (the Mossback Snail's moss
+#: blocks sit 0.00002 apart): the smaller face is the detail and goes on
+#: top. Half of what was measured clean.
+LAYER_FLUSH = 0.0005
 #: The least overlap that counts, as a share of the height squared, and how
 #: far a face may lean from one of its part's own axes and still be moved by
 #: sizing the part (past it the whole part is moved instead).
 LAYER_AREA = 2e-4
 LAYER_AXIS = 0.985
+#: An edge is not a layer. Where the shared patch is under this across (a
+#: share of the height: about a pixel and a half of a pet from the run
+#: camera) and the upper part is deeper than that behind it, two plates
+#: meet edge to edge: the Firefly Bun's pupil shares its eye's top edge, a
+#: strip as wide as the plates are thick. Setting that apart stretched the
+#: pupil half its height again out of the eye. A thin piece lying on a face
+#: (a leaf's vein, a glint) is no deeper than the limit, and still counts.
+LAYER_WIDTH = 0.02
+#: A share of LAYER_NEAR taken off it, so that two faces a design set
+#: exactly that far apart do not count on one side of a model and not on
+#: the other by the last bit of a float.
+LAYER_EDGE = 1e-3
 #: Effects are gone in a blink and often see-through: left as designed.
 LAYER_SKIP = ("Fx",)
+#: Where a pet's drawn height is set (`local PET_HEIGHT = 2.4`).
+PET_HEIGHT_IN = "src/client/Fx/PetPreview.luau"
 #: A joint's merged mesh, by tools/merge_joints.py's name for one.
 MERGED = "M_"
+#: What tools/merge_joints.py writes in a GLB's `extras` once it has run the
+#: layer pass on the model's pieces and put the moves into the mesh.
+SET_APART = "layers_set_apart"
 
 
 def num(v: float) -> str:
@@ -283,8 +317,8 @@ def match(parts, prims, mode):
 
 
 def overlap(a, b):
-    """The area two triangles share and its middle, both triangles given
-    in one plane's 2D frame."""
+    """The area two triangles share, its middle and its corners, both
+    triangles given in one plane's 2D frame."""
 
     def ccw(t):
         x = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])
@@ -295,7 +329,7 @@ def overlap(a, b):
     for i in range(3):
         p1, p2 = cutter[i], cutter[(i + 1) % 3]
         if not poly:
-            return 0.0, (0.0, 0.0)
+            return 0.0, (0.0, 0.0), []
 
         def side(p):
             return (p2[0] - p1[0]) * (p[1] - p1[1]) - (p2[1] - p1[1]) * (p[0] - p1[0])
@@ -311,9 +345,21 @@ def overlap(a, b):
                 kept.append((cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])))
         poly = kept
     if len(poly) < 3:
-        return 0.0, (0.0, 0.0)
+        return 0.0, (0.0, 0.0), []
     area = abs(sum(poly[j][0] * poly[(j + 1) % len(poly)][1] - poly[(j + 1) % len(poly)][0] * poly[j][1] for j in range(len(poly)))) / 2
-    return area, (sum(q[0] for q in poly) / len(poly), sum(q[1] for q in poly) / len(poly))
+    return area, (sum(q[0] for q in poly) / len(poly), sum(q[1] for q in poly) / len(poly)), poly
+
+
+def across(points) -> float:
+    """How wide a flat patch is the narrow way: its reach along the second
+    of its own two directions (a strip's width, whichever way it runs)."""
+    points = np.array(points, float)
+    if len(points) < 3:
+        return 0.0
+    centred = points - points.mean(0)
+    _, _, axes = np.linalg.svd(centred, full_matrices=False)
+    reach = centred @ axes[1]
+    return float(reach.max() - reach.min())
 
 
 #: Any way that lies in no face of a blocky model, for `buried`'s count.
@@ -341,17 +387,26 @@ def buried(point, shapes) -> bool:
     return False
 
 
-def close_layers(shapes, looks, gap, least):
+def close_layers(shapes, looks, gap, least, narrow=0.0, rest=None, flush=None):
     """Every pair of parts with faces that face the same way, overlap by
     `least` or more and lie nearer than `gap`: (under, over, normal key,
-    normal, how far apart, shared area). `shapes` is each part's triangles;
-    parts that look the same are not compared (nothing shows)."""
+    normal, how far apart, shared area, whether the upper face is the
+    smaller, how wide the shared patch is). `shapes` is each part's
+    triangles; parts that look the same are not compared (nothing shows).
+    A pair that meets edge to edge is left out (see LAYER_WIDTH): its patch
+    is under `narrow` across and the upper part is deeper than that behind
+    it, both measured on the parts as they were drawn (`rest`, the shapes
+    before any move: a plate whose face was moved out is thicker, and its
+    edge wider, than the design's)."""
+    rest = shapes if rest is None else rest
+    flush = gap * 1e-3 if flush is None else flush
     tris = np.concatenate(shapes)
+    drawn = np.concatenate(rest)
     owner = np.concatenate([np.full(len(t), i) for i, t in enumerate(shapes)])
     n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     area = np.linalg.norm(n, axis=1) / 2
     keep = area > least * 1e-3
-    tris, owner, n, area = tris[keep], owner[keep], n[keep], area[keep]
+    tris, owner, n, area, drawn = tris[keep], owner[keep], n[keep], area[keep], drawn[keep]
     n = n / (2 * area)[:, None]
     d = (n * tris[:, 0]).sum(1)
     nq = np.round(n * 40).astype(int)
@@ -360,6 +415,8 @@ def close_layers(shapes, looks, gap, least):
     for i in range(len(tris)):
         buckets[(nq[i][0], nq[i][1], nq[i][2], dq[i])].append(i)
     found = collections.defaultdict(lambda: [0.0, None, 0.0, 0.0, None])
+    patch = collections.defaultdict(list)
+    moved_any = rest is not shapes
     part_area = collections.defaultdict(float)
     for i in range(len(tris)):
         part_area[(owner[i], nq[i][0], nq[i][1], nq[i][2])] += area[i]
@@ -372,6 +429,7 @@ def close_layers(shapes, looks, gap, least):
         u /= np.linalg.norm(u)
         w = np.cross(nn, u)
         flat = np.stack([(tris[group] * u).sum(2), (tris[group] * w).sum(2)], axis=2)
+        flat_drawn = np.stack([(drawn[group] * u).sum(2), (drawn[group] * w).sum(2)], axis=2) if moved_any else flat
         lo, hi = flat.min(1), flat.max(1)
         order = np.argsort(lo[:, 0])
         for at, a in enumerate(order):
@@ -381,14 +439,17 @@ def close_layers(shapes, looks, gap, least):
                 ia, ib = group[a], group[b]
                 if owner[ia] == owner[ib] or lo[b, 1] >= hi[a, 1] or lo[a, 1] >= hi[b, 1]:
                     continue
-                if abs(d[ia] - d[ib]) >= gap or looks[owner[ia]] == looks[owner[ib]]:
+                if abs(d[ia] - d[ib]) >= gap * (1 - LAYER_EDGE) or looks[owner[ia]] == looks[owner[ib]]:
                     continue
-                shared, middle = overlap(flat[a], flat[b])
+                shared, middle, corners = overlap(flat[a], flat[b])
                 if shared <= 0:
                     continue
                 under, over = (ia, ib) if d[ia] <= d[ib] else (ib, ia)
                 entry = found[(owner[under], owner[over], qx, qy, qz)]
                 entry[0] += shared
+                if moved_any:
+                    corners = overlap(flat_drawn[a], flat_drawn[b])[2]
+                patch[(owner[under], owner[over], qx, qy, qz)] += [u * x + w * y for x, y in corners]
                 entry[1] = nn
                 # how far apart, and where, at the pair's largest overlap
                 if entry[4] is None or shared > entry[3]:
@@ -396,31 +457,69 @@ def close_layers(shapes, looks, gap, least):
                     entry[4] = u * middle[0] + w * middle[1] + nn * (d[over] + gap * 0.25)
     pairs = []
     for (under, over, qx, qy, qz), (shared, nn, apart, _, outside) in found.items():
-        if shared < least or buried(outside, shapes):
+        if shared < least:
+            continue
+        wide = across(patch[(under, over, qx, qy, qz)])
+        if buried(outside, shapes):
             continue
         key = (qx, qy, qz)
         smaller = part_area[(over, *key)] <= part_area[(under, *key)]
-        if apart < gap * 1e-3 and not smaller:
+        if apart < flush and not smaller:
             # flush: the smaller face is the detail, and goes on top
             under, over, smaller = over, under, True
-        pairs.append((under, over, key, nn, apart, shared, smaller))
+        if wide < narrow:
+            reach = rest[over].reshape(-1, 3) @ nn
+            if reach.max() - reach.min() > narrow:
+                continue  # an edge, not a layer
+        pairs.append((under, over, key, nn, apart, shared, smaller, wide))
     return pairs
 
 
-def separate_layers(rows, shapes, height, report=None):
+def shift(points, move):
+    """`points` after one of `separate_layers`' moves: a face moved out by
+    sizing its part along one of the part's own axes (the far face stays,
+    what lies between follows in proportion), or the whole part moved."""
+    _, way, amount, centre, half = move
+    if half is None:
+        return points + way * amount
+    reach = ((points - centre) @ way) / half
+    return points + (np.clip(reach, -1, 1) + 1)[..., None] / 2 * amount * way
+
+
+def drawn_scale(pet: bool, height: float) -> float:
+    """How many times larger than its import the game draws a model. A pet
+    is scaled until it stands PET_HEIGHT tall (Fx/PetPreview); anything else
+    is taken as drawn at its import's size, which leaves its layers the
+    widest gaps (enemies are scaled up to their hitboxes)."""
+    if not pet or height <= 0:
+        return 1.0
+    source = (ROOT / PET_HEIGHT_IN).read_text(encoding="utf-8")
+    found = re.search(r"local PET_HEIGHT = ([0-9.]+)", source)
+    if not found:
+        raise SystemExit(f"no PET_HEIGHT in {PET_HEIGHT_IN}: how tall is a pet drawn?")
+    return float(found.group(1)) / height
+
+
+def separate_layers(rows, shapes, height, report=None, moves=None, drawn=1.0):
     """Moves faces apart until no two of different looks lie closer than
     the gap (see LAYER_GAP). `rows` are the parts as written (size and
     cframe, changed in place), `shapes` their triangles in the same frame.
-    Returns how many faces were moved."""
-    gap, near = LAYER_GAP, LAYER_NEAR
+    Returns how many faces were moved and how many pairs are still close.
+    `moves`, a list, is given every move in order, as `shift` takes them
+    (the row's index first), for a caller that moves the mesh itself.
+    `drawn` is how many times larger than this the game draws the model
+    (`drawn_scale`): the gap is in studs as drawn."""
+    gap, near, flush = LAYER_GAP / drawn, LAYER_NEAR / drawn, LAYER_FLUSH / drawn
     least = LAYER_AREA * height * height
+    narrow = LAYER_WIDTH * height
     looks = [(tuple(round(c, 3) for c in r["color"]), r["material"], r["transparency"]) for r in rows]
     shapes = [np.array(s, float) for s in shapes]
+    rest = list(shapes)
     moved = 0
     for _ in range(5):
-        pairs = close_layers(shapes, looks, near, least)
+        pairs = close_layers(shapes, looks, near, least, narrow, rest, flush)
         if report is not None and not moved:
-            report.extend((rows[u]["name"], rows[o]["name"], apart, shared) for u, o, _, _, apart, shared, _ in pairs)
+            report.extend((rows[u]["name"], rows[o]["name"], apart, shared, wide) for u, o, _, _, apart, shared, _, wide in pairs)
         if not pairs:
             break
         # how far each (part, facing) must rise: over >= under + what is missing
@@ -428,7 +527,7 @@ def separate_layers(rows, shapes, height, report=None):
         normal = {}
         for _ in range(12):
             changed = False
-            for under, over, key, nn, apart, _, smaller in sorted(pairs, key=lambda p: p[4]):
+            for under, over, key, nn, apart, _, smaller, _ in sorted(pairs, key=lambda p: p[4]):
                 if not smaller or rows[over]["name"].startswith(MERGED):
                     # only a detail on something larger is moved, and never a
                     # joint's merged mesh (tools/merge_joints.py), whose other
@@ -439,6 +538,8 @@ def separate_layers(rows, shapes, height, report=None):
                     lift[(over, key)], normal[(over, key)], changed = want, nn, True
             if not changed:
                 break
+        if not any(amount > 0 for amount in lift.values()):
+            break  # what is close cannot be moved: see `left` below
         for (index, key), amount in lift.items():
             if amount <= 0:
                 continue
@@ -453,21 +554,23 @@ def separate_layers(rows, shapes, height, report=None):
                 way = turn[:, axis] * np.sign(own[axis])
                 size = list(row["size"])
                 centre = np.array(cf[:3], float)
-                reach = ((shapes[index] - centre) @ way) / (size[axis] / 2)
-                shapes[index] = shapes[index] + (np.clip(reach, -1, 1) + 1)[..., None] / 2 * amount * way
+                move = (index, way, amount, centre, size[axis] / 2)
                 size[axis] += amount
                 row["size"] = size
                 cf[:3] = list(centre + way * amount / 2)
             else:
-                shapes[index] = shapes[index] + nn * amount
+                move = (index, np.array(nn, float), amount, None, None)
                 cf[:3] = list(np.array(cf[:3], float) + nn * amount)
+            shapes[index] = shift(shapes[index], move)
+            if moves is not None:
+                moves.append(move)
             row["cframe"] = cf
             moved += 1
-    left = close_layers(shapes, looks, near, least)
+    left = close_layers(shapes, looks, near, least, narrow, rest, flush)
     if left and "--verbose" in sys.argv:
         print(f"    {len(left)} layers still close, the worst {min(p[4] for p in left):.4f} apart")
-        for under, over, key, _, apart, shared, _ in sorted(left, key=lambda p: -p[5])[:6]:
-            print(f"      {rows[under]['name']} under {rows[over]['name']} facing {tuple(int(k) for k in key)}: {apart:.4f} apart over {shared:.4f}")
+        for under, over, key, _, apart, shared, _, wide in sorted(left, key=lambda p: -p[5])[:6]:
+            print(f"      {rows[under]['name']} under {rows[over]['name']} facing {tuple(int(k) for k in key)}: {apart:.4f} apart over {shared:.4f}, {wide:.4f} across")
     return moved, len(left)
 
 
@@ -513,6 +616,7 @@ def main():
         out = OUT_PETS if pet else OUT_OTHERS
         out.mkdir(parents=True, exist_ok=True)
         prims = primitives(ROOT / rel)
+        in_mesh = bool(glb.load(ROOT / rel)[0].get("extras", {}).get(SET_APART))
         names = {q["node"] for q in prims}
         # Two models can share every part name (the Frost Golem's are all the
         # Glacier Golem's too): of the imports that share as many, an Open
@@ -566,16 +670,24 @@ def main():
             every = np.concatenate([s.reshape(-1, 3) for s in shapes])
             height = float(every[:, 1].max() - every[:, 1].min())
             rows = [dict(r, size=list(r["size"]), cframe=list(r["cframe"])) for r in rows]
+            drawn = drawn_scale(pet, height)
             close = []
             if "--layers" in sys.argv:
                 trial = [dict(r) for r in rows]
-                separate_layers(trial, shapes, height, close)  # a trial: nothing is written
+                separate_layers(trial, shapes, height, close, None, drawn)  # a trial: nothing is written
                 print(f"{key}: {len(close)} close layers" + "".join(
-                    f"\n    {u} under {o}: {apart:.4f} apart over {shared:.4f}" for u, o, apart, shared in sorted(close, key=lambda c: -c[3])[:6]
+                    f"\n    {u} under {o}: {apart:.4f} apart over {shared:.4f}, {wide:.4f} across" for u, o, apart, shared, wide in sorted(close, key=lambda c: -c[3])[:6]
                 ))
                 continue
-            moved, left = separate_layers(rows, shapes, height, close)
-            layers = f", layers: {len(close)} close, {moved} faces set apart, {left} left" if close else ""
+            if in_mesh:
+                # tools/merge_joints.py ran this pass on the pieces, into the
+                # mesh: a second pass would start from its plates, which are
+                # thicker than the design's, and read their edges as layers
+                _, left = separate_layers([dict(r) for r in rows], shapes, height, close, None, drawn)
+                layers = f", layers: set apart in the mesh, {len(close)} still close" if close else ", layers: set apart in the mesh"
+            else:
+                moved, left = separate_layers(rows, shapes, height, close, None, drawn)
+                layers = f", layers: {len(close)} close, {moved} faces set apart, {left} left" if close else ""
         missing = sorted({q["node"] for q in prims} - {r["name"] for r in rows})
         if missing:
             # a GLB re-exported with pieces the import predates: the pet

@@ -160,17 +160,17 @@ return table.freeze({
 		["M_Thornwake_ringhalo0"] = {
 			joint = "Thornwake",
 			cframe = { 0.3545, 0.001, 0.0177, 0, 0, 0, 1 },
-			size = { 0.113, 0.0012, 0.206 },
+			size = { 0.113, 0.0068, 0.206 },
 		},
 		["M_Thornwake_ringhalo1"] = {
 			joint = "Thornwake",
 			cframe = { 0.2756, 0.001, 0.183, 0, 0, 0, 1 },
-			size = { 0.186, 0.0012, 0.1969 },
+			size = { 0.186, 0.0068, 0.1969 },
 		},
 		["M_Thornwake_ringhalo10"] = {
 			joint = "Thornwake",
 			cframe = { 0.243, 0.001, -0.3356, 0, 0, 0, 1 },
-			size = { 0.1969, 0.0012, 0.186 },
+			size = { 0.1969, 0.0068, 0.186 },
 		},
 		["M_Thornwake_ringhalo11"] = {
 			joint = "Thornwake",
@@ -185,27 +185,27 @@ return table.freeze({
 		["M_Thornwake_ringhalo3"] = {
 			joint = "Thornwake",
 			cframe = { -0.0777, 0.001, 0.2945, 0, 0, 0, 1 },
-			size = { 0.206, 0.0012, 0.113 },
+			size = { 0.206, 0.0068, 0.113 },
 		},
 		["M_Thornwake_ringhalo4"] = {
 			joint = "Thornwake",
 			cframe = { -0.243, 0.001, 0.2156, 0, 0, 0, 1 },
-			size = { 0.1969, 0.0012, 0.186 },
+			size = { 0.1969, 0.0068, 0.186 },
 		},
 		["M_Thornwake_ringhalo5"] = {
 			joint = "Thornwake",
 			cframe = { -0.3433, 0.001, 0.0629, 0, 0, 0, 1 },
-			size = { 0.1351, 0.0012, 0.2091 },
+			size = { 0.1351, 0.0068, 0.2091 },
 		},
 		["M_Thornwake_ringhalo6"] = {
 			joint = "Thornwake",
 			cframe = { -0.3545, 0.001, -0.1377, 0, 0, 0, 1 },
-			size = { 0.113, 0.0012, 0.206 },
+			size = { 0.113, 0.0068, 0.206 },
 		},
 		["M_Thornwake_ringhalo7"] = {
 			joint = "Thornwake",
 			cframe = { -0.2756, 0.001, -0.303, 0, 0, 0, 1 },
-			size = { 0.186, 0.0012, 0.1969 },
+			size = { 0.186, 0.0068, 0.1969 },
 		},
 		["M_Thornwake_ringhalo8"] = {
 			joint = "Thornwake",
@@ -215,22 +215,22 @@ return table.freeze({
 		["M_Thornwake_ringhalo9"] = {
 			joint = "Thornwake",
 			cframe = { 0.0777, 0.001, -0.4145, 0, 0, 0, 1 },
-			size = { 0.206, 0.0012, 0.113 },
+			size = { 0.206, 0.0068, 0.113 },
 		},
 		["M_Thornwake_ringhue0"] = {
 			joint = "Thornwake",
-			cframe = { 0.3534, 0.0033, 0.0122, 0, 0, 0, 1 },
-			size = { 0.0577, 0.003, 0.195 },
+			cframe = { 0.3534, 0.0045, 0.0122, 0, 0, 0, 1 },
+			size = { 0.0577, 0.0054, 0.195 },
 		},
 		["M_Thornwake_ringhue1"] = {
 			joint = "Thornwake",
-			cframe = { 0.2719, 0.0033, 0.1788, 0, 0, 0, 1 },
-			size = { 0.1435, 0.003, 0.1597 },
+			cframe = { 0.2719, 0.0045, 0.1788, 0, 0, 0, 1 },
+			size = { 0.1435, 0.0054, 0.1597 },
 		},
 		["M_Thornwake_ringhue10"] = {
 			joint = "Thornwake",
-			cframe = { 0.2388, 0.0033, -0.3319, 0, 0, 0, 1 },
-			size = { 0.1597, 0.003, 0.1435 },
+			cframe = { 0.2388, 0.0045, -0.3319, 0, 0, 0, 1 },
+			size = { 0.1597, 0.0054, 0.1435 },
 		},
 		["M_Thornwake_ringhue11"] = {
 			joint = "Thornwake",
@@ -244,28 +244,28 @@ return table.freeze({
 		},
 		["M_Thornwake_ringhue3"] = {
 			joint = "Thornwake",
-			cframe = { -0.0722, 0.0033, 0.2934, 0, 0, 0, 1 },
-			size = { 0.195, 0.003, 0.0577 },
+			cframe = { -0.0722, 0.0045, 0.2934, 0, 0, 0, 1 },
+			size = { 0.195, 0.0054, 0.0577 },
 		},
 		["M_Thornwake_ringhue4"] = {
 			joint = "Thornwake",
-			cframe = { -0.2388, 0.0033, 0.2119, 0, 0, 0, 1 },
-			size = { 0.1597, 0.003, 0.1435 },
+			cframe = { -0.2388, 0.0045, 0.2119, 0, 0, 0, 1 },
+			size = { 0.1597, 0.0054, 0.1435 },
 		},
 		["M_Thornwake_ringhue5"] = {
 			joint = "Thornwake",
-			cframe = { -0.3415, 0.0033, 0.0576, 0, 0, 0, 1 },
-			size = { 0.0816, 0.003, 0.1909 },
+			cframe = { -0.3415, 0.0045, 0.0576, 0, 0, 0, 1 },
+			size = { 0.0816, 0.0054, 0.1909 },
 		},
 		["M_Thornwake_ringhue6"] = {
 			joint = "Thornwake",
-			cframe = { -0.3534, 0.0033, -0.1322, 0, 0, 0, 1 },
-			size = { 0.0577, 0.003, 0.195 },
+			cframe = { -0.3534, 0.0045, -0.1322, 0, 0, 0, 1 },
+			size = { 0.0577, 0.0054, 0.195 },
 		},
 		["M_Thornwake_ringhue7"] = {
 			joint = "Thornwake",
-			cframe = { -0.2719, 0.0033, -0.2988, 0, 0, 0, 1 },
-			size = { 0.1435, 0.003, 0.1597 },
+			cframe = { -0.2719, 0.0045, -0.2988, 0, 0, 0, 1 },
+			size = { 0.1435, 0.0054, 0.1597 },
 		},
 		["M_Thornwake_ringhue8"] = {
 			joint = "Thornwake",
@@ -274,8 +274,8 @@ return table.freeze({
 		},
 		["M_Thornwake_ringhue9"] = {
 			joint = "Thornwake",
-			cframe = { 0.0722, 0.0033, -0.4134, 0, 0, 0, 1 },
-			size = { 0.195, 0.003, 0.0577 },
+			cframe = { 0.0722, 0.0045, -0.4134, 0, 0, 0, 1 },
+			size = { 0.195, 0.0054, 0.0577 },
 		},
 		["M_crest_L_ivory"] = {
 			joint = "crest_L",

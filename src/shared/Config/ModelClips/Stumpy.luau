@@ -97,8 +97,8 @@ return table.freeze({
 		},
 		["M_Torso_BarkDark"] = {
 			joint = "Torso",
-			cframe = { 0, 0.68, 0, 0, 0, 0, 1 },
-			size = { 1.012, 0.86, 0.912 },
+			cframe = { 0, 0.677, 0, 0, 0, 0, 1 },
+			size = { 1.012, 0.866, 0.912 },
 		},
 		["M_Torso_GrowthRing"] = {
 			joint = "Torso",

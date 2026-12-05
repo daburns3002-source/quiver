@@ -2,13 +2,27 @@
 1 of 2026-10-25, the owner's pick 2026-11-27): every primitive that rides
 the same joint (the node Config/ModelClips poses it by) and wears the same
 GLB material becomes one mesh, so the game poses and draws one part where
-it posed several. Nothing moves or changes colour: the merged mesh sits in
+it posed several. Nothing changes colour: the merged mesh sits in
 its joint's own frame, keeps its material (so its colour, glow, alpha and
 `surface` are the material's, as each member's were), and the clips are
 untouched.
 
+Nothing moves either, but for layers lying in one plane (`set_apart`): a
+detail drawn flush on what it lies on, or a thousandth or two proud of it,
+tears as the two fight for the same pixels. tools/imports_to_luau.py sets
+those apart in a model's config by sizing the detail's part, which it
+cannot do once the detail is inside a joint's merged mesh. So the same
+pass (its `separate_layers`: LAYER_NEAR, LAYER_GAP, only a smaller detail
+moves, never a buried face or an edge) runs here on the primitives as the
+design drew them, before they are merged, and its moves go into the
+vertices of every piece, merged or kept apart. The GLB is marked
+(`extras.layers_set_apart`), and the config pass then only reports on it:
+run again on these plates, thicker now than the design's, it would read
+their edges as layers.
+
     python -I tools/merge_joints.py --report              # every model: parts now and merged
     python -I tools/merge_joints.py <Name>... [--out DIR] # writes DIR/<glb stem>_merged.glb
+    python -I tools/merge_joints.py --layers <Name>...    # only says which layers it would set apart
 
 Kept apart, as they are, because the game finds them by name or treats
 them alone:
@@ -42,6 +56,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import glb_clips_to_luau as glb  # noqa: E402
+import imports_to_luau as imports  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "models" / "model_clips.json"
@@ -293,8 +308,77 @@ def tucked_unchanged(gltf, binary, world_of, groups, alone):
     return True
 
 
-def write(path, out_path, gltf, binary, nodes, world_of, groups, alone):
+def set_apart(path, pet=True):
+    """Runs the config's layer pass (imports_to_luau.separate_layers) on the
+    model's primitives as the design drew them, each a part of its own as an
+    unmerged import would be, and puts the moves into their vertices.
+    Returns {(node, primitive): its POSITION array, moved}, how many faces
+    were moved, how many pairs are still close, and the pairs found."""
+    gltf, binary = glb.load(path)
+    nodes = gltf["nodes"]
+    parent = {c: i for i, n in enumerate(nodes) for c in n.get("children", [])}
+    world = {}
+
+    def world_of(i):
+        if i not in world:
+            m = glb.affine(*glb.local_trs(nodes[i]))
+            world[i] = world_of(parent[i]) @ m if i in parent else m
+        return world[i]
+
+    # imports.primitives lists them in this order
+    keys = [(i, k) for i, n in enumerate(nodes) if "mesh" in n for k in range(len(gltf["meshes"][n["mesh"]]["primitives"]))]
+    prims = imports.primitives(path)
+    rows, shapes = [], []
+    for q in prims:
+        colour, material, transparency, _, glow = q["look"]
+        if pet and glow >= imports.PET_NEON_GLOW:
+            material = "Neon"
+        centre, spin = q["rest"]
+        rows.append(
+            {
+                "name": q["node"],
+                "color": colour,
+                "material": material,
+                "transparency": transparency,
+                "size": list(q["rigged"][1]),
+                "cframe": list(centre) + list(spin.reshape(-1)),
+            }
+        )
+        shapes.append(q["tris"])
+    if len(rows) < 2:
+        return {}, 0, 0, []
+    every = np.concatenate([t.reshape(-1, 3) for t in shapes])
+    height = float(every[:, 1].max() - every[:, 1].min())
+    close, moves = [], []
+    moved, left = imports.separate_layers(rows, shapes, height, close, moves, imports.drawn_scale(pet, height))
+    by_part = {}
+    for move in moves:
+        by_part.setdefault(move[0], []).append(move)
+    out = {}
+    for index, mine in by_part.items():
+        i, k = keys[index]
+        prim = gltf["meshes"][nodes[i]["mesh"]]["primitives"][k]
+        local = glb.accessor(gltf, binary, prim["attributes"]["POSITION"])
+        if "indices" in prim:
+            drawn = np.unique(glb.accessor(gltf, binary, prim["indices"])[:, 0].astype(np.int64))
+        else:
+            drawn = np.arange(len(local))
+        w = world_of(i)
+        # the pass works in Roblox's frame (the importer's half turn)
+        there = (local[drawn] @ w[:3, :3].T + w[:3, 3]) @ imports.TURN.T
+        for move in mine:
+            there = imports.shift(there, move)
+        local[drawn] = (there @ imports.TURN - w[:3, 3]) @ np.linalg.inv(w[:3, :3]).T
+        out[(i, k)] = local
+    return out, moved, left, close
+
+
+def write(path, out_path, gltf, binary, nodes, world_of, groups, alone, apart=None):
     gltf = json.loads(json.dumps(gltf))
+    if apart is not None:
+        # tells tools/imports_to_luau.py the pass has run, in the mesh
+        gltf.setdefault("extras", {})[imports.SET_APART] = True
+    apart = apart or {}
     blob = bytearray(binary)
     nodes = gltf["nodes"]
 
@@ -319,7 +403,15 @@ def write(path, out_path, gltf, binary, nodes, world_of, groups, alone):
         if "mesh" not in n:
             continue
         mesh = old_meshes[n["mesh"]]
-        prims = [p for k, p in enumerate(mesh["primitives"]) if (i, k) not in merged_away]
+        prims = []
+        for k, p in enumerate(mesh["primitives"]):
+            if (i, k) in merged_away:
+                continue
+            if (i, k) in apart:
+                # a part of its own whose face the layer pass moved
+                p = dict(p, attributes=dict(p["attributes"]))
+                p["attributes"]["POSITION"] = add(apart[(i, k)].astype(np.float32), "VEC3", 5126, 34962, True)
+            prims.append(p)
         if prims:
             new_meshes.append({"name": mesh.get("name", n.get("name", "")), "primitives": prims})
             n["mesh"] = len(new_meshes) - 1
@@ -337,7 +429,7 @@ def write(path, out_path, gltf, binary, nodes, world_of, groups, alone):
             prim = old_meshes[nodes[i]["mesh"] if "mesh" in nodes[i] else None]["primitives"][k] if False else None
             prim = json_prim(path, i, k)
             rel = to_joint @ world_of(i)
-            p = glb.accessor(gltf, bytes(blob), prim["attributes"]["POSITION"])
+            p = apart[(i, k)] if (i, k) in apart else glb.accessor(gltf, bytes(blob), prim["attributes"]["POSITION"])
             p = p @ rel[:3, :3].T + rel[:3, 3]
             if "NORMAL" in prim["attributes"]:
                 nm = glb.accessor(gltf, bytes(blob), prim["attributes"]["NORMAL"])
@@ -418,8 +510,18 @@ def main():
         at = args.index("--out")
         out_dir = pathlib.Path(args[at + 1])
         args = args[:at] + args[at + 2 :]
+    only_layers = "--layers" in args
+    args = [a for a in args if a not in ("--layers", "--verbose")]  # --verbose: the pass lists what it leaves
     spelled = code_names()
     every = models()
+    if only_layers:
+        for name in args:
+            path = source(every[name])
+            _, moved, left, close = set_apart(path, every[name]["glb"].startswith(imports.PET_GLBS))
+            print(f"{name}: {len(close)} close layers, {moved} faces to set apart, {left} left")
+            for under, over, apart, shared, wide in sorted(close, key=lambda c: -c[3])[:12]:
+                print(f"    {under} under {over}: {apart:.4f} apart over {shared:.4f}, {wide:.4f} across")
+        return
     if args == ["--report"] or not args:
         total_b = total_a = 0
         for name, entry in sorted(every.items()):
@@ -453,8 +555,10 @@ def main():
             continue
         target = (out_dir or path.parent) / f"{path.stem}_merged.glb"
         target.parent.mkdir(parents=True, exist_ok=True)
-        write(path, target, g, b, nodes, world_of, groups, alone)
-        print(f"{name}: {before} -> {after} parts, wrote {target}")
+        apart, moved, left, close = set_apart(path, entry["glb"].startswith(imports.PET_GLBS))
+        write(path, target, g, b, nodes, world_of, groups, alone, apart)
+        layers = f", layers: {len(close)} close, {moved} faces set apart, {left} left" if close else ""
+        print(f"{name}: {before} -> {after} parts{layers}, wrote {target}")
 
 
 if __name__ == "__main__":

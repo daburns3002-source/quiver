@@ -37,8 +37,8 @@ return table.freeze({
 		color = { 0.75294, 0.80784, 0.63529 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.11, 0.012, 0.09 },
-		cframe = { -0.33, 0.899, -0.255, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.11, 0.004, 0.09 },
+		cframe = { -0.33, 0.895, -0.255, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "EyeBlock_R_Mesh",
@@ -57,8 +57,8 @@ return table.freeze({
 		color = { 0.75294, 0.80784, 0.63529 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.11, 0.012, 0.09 },
-		cframe = { 0.33, 0.899, -0.255, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.11, 0.004, 0.09 },
+		cframe = { 0.33, 0.895, -0.255, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "Eye_L_Highlight",

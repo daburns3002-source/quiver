@@ -87,8 +87,8 @@ return table.freeze({
 		color = { 0.99216, 0.92549, 0.84314 },
 		material = "SmoothPlastic",
 		transparency = 0,
-		size = { 0.035, 0.035, 0.011 },
-		cframe = { 0.163, 0.29327, -0.174, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.035, 0.035, 0.004 },
+		cframe = { 0.163, 0.29327, -0.1705, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 	},
 	{
 		name = "Eye_L",

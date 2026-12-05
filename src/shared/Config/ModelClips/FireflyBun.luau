@@ -67,13 +67,13 @@ return table.freeze({
 		},
 		["Eye_L_BloomInner"] = {
 			joint = "Eyes",
-			cframe = { 0.114, 0.3016, 0.3216, 0, 0, 0, 1 },
-			size = { 0.0928, 0.1168, 0.0016 },
+			cframe = { 0.114, 0.3016, 0.3226, 0, 0, 0, 1 },
+			size = { 0.0928, 0.1168, 0.0036 },
 		},
 		["Eye_L_Edge"] = {
 			joint = "Eyes",
-			cframe = { 0.114, 0.3016, 0.3232, 0, 0, 0, 1 },
-			size = { 0.084, 0.108, 0.008 },
+			cframe = { 0.114, 0.3016, 0.3242, 0, 0, 0, 1 },
+			size = { 0.084, 0.108, 0.01 },
 		},
 		["Eye_L_Fill"] = {
 			joint = "Eyes",
@@ -92,8 +92,8 @@ return table.freeze({
 		},
 		["Eye_L_PupilCore"] = {
 			joint = "Eyes",
-			cframe = { 0.0978, 0.316, 0.3252, 0, 0, 0, 1 },
-			size = { 0.0516, 0.0792, 0.008 },
+			cframe = { 0.0978, 0.316, 0.3262, 0, 0, 0, 1 },
+			size = { 0.0516, 0.0792, 0.01 },
 		},
 		["Eye_R_Bloom"] = {
 			joint = "Eyes",
@@ -102,8 +102,8 @@ return table.freeze({
 		},
 		["Eye_R_BloomInner"] = {
 			joint = "Eyes",
-			cframe = { -0.114, 0.3016, 0.3216, 0, 0, 0, 1 },
-			size = { 0.0928, 0.1168, 0.0016 },
+			cframe = { -0.114, 0.3016, 0.3226, 0, 0, 0, 1 },
+			size = { 0.0928, 0.1168, 0.0036 },
 		},
 		["Eye_R_Edge"] = {
 			joint = "Eyes",
@@ -127,8 +127,8 @@ return table.freeze({
 		},
 		["Eye_R_PupilCore"] = {
 			joint = "Eyes",
-			cframe = { -0.0978, 0.316, 0.3252, 0, 0, 0, 1 },
-			size = { 0.0516, 0.0792, 0.008 },
+			cframe = { -0.0978, 0.316, 0.3262, 0, 0, 0, 1 },
+			size = { 0.0516, 0.0792, 0.01 },
 		},
 		["Head_Box"] = {
 			joint = "Head",

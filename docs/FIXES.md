@@ -2889,9 +2889,55 @@ Bun, Mosslet, Glimmerhorn, Bramble Boar and eight more).
 **Not fixed** — where the detail is inside a joint's merged mesh (`tools/merge_joints.py`) the config cannot
 move it: Mossback Snail (35 pairs), Slime Prince (31), Thornwake (51), Glimmerhorn (12), Hootmoss (9),
 Firefly Bun (9), Stumpy (5). Those need the pass run on the mesh before merging, and a new upload.
-`python -I tools/imports_to_luau.py --verbose` lists them.
+`python -I tools/imports_to_luau.py --verbose` lists them. (Done the same day, and the pass itself
+corrected: the next entry.)
 **Watch for** — a wider pass (anything within 1% of the model's height) moved 1,080 faces on 37 models and
 was thrown away: nothing that far apart flickers. Measure before widening it.
+
+## The layer pass stretched details: the Firefly Bun's pupils grew out of its eyes (2026-12-05)
+
+**Symptom** — found while taking the pass above into the seven merged pets, before any publish: built from
+main's config, the Firefly Bun's left pupil stood half its height again out of the top of its eye and the
+right eye's rim sat apart from its yellow; drawn close, its lantern's frame was chunky, Thornwake's hairline
+ring a band, eye glints stood out of faces. Nothing of it shows from 70 studs, which is where the pass had
+been looked at.
+**Cause** — three things in `separate_layers`:
+1. Its distances were studs at the import's size. A pet is drawn `PET_HEIGHT` (2.4) tall from a design 0.5
+   to 1.4 tall, so 2 to 4 times larger: a design's own 0.002 between layers is 0.005 to 0.009 as drawn,
+   already five times what was measured clean, yet every such pair counted as close and was moved to 0.01
+   (0.02 to 0.04 as drawn), stacks adding up to 0.05 on a pet 0.67 tall.
+2. Two plates that meet edge to edge counted as layers. The bun's pupil shares the top edge of its eye:
+   strips as wide as the plates are thick (0.008), flush. Setting them apart sized each plate along its own
+   length, one on the next, and by the last bit of a float differently on the left eye and the right.
+3. "Flush" meant closer than 0.000004, tighter than the design's own arithmetic: the Mossback Snail's moss
+   blocks sit 0.00002 apart, so a truly flush pair was left because the larger face was nominally on top.
+**Fix** — the pass is in studs as drawn (`drawn_scale`, read from `Fx/PetPreview`'s `PET_HEIGHT`; anything
+but a pet is still taken at its import's size); an edge is not a layer (`LAYER_WIDTH`: a shared patch under
+2% of the height across, on a part deeper than that behind it; a vein on a leaf or a glint, no deeper than
+the limit, still counts); a pair is judged on the design's geometry, not on what earlier moves made of it;
+flush is under 0.0005 as drawn (`LAYER_FLUSH`), where the smaller face goes on top. In the configs that
+leaves 4 faces moved, all on the Bramble Boar; the other pets' configs are their imports again.
+**Merged pets** — `tools/merge_joints.py` `set_apart` runs the same pass on a model's pieces before it merges
+them and puts the moves into the vertices, marks the GLB (`extras.layers_set_apart`), and the config pass
+then only reports on it. Rebuilt and uploaded again through Open Cloud: Mossback Snail (6 faces), Thornwake
+(36, its ring's joints), Glimmerhorn (2), Firefly Bun (5), Stumpy (6); the furthest any vertex moved is
+0.006 studs at the import's size. Slime Prince and Hootmoss needed nothing: their layers are 0.006 or more
+apart as drawn.
+**Measured** — offline, each rebuilt GLB against its design from five sides: under 0.7% of its pixels differ.
+In Studio, each pet built from main's config beside the new one, close and from the run camera's 70 studs:
+the same, but for the Firefly Bun, whose eyes are its sheet's again.
+**What `zfight.py` still lists, and why it stays** — that tool has no idea of what can be seen. Sorted (share
+of each model's surface): faces inside the model, the backs of plates sunk in a body (Mossback Snail 2.2%,
+Hootmoss 2.2%, Stumpy 3.7%, Firefly Bun 0.5%); edges (Firefly Bun 0.16%); and Stumpy's underside (0.9%: the
+bottoms of its skirt band and body core are flush, in the open, facing down, and the pass's one-point test
+for "inside" lands in a leg). Flush, in the open, wide enough and not facing down: none on any of the seven
+(it was 0.06% on the snail and 0.05% on Thornwake). Left by the rule, a larger face a hair in front of a
+smaller one: five pairs on the snail (0.0012 to 0.0035 apart as drawn) and the Hootmoss's eye backs (0.0013
+behind its face disc), all past what was measured clean.
+**Watch for** — judge a pass like this close up, old beside new, not only from the run camera. A change to
+`PET_HEIGHT` changes which layers count: regenerate. A merged model built again by `merge_joints.py` has to
+be uploaded again (its GLB changes). The tools that drew and counted all this are in the notes folder of
+session `local_fba43928` (`merged-pet-layers/`).
 
 ## Pets walked inside the player (2026-12-05)
 

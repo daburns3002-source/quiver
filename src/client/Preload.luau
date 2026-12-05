@@ -24,6 +24,13 @@
 	  without showing it. That costs VRAM, so warm sets are bounded by the
 	  caller (`Config/DeviceTiers`) and dropped with `cool` once past.
 
+	A fetch that fails is asked for again (`Shared/Util/Retry`, 2026-12-05).
+	`PreloadAsync` reports each asset's own outcome, which nothing here used
+	to read: an id was marked fetched the moment it was asked for, so one
+	network hiccup left that picture blank for the whole session. Now what
+	failed is tried again in the background, and an id that never comes is
+	forgotten, so whoever wants it next asks afresh.
+
 	Content only: nothing here decides what is drawn, and nothing gameplay
 	reads it.
 ]]
@@ -34,6 +41,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Retry = require(ReplicatedStorage.Shared.Util.Retry)
 
 local log = Log.forTag("Preload")
 
@@ -92,6 +100,51 @@ local function unfetched(list: { string }): { string }
 	return out
 end
 
+--[[ One `PreloadAsync` of `list` (ids, or instances whose content Roblox
+     finds): what it could not fetch, as content ids, and the error if the
+     call itself threw. ]]
+local function load(list: { any }): ({ string }, string?)
+	local failed: { string } = {}
+	local ok, problem = pcall(function()
+		ContentProvider:PreloadAsync(list, function(id: string, status: Enum.AssetFetchStatus)
+			if status ~= Enum.AssetFetchStatus.Success and isAssetId(id) then
+				table.insert(failed, id)
+			end
+		end)
+	end)
+	return failed, if ok then nil else tostring(problem)
+end
+
+--[[ Asks again, in a task of its own, for what a fetch could not get
+     (`Retry.content`). What never comes is forgotten, so the next caller to
+     want it asks afresh, and is said once. ]]
+local function again(failed: { string })
+	if #failed == 0 then
+		return
+	end
+	task.spawn(function()
+		local left = failed
+		local came, tries = Retry.run(
+			function(): boolean
+				left = (load(left))
+				return #left == 0
+			end,
+			Retry.content,
+			function(seconds: number)
+				task.wait(seconds)
+			end
+		)
+		if came then
+			log.info("%d assets loaded after %d more tries", #failed, tries)
+			return
+		end
+		for _, id in left do
+			fetched[id] = nil
+		end
+		log.warn("%d assets did not load in %d more tries, the first %s", #left, tries, left[1])
+	end)
+end
+
 --[[ Downloads and decodes every id of `list` not already asked for. Blocks
      until Roblox is done, so this belongs in a spawned task or inside
      `await`; returns how many were new.
@@ -103,12 +156,11 @@ function Preload.fetch(list: { string }): number
 	if #todo == 0 then
 		return 0
 	end
-	local ok, problem = pcall(function()
-		ContentProvider:PreloadAsync(todo)
-	end)
-	if not ok then
-		log.warn("%d assets did not load: %s", #todo, tostring(problem))
+	local failed, problem = load(todo)
+	if problem then
+		log.warn("%d assets did not load: %s", #todo, problem)
 	end
+	again(failed)
 	return #todo
 end
 
@@ -119,12 +171,11 @@ function Preload.fetchInstances(list: { Instance })
 	if #list == 0 then
 		return
 	end
-	local ok, problem = pcall(function()
-		ContentProvider:PreloadAsync(list)
-	end)
-	if not ok then
-		log.warn("%d instances did not load: %s", #list, tostring(problem))
+	local failed, problem = load(list)
+	if problem then
+		log.warn("%d instances did not load: %s", #list, problem)
 	end
+	again(failed)
 end
 
 --[[ Fetches `list` in a task of its own, and runs `done` with how many were
@@ -152,12 +203,11 @@ function Preload.await(list: { string }, seconds: number): boolean
 	end
 	local finished = false
 	task.spawn(function()
-		local ok, problem = pcall(function()
-			ContentProvider:PreloadAsync(todo)
-		end)
-		if not ok then
-			log.warn("%d assets did not load: %s", #todo, tostring(problem))
+		local failed, problem = load(todo)
+		if problem then
+			log.warn("%d assets did not load: %s", #todo, problem)
 		end
+		again(failed)
 		finished = true
 	end)
 	local deadline = os.clock() + seconds

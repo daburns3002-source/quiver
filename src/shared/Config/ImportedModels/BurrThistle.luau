@@ -61,8 +61,8 @@ return table.freeze({
 		color = { 1, 0.68258, 0.09412 },
 		material = "Neon",
 		transparency = 0,
-		size = { 0.27, 0.325, 0.01 },
-		cframe = { -0.2, 0.87, -0.473, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.27, 0.325, 0.016 },
+		cframe = { -0.2, 0.87, -0.476, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlow",
 	},
 	{
@@ -105,8 +105,8 @@ return table.freeze({
 		color = { 1, 0.68258, 0.09412 },
 		material = "Neon",
 		transparency = 0,
-		size = { 0.27, 0.325, 0.01 },
-		cframe = { 0.2, 0.87, -0.473, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+		size = { 0.27, 0.325, 0.016 },
+		cframe = { 0.2, 0.87, -0.476, 1, 0, 0, 0, 1, 0, 0, 0, 1 },
 		surface = "EyeGlow",
 	},
 	{

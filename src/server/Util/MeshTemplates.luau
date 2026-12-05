@@ -15,12 +15,18 @@
 	is fetched first. So a run's own server can ask for its stage's meshes
 	before anything else (`Run/StageAssets`) and leave the other 3,000 to the
 	background. Templates are shared: clone one, never change or parent it.
+
+	A fetch that fails is tried again (`Shared/Util/Retry`, 2026-12-05): one
+	network hiccup used to leave a model built without that piece for as
+	long as the server lived with it. Only a mesh that fails every try is
+	warned about and left out.
 ]]
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Retry = require(ReplicatedStorage.Shared.Util.Retry)
 
 local log = Log.forTag("MeshTemplates")
 
@@ -47,18 +53,29 @@ local function request(id: string, precise: boolean): Entry
 	entries[key] = entry
 	started += 1
 	task.spawn(function()
-		local ok, result = pcall(function()
-			return AssetService:CreateMeshPartAsync(id, {
-				CollisionFidelity = if precise
-					then Enum.CollisionFidelity.PreciseConvexDecomposition
-					else Enum.CollisionFidelity.Box,
-				RenderFidelity = Enum.RenderFidelity.Automatic,
-			})
-		end)
-		if ok and result then
-			entry.template = result
+		local problem: any = nil
+		local came, tries = Retry.run(function(): boolean
+			local ok, result = pcall(function()
+				return AssetService:CreateMeshPartAsync(id, {
+					CollisionFidelity = if precise
+						then Enum.CollisionFidelity.PreciseConvexDecomposition
+						else Enum.CollisionFidelity.Box,
+					RenderFidelity = Enum.RenderFidelity.Automatic,
+				})
+			end)
+			if ok and result then
+				entry.template = result
+				return true
+			end
+			problem = result
+			return false
+		end, Retry.mesh)
+		if came then
+			if tries > 1 then
+				log.info("mesh %s loaded on try %d", id, tries)
+			end
 		else
-			log.warn("mesh %s did not load: %s", id, tostring(result))
+			log.warn("mesh %s did not load in %d tries: %s", id, tries, tostring(problem))
 			-- not kept: whoever asks next tries again
 			if entries[key] == entry then
 				entries[key] = nil

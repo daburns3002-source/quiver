@@ -31,6 +31,20 @@ everything else comes from the GLB, because the importer loses it:
   was drawn at. (Pets keep Studio's: their preview scales the whole model,
   which a size held aside would not follow.)
 
+- Layers that lie in one plane are set apart (`separate_layers`): a design
+  draws an eye on a face, a patch on a flank or a trim on an edge as a
+  thin piece flush with what it lies on, or a thousandth or two of a stud
+  proud of it. Flush, the two surfaces fight for the same pixels and the
+  piece tears; a hair apart, it holds still at rest but flips as the model
+  is posed, since a posed part's size is only rewritten every thousandth
+  of a stud (`Fx/ModelAnimator`). Owner, 2026-12-05: "fix the clipping on
+  everything", flickering patches on the models as they move. Each such
+  piece's face is moved out until it clears what is under it by LAYER_GAP,
+  stacks keeping their order; faces buried inside the model, which nobody
+  sees, are left. Only a detail on something larger is moved, and never a
+  joint's merged mesh: what is left is printed with `--verbose`, and needs
+  the mesh itself changed. `--layers` only reports.
+
 Writes one module per model found in both, each part holding its name, mesh
 id, colour, material, transparency, size and place relative to the model's
 pivot (12 CFrame components), in Roblox's frame: the importer turns a model
@@ -72,6 +86,23 @@ NEON_GLOW = 0.6
 #: Glimmerhorn's eye glows 0.45), and at 0.6 they came out flat (owner,
 #: 2026-10-24: "make sure the pets glow where they need to in game").
 PET_NEON_GLOW = 0.44
+#: Two faces of different looks that face the same way, overlap, and lie
+#: closer than LAYER_NEAR studs (at the import's size) fight, and are moved
+#: apart to LAYER_GAP. Measured in Studio, 2026-12-05, from the run camera's
+#: 70 studs: flush faces tear, and 0.001 studs apart they are already clean
+#: on a desktop. The margins are for a phone's coarser depth and for a pet
+#: drawn smaller than it was imported.
+LAYER_NEAR = 0.004
+LAYER_GAP = 0.01
+#: The least overlap that counts, as a share of the height squared, and how
+#: far a face may lean from one of its part's own axes and still be moved by
+#: sizing the part (past it the whole part is moved instead).
+LAYER_AREA = 2e-4
+LAYER_AXIS = 0.985
+#: Effects are gone in a blink and often see-through: left as designed.
+LAYER_SKIP = ("Fx",)
+#: A joint's merged mesh, by tools/merge_joints.py's name for one.
+MERGED = "M_"
 
 
 def num(v: float) -> str:
@@ -110,6 +141,19 @@ def used(gltf, binary, prim) -> np.ndarray:
     kind = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32}[acc["componentType"]]
     start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
     return v[np.unique(np.frombuffer(binary, kind, acc["count"], start))]
+
+
+def triangles(gltf, binary, prim) -> np.ndarray:
+    """A primitive's triangles, (n, 3, 3), in its node's own space."""
+    v = positions(gltf, binary, prim["attributes"]["POSITION"])
+    if "indices" not in prim:
+        return v[: len(v) // 3 * 3].reshape(-1, 3, 3)
+    acc = gltf["accessors"][prim["indices"]]
+    view = gltf["bufferViews"][acc["bufferView"]]
+    kind = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32}[acc["componentType"]]
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    index = np.frombuffer(binary, kind, acc["count"], start).astype(int)
+    return v[index[: len(index) // 3 * 3]].reshape(-1, 3, 3)
 
 
 def to_srgb(c: float) -> float:
@@ -185,6 +229,7 @@ def primitives(path: pathlib.Path):
                     "rigged": (TURN @ ((rigged.min(0) + rigged.max(0)) / 2), rigged.max(0) - rigged.min(0)),
                     "rest": (TURN @ (w @ np.append(local_centre, 1))[:3], TURN @ spin @ TURN),
                     "look": look(gltf, prim.get("material")),
+                    "tris": (triangles(gltf, binary, prim) @ w[:3, :3].T + w[:3, 3]) @ TURN.T,
                 }
             )
     return out
@@ -235,6 +280,195 @@ def match(parts, prims, mode):
         for a, b in pairs.items()
     )
     return pairs, offset, worst
+
+
+def overlap(a, b):
+    """The area two triangles share and its middle, both triangles given
+    in one plane's 2D frame."""
+
+    def ccw(t):
+        x = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])
+        return t if x > 0 else t[::-1]
+
+    poly = [tuple(p) for p in ccw(a)]
+    cutter = ccw(b)
+    for i in range(3):
+        p1, p2 = cutter[i], cutter[(i + 1) % 3]
+        if not poly:
+            return 0.0, (0.0, 0.0)
+
+        def side(p):
+            return (p2[0] - p1[0]) * (p[1] - p1[1]) - (p2[1] - p1[1]) * (p[0] - p1[0])
+
+        kept = []
+        for j, cur in enumerate(poly):
+            nxt = poly[(j + 1) % len(poly)]
+            sc, sn = side(cur), side(nxt)
+            if sc >= 0:
+                kept.append(cur)
+            if (sc > 0 and sn < 0) or (sc < 0 and sn > 0):
+                t = sc / (sc - sn)
+                kept.append((cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])))
+        poly = kept
+    if len(poly) < 3:
+        return 0.0, (0.0, 0.0)
+    area = abs(sum(poly[j][0] * poly[(j + 1) % len(poly)][1] - poly[(j + 1) % len(poly)][0] * poly[j][1] for j in range(len(poly)))) / 2
+    return area, (sum(q[0] for q in poly) / len(poly), sum(q[1] for q in poly) / len(poly))
+
+
+#: Any way that lies in no face of a blocky model, for `buried`'s count.
+SKEW = np.array([0.5377, 0.6831, 0.4939]) / np.linalg.norm([0.5377, 0.6831, 0.4939])
+
+
+def buried(point, shapes) -> bool:
+    """Whether `point` is inside one of the parts: a line from it crosses
+    that part's skin an odd number of times. A face there is never seen
+    (the back of an eye set into a head), so nothing on it can flicker."""
+    for tris in shapes:
+        a = tris[:, 0]
+        e1, e2 = tris[:, 1] - a, tris[:, 2] - a
+        h = np.cross(SKEW, e2)
+        det = (e1 * h).sum(1)
+        ok = np.abs(det) > 1e-12
+        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+        t0 = point - a
+        u = (t0 * h).sum(1) * inv
+        q = np.cross(t0, e1)
+        v = (q @ SKEW) * inv
+        t = (e2 * q).sum(1) * inv
+        if int((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9)).sum()) % 2 == 1:
+            return True
+    return False
+
+
+def close_layers(shapes, looks, gap, least):
+    """Every pair of parts with faces that face the same way, overlap by
+    `least` or more and lie nearer than `gap`: (under, over, normal key,
+    normal, how far apart, shared area). `shapes` is each part's triangles;
+    parts that look the same are not compared (nothing shows)."""
+    tris = np.concatenate(shapes)
+    owner = np.concatenate([np.full(len(t), i) for i, t in enumerate(shapes)])
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    area = np.linalg.norm(n, axis=1) / 2
+    keep = area > least * 1e-3
+    tris, owner, n, area = tris[keep], owner[keep], n[keep], area[keep]
+    n = n / (2 * area)[:, None]
+    d = (n * tris[:, 0]).sum(1)
+    nq = np.round(n * 40).astype(int)
+    dq = np.floor(d / gap).astype(int)
+    buckets = collections.defaultdict(list)
+    for i in range(len(tris)):
+        buckets[(nq[i][0], nq[i][1], nq[i][2], dq[i])].append(i)
+    found = collections.defaultdict(lambda: [0.0, None, 0.0, 0.0, None])
+    part_area = collections.defaultdict(float)
+    for i in range(len(tris)):
+        part_area[(owner[i], nq[i][0], nq[i][1], nq[i][2])] += area[i]
+    for (qx, qy, qz, q), first in buckets.items():
+        group = np.array(first + buckets.get((qx, qy, qz, q + 1), []))
+        if len(set(owner[group])) < 2:
+            continue
+        nn = n[first[0]]
+        u = np.cross(nn, [1.0, 0, 0] if abs(nn[0]) < 0.9 else [0, 1.0, 0])
+        u /= np.linalg.norm(u)
+        w = np.cross(nn, u)
+        flat = np.stack([(tris[group] * u).sum(2), (tris[group] * w).sum(2)], axis=2)
+        lo, hi = flat.min(1), flat.max(1)
+        order = np.argsort(lo[:, 0])
+        for at, a in enumerate(order):
+            for b in order[at + 1 :]:
+                if lo[b, 0] >= hi[a, 0]:
+                    break
+                ia, ib = group[a], group[b]
+                if owner[ia] == owner[ib] or lo[b, 1] >= hi[a, 1] or lo[a, 1] >= hi[b, 1]:
+                    continue
+                if abs(d[ia] - d[ib]) >= gap or looks[owner[ia]] == looks[owner[ib]]:
+                    continue
+                shared, middle = overlap(flat[a], flat[b])
+                if shared <= 0:
+                    continue
+                under, over = (ia, ib) if d[ia] <= d[ib] else (ib, ia)
+                entry = found[(owner[under], owner[over], qx, qy, qz)]
+                entry[0] += shared
+                entry[1] = nn
+                # how far apart, and where, at the pair's largest overlap
+                if entry[4] is None or shared > entry[3]:
+                    entry[2], entry[3] = abs(d[ia] - d[ib]), shared
+                    entry[4] = u * middle[0] + w * middle[1] + nn * (d[over] + gap * 0.25)
+    pairs = []
+    for (under, over, qx, qy, qz), (shared, nn, apart, _, outside) in found.items():
+        if shared < least or buried(outside, shapes):
+            continue
+        key = (qx, qy, qz)
+        smaller = part_area[(over, *key)] <= part_area[(under, *key)]
+        if apart < gap * 1e-3 and not smaller:
+            # flush: the smaller face is the detail, and goes on top
+            under, over, smaller = over, under, True
+        pairs.append((under, over, key, nn, apart, shared, smaller))
+    return pairs
+
+
+def separate_layers(rows, shapes, height, report=None):
+    """Moves faces apart until no two of different looks lie closer than
+    the gap (see LAYER_GAP). `rows` are the parts as written (size and
+    cframe, changed in place), `shapes` their triangles in the same frame.
+    Returns how many faces were moved."""
+    gap, near = LAYER_GAP, LAYER_NEAR
+    least = LAYER_AREA * height * height
+    looks = [(tuple(round(c, 3) for c in r["color"]), r["material"], r["transparency"]) for r in rows]
+    shapes = [np.array(s, float) for s in shapes]
+    moved = 0
+    for _ in range(5):
+        pairs = close_layers(shapes, looks, near, least)
+        if report is not None and not moved:
+            report.extend((rows[u]["name"], rows[o]["name"], apart, shared) for u, o, _, _, apart, shared, _ in pairs)
+        if not pairs:
+            break
+        # how far each (part, facing) must rise: over >= under + what is missing
+        lift = collections.defaultdict(float)
+        normal = {}
+        for _ in range(12):
+            changed = False
+            for under, over, key, nn, apart, _, smaller in sorted(pairs, key=lambda p: p[4]):
+                if not smaller or rows[over]["name"].startswith(MERGED):
+                    # only a detail on something larger is moved, and never a
+                    # joint's merged mesh (tools/merge_joints.py), whose other
+                    # faces would move with it: see `left` below
+                    continue
+                want = lift[(under, key)] + gap - apart
+                if want > lift[(over, key)] + 1e-9 and want <= gap * 4:
+                    lift[(over, key)], normal[(over, key)], changed = want, nn, True
+            if not changed:
+                break
+        for (index, key), amount in lift.items():
+            if amount <= 0:
+                continue
+            nn = normal[(index, key)]
+            row = rows[index]
+            cf = list(row["cframe"])
+            turn = np.array(cf[3:12], float).reshape(3, 3)
+            own = turn.T @ nn
+            axis = int(np.argmax(np.abs(own)))
+            if abs(own[axis]) >= LAYER_AXIS:
+                # along one of the part's own axes: that face alone moves
+                way = turn[:, axis] * np.sign(own[axis])
+                size = list(row["size"])
+                centre = np.array(cf[:3], float)
+                reach = ((shapes[index] - centre) @ way) / (size[axis] / 2)
+                shapes[index] = shapes[index] + (np.clip(reach, -1, 1) + 1)[..., None] / 2 * amount * way
+                size[axis] += amount
+                row["size"] = size
+                cf[:3] = list(centre + way * amount / 2)
+            else:
+                shapes[index] = shapes[index] + nn * amount
+                cf[:3] = list(np.array(cf[:3], float) + nn * amount)
+            row["cframe"] = cf
+            moved += 1
+    left = close_layers(shapes, looks, near, least)
+    if left and "--verbose" in sys.argv:
+        print(f"    {len(left)} layers still close, the worst {min(p[4] for p in left):.4f} apart")
+        for under, over, key, _, apart, shared, _ in sorted(left, key=lambda p: -p[5])[:6]:
+            print(f"      {rows[under]['name']} under {rows[over]['name']} facing {tuple(int(k) for k in key)}: {apart:.4f} apart over {shared:.4f}")
+    return moved, len(left)
 
 
 def render(key, scene, mode, rows, surfaces=False) -> str:
@@ -297,7 +531,7 @@ def main():
         if worst > MATCH_TOLERANCE:
             print(f"skipped {key}: its import is {worst:.3f} studs from the GLB ({scene})")
             continue
-        rows = []
+        rows, shapes = [], []
         for a, b in sorted(pairs.items(), key=lambda ab: prims[ab[1]]["node"]):
             part, prim = parts[a], prims[b]
             colour, material, transparency, surface, glow = prim["look"]
@@ -326,6 +560,22 @@ def main():
                     "surface": surface,
                 }
             )
+            shapes.append(prim["tris"] + offset)
+        layers = ""
+        if not key.startswith(LAYER_SKIP) and len(rows) > 1:
+            every = np.concatenate([s.reshape(-1, 3) for s in shapes])
+            height = float(every[:, 1].max() - every[:, 1].min())
+            rows = [dict(r, size=list(r["size"]), cframe=list(r["cframe"])) for r in rows]
+            close = []
+            if "--layers" in sys.argv:
+                trial = [dict(r) for r in rows]
+                separate_layers(trial, shapes, height, close)  # a trial: nothing is written
+                print(f"{key}: {len(close)} close layers" + "".join(
+                    f"\n    {u} under {o}: {apart:.4f} apart over {shared:.4f}" for u, o, apart, shared in sorted(close, key=lambda c: -c[3])[:6]
+                ))
+                continue
+            moved, left = separate_layers(rows, shapes, height, close)
+            layers = f", layers: {len(close)} close, {moved} faces set apart, {left} left" if close else ""
         missing = sorted({q["node"] for q in prims} - {r["name"] for r in rows})
         if missing:
             # a GLB re-exported with pieces the import predates: the pet
@@ -334,7 +584,7 @@ def main():
         path = out / f"{key}.luau"
         path.write_text(render(key, scene, mode, rows, not pet), encoding="utf-8", newline="\n")
         written.add(path)
-        print(f"{key}: {len(rows)} parts from {scene}, {mode}, matched within {worst:.5f}")
+        print(f"{key}: {len(rows)} parts from {scene}, {mode}, matched within {worst:.5f}{layers}")
     # Only on request: a module this run did not write may come from another
     # tool (the Tripo pets) or from an import no longer in the place
     # (ServerStorage.Imports was moved out on 2026-11-27, assets/imports/).

@@ -2842,3 +2842,35 @@ The body is now pushed out of every cover box by its own footprint at its turn a
 by 0.03 studs at most. The art: logs, pillars and stumps are drawn inside their boxes by `KitLayout`;
 thicket ferns, packed on a 2.4-stud grid at up to 3.3 studs, reach up to 0.66 studs past theirs (bounding
 corners of soft leaves), left as drawn.
+
+## A picture or a mesh that failed once stayed missing (2026-12-05)
+
+**Symptom** — owner: "make sure everything loads correctly before displaying and there is no missing models
+or textures". Studio's log held no asset that can never load, but four pictures (two Dex tiles, two story
+frames) had failed with `HttpError: NetFail` and then stayed blank for that session.
+**Cause** — both fetchers asked once. `Client/Preload` marked an id as fetched the moment it was asked for
+and never read what `PreloadAsync` reports for each asset, so a failed one was never asked for again;
+`Server/Util/MeshTemplates` warned and built the model without that piece.
+**Fix** — `Shared/Util/Retry` (`tests/Retry.spec`): the mesh cache tries a mesh three times (0.3 s and 1 s
+apart) before leaving it out; the preloader reads each asset's outcome, asks again in the background for
+what failed (after 1, 3 and 8 s), and forgets an id that never comes so the next screen to want it asks
+afresh.
+
+## Details lying flush on a model fought with the surface under them (2026-12-05)
+
+**Symptom** — owner: "fix the clipping on everything", flickering patches on models as they move.
+**Measured** — a row of plates in Studio from the run camera's 70 studs: flush faces tear; 0.001 studs apart
+they are already clean on a desktop. So only faces flush or within a few thousandths matter, and those
+flip while a model is posed, since a posed part's size is only rewritten every thousandth of a stud
+(`Fx/ModelAnimator`). The same model drawn at Automatic and Precise fidelity, at the editor's quality 3 and
+21, looked the same from there: the engine's distance detail is not the cause.
+**Fix** — `tools/imports_to_luau.py` `separate_layers`: faces of different looks that face the same way,
+overlap and lie closer than 0.004 studs are moved 0.01 apart, by sizing the smaller part (the detail), in
+the model's config; faces buried inside the model are ignored. 127 faces on 13 models (Glade Fox, Firefly
+Bun, Mosslet, Glimmerhorn, Bramble Boar and eight more).
+**Not fixed** — where the detail is inside a joint's merged mesh (`tools/merge_joints.py`) the config cannot
+move it: Mossback Snail (35 pairs), Slime Prince (31), Thornwake (51), Glimmerhorn (12), Hootmoss (9),
+Firefly Bun (9), Stumpy (5). Those need the pass run on the mesh before merging, and a new upload.
+`python -I tools/imports_to_luau.py --verbose` lists them.
+**Watch for** — a wider pass (anything within 1% of the model's height) moved 1,080 faces on 37 models and
+was thrown away: nothing that far apart flickers. Measure before widening it.

@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Arena = require(script.Parent.Parent.Arena.Arena)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local EnemyModel = require(script.Parent.Parent.Enemies.EnemyModel)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -308,7 +309,7 @@ end
      it fetches meshes and decides nothing (`Run/Party` asks with a level
      that came through the client). ]]
 function StageAssets.prefetch(index: number)
-	local stage = Balance.Stages[index]
+	local stage = DailyTwist.stage(index)
 	if not stage or ahead[index] then
 		return
 	end
@@ -328,7 +329,8 @@ end
      to wait for once the server has everything, or once `prefetch` and
      `prefetchPets` have had their time. Yields. ]]
 function StageAssets.ensure(index: number)
-	local stage = Balance.Stages[index]
+	-- a daily stage's own rooms (`Util/DailyTwist`), not its stand-in
+	local stage = DailyTwist.stage(index)
 	if not stage then
 		return
 	end

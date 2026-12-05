@@ -61,6 +61,11 @@ export type State = {
 	--[[ Rarities that can never be dealt this run: the tutorial's Legendary
 	     and Mythic (`Config/Tutorial.bannedRarities`). Nil bans none. ]]
 	banned: { string }?,
+	--[[ A Daily Run's twists (`Config/Daily`, `RunSession.dailyStart`):
+	     NO CHOICE's cards in a level-up's hand, and LUCKY DRAFT's rarities,
+	     one of which every rolled hand holds. Nil for neither. ]]
+	offerSize: number?,
+	lucky: { string }?,
 }
 
 local function costForLevel(level: number): number
@@ -240,7 +245,7 @@ function Loadout.rollOffer(
 	random: Random,
 	size: number?
 ): { string }
-	local wanted = size or Progression.offerCount
+	local wanted = size or state.offerSize or Progression.offerCount
 	local pool = candidates(state)
 	local picked: { string } = {}
 
@@ -277,6 +282,42 @@ function Loadout.rollOffer(
 					table.insert(picked, 1, ability.id)
 				end
 				break
+			end
+		end
+	end
+
+	--[[ LUCKY DRAFT (a Daily Run): a hand with none of its rarities has
+	     one of them, drawn by weight from those that can still be dealt,
+	     in its first place. ]]
+	local lucky = state.lucky
+	if lucky and #picked > 0 then
+		local has = false
+		for _, id in picked do
+			local ability = Abilities.byId[id]
+			if ability and table.find(lucky, ability.rarity) then
+				has = true
+			end
+		end
+		if not has then
+			local rare: { Ability } = {}
+			local total = 0
+			for _, ability in candidates(state) do
+				if table.find(lucky, ability.rarity) and not table.find(picked, ability.id) then
+					table.insert(rare, ability)
+					total += Loadout.weight(ability)
+				end
+			end
+			local roll = random:NextNumber() * total
+			local chosen: Ability? = rare[#rare]
+			for _, ability in rare do
+				roll -= Loadout.weight(ability)
+				if roll <= 0 then
+					chosen = ability
+					break
+				end
+			end
+			if chosen then
+				picked[1] = chosen.id
 			end
 		end
 	end

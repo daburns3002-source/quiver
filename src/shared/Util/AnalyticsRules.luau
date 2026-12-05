@@ -69,6 +69,7 @@ AnalyticsRules.SOURCES = table.freeze({
 	Endless = "Gameplay", -- Endless floors and checkpoints (batched)
 	Milestone = "Gameplay", -- an Endless milestone, once per account
 	Tournament = "Gameplay", -- a weekly tournament's prize
+	Daily = "Gameplay", -- the Daily Run's first clear of the day (sku: the date)
 	Pick = "Gameplay", -- gems for a set weapon pick with nothing left to pick
 	Swap = "Gameplay", -- gems for an egg or crate that cannot be opened yet
 	Quest = "Gameplay", -- a daily quest, the quests' chest

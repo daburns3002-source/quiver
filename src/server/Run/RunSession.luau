@@ -23,9 +23,13 @@ local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local CombatTuning = require(ReplicatedStorage.Shared.Config.CombatTuning)
 local Coop = require(ReplicatedStorage.Shared.Util.Coop)
 local CurrentStage = require(ReplicatedStorage.Shared.Util.CurrentStage)
+local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local DailyRules = require(ReplicatedStorage.Shared.Util.DailyRules)
+local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local FireRhythm = require(ReplicatedStorage.Shared.Combat.FireRhythm)
+local Hatchery = require(script.Parent.Parent.Data.Hatchery)
 local HeldWeaponChoice = require(ReplicatedStorage.Shared.Combat.HeldWeaponChoice)
 local IdlePick = require(ReplicatedStorage.Shared.Util.IdlePick)
 local Loadout = require(script.Parent.Loadout)
@@ -46,6 +50,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Rewards = require(script.Parent.Parent.Data.Rewards)
 local RunBonus = require(ReplicatedStorage.Shared.Util.RunBonus)
 local Shelter = require(ReplicatedStorage.Shared.Util.Shelter)
+local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 local ShotPipeline = require(ReplicatedStorage.Shared.Combat.ShotPipeline)
 local Stillness = require(ReplicatedStorage.Shared.Combat.Stillness)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
@@ -239,8 +244,12 @@ export type Session = {
 	guardFrom: number,
 	guardUntil: number,
 	--[[ Its own Random, so one player's draft cannot shift another's rolls,
-	     and a run is reproducible from a seed if that is ever wanted. ]]
+	     and a run is reproducible from a seed if that is ever wanted (a
+	     Daily Run's is: `dailyStart`). ]]
 	random: Random,
+	--[[ MYTHIC LOAN (a Daily Run): the weapon held before the loan, to give
+	     back when the daily run ends; nil with no loan out. ]]
+	dailyLoan: { weapon: string? }?,
 
 	lastFiredAt: number,
 	--[[ A melee class's combo: the blow it swung last (0 for none yet), and
@@ -589,6 +598,20 @@ function RunSession.applyLoadout(session: Session)
 	session.upgrades = stats.upgrades
 	session.windrunner = stats.windrunner
 	session.melee = stats.melee
+	--[[ The Daily Run's twist (`Config/Daily`, `Util/DailyTwist`): FAST
+	     FORWARD's quicker attacks and shots, GLASS CANNON's damage,
+	     BLOODTHIRST's kill heal in place of every other. ]]
+	local pace = DailyTwist.pace()
+	session.attackCooldown /= pace
+	session.projectileSpeed *= pace
+	session.projectileLifetime /= pace
+	if DailyTwist.is("Glass") then
+		session.damage *= Daily.glassDamage
+	end
+	if DailyTwist.is("Bloodthirst") then
+		session.healPerKill = Daily.bloodthirst
+		session.regenPerSecond = 0
+	end
 	--[[ Colossus: the body grows (or shrinks back once the card is gone,
 	     as at a new run). ]]
 	RunSession.scaleBody(session)
@@ -598,7 +621,13 @@ function RunSession.applyLoadout(session: Session)
 		session.pipeline:addStage(stage)
 	end
 
-	playerStats:FireClient(session.player, AbilityEffects.clientStats(counts, class, equipped))
+	local shown = AbilityEffects.clientStats(counts, class, equipped)
+	-- FAST FORWARD: the client walks, fires and draws its shots as fast
+	shown.moveSpeed *= pace
+	shown.attackCooldown /= pace
+	shown.projectileSpeed *= pace
+	shown.projectileLifetime /= pace
+	playerStats:FireClient(session.player, shown)
 	--[[ The weapon in hand: the class's own, unless a drafted card puts
 	     another there (`Ability.weapon`, the Dual Bows Mythic, as a pair
 	     of the bow in hand: `Combat/HeldWeaponChoice`). `Main` re-equips
@@ -1067,6 +1096,22 @@ function RunSession.awardXp(session: Session, amount: number)
 	RunSession.offerIfOwed(session)
 end
 
+--[[ Health back, drawn on the bar with `shown`: every heal, `heal` and
+     the kill heal below. ]]
+local function restore(session: Session, amount: number, shown: boolean?)
+	if not session.alive or amount <= 0 then
+		return
+	end
+
+	session.health = math.min(session.maxHealth, session.health + amount)
+	healthChanged:FireClient(
+		session.player,
+		session.health,
+		session.maxHealth,
+		if shown then amount else nil
+	)
+end
+
 --[[
 	Everything a kill is worth beyond the XP.
 
@@ -1075,6 +1120,7 @@ end
 	heal into the XP call would make a future "XP without a kill" source heal
 	the player for no reason.
 ]]
+
 function RunSession.onEnemyKilled(session: Session, position: Vector3?)
 	session.stageKills += 1
 	Rewards.note(session.player, "kills", 1)
@@ -1130,7 +1176,8 @@ function RunSession.onEnemyKilled(session: Session, position: Vector3?)
 		return
 	end
 
-	RunSession.heal(session, session.healPerKill * session.maxHealth)
+	-- through `restore`: BLOODTHIRST's kill heal is the one heal it allows
+	restore(session, session.healPerKill * session.maxHealth)
 end
 
 --[[ Mending: a share of max health back every second, while alive and
@@ -1313,19 +1360,14 @@ function RunSession.collectCrystals()
 end
 
 --[[ Restores a share of max health. Server-only, like damage. `shown`
-     puts the amount up by the health bar as a "+N" (a heart's). ]]
+     puts the amount up by the health bar as a "+N" (a heart's). Nothing
+     heals on a BLOODTHIRST Daily Run but the twist's own kill heal
+     (`onEnemyKilled`). ]]
 function RunSession.heal(session: Session, amount: number, shown: boolean?)
-	if not session.alive or amount <= 0 then
+	if DailyTwist.is("Bloodthirst") then
 		return
 	end
-
-	session.health = math.min(session.maxHealth, session.health + amount)
-	healthChanged:FireClient(
-		session.player,
-		session.health,
-		session.maxHealth,
-		if shown then amount else nil
-	)
+	restore(session, amount, shown)
 end
 
 --[[
@@ -1410,7 +1452,7 @@ function RunSession.chooseAbility(session: Session, index: number): boolean
 	--[[ After the rebuild, so a heal measured as a fraction of max health uses
 	     the max health the card itself may have just raised. ]]
 	local heal = AbilityEffects.instantHeal(ability.id, session.maxHealth)
-	if heal > 0 then
+	if heal > 0 and not DailyTwist.is("Bloodthirst") then
 		session.health = math.min(session.maxHealth, session.health + heal)
 		healthChanged:FireClient(session.player, session.health, session.maxHealth)
 	end
@@ -1658,6 +1700,71 @@ function RunSession.newStage(session: Session)
 	session.nextAttackHaste = 1
 	-- no streak rides on a stage until `RoomController` says one does
 	session.streak = 0
+end
+
+--[[
+	A Daily Run's stage starts for this player (`Config/Daily`), or (`day`
+	nil) a run that is not one, or the lobby. Called by `RoomController`
+	after the run's loadouts are fresh, as the twist is published.
+
+	The day's card draws: this player's Random seeded by the day, so the
+	same picks are dealt the same cards. The day's twist: NO CHOICE's
+	one-card hands and no redeals, LUCKY DRAFT's rarities, MYTHIC LOAN's
+	weapon (the one held before goes back when the daily run ends), HEAD
+	START's three cards, the day's own. The rest of the twists are read
+	where they act (`Util/DailyTwist`).
+]]
+function RunSession.dailyStart(session: Session, day: number?)
+	local loadout = session.loadout
+	local loan = session.dailyLoan
+	if loan then
+		loadout.weapon = loan.weapon
+		session.dailyLoan = nil
+	end
+	loadout.offerSize = nil
+	loadout.lucky = nil
+	-- the pets in their slots again (LONE WOLF took them off)
+	Hatchery.apply(session.player)
+	if day then
+		session.random = Random.new(DailyRules.seed(day))
+		local twist = DailyRules.twistOf(day).key
+		if twist == "OneCard" then
+			loadout.offerSize = Daily.oneCard
+			loadout.rerolls = 0
+		elseif twist == "Lucky" then
+			loadout.lucky = Daily.lucky
+		elseif twist == "Mythic" then
+			local stage = CurrentStage.config()
+			local area = 1
+			for index, key in Daily.areaOrder do
+				if key == stage.area then
+					area = index
+				end
+			end
+			local weapon = DailyRules.mythicFor(day, loadout.class, ShopRules.catalog(), area)
+			if weapon then
+				session.dailyLoan = { weapon = loadout.weapon }
+				loadout.weapon = weapon
+			end
+		elseif twist == "LoneWolf" then
+			-- no pet at heel, none fighting (`Combat/PetCombat` reads these)
+			for _, attribute in Eggs.slots do
+				session.player:SetAttribute(attribute, nil)
+			end
+		elseif twist == "HeadStart" then
+			local deal = Random.new(DailyRules.seed(day) + 1)
+			for _, id in Loadout.rollOffer(loadout, true, deal, Daily.headStart) do
+				local ability = Abilities.byId[id]
+				if ability and not ability.instant then
+					loadout.counts[id] = (loadout.counts[id] or 0) + 1
+				end
+			end
+		end
+	end
+	RunSession.applyLoadout(session)
+	session.health = session.maxHealth
+	healthChanged:FireClient(session.player, session.health, session.maxHealth)
+	sendXp(session)
 end
 
 --[[ Snowbud's Packed Snow goes down under this player (`Config/PetCombat`
@@ -2049,6 +2156,10 @@ function RunSession.applyDamage(session: Session, amount: number)
 	end
 	if amount <= 0 then
 		return
+	end
+	--[[ GLASS CANNON (the Daily Run's twist): whatever lands is all of it. ]]
+	if DailyTwist.is("Glass") then
+		amount = math.max(amount, session.health)
 	end
 	--[[ The tutorial cannot be lost (owner, 2026-11-14, the kid playtest:
 	     two deaths in it lost the player before the lobby): health stops at

@@ -2778,6 +2778,9 @@ export type StageConfig = {
 	     class, no Legendary or Mythic, no boss pay, and on to the lobby when
 	     it is won. ]]
 	tutorial: boolean?,
+	--[[ A Daily Run stage (`Config/Daily`, `Util/DailyRules`): its area's,
+	     the day's rooms in place of `rooms` and the day's twist. ]]
+	daily: boolean?,
 }
 
 export type RoomConfig = {
@@ -20699,6 +20702,69 @@ local Balance = {
 			area = "FrostpeakPass",
 		},
 		-- END areaLevelStages
+		--[[ The Daily Run (`docs/DAILY.md`, `Config/Daily`), 85-90: one
+		     stage an area, the day's chosen by its date. Behind no portal
+		     and in no campaign; started from the PLAY screen's DAILY RUN
+		     card. `rooms` here is only a stand-in of the right length (the
+		     last twelve of the area's boss level): the day's own twelve,
+		     fights from every level of the area, its Angel and its boss, are
+		     `Util/DailyRules.config`'s. The same numbers in every area, an
+		     early glade level's, so whichever area the day falls on, a
+		     player past 1-10 can clear it: the twist is the challenge. ]]
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = levelRooms(69, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "MossyGlade",
+		},
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = roomsAfter(THORN_LEVEL_BASE + 153, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "Thornwood",
+		},
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = roomsAfter(DROWNED_LEVEL_BASE + 238, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "DrownedVillage",
+		},
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = roomsAfter(BOGHEART_LEVEL_BASE + 238, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "BogheartCaverns",
+		},
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = roomsAfter(WINDSWEPT_LEVEL_BASE + 238, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "WindsweptCliffs",
+		},
+		{
+			name = "Daily Run",
+			mode = "Rooms",
+			daily = true,
+			rooms = roomsAfter(FROSTPEAK_LEVEL_BASE + 143, 12),
+			enemyDamage = 0.8,
+			enemyHealth = 1.1,
+			area = "FrostpeakPass",
+		},
 	} :: { StageConfig },
 
 	--[[ The tutorial stage, played after the story cutscene and won into the

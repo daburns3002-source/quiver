@@ -202,11 +202,17 @@
 	secrets found (by key, once each), and `secretDays`, the reward day a
 	daily one (the lobby's button and the fountain's wish) last paid. An
 	older profile has found none.
+
+	Version 33 (2026-12-05, the Daily Run -- `Util/DailyRules`): `daily`,
+	the day of the player's best Daily Run and that best (rooms cleared,
+	then time), and the last day they cleared one, which pays that day's
+	prize once. Nobody had played one, so an older profile has neither.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
 local ClassList = require(script.Parent.ClassList)
 local Classes = require(script.Parent.Parent.Config.Classes)
+local DailyRules = require(script.Parent.DailyRules)
 local EggRules = require(script.Parent.EggRules)
 local Eggs = require(script.Parent.Parent.Config.Eggs)
 local GiftRules = require(script.Parent.GiftRules)
@@ -225,7 +231,7 @@ local TournamentRules = require(script.Parent.TournamentRules)
 
 local SaveSchema = {}
 
-SaveSchema.VERSION = 32
+SaveSchema.VERSION = 33
 
 --[[ The classes' own weapons, owned from the start: one for every class a
      player can choose (`Util/ClassList`). Given on every load (`migrate`
@@ -363,6 +369,9 @@ export type Profile = {
 	     reward day each daily one last paid. ]]
 	secrets: { [string]: boolean },
 	secretDays: { [string]: number },
+	--[[ The Daily Run (version 33, `Util/DailyRules`): the day of the
+	     player's best and that best, and the last day they cleared it. ]]
+	daily: DailyRules.State,
 }
 
 export type RewardState = {
@@ -472,6 +481,7 @@ function SaveSchema.default(): Profile
 		favouriteAsked = false,
 		secrets = {},
 		secretDays = {},
+		daily = DailyRules.new(),
 	}
 end
 
@@ -783,6 +793,9 @@ function SaveSchema.migrate(raw: unknown): Profile
 	     and its days. ]]
 	profile.secrets = flags(data.secrets)
 	profile.secretDays = counts(data.secretDays)
+	--[[ 32 -> 33: no Daily Run was played; a stored one is read field by
+	     field (`DailyRules.read`). ]]
+	profile.daily = DailyRules.read(data.daily)
 	return profile
 end
 

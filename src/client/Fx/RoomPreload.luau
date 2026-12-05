@@ -17,6 +17,9 @@
 	Content only: nothing is drawn or kept that the next room would not hold
 	anyway, so a phone carries no more than that room's own content, a
 	little earlier.
+
+	The server's effect models are fetched here too, as they arrive
+	(`watchEffects`).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -176,23 +179,62 @@ local function load(arena: Instance)
 end
 
 --[[ Yields until the room parked in `NextArena` is fetched, up to `limit`
-     seconds. False when it was not in time. ]]
-function RoomPreload.awaitNext(limit: number): boolean
+     seconds. False when it was not in time; the room, when there is one. ]]
+function RoomPreload.awaitNext(limit: number): (boolean, Instance?)
 	local deadline = os.clock() + limit
+	local last: Instance? = nil
 	while os.clock() < deadline do
 		local park = ReplicatedStorage:FindFirstChild("NextArena")
 		for _, arena in if park then park:GetChildren() else {} do
+			last = arena
 			if arena:GetAttribute("PreloadedIn") ~= nil then
-				return true
+				return true, arena
 			end
 		end
 		task.wait(0.05)
 	end
-	return false
+	return false, last
+end
+
+--[[ The effect models the server builds for clients to copy
+     (`ReplicatedStorage.UpgradeEffects`: the pets' strikes first, then the
+     cards' and the bosses'), fetched as they arrive, a lot at a time. A
+     copy made for a first strike used to start its fetch then, so the first
+     Meteor or pet shot of a session was drawn after it had landed. ]]
+local EFFECTS = "UpgradeEffects"
+local EFFECT_LOT = 0.5
+
+local function watchEffects(folder: Instance)
+	local waiting: { Instance } = {}
+	local draining = false
+	local function add(child: Instance)
+		table.insert(waiting, child)
+		if draining then
+			return
+		end
+		draining = true
+		task.spawn(function()
+			while #waiting > 0 do
+				task.wait(EFFECT_LOT)
+				local lot = waiting
+				waiting = {}
+				Preload.fetchInstances(lot)
+			end
+			draining = false
+		end)
+	end
+	for _, child in folder:GetChildren() do
+		add(child)
+	end
+	folder.ChildAdded:Connect(add)
 end
 
 function RoomPreload.start()
 	local function watch(park: Instance)
+		if park.Name == EFFECTS then
+			watchEffects(park)
+			return
+		end
 		if park.Name ~= "NextArena" then
 			return
 		end

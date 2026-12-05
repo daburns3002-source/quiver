@@ -262,6 +262,100 @@ function Preload.await(list: { string }, seconds: number): boolean
 	return finished
 end
 
+--[[ `await`, for instances: fetches what `list` shows (a room, a character,
+     a whole screen built and not yet opened) and waits up to `seconds` for
+     it. True when it is all in; the fetch carries on past the deadline. For
+     a loading screen to hold on (`UI/AreaLoading`, `Fx/LobbyPreload`). ]]
+function Preload.awaitInstances(list: { Instance }, seconds: number): boolean
+	if #list == 0 then
+		return true
+	end
+	local finished = false
+	task.spawn(function()
+		Preload.fetchInstances(list)
+		finished = true
+	end)
+	local deadline = os.clock() + seconds
+	while not finished and os.clock() < deadline do
+		task.wait(0.05)
+	end
+	if not finished then
+		log.info("%d instances still loading after %.1f s", #list, seconds)
+	end
+	return finished
+end
+
+--[[ How many pictures `root` shows (itself and everything under it) that
+     are not in yet: never asked for, or still on their way. One that
+     failed is not counted, since no wait brings it. Asked of Roblox, so it
+     is true whoever fetched them; costs no network and no frame.
+     Thumbnails and Roblox's own built-in pictures are not counted. ]]
+function Preload.pending(root: Instance): number
+	local count = 0
+	local seen: { [string]: boolean } = {}
+	local function look(item: Instance)
+		if not (item:IsA("ImageLabel") or item:IsA("ImageButton")) then
+			return
+		end
+		local id = item.Image
+		if seen[id] or not isAssetId(id) then
+			return
+		end
+		seen[id] = true
+		local ok, status = pcall(function()
+			return ContentProvider:GetAssetFetchStatus(id)
+		end)
+		if
+			ok
+			and (status == Enum.AssetFetchStatus.None or status == Enum.AssetFetchStatus.Loading)
+		then
+			count += 1
+		end
+	end
+	look(root)
+	for _, item in root:GetDescendants() do
+		look(item)
+	end
+	return count
+end
+
+--[[ Every screen built so far, the ones waiting to be opened among them:
+     what a loading screen fetches so the first frame under it is whole.
+     The warm sets are left out: they are this module's own, drawn already,
+     and 600 of them cost two seconds to ask about again. ]]
+function Preload.screens(): { Instance }
+	local out: { Instance } = {}
+	local gui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	for _, child in if gui then gui:GetChildren() else {} do
+		if string.sub(child.Name, 1, 5) ~= "Warm_" then
+			table.insert(out, child)
+		end
+	end
+	return out
+end
+
+--[[ `fetch`, a few at a time with a breath between, for a long list that
+     must not crowd out what the game asks for meanwhile (a run's next room,
+     `Fx/RoomPreload`). Yields until the list is through; returns how many
+     were new. `go`, if given, is asked before each lot and ends it early. ]]
+function Preload.trickle(list: { string }, lot: number, pause: number, go: (() -> boolean)?): number
+	local count = 0
+	local from = 1
+	while from <= #list do
+		if go and not go() then
+			break
+		end
+		local to = math.min(from + lot - 1, #list)
+		local new = Preload.fetch(table.move(list, from, to, 1, {}) :: { string })
+		count += new
+		from = to + 1
+		if new > 0 then
+			task.wait(pause)
+		end
+	end
+	return count
+end
+
 --[[ The screen a warm set's labels live on, made on first use. Its own
      ScreenGui, under everything, so cooling a set cannot take anything else
      with it. ]]

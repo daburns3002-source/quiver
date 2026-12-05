@@ -87,6 +87,7 @@ local RunBonus = require(ReplicatedStorage.Shared.Util.RunBonus)
 local RunSession = require(script.Parent.RunSession)
 local Sandbox = require(ReplicatedStorage.Shared.Config.Sandbox)
 local SoulLink = require(script.Parent.Parent.Combat.SoulLink)
+local StageAssets = require(script.Parent.StageAssets)
 local StarRules = require(ReplicatedStorage.Shared.Util.StarRules)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local StoryBeatRules = require(ReplicatedStorage.Shared.Util.StoryBeatRules)
@@ -106,6 +107,13 @@ local BONUS_SAID_AFTER = 3
 local log = Log.forTag("Run")
 
 local RoomController = {}
+
+--[[ Run, with the stage's index, before a level is started from a Victory
+     (NEXT LEVEL): `Run/Party` sends its first room ahead and holds everyone
+     on the loading screen until they have it. Yields. `holding` while it
+     runs, when a second NEXT LEVEL is not taken. ]]
+RoomController.beforeNext = nil :: ((number) -> ())?
+local holding = false
 
 --[[ Set on a party's run server (`Run/Party`): leaving the run leaves the
      server, back to a public lobby. ]]
@@ -679,19 +687,21 @@ function RoomController.beginStage(index: number, onHard: boolean?)
 end
 
 --[[ Builds stage `index`'s first room ahead and parks it where clients fetch it
-     (`Fx/RoomPreload`). False for a stage with no first room to send ahead. ]]
+     (`Fx/RoomPreload`), from the lobby or from a run that is over (NEXT
+     LEVEL), with every enemy that room can bring (`StageAssets.firstRoom`).
+     False for a stage with no first room to send ahead.
+
+     Before 2026-12-05 a waves stage sent its arena's own roster, which is
+     not what its waves bring, and Endless sent nothing. ]]
 function RoomController.prepareFirstRoom(index: number): boolean
 	local target = Balance.Stages[index]
-	if state ~= "Lobby" or not target or target.mode == "Endless" then
+	if not target or (state ~= "Lobby" and not RoomController.isOver()) then
 		return false
 	end
-	local room = if target.mode == "Waves"
-		then Balance.Rooms[target.arena or 1]
-		else Balance.Rooms[(target.rooms or {})[1]]
+	local room, names = StageAssets.firstRoom(target)
 	if not room then
 		return false
 	end
-	local names = if room.roster then rosterNames(room) else {}
 	Arena.prepare(room.obstacles, room.arena, names, nil, EnemyModel.meshesFor(names), room.ice)
 	return true
 end
@@ -1640,7 +1650,7 @@ function RoomController.requestLobby(): boolean
 end
 
 function RoomController.requestRestart(): boolean
-	if not RoomController.isOver() then
+	if not RoomController.isOver() or holding then
 		return false
 	end
 	if resumeAt and os.clock() < resumeAt then
@@ -1688,7 +1698,26 @@ function RoomController.requestRestart(): boolean
 				return true
 			end
 		end
-		stageIndex = nextIndex or CurrentStage.nextAfter(Balance.campaign, stageIndex)
+		local target = nextIndex or CurrentStage.nextAfter(Balance.campaign, stageIndex)
+		--[[ The next level's first room reaches everyone before it is shown
+		     (`beforeNext`, `Run/Party`): the Victory stays up under the
+		     loading screen meanwhile. Somebody may leave for the lobby while
+		     this waits; then there is no level to start. ]]
+		local hold = RoomController.beforeNext
+		if hold then
+			holding = true
+			local ok, problem = pcall(function()
+				hold(target)
+			end)
+			holding = false
+			if not ok then
+				log.warn("the next level's hold failed: %s", tostring(problem))
+			end
+			if state ~= "Complete" then
+				return false
+			end
+		end
+		stageIndex = target
 		workspace:SetAttribute(CurrentStage.ATTRIBUTE, stageIndex)
 		log.info("on to stage %d, %s", stageIndex, stage().name)
 	end

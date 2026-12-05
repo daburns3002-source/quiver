@@ -38,6 +38,7 @@ local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local PadFocus = require(script.Parent.PadFocus)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local Preload = require(script.Parent.Parent.Preload)
+local Retry = require(ReplicatedStorage.Shared.Util.Retry)
 local RevealLayout = require(ReplicatedStorage.Shared.Util.RevealLayout)
 local RevealTimeline = require(ReplicatedStorage.Shared.Util.RevealTimeline)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -366,13 +367,21 @@ function Reveal.preloadModels()
 			continue
 		end
 		task.spawn(function()
-			local ok, part = pcall(function()
-				return AssetService:CreateMeshPartAsync(Content.fromUri(spec.mesh), {
-					CollisionFidelity = Enum.CollisionFidelity.Box,
-					RenderFidelity = Enum.RenderFidelity.Precise,
-				})
-			end)
-			if ok and part then
+			--[[ Asked again if it fails (`Shared/Util/Retry`): one hiccup at
+			     start used to leave that egg or chest a flat picture for the
+			     whole visit. ]]
+			local part: MeshPart? = nil
+			Retry.run(function(): boolean
+				local ok, made = pcall(function()
+					return AssetService:CreateMeshPartAsync(Content.fromUri(spec.mesh), {
+						CollisionFidelity = Enum.CollisionFidelity.Box,
+						RenderFidelity = Enum.RenderFidelity.Precise,
+					})
+				end)
+				part = if ok then made else nil
+				return part ~= nil
+			end, Retry.content)
+			if part then
 				part.TextureID = spec.texture
 				part.Anchored = true
 				part.CanCollide = false

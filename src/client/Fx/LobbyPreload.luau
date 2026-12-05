@@ -16,6 +16,20 @@
 	start. Content only, in tasks of their own, so nothing here can hold up a
 	frame.
 
+	**The lobby is shown once it is in** (owner, 2026-12-05: "make sure
+	everything loads correctly before displaying"). All of the above ran
+	behind a lobby already on screen, so a screen opened in the first seconds
+	had blank pictures and the palace came in piece by piece. `await` is what
+	a loading screen holds on now (`Main.client`): the lobby as the server
+	built it, every screen already built and waiting to open, and the
+	pictures of the lobby's first frame, each fetched, or `seconds` at most.
+	The list is `Util/PreloadLists.lobby`, held whole by its spec; all of
+	it took 9.5 s in Studio, too long to hold every arrival for, so the rest
+	goes on behind the lobby and a screen opened before its own pictures are
+	in waits for those (`UI/Chunky.hold`). The preview models are not waited
+	for: 251 of them, and the screens that stand one up show the player's
+	own, which the world has already drawn.
+
 	Never on a run's own server (the Workspace's `RunServer`, `Main` on the
 	server): it says `InLobby` until its run starts, and this fetched the
 	lobby's 428 pictures and drew its 251 models there while the first room
@@ -27,17 +41,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Device = require(script.Parent.Parent.Device)
-local Dex = require(ReplicatedStorage.Shared.Config.Dex)
-local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
-local GearUiAssets = require(ReplicatedStorage.Shared.Config.GearUiAssets)
-local HatchUiAssets = require(ReplicatedStorage.Shared.Config.HatchUiAssets)
-local LoadingScreen = require(ReplicatedStorage.Shared.Config.LoadingScreen)
-local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
-local NewEnemies = require(ReplicatedStorage.Shared.Config.NewEnemies)
-local OptcAssets = require(ReplicatedStorage.Shared.Config.OptcAssets)
 local Preload = require(script.Parent.Parent.Preload)
-local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
+local PreloadLists = require(ReplicatedStorage.Shared.Util.PreloadLists)
 
 local log = Log.forTag("LobbyPreload")
 
@@ -49,57 +55,23 @@ local WARM = "Lobby"
 
 local LobbyPreload = {}
 
---[[ Everything to fetch, most important first: the order the warm budget is
-     spent in. Mesh ids are left out: fetched as a picture, one only errors. ]]
-local function pictures(): { string }
-	local models: { string } = {}
-	for _, spec in GearAssets.models.eggs do
-		table.insert(models, spec.texture)
-	end
-	for _, spec in GearAssets.models.chests do
-		local parts = spec.parts
-		if parts then
-			table.insert(models, parts.base.texture)
-			table.insert(models, parts.lid.texture)
-		end
-	end
-	local enemies: { string } = {}
-	for _, enemy in NewEnemies.enemies do
-		if enemy.picture and enemy.picture ~= "" then
-			table.insert(enemies, enemy.picture)
-		end
-	end
-	local portals: { string } = {}
-	for _, spec in LobbyConfig.portalModels do
-		if spec.texture ~= "" then
-			table.insert(portals, spec.texture)
-		end
-		table.insert(portals, spec.vortex)
-	end
-	local all: { any } = {
-		models,
-		GearUiAssets,
-		HatchUiAssets,
-		OptcAssets,
-		ShopAssets,
-		GearAssets,
-		Dex,
-		enemies,
-		LoadingScreen,
-		portals,
-	}
-	local out: { string } = {}
-	local seen: { [string]: boolean } = {}
-	for _, group in all do
-		for _, id in Preload.idsIn(group, GearAssets.models) do
-			if not seen[id] then
-				seen[id] = true
-				table.insert(out, id)
-			end
-		end
-	end
-	return out
-end
+--[[ The lobby as the server built it has stopped arriving once it has not
+     grown for `WORLD_QUIET`; it is waited for `WORLD_LIMIT` at most. ]]
+local WORLD_QUIET = 0.5
+local WORLD_LIMIT = 6
+--[[ A run's own server: the same pictures, since its end screen, its chests
+     and its drops show them, fetched `RUN_LOT` at a time once the first room
+     has had `RUN_DELAY` seconds on screen, so they never crowd its loading. ]]
+local RUN_DELAY = 8
+local RUN_LOT = 24
+local RUN_PAUSE = 0.4
+
+--[[ Whether the lobby's first pictures (`PreloadLists.lobby`'s leading
+     ones) have been through their fetch, and the lobby and the screens
+     through theirs. ]]
+local firstIn = false
+local worldIn = false
+local started = false
 
 --[[ A preview folder once the server has finished filling it. ]]
 local function settled(name: string): Instance?
@@ -119,15 +91,73 @@ local function settled(name: string): Instance?
 	return folder
 end
 
-function LobbyPreload.start()
-	local wanted = pictures()
-	local function inLobby(): boolean
-		if Workspace:GetAttribute("InLobby") ~= true then
-			return false
-		end
-		return Workspace:GetAttribute("RunServer") ~= true
-			or Workspace:FindFirstChild("Lobby") ~= nil
+local function onRunServer(): boolean
+	return Workspace:GetAttribute("RunServer") == true
+end
+
+--[[ Whether this client stands in a lobby that is loaded for: never a run's
+     own server before its run, which only says `InLobby` until that starts. ]]
+local function inLobby(): boolean
+	if Workspace:GetAttribute("InLobby") ~= true then
+		return false
 	end
+	return not onRunServer() or Workspace:FindFirstChild("Lobby") ~= nil
+end
+
+--[[ The lobby's models and the screens built so far, fetched: Roblox finds
+     what each instance draws. ]]
+local function world()
+	local list: { Instance } = {}
+	-- a lobby's own server always has one; it may not have reached here yet
+	local lobby = Workspace:WaitForChild("Lobby", WORLD_LIMIT)
+	if lobby then
+		local deadline = os.clock() + WORLD_LIMIT
+		local count, changed = -1, os.clock()
+		while os.clock() < deadline and os.clock() - changed < WORLD_QUIET do
+			local now = #lobby:GetDescendants()
+			if now ~= count then
+				count, changed = now, os.clock()
+			end
+			task.wait(0.1)
+		end
+		table.insert(list, lobby)
+	end
+	for _, screen in Preload.screens() do
+		table.insert(list, screen)
+	end
+	local began = os.clock()
+	Preload.fetchInstances(list)
+	worldIn = true
+	log.info("the lobby and %d screens in %.1f s", #list - 1, os.clock() - began)
+end
+
+--[[ Whether the lobby can be shown: its models, its screens and the
+     pictures of its first frame are in. True where there is no lobby to
+     show. The rest of its pictures (about 460, ten seconds of fetching in
+     Studio, too long to hold every arrival for) come in behind it, and a
+     screen opened before its own are in waits for them (`UI/Chunky.hold`). ]]
+function LobbyPreload.ready(): boolean
+	return not inLobby() or (firstIn and worldIn)
+end
+
+--[[ Yields until the lobby can be shown, `seconds` at most; whether it was
+     in time. What is not in by then goes on loading behind the lobby. ]]
+function LobbyPreload.await(seconds: number): boolean
+	local began = os.clock()
+	while os.clock() - began < seconds do
+		if LobbyPreload.ready() then
+			log.info("the lobby is in, %.1f s after it was waited for", os.clock() - began)
+			return true
+		end
+		task.wait(0.05)
+	end
+	log.info("the lobby is shown before it is all in (%.0f s)", seconds)
+	return false
+end
+
+function LobbyPreload.start()
+	local list, first = PreloadLists.lobby()
+	local wanted = table.clone(list)
 	local function warm()
 		local room = math.min(Device.tier().warmLobbyImages, #wanted)
 		Preload.warm(WARM, table.move(wanted, 1, room, 1, {}) :: { string })
@@ -162,19 +192,41 @@ function LobbyPreload.start()
 		Preload.drawModels(models)
 		log.info("%d preview models fetched and drawn", #models)
 	end
-	local started = false
+	local running = false
 	local function refresh()
 		if not inLobby() then
 			Preload.coolAll(WARM)
+			--[[ A run's own server, its run under way: the pictures, slowly. ]]
+			if onRunServer() and Workspace:GetAttribute("InLobby") == false and not running then
+				running = true
+				task.delay(RUN_DELAY, function()
+					local began = os.clock()
+					local count = Preload.trickle(wanted, RUN_LOT, RUN_PAUSE)
+					log.info("%d pictures in %.1f s, behind the run", count, os.clock() - began)
+				end)
+			end
 			return
 		end
 		warm()
 		if not started then
 			started = true
-			task.spawn(previews)
+			--[[ In turn, what is seen soonest first: Roblox fetches what it is
+			     asked for in the order it is asked, and all of this at once
+			     put the first frame's pictures behind 251 preview models
+			     (measured in Studio, 2026-12-05: 5.6 s for the first 36
+			     pictures, then 0.8 s for the other 428). ]]
 			task.spawn(function()
 				local began = os.clock()
-				log.info("%d pictures in %.1f s", Preload.fetch(wanted), os.clock() - began)
+				task.spawn(world)
+				local count = Preload.fetch(table.move(wanted, 1, first, 1, {}) :: { string })
+				firstIn = true
+				log.info("the first %d pictures in %.1f s", count, os.clock() - began)
+				while not worldIn do
+					task.wait(0.05)
+				end
+				count = Preload.fetch(wanted)
+				log.info("%d more pictures in %.1f s", count, os.clock() - began)
+				previews()
 			end)
 		end
 	end

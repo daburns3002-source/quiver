@@ -302,6 +302,8 @@ local function startIntro(story: boolean)
 			else function()
 				CardPreload.start()
 				beginRun()
+				-- the title fades onto the lobby only once the lobby is in
+				AreaLoading.lobby()
 			end)
 	end)
 	if ok then
@@ -329,6 +331,10 @@ AreaLoading.start()
      put this player in the lobby (`RunSession.ARRIVED`): it stood about 8 s
      on that green plane too, under the run's HUD (the same playtest). ]]
 local RUN_ARRIVAL_WAIT = 40
+--[[ The longest the screen then holds for the lobby's own content: its
+     pictures, its models and its screens (`Fx/LobbyPreload.await`; owner,
+     2026-12-05: "make sure everything loads correctly before displaying"). ]]
+local LOBBY_CONTENT_WAIT = 12
 local function sentToRun(): boolean
 	-- as the server says it (`Main` on the server; Studio's `DevRunServer` too)
 	if Workspace:GetAttribute("RunServer") == true then
@@ -353,9 +359,15 @@ if IntroCutscene.skipped() then
 				break
 			end
 			if not toRun and player:GetAttribute("Arrived") == true then
+				-- in the lobby: shown once it is in (a run's cover is `UI/AreaLoading`'s)
+				LobbyPreload.await(LOBBY_CONTENT_WAIT)
 				break
 			end
 			task.wait(0.2)
+		end
+		-- a level's hold, which drew no screen of its own under this one
+		while AreaLoading.busy() and os.clock() < deadline do
+			task.wait(0.05)
 		end
 		-- the loading screen can lift (`first/Loading`)
 		player:SetAttribute("ClientReady", true)

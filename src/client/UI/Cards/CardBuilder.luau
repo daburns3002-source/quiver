@@ -488,21 +488,21 @@ function CardBuilder.build(abilityId: string, options: Options): Card
 		{ color = WHITE, transparency = 0 }
 	)
 	icon.Size = UDim2.fromScale(1, 1)
-	--[[ An evolution's tile carries its partner's icon too, small on a gold
-	     disc in the corner: the pair it is made of. ]]
+	--[[ An evolution's tile has its own icon (Codex's, 2026-12-05) and the
+	     pair it is made of under it: each card's icon small on a gold disc,
+	     one each side, a plus between them. ]]
 	if evolvesFrom then
-		local partner: Abilities.Ability? = nil
-		for _, id in evolvesFrom do
+		local spots = { 0.08, 0.92 }
+		for index, id in evolvesFrom do
 			local parent = Abilities.byId[id]
-			if parent and parent.icon ~= ability.icon then
-				partner = parent
+			local x = spots[index]
+			if not parent or not x then
+				continue
 			end
-		end
-		if partner then
-			local disc = frame(holder, "Partner", Z.content + 1)
+			local disc = frame(holder, `Pair{index}`, Z.content + 1)
 			disc.AnchorPoint = Vector2.new(0.5, 0.5)
-			disc.Position = UDim2.fromScale(0.9, 0.86)
-			disc.Size = UDim2.fromOffset(tileSize * 0.46, tileSize * 0.46)
+			disc.Position = UDim2.fromScale(x, 0.88)
+			disc.Size = UDim2.fromOffset(tileSize * 0.4, tileSize * 0.4)
 			fill(disc, { color = CardTheme.colors.gold, transparency = 0 })
 			round(disc)
 			stroke(disc, INK, 3)
@@ -510,18 +510,18 @@ function CardBuilder.build(abilityId: string, options: Options): Card
 				disc,
 				"Icon",
 				Z.content + 2,
-				CardAssets.icons[partner.icon] or "",
+				CardAssets.icons[parent.icon] or "",
 				{ color = WHITE, transparency = 0 }
 			)
 			small.AnchorPoint = Vector2.new(0.5, 0.5)
 			small.Position = UDim2.fromScale(0.5, 0.5)
 			small.Size = UDim2.fromScale(0.92, 0.92)
-			local plus = label(holder, "Plus", "+", CardTheme.fonts.display, 22, WHITE, 3)
-			plus.ZIndex = Z.content + 3
-			plus.AnchorPoint = Vector2.new(0.5, 0.5)
-			plus.Position = UDim2.fromScale(0.62, 0.66)
-			plus.Size = UDim2.fromOffset(20, 20)
 		end
+		local plus = label(holder, "Plus", "+", CardTheme.fonts.display, 20, WHITE, 3)
+		plus.ZIndex = Z.content + 3
+		plus.AnchorPoint = Vector2.new(0.5, 0.5)
+		plus.Position = UDim2.fromScale(0.5, 0.95)
+		plus.Size = UDim2.fromOffset(20, 20)
 	end
 
 	--[[ The level chip, overlapping the medallion: what this pick takes you

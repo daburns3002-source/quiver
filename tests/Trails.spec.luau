@@ -93,8 +93,11 @@ return function(t: TestRunner.Helper)
 				key .. " shares " .. tostring(pictures[trail.icon]) .. "'s icon"
 			)
 			pictures[trail.icon] = key
+			--[[ The Lost Keys (the secrets' prize) was drawn in code, with
+			     no Design build. ]]
 			t.isTrue(
-				string.match(trail.design, "^https://claude%.ai/design/p/") ~= nil,
+				trail.earn == "Secret"
+					or string.match(trail.design, "^https://claude%.ai/design/p/") ~= nil,
 				key .. " names its Design build"
 			)
 			local ribbon = trail.ribbon

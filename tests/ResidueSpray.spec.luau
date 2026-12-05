@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local DeviceTiers = require(ReplicatedStorage.Shared.Config.DeviceTiers)
 local ResidueSpray = require(ReplicatedStorage.Shared.Util.ResidueSpray)
+local Secrets = require(ReplicatedStorage.Shared.Config.Secrets)
 local TestRunner = require(script.Parent.TestRunner)
 
 local settings: ResidueSpray.Settings = Balance.SlimeResidue :: any
@@ -23,6 +24,10 @@ return function(t: TestRunner.Helper)
 		end
 		--[[ A benched enemy is a real one, waiting for its rooms. ]]
 		for _, config in Balance.Benched do
+			names[config.displayName] = true
+		end
+		--[[ And a secret's (the Golden Bloblin, `Config/Secrets`). ]]
+		for _, config in Secrets.enemies do
 			names[config.displayName] = true
 		end
 		for name in settings.kinds do

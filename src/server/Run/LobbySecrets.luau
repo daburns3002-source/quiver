@@ -117,11 +117,14 @@ local function cast(from: Vector3, along: Vector3, lobby: Instance): RaycastResu
 	return nil
 end
 
---[[ The floor's height under `at` (studs above the lobby's origin), or
-     the courtyard's floor if nothing is found. ]]
+--[[ The floor's height under `at` (studs above the lobby's origin): what
+     a ray down meets, or the courtyard's floor where it meets only the
+     lawn below the balustrade (the courtyard's own tiles are not in the
+     query). ]]
 local function floorAt(at: Vector2, lobby: Instance): number
 	local hit = cast(world(at, 40), Vector3.new(0, -80, 0), lobby)
-	return if hit then hit.Position.Y - ORIGIN.Y else FLOOR
+	local y = if hit then hit.Position.Y - ORIGIN.Y else FLOOR
+	return if y < FLOOR - 1 then FLOOR else y
 end
 
 local function codeWord(): string?
@@ -338,7 +341,7 @@ local function buildTablet(lobby: Instance, parent: Instance)
 	model.Name = "SecretTablet"
 	block(
 		"Plinth",
-		Vector3.new(6.4, 1, 2.4),
+		Vector3.new(8, 1, 2.8),
 		base * CFrame.new(0, 0.5, 0),
 		STONE_DARK,
 		model,
@@ -346,21 +349,21 @@ local function buildTablet(lobby: Instance, parent: Instance)
 	)
 	local slab = block(
 		"Slab",
-		Vector3.new(5.6, 7.2, 1),
-		base * CFrame.new(0, 4.6, 0),
+		Vector3.new(7.2, 9.4, 1.2),
+		base * CFrame.new(0, 5.7, 0),
 		STONE,
 		model,
 		Enum.Material.Slate
 	)
 	block(
 		"Cap",
-		Vector3.new(6, 0.5, 1.3),
-		base * CFrame.new(0, 8.45, 0),
+		Vector3.new(7.8, 0.6, 1.6),
+		base * CFrame.new(0, 10.7, 0),
 		STONE_DARK,
 		model,
 		Enum.Material.Slate
 	)
-	block("Moss", Vector3.new(1.6, 0.12, 1.1), base * CFrame.new(-1.8, 8.75, 0.05), MOSS, model)
+	block("Moss", Vector3.new(2, 0.12, 1.3), base * CFrame.new(-2.2, 11.06, 0.05), MOSS, model)
 	slab.CanCollide = true
 	slab.CanQuery = true
 	local gui = Instance.new("SurfaceGui")
@@ -384,10 +387,10 @@ local function buildTablet(lobby: Instance, parent: Instance)
 		l.Text = text
 		l.Parent = gui
 	end
-	label("Title", 0.04, 0.1, 40, "SECRETS")
-	label("Count", 0.14, 0.08, 30, string.format("0/%d", #SecretsConfig.order))
+	label("Title", 0.03, 0.1, 58, "SECRETS")
+	label("Count", 0.13, 0.08, 42, string.format("0/%d", #SecretsConfig.order))
 	for index in SecretsConfig.order do
-		label("Line" .. index, 0.24 + (index - 1) * 0.088, 0.08, 24, "???")
+		label("Line" .. index, 0.23 + (index - 1) * 0.09, 0.08, 34, "???")
 	end
 	model.Parent = parent
 end
@@ -508,8 +511,13 @@ local function poll()
 			end
 		end
 		if hiding then
+			-- along the floor: a player's root stands well above it
 			local spot = hiding.model:GetPivot().Position
-			if (root.Position - spot).Magnitude <= CONFIG.stowawayReach then
+			local apart = Vector2.new(root.Position.X - spot.X, root.Position.Z - spot.Z)
+			if
+				apart.Magnitude <= CONFIG.stowawayReach
+				and math.abs(root.Position.Y - spot.Y) < 6
+			then
 				startle(player, now)
 			end
 		end

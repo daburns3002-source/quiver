@@ -21374,6 +21374,14 @@ local Balance = {
 				size = 0.42,
 				count = 5,
 			},
+			-- The secret Golden Bloblin (`Config/Secrets`): gold jelly.
+			GoldenBloblin = {
+				light = Color3.fromRGB(255, 226, 110),
+				dark = Color3.fromRGB(240, 176, 40),
+				moss = Color3.fromRGB(196, 128, 20),
+				size = 0.34,
+				count = 5,
+			},
 			-- Its babies: small and bright.
 			BabySlime = {
 				light = Color3.fromRGB(150, 218, 74),

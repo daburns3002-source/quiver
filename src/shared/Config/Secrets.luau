@@ -148,6 +148,9 @@ local Secrets = {
 	},
 
 	bloblin = bloblin,
+	--[[ The secrets that are enemies, for the specs that know every enemy
+	     (`EnemyDesigns.spec`, `ResidueSpray.spec`). ]]
+	enemies = { bloblin, rock, chest },
 	--[[ Seconds it runs (while the world runs) before it gets away, and
 	     the gems each player in the run gets when it is caught. ]]
 	bloblinEscape = 8,

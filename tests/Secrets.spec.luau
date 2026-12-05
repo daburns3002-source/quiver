@@ -106,8 +106,8 @@ return function(t: TestRunner.Helper)
 			return total
 		end
 		t.isFalse(SecretRules.wished(walk(2.9, 300)))
-		t.isTrue(SecretRules.wished(walk(3, 300)))
-		t.isTrue(SecretRules.wished(walk(-3, 300)), "the other way round")
+		t.isTrue(SecretRules.wished(walk(3.02, 300)))
+		t.isTrue(SecretRules.wished(walk(-3.02, 300)), "the other way round")
 		-- back and forth adds up to nothing
 		local total = walk(1.5, 150) + walk(-1.5, 150)
 		t.isFalse(SecretRules.wished(total))

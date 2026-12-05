@@ -24,6 +24,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local EnemyDesigns = require(ReplicatedStorage.Shared.Config.EnemyDesigns)
 local EnemyModel = require(ServerScriptService.Server.Enemies.EnemyModel)
+local Secrets = require(ReplicatedStorage.Shared.Config.Secrets)
 local TestRunner = require(script.Parent.TestRunner)
 
 --[[ Nothing may stick out past the hitbox at all. The tolerance is for
@@ -189,6 +190,10 @@ return function(t: TestRunner.Helper)
 			known[config.displayName] = true
 		end
 		for _, config in Balance.Benched do
+			known[config.displayName] = true
+		end
+		-- the secrets' own (`Config/Secrets`), checked in `Secrets.spec`
+		for _, config in Secrets.enemies do
 			known[config.displayName] = true
 		end
 

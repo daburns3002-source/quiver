@@ -1890,7 +1890,7 @@ local Trails = {
 				jitter = { 0.95, 1.05 },
 			},
 			pieces = {
-				-- a key lying flat: a square ring, a shaft and two teeth;
+				-- a key lying flat: a square ring, a shaft and its bit;
 				-- off the ribbon's edge it tumbles once or twice, lands
 				-- beside it, lies and fades
 				{
@@ -1900,8 +1900,7 @@ local Trails = {
 						{ size = V(0.13, 0.12, 0.38), at = V(-0.64, 0, 0) },
 						{ size = V(0.13, 0.12, 0.38), at = V(-0.26, 0, 0) },
 						{ size = V(0.75, 0.12, 0.13), at = V(0.17, 0, 0) },
-						{ size = V(0.12, 0.12, 0.2), at = V(0.4, 0, 0.16), shade = 0.85 },
-						{ size = V(0.12, 0.12, 0.14), at = V(0.52, 0, 0.13), shade = 0.85 },
+						{ size = V(0.26, 0.12, 0.2), at = V(0.44, 0, 0.16), shade = 0.85 },
 					},
 					colours = { hex("ffd24a"), hex("f5b82e") },
 					jitter = { 0.95, 1.05 },
@@ -1941,7 +1940,8 @@ local Trails = {
 			glow = true,
 			light = hex("ffc83a"),
 			lightBrightness = 1.6,
-			icon = "",
+			-- drawn by script (a voxel key, `assets/ui/trails/icons/LostKeys.png`)
+			icon = "rbxassetid://133181117209874",
 		},
 		-- Season 1 (Starwish)'s, its premium track's tier 15 (`Config/Season`)
 		WishRibbon = {

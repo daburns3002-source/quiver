@@ -671,6 +671,11 @@ local function crack(name: string, size: Vector3, offset: Vector3, tilt: number)
 		tint = false,
 	}
 end
+local function topCrack(name: string, size: Vector3, offset: Vector3, turn: number): DesignPart
+	local part = crack(name, size, offset, 0)
+	part.rotation = Vector3.new(0, turn, 0)
+	return part
+end
 local function sideCrack(name: string, size: Vector3, offset: Vector3, tilt: number): DesignPart
 	local part = crack(name, size, offset, 0)
 	part.rotation = Vector3.new(tilt, 0, 0)
@@ -680,7 +685,7 @@ local crackedRock: Design = {
 	shadow(3.6, 3.6, 3),
 	goldBlock("Base", Vector3.new(3.4, 1.4, 3.4), Vector3.new(0, -0.8, 0), STONE),
 	goldBlock("Middle", Vector3.new(2.9, 1, 2.9), Vector3.new(0.1, 0.4, 0.05), STONE_LIGHT),
-	goldBlock("Top", Vector3.new(1.7, 0.6, 1.9), Vector3.new(0.35, 1.2, -0.15), STONE),
+	goldBlock("Top", Vector3.new(1.7, 0.55, 1.9), Vector3.new(0.35, 1.175, -0.15), STONE),
 	goldBlock("Lump", Vector3.new(1, 0.9, 1.3), Vector3.new(-1.3, -0.65, 0.75), STONE_LIGHT),
 	mark(
 		"Moss",
@@ -694,6 +699,10 @@ local crackedRock: Design = {
 	crack("CrackFrontUp", Vector3.new(0.12, 0.7, 0.08), Vector3.new(0.55, 0.4, -1.43), 30),
 	sideCrack("CrackSide", Vector3.new(0.08, 0.9, 0.14), Vector3.new(1.73, -0.7, 0.3), 25),
 	crack("CrackBack", Vector3.new(0.14, 0.7, 0.08), Vector3.new(0.3, -0.75, 1.73), -15),
+	-- and across the tops, which is what the run's camera sees
+	topCrack("CrackTop", Vector3.new(0.18, 0.06, 1.1), Vector3.new(0.4, 1.47, -0.2), 25),
+	topCrack("CrackTopBranch", Vector3.new(0.16, 0.06, 0.6), Vector3.new(0.75, 1.47, 0.25), -40),
+	topCrack("CrackLedge", Vector3.new(0.16, 0.06, 0.9), Vector3.new(-0.95, 0.92, -0.6), 15),
 }
 
 local CHEST_WOOD = Color3.fromRGB(150, 96, 48)

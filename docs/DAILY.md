@@ -86,7 +86,7 @@ The prize is paid for a player's first clear of the day: **30 gems, 1,500 coins,
 
 It is marked in the save and paid in one step, with nothing yielding in between (`DailyRules.claim`), so a clear sent twice pays once. The run's toast says "DAILY RUN CLEARED: +30 GEMS, +1500 COINS", and the egg or crate opens as the quests' chest does. The PLAY card then reads CLEARED TODAY (`Player.DailyCleared`).
 
-**The save** (version 32): `daily` holds the day of the player's best, that best, and the last day they cleared the run.
+**The save** (version 33): `daily` holds the day of the player's best, that best, and the last day they cleared the run.
 
 ## The PLAY card
 

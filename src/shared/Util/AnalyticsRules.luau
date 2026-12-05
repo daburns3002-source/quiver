@@ -76,6 +76,7 @@ AnalyticsRules.SOURCES = table.freeze({
 	Stars = "Gameplay", -- an area's star chest
 	Dex = "Gameplay", -- a new Dex entry, a Dex page's chest
 	Season = "Gameplay", -- season pass tiers
+	SpecialRoom = "Gameplay", -- a Treasure Vault's or a Fortune Wheel's gems
 	Login = "TimedReward", -- the daily login gift
 	Playtime = "TimedReward", -- a playtime gift
 	Rewards = "TimedReward", -- CLAIM ALL on the rewards board

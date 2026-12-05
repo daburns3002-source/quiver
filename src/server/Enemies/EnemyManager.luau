@@ -270,6 +270,10 @@ type Cloud = {
 
 local EnemyManager = {}
 
+--[[ A special room's curse on this fight (`Run/SpecialRooms`): enemy
+     health and damage times these, 1 when there is none. ]]
+local curseScale = { health = 1, damage = 1 }
+
 --[[
 	Half the room an enemy's hitbox covers along X and along Z, at its current
 	turn. The hitbox turns with the enemy, and a square turned 45° is 1.41
@@ -393,8 +397,14 @@ local function difficulty(): { damage: number, health: number, fireRate: number 
 	     comes on top of this as on normal (`partyHealth`). ]]
 	local tough = HardRules.scale(CurrentStage.hard())
 	return {
-		damage = (stage and stage.enemyDamage or 1) * damageScale * tough.damage,
-		health = (stage and stage.enemyHealth or 1) * healthScale * tough.health,
+		damage = (stage and stage.enemyDamage or 1)
+			* damageScale
+			* tough.damage
+			* curseScale.damage,
+		health = (stage and stage.enemyHealth or 1)
+			* healthScale
+			* tough.health
+			* curseScale.health,
 		fireRate = 1,
 	}
 end
@@ -1508,7 +1518,15 @@ end
 	tutorial — one shared order for every room put three different mechanics in
 	the opening fight.
 ]]
-function EnemyManager.spawnWave(count: number, roster: { EnemyConfig })
+--[[ Lays a special room's curse on the fights that follow, or lifts it
+     (1, 1): their enemies' health and damage times these. ]]
+function EnemyManager.setCurse(health: number, damage: number)
+	curseScale = { health = health, damage = damage }
+end
+
+--[[ `elite` makes the first of them an elite whatever the difficulty: the
+     Treasure Vault's guard (`Run/SpecialRooms`). ]]
+function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: boolean?)
 	if #roster == 0 then
 		log.warn("room has no roster, nothing to spawn")
 		return
@@ -1529,7 +1547,7 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig })
 	local clusterSize = math.max(Balance.Spawning.clusterSize, 1)
 	local index = 0
 	--[[ On hard, one of a fight without a boss is its elite. ]]
-	local eliteAt = HardRules.eliteSlot(count, hasBoss, CurrentStage.hard())
+	local eliteAt = if elite then 1 else HardRules.eliteSlot(count, hasBoss, CurrentStage.hard())
 
 	--[[ In triangles, as the footage shows. Members are spawned one at a
 	     time, so each later spot is checked against the bodies already

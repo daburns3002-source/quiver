@@ -78,6 +78,9 @@ local TITLES = {
 	Angel = { "ANGEL!", "Choose a gift" },
 	--[[ An Endless floor's draft, every third floor (`docs/ENDLESS.md`). ]]
 	Endless = { "FLOOR CLEARED!", "Choose one skill" },
+	--[[ A special room's free skill (`Config/SpecialRooms`). ]]
+	Wheel = { "FORTUNE!", "The wheel gives you a skill" },
+	Vault = { "TREASURE!", "Choose a skill from the chest" },
 }
 
 type Slot = {

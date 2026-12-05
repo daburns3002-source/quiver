@@ -87,6 +87,7 @@ local RunBonus = require(ReplicatedStorage.Shared.Util.RunBonus)
 local RunSession = require(script.Parent.RunSession)
 local Sandbox = require(ReplicatedStorage.Shared.Config.Sandbox)
 local SoulLink = require(script.Parent.Parent.Combat.SoulLink)
+local SpecialRooms = require(script.Parent.SpecialRooms)
 local StageAssets = require(script.Parent.StageAssets)
 local StarRules = require(ReplicatedStorage.Shared.Util.StarRules)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
@@ -254,10 +255,11 @@ local function label(): string
 	end
 	if current.mode == "Waves" then
 		local kind = Waves.kindIn(current, progress, total())
-		return if kind == "Fight" then current.name else kind
+		return if kind == "Fight" then SpecialRooms.decorate(progress, current.name) else kind
 	end
 	local rooms = current.rooms or {}
-	return Balance.Rooms[rooms[progress]].name
+	-- a special room's own name, or a cursed fight's (`Run/SpecialRooms`)
+	return SpecialRooms.decorate(progress, Balance.Rooms[rooms[progress]].name)
 end
 
 local function broadcast()
@@ -453,6 +455,7 @@ local function enterRoom(position: number)
 	local room = Balance.Rooms[rooms[position]]
 
 	local began = os.clock()
+	SpecialRooms.leave()
 	buildArena(room)
 	WindGusts.start(room.gust == true, began)
 	Icefall.start(room.icefall == true, began)
@@ -465,8 +468,16 @@ local function enterRoom(position: number)
 	     frozen while anyone is choosing, and the update loop's "Choosing"
 	     branch clears the room once nobody is, so the door opens from there
 	     rather than from a kill count. ]]
+	local special = SpecialRooms.kindAt(position)
 	local encounter = room.encounter
-	if encounter then
+	if special == "Wheel" or special == "Altar" then
+		--[[ A fortune wheel or a cursed altar in place of this fight
+		     (`Run/SpecialRooms`): nothing spawns, and the room counts as
+		     cleared at once (the update loop's "Choosing" branch), so the
+		     exit opens and it can be walked past. ]]
+		state = "Choosing"
+		SpecialRooms.enter(special, room.obstacles, false, began)
+	elseif encounter then
 		state = "Choosing"
 		--[[ The Angel itself, beside the line from the spawn to the door
 		     (she stood on it, and the way out ran through her) and facing
@@ -498,7 +509,13 @@ local function enterRoom(position: number)
 			RunSession.offerEncounter(session, encounter :: any)
 		end
 	else
-		EnemyManager.spawnWave(room.enemyCount, room.roster)
+		-- the Treasure Vault: its chest, and its guard alone (`Run/SpecialRooms`)
+		if special == "Vault" then
+			SpecialRooms.enter(special, room.obstacles, false, began)
+		end
+		local roster, count, elite = SpecialRooms.fight(position, room.enemyCount, room.roster)
+		SpecialRooms.fightStarting(roster)
+		EnemyManager.spawnWave(count, roster, elite)
 		-- the Mossback Snail's shell is up once a room
 		PetCombat.newRoom()
 	end
@@ -508,7 +525,7 @@ local function enterRoom(position: number)
 		position,
 		total(),
 		room.name,
-		if encounter then ` ({encounter})` else "",
+		if special then ` ({special})` elseif encounter then ` ({encounter})` else "",
 		(os.clock() - began) * 1000
 	)
 	broadcast()
@@ -527,9 +544,19 @@ local function startWave(wave: number)
 	noteReach()
 	resumeAt = nil
 
+	SpecialRooms.leave()
 	local description = Waves.describe(wave, total(), stage())
+	local special = if description.kind == "Fight" then SpecialRooms.kindAt(wave) else nil
+	local obstacles = Balance.Rooms[stage().arena or 1].obstacles
 
-	if description.kind == "Valkyrie" or description.kind == "Angel" then
+	if special == "Wheel" or special == "Altar" then
+		--[[ As in a Rooms level, cleared at once; the next wave waits on its
+		     players a while (`SpecialRooms.holding`). Counted as the fight
+		     it replaces, so the waves after it are as hard as ever. ]]
+		state = "Choosing"
+		setCombatEncounter(wave)
+		SpecialRooms.enter(special, obstacles, true, os.clock())
+	elseif description.kind == "Valkyrie" or description.kind == "Angel" then
 		state = "Choosing"
 		for _, session in RunSession.all() do
 			RunSession.offerEncounter(session, description.kind)
@@ -546,7 +573,12 @@ local function startWave(wave: number)
 	else
 		state = "Fighting"
 		setCombatEncounter(wave)
-		EnemyManager.spawnWave(description.count, description.roster)
+		if special == "Vault" then
+			SpecialRooms.enter(special, obstacles, true, os.clock())
+		end
+		local roster, count, elite = SpecialRooms.fight(wave, description.count, description.roster)
+		SpecialRooms.fightStarting(roster)
+		EnemyManager.spawnWave(count, roster, elite)
 		PetCombat.newRoom()
 	end
 
@@ -627,6 +659,26 @@ local function startStage()
 	end
 	-- the tutorial's fixed hands, class and pool (`Config/Tutorial`)
 	RunSession.setTutorial(current.tutorial == true)
+
+	--[[ This run's special room, if its level has one (`Run/SpecialRooms`):
+	     in place of a plain fight, never an encounter or a boss's. ]]
+	SpecialRooms.plan(current, total(), function(at: number): boolean
+		if current.mode == "Waves" then
+			return Waves.kindIn(current, at, total()) == "Fight"
+		elseif current.mode == "Endless" then
+			return false
+		end
+		local room = Balance.Rooms[(current.rooms or {})[at]]
+		if not room or room.encounter ~= nil then
+			return false
+		end
+		for _, config in room.roster do
+			if config.boss ~= nil then
+				return false
+			end
+		end
+		return true
+	end)
 	for _, session in RunSession.all() do
 		Analytics.runStarted(session.player, stageIndex, session.loadout.class)
 		Analytics.step(session.player, if current.tutorial then "Tutorial" else "FirstRun")
@@ -1129,6 +1181,11 @@ local function stepRooms(now: number)
 		setDoorOpen(true)
 	end
 
+	-- not while a fortune wheel turns or a special room's skill is owed
+	if SpecialRooms.busy() then
+		return
+	end
+
 	if not anyPlayerAtDoor() then
 		return
 	end
@@ -1307,6 +1364,10 @@ end
      or finish, after the last. ]]
 local function stepWaves(now: number)
 	if resumeAt and now < resumeAt then
+		return
+	end
+	-- a special wave waits on its players a while (`Run/SpecialRooms`)
+	if SpecialRooms.holding(now) then
 		return
 	end
 
@@ -1876,6 +1937,10 @@ function RoomController.step(now: number)
 		return
 	end
 
+	--[[ A special room's pad, its wheel stopping and the skills it owes
+	     (`Run/SpecialRooms`). ]]
+	SpecialRooms.step(now)
+
 	--[[ A Valkyrie or an Angel. The world is already frozen while anyone is
 	     choosing; once nobody is, the encounter counts as cleared. ]]
 	if state == "Choosing" then
@@ -1902,6 +1967,8 @@ function RoomController.step(now: number)
 
 		state = "Cleared"
 		noteClear()
+		-- the Treasure Vault's chest opens as its guard falls
+		SpecialRooms.cleared()
 		--[[ A won fight cannot hurt (2026-11-14, the kid playtest: dead half
 		     a second after CLEARED, from seeds already in the air): every
 		     enemy shot goes, here and on every client's screen. ]]

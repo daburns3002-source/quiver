@@ -31,6 +31,7 @@ local AmbienceVolumes = require(ReplicatedStorage.Shared.Util.AmbienceVolumes)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Device = require(script.Parent.Parent.Device)
 local ForestChunks = require(ReplicatedStorage.Shared.Config.ForestChunks)
+local SkyDrift = require(script.Parent.SkyDrift)
 
 local ForestAmbience = {}
 
@@ -80,6 +81,9 @@ local leaves: { Leaf } = {}
 local butterflies: { Butterfly } = {}
 local shafts: { Shaft } = {}
 local flock: Flock? = nil
+--[[ The Cliffs' drifting clouds and wind streaks (`Fx/SkyDrift`), for an
+     entry that asks for them. ]]
+local sky: SkyDrift.State? = nil
 local nextFlock = 5
 local clock = 0
 local leafDebt = 0
@@ -347,6 +351,7 @@ local function build()
 		)
 	end
 	placeShafts()
+	sky = SkyDrift.build(made, c, share, volumes)
 
 	flock = nil
 	nextFlock = 5
@@ -359,6 +364,7 @@ local function teardown()
 		folder = nil
 	end
 	flock = nil
+	sky = nil
 end
 
 local function spawnLeaf()
@@ -428,6 +434,10 @@ local function step(dt: number)
 				)
 			end
 		end
+	end
+
+	if sky then
+		SkyDrift.step(sky, dt)
 	end
 
 	for _, shaft in shafts do

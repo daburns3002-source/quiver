@@ -557,7 +557,10 @@ local function placeModel(
 		part.CanTouch = false
 		--[[ White, so the model's own vertex colours show unchanged, then
 		     toned by the model's `outerShade` / `outerGlow`. ]]
-		local shade = if spec.glow then outerGlow else outerShade
+		local shade = if spec.glow
+			then outerGlow
+			elseif spec.matte and model.outerMatteShade then model.outerMatteShade
+			else outerShade
 		local tint = spec.tint or Color3.new(1, 1, 1)
 		part.Color = Color3.new(tint.R * shade, tint.G * shade, tint.B * shade)
 		part.Material = if spec.glow
@@ -589,14 +592,16 @@ local function placeModel(
 
 	--[[ A forest floor under everything, its top just below the outer
 	     forest's ground (Y -0.2) so the two never share a plane and flicker,
-	     and it shows only past the forest's edge. ]]
+	     and it shows only past the forest's edge; or at the model's
+	     `outsideDepth`, under scenery that lies far below the room. ]]
 	local outside = model.outsideColor
 	if outside then
 		--[[ Toned as the forest's ground is, so the two stay one floor. ]]
 		local toned =
 			Color3.new(outside.R * outerShade, outside.G * outerShade, outside.B * outerShade)
+		local top = model.outsideDepth or -0.25
 		local floor =
-			decor("Outside", Vector3.new(600, 1, 600), CFrame.new(0, -0.75, 0), toned, folder)
+			decor("Outside", Vector3.new(600, 1, 600), CFrame.new(0, top - 0.5, 0), toned, folder)
 		--[[ Matte: plastic catches the sun at a glance and paled to grey. ]]
 		floor.Material = Enum.Material.Fabric
 	end

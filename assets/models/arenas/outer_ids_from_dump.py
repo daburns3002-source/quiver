@@ -27,8 +27,8 @@ scene = getattr(module, func)()
 
 centres = {}
 for o in scene.objs:
-    lo = [min(b[i] for b in o.boxes) for i in range(3)]
-    hi = [max(b[i + 3] for b in o.boxes) for i in range(3)]
+    # the drawn mesh's own bounds: boxes, and the Cliffs' round cloud puffs
+    lo, hi = (list(map(float, v)) for v in o.mesh().bounds)
     centres[o.name] = ([(lo[i] + hi[i]) / 2 for i in range(3)], [hi[i] - lo[i] for i in range(3)])
 
 rows, shifts = [], [[], [], []]

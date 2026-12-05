@@ -118,10 +118,16 @@ end
 local AREA_LOAD_LIMIT = 20
 local areaLoading = false
 
---[[ An area's first level: the first room is sent ahead and everyone holds on
-     a loading screen until they have it, or until `AREA_LOAD_LIMIT`. ]]
+--[[ Before any level: its first room is sent ahead and everyone holds on a
+     loading screen until they have it, or until `AREA_LOAD_LIMIT`. Every
+     level, since 2026-12-05 (owner: "make sure everything loads correctly
+     before displaying and there is no missing models or textures"): it was
+     an area's first only, so the tutorial, 1-2 to 1-10, Endless and NEXT
+     LEVEL showed their first room as it loaded. With everything fetched
+     already this costs the time the room takes to arrive, under a loading
+     screen that is up anyway. ]]
 local function loadArea(stage: number)
-	if not Lobby.isFirstLevel(stage) or not RoomController.prepareFirstRoom(stage) then
+	if not RoomController.prepareFirstRoom(stage) then
 		return
 	end
 	local waiting: { [Player]: boolean } = {}
@@ -168,6 +174,29 @@ local function startHere(stage: number, size: number, hard: boolean?)
 	end
 	areaLoading = false
 	RoomController.beginStage(stage, hard)
+end
+
+--[[ NEXT LEVEL, from a Victory (`RoomController.requestRestart`): the next
+     level's meshes if this server has not fetched them yet, then its first
+     room to everyone, as before a level started from the lobby. ]]
+RoomController.beforeNext = function(stage: number)
+	if areaLoading then
+		return
+	end
+	areaLoading = true
+	local fetched, why = pcall(function()
+		StageAssets.ensure(stage)
+	end)
+	if not fetched then
+		log.warn("stage assets failed: %s", tostring(why))
+	end
+	local ok, problem = pcall(function()
+		loadArea(stage)
+	end)
+	if not ok then
+		log.warn("area load failed: %s", tostring(problem))
+	end
+	areaLoading = false
 end
 
 local busy: { [Player]: boolean } = {}

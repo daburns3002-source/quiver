@@ -543,6 +543,27 @@ and a phone.
 3. **Only the pets and weapons a player owns, in the lobby.** The rest
    when the Dex, an egg or a chest first shows them. Same trade as 1.
 
+## Loaded before it is shown (2026-12-05)
+
+Owner: "make sure everything loads correctly before displaying and there is no missing models or
+textures". The check of every screen is in `docs/FIXES.md`; these are the costs, measured in Studio with
+every asset already on this computer's disk, so they are the least they can be.
+
+| | Before | After |
+|---|---|---|
+| Lobby arrival: cover lifts | on arrival; the lobby filled in over about 5 s | 4.7 s after arrival, the lobby whole |
+| Lobby: all 464 pictures in | about 6 s after arrival | 5.8 s (asked in order of need) |
+| Holding the lobby for every picture (tried, not kept) | - | 9.5 s |
+| A level's start (1-2, cached): cover up to cover lifted | no hold | 0.95 s |
+| 1-5, a waves level | no hold, its waves' enemies not sent | 1.12 s, four kinds sent |
+| Endless | no hold, nothing sent | 1.73 s, 78 enemy meshes sent |
+| NEXT LEVEL, Victory to the next room | no hold | 0.90 s |
+| A panel with a picture not yet fetched | shown blank, filled in | out of sight 0.33 s, then shown |
+
+Two things worth knowing: `PreloadAsync` fetches in the order it is asked (the first frame's 36 pictures
+took 5.6 s behind 251 preview models, 4.6 s asked first), and asking it about 600 labels that are already
+in still costs 2 s, so the holds skip the warm sets (`Preload.screens`).
+
 ## Loading ahead: the next room and the cards (2026-10-26)
 
 Owner, after a playtest: "next rooms need to preload while playing current

@@ -284,6 +284,24 @@ cleared, then glowing white-gold with a GO arrow, after Archero 2. While it is o
 Arena's waves draw from the first
 `Balance.Waves.rooms` (10) rooms only.
 
+**Nothing is shown before it has loaded** (owner, 2026-12-05: "make sure everything loads correctly
+before displaying and there is no missing models or textures"; the screen-by-screen table is in
+`docs/FIXES.md`). Three holds, each bounded, each free when the content is in already:
+**every level's start** waits on the loading screen for its first room (`Run/Party.loadArea` before any
+stage, `RoomController.beforeNext` for NEXT LEVEL; the room is parked with every enemy met before the next
+room is sent, `StageAssets.firstRoom`, so a waves level sends all its waves' and Endless its first arena's),
+and the client fetches that room, every character, its own pets and the screens built so far before it
+says `AreaLoaded` (`UI/AreaLoading`; on arrival in a run's server the join's own cover stays up instead of
+a second one); **the lobby** is held behind the join's cover, or after the title behind the same loading
+cover, until its models, its built screens and its first pictures are fetched (`Fx/LobbyPreload.await`);
+**a panel** popped before its own pictures are in stays out of sight until they are (`Chunky.hold`, inside
+`Chunky.pop` and every station screen's open; `Preload.pending` asks Roblox, so nothing is held when
+nothing is owed). The lobby's pictures are one list, `Util/PreloadLists.lobby`, fetched in order of need;
+**a new config module with pictures goes into `lobbyModules` or names its preloader in `elsewhere`**, or
+`tests/PreloadLists.spec` fails. A new panel comes up through `Chunky.pop` (or `Chunky.hold`); anything
+new a run's first frame draws is added to `AreaLoading`'s `party`. Fetch only through `Client/Preload`
+(`tools/check.sh`), and ask for things in the order they are seen: Roblox fetches in the order asked.
+
 **How new things get in, and what is in flight** (owner, 2026-10-23: "keep
 track of all of the steps … automate things so when i want to add something
 new to the game, I can"): `docs/PIPELINES.md` is every pipeline step by step

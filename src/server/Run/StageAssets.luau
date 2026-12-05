@@ -151,6 +151,47 @@ function StageAssets.arenas(stage: Balance.StageConfig): { string }?
 	return out
 end
 
+--[[ The most of Endless's floors `firstRoom` reads for the enemies of its
+     first arena, should that arena never change. ]]
+local FIRST_AREA_FLOORS = 60
+
+--[[ The room `stage` opens in, and every enemy that can be met in it
+     before another room is sent ahead, by `EnemyConfig.displayName`: what a
+     client must have fetched before the stage's first frame
+     (`RoomController.prepareFirstRoom`, `UI/AreaLoading`).
+
+     A stage of rooms sends each later room ahead as the one before it is
+     played, so its first room's own enemies are enough. One of waves has
+     only the one room: every wave's enemies. Endless changes arena as its
+     floors turn through the areas: every floor's until the first change.
+     Nil for a stage with no room. ]]
+function StageAssets.firstRoom(stage: Balance.StageConfig): (Balance.RoomConfig?, { string })
+	local rosters: { { Balance.EnemyConfig } } = {}
+	local room: Balance.RoomConfig? = nil
+	if stage.mode == "Endless" then
+		local first = Waves.floorArea(1)
+		local area = Balance.Endless.areas[first]
+		room = if area then Balance.Rooms[area.arena] else nil
+		local floor = 1
+		while floor <= FIRST_AREA_FLOORS and Waves.floorArea(floor) == first do
+			table.insert(rosters, Waves.describeFloor(floor).roster)
+			floor += 1
+		end
+	elseif stage.mode == "Waves" then
+		room = Balance.Rooms[stage.arena or 1]
+		local total = stage.waves or 0
+		for wave = 1, total do
+			table.insert(rosters, Waves.describe(wave, total, stage).roster)
+		end
+	else
+		room = Balance.Rooms[(stage.rooms or ({} :: { number }))[1]]
+		if room and room.roster then
+			table.insert(rosters, room.roster)
+		end
+	end
+	return room, namesOf(rosters)
+end
+
 --[[ The pets everyone here has out (`Config/Eggs.slots`, the attributes
      `Data/Hatchery` sets from each save). ]]
 local function partyPets(): { string }

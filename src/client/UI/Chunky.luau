@@ -46,6 +46,7 @@ local GearGlory = require(ReplicatedStorage.Shared.Util.GearGlory)
 local Kit = require(script.Parent.Kit)
 local PadFocus = require(script.Parent.PadFocus)
 local Palette = require(ReplicatedStorage.Shared.Config.UiPalette)
+local Preload = require(script.Parent.Parent.Preload)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 local UiContrast = require(ReplicatedStorage.Shared.Util.UiContrast)
@@ -1270,16 +1271,63 @@ end
 
 --[[ Pops a freshly opened panel in: from a little small, past full size,
      back to rest. ]]
+--[[ The longest a panel is kept out of sight for its pictures, and the
+     latest hold asked of each panel: an older one, still waiting, lets go
+     of nothing. ]]
+local HOLD_SECONDS = 1.5
+local holding: { [GuiObject]: number } = setmetatable({} :: any, { __mode = "k" })
+
+--[[ Keeps `item` out of sight until every picture it shows is in, then runs
+     `shown` (owner, 2026-12-05: "make sure everything loads correctly
+     before displaying"). Nothing is held where they are in already, which
+     is nearly always: the lobby fetches every picture as it is entered
+     (`Fx/LobbyPreload`), so this is for a screen opened in those first
+     seconds, which used to come up with blank squares that filled in. The
+     wait is `HOLD_SECONDS` at most; a slower picture comes in after.
+
+     Out of sight is a scale of next to nothing on the item's own
+     `PopScale`, so nothing a screen does with `Visible` is touched. ]]
+function Chunky.hold(item: GuiObject, shown: (() -> ())?)
+	local ticket = (holding[item] or 0) + 1
+	holding[item] = ticket
+	local scale = item:FindFirstChild("PopScale") :: UIScale?
+	if Preload.pending(item) == 0 then
+		if scale then
+			scale.Scale = 1
+		end
+		if shown then
+			shown()
+		end
+		return
+	end
+	local made: UIScale = scale or Instance.new("UIScale")
+	made.Name = "PopScale"
+	made.Scale = 0.001
+	made.Parent = item
+	task.spawn(function()
+		Preload.awaitInstances({ item }, HOLD_SECONDS)
+		if holding[item] ~= ticket or item.Parent == nil then
+			return
+		end
+		made.Scale = 1
+		if shown then
+			shown()
+		end
+	end)
+end
+
 function Chunky.pop(item: GuiObject)
-	local scale = item:FindFirstChild("PopScale") :: UIScale? or Instance.new("UIScale")
-	scale.Name = "PopScale"
-	scale.Scale = 0.82
-	scale.Parent = item
-	TweenService:Create(
-		scale,
-		TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-		{ Scale = 1 }
-	):Play()
+	Chunky.hold(item, function()
+		local scale = item:FindFirstChild("PopScale") :: UIScale? or Instance.new("UIScale")
+		scale.Name = "PopScale"
+		scale.Scale = 0.82
+		scale.Parent = item
+		TweenService:Create(
+			scale,
+			TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{ Scale = 1 }
+		):Play()
+	end)
 end
 
 --[[ Blinking sparkles on the corners of whatever is selected or new, as

@@ -2943,3 +2943,54 @@ moved a pixel a frame. `StudioDeviceSimulatorService` (the `rbx-device-simulator
 phone and its orientation from `execute_luau` in Edit before Play; the keyboard does not walk the player
 there, so a probe moves the root along the room. The two things that would have saved a day: asking what
 "clipping" looks like with pictures in words, and on what device.
+
+## Things were shown before they had loaded: the screen-by-screen check (2026-12-05)
+
+**Seen** — the owner: "make sure everything loads correctly before displaying and there is no missing
+models or textures". The fetch layer was fixed the same day (the two entries "Preloading by id fetched
+nothing" and "A picture or a mesh that failed once stayed missing"); this is the check of each screen
+against it: what it shows, who fetches that, and what holds the screen until it is in.
+
+**What was checked, and what was found:**
+
+| Where | Shows | Before | Now |
+|---|---|---|---|
+| Join | the cover, the title's one glow, the story's 80 frames | the title waits for its glow and music, the story warms its frames | unchanged, fine |
+| Arriving in the lobby (join, or back from a run) | the lobby's 8,283 instances, the HUD and bar, every screen built at start | the cover lifted on arrival; the palace, portals and bar filled in over about 5 s | the cover holds until the lobby's models, the screens built so far and its first 36 pictures are fetched (`Fx/LobbyPreload.await`, 12 s at most) |
+| Title to lobby (BEGIN ADVENTURE) | the same | faded straight onto the lobby | fades onto the loading cover if the lobby is not in yet (`AreaLoading.lobby`, 10 s at most); nearly always it is |
+| Lobby screens: Shop, Hatchery, Gear, Dex, Rewards, badges, portal and area screens, store, party, settings | about 520 pictures | fetched in the background from arrival, but **seven config modules were in no list** (about 45 pictures: the bar's gift and invite, boss badges, store passes, trails, boss icons on the portal screens, the pets' aura, the lobby's sky and pad pulse); a screen opened in the first seconds had blanks | all in the list (`Util/PreloadLists`), fetched in order of need; a panel opened before its own pictures are in stays out of sight until they are (`Chunky.hold`, inside `Chunky.pop` and every station screen's open; 1.5 s at most) |
+| Gear's 3D portrait | the player's avatar, weapon and pets | they are already drawn in the lobby | fine |
+| Egg and chest reveals | 24 meshes and textures, the prize's picture | meshes asked for once at start; one failure left a flat picture for the visit | asked again on failure (`Retry`) |
+| A level's start | the room, its enemies, pets, weapons, the run's HUD | **only an area's first level held the loading screen** for its room; 1-2 to 1-10, the tutorial, Endless and NEXT LEVEL showed the room as it loaded. A waves level sent ahead its arena's own roster, not its waves' enemies. Pets, the weapon in hand and the HUD were never waited for | every level holds (`Run/Party.loadArea`, `RoomController.beforeNext`); a waves level's room brings every wave's enemies and Endless its first arena's (`StageAssets.firstRoom`); the hold also fetches every character, this player's pets and the screens built so far (`UI/AreaLoading`) |
+| Later rooms | the next room and its enemies | sent ahead mid-fight and fetched (`Fx/RoomPreload`) | unchanged, fine |
+| NEW ENEMY!, boss banner and music, cards, end screens, story beats | their pictures | each has its own preloader | unchanged, fine |
+| A card's or pet's effect model | 40 models the server builds for clients to copy | fetched the first time one was copied, so a session's first Meteor or pet shot was drawn late | fetched as they arrive (`RoomPreload.watchEffects`) |
+| A run's own server | coins, drops and chests on its end screen | the lobby's list is never fetched there, so those were first fetched as drawn | the list trickles in behind the run, 24 at a time, from 8 s after the first room |
+
+**Measured** — Studio, 2026-12-05, each in a fresh Play:
+- Lobby arrival: the lobby and 56 screens in 4.1 s, the first 36 pictures in 4.6 s, the cover lifted 4.7 s
+  after arrival, the other 428 pictures in by 5.8 s. Holding for all of them was tried first and took 9.5 s,
+  which is why the hold is the first frame's only. All at once, the first 36 waited 5.6 s behind 251
+  preview models; asked in order they do not.
+- A panel popped with a picture never fetched: out of sight for 0.33 s, then popped; with its pictures in,
+  not held at all.
+- Level starts, everything cached: 1-2 from the lobby, cover up 0.13 s, room in 0.54 s, cover lifted
+  0.95 s. 1-5 (waves): 1.12 s, with Brood Slime, Baby Slime, Spitter and Charger sent ahead. Endless:
+  1.73 s, 78 enemy meshes sent ahead (it sent none). NEXT LEVEL from 1-2's Victory to 1-3: 0.90 s, and a
+  second press during the hold started nothing twice.
+- `ContentProvider:GetAssetFetchStatus` says Success for a fetched picture and None for one never asked
+  for; `Preload.pending` reads it, so a hold costs nothing when there is nothing to wait for.
+- Asking `PreloadAsync` about 600 warm labels again takes 2 s even with all of them in; the holds leave
+  the warm sets out (`Preload.screens`).
+- In-Roblox suite 1570/1570.
+
+**Held by** — `tests/PreloadLists.spec` walks every module in `Config` and fails on a picture that is in no
+preload list (a new config module either joins the lobby's list or names its preloader);
+`tests/StageAssets.spec` holds that a stage's first room brings every enemy met before the next room is
+sent.
+
+**Not checked** — on a real phone, or on a slow network: Studio has every asset on this computer's disk,
+so the waits above are the least they can be. The lobby's hold is 12 s at most and a panel's 1.5 s; past
+those a slow picture still comes in after its screen. Not held for: the 251 preview models (other players'
+pets and weapons at Gear are not shown), thumbnails of other players, and Endless's later arenas, which
+are built at the floor that changes area.

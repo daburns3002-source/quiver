@@ -100,19 +100,61 @@ local function unfetched(list: { string }): { string }
 	return out
 end
 
+--[[ What `PreloadAsync` is handed for `list`: each instance as it is, and
+     each id on an image label of its own that is in no screen.
+
+     **A bare id fetches nothing.** `PreloadAsync` loads what an instance
+     shows; given an id as a string it answers Failure at once and asks the
+     network for nothing (measured in Studio, 2026-12-05: 55 pictures never
+     shown, asked for by id, "failed" in 0.06 s, and three seconds later
+     took the 1.2 s of pictures never asked for at all; on labels they came
+     in as Success). Every fetch by id here, the lobby's 428 pictures, the
+     cards, a room's textures, the story's frames, had been doing nothing:
+     a picture was only fetched as it was first drawn. Every id this module
+     is given is a picture or a texture, so a label is the right holder. ]]
+local function holders(list: { any }): ({ Instance }, { Instance })
+	local asked: { Instance } = {}
+	local made: { Instance } = {}
+	for _, item in list do
+		if typeof(item) == "Instance" then
+			table.insert(asked, item)
+		elseif isAssetId(item) then
+			local label = Instance.new("ImageLabel")
+			label.Image = item
+			table.insert(asked, label)
+			table.insert(made, label)
+		end
+	end
+	return asked, made
+end
+
 --[[ One `PreloadAsync` of `list` (ids, or instances whose content Roblox
      finds): what it could not fetch, as content ids, and the error if the
      call itself threw. ]]
 local function load(list: { any }): ({ string }, string?)
 	local failed: { string } = {}
+	local asked, made = holders(list)
 	local ok, problem = pcall(function()
-		ContentProvider:PreloadAsync(list, function(id: string, status: Enum.AssetFetchStatus)
+		ContentProvider:PreloadAsync(asked, function(id: string, status: Enum.AssetFetchStatus)
 			if status ~= Enum.AssetFetchStatus.Success and isAssetId(id) then
 				table.insert(failed, id)
 			end
 		end)
 	end)
+	for _, label in made do
+		label:Destroy()
+	end
 	return failed, if ok then nil else tostring(problem)
+end
+
+--[[ `holders`, for a spec: how many instances a list becomes, and how many
+     of them were made for ids. ]]
+function Preload.holdersFor(list: { any }): (number, number)
+	local asked, made = holders(list)
+	for _, label in made do
+		label:Destroy()
+	end
+	return #asked, #made
 end
 
 --[[ Asks again, in a task of its own, for what a fetch could not get

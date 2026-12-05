@@ -2843,18 +2843,36 @@ by 0.03 studs at most. The art: logs, pillars and stumps are drawn inside their 
 thicket ferns, packed on a 2.4-stud grid at up to 3.3 studs, reach up to 0.66 studs past theirs (bounding
 corners of soft leaves), left as drawn.
 
-## A picture or a mesh that failed once stayed missing (2026-12-05)
+## Preloading by id fetched nothing (2026-12-05)
 
 **Symptom** — owner: "make sure everything loads correctly before displaying and there is no missing models
-or textures". Studio's log held no asset that can never load, but four pictures (two Dex tiles, two story
-frames) had failed with `HttpError: NetFail` and then stayed blank for that session.
+or textures". Pictures and textures came in as they were first drawn, whatever had "preloaded" them.
+**Cause** — `ContentProvider:PreloadAsync` loads what an *instance* shows. Handed a bare id as a string it
+answers `Failure` for it at once and asks the network for nothing. Every fetch by id did that: `Client/Preload`'s
+`fetch`, `fetchAsync` and `await` (the lobby's 428 pictures, the cards, a room's enemy textures, the weapons'
+textures, the title art, the story's frames) and five direct calls (class select, the end screens, the egg and
+chest textures, the story beats, the loading cover's pets). Only what a warm label kept drawn was ever loaded
+early, and the log's "428 pictures in 0.4 s" was the tell nobody read.
+**Measured** — Studio, 2026-12-05, 111 pictures the session had not shown, split in two. Half asked for by id:
+`Failure` for all 55 in 0.06 s; three seconds later the same 55 on image labels took 1.20 s, `Success`. The
+other half, never asked for, on labels: 1.40 s. So the ask by id had fetched nothing.
+**Fix** — `Client/Preload` puts each id on an image label of its own that is in no screen, hands those to
+`PreloadAsync` and destroys them after (`holders`, `tests/Preload.spec`); the five direct calls go through
+it. `tools/check.sh` ("preloads") fails any other `PreloadAsync` call.
+**Watch for** — a fetch now really downloads and decodes, off the frame as before. `Preload.await`'s
+deadlines (the title's art) now wait on real work.
+
+## A picture or a mesh that failed once stayed missing (2026-12-05)
+
+**Symptom** — the same request. Studio's log held no asset that can never load, but four pictures (two Dex
+tiles, two story frames) had failed with `HttpError: NetFail` and stayed blank for that session.
 **Cause** — both fetchers asked once. `Client/Preload` marked an id as fetched the moment it was asked for
-and never read what `PreloadAsync` reports for each asset, so a failed one was never asked for again;
-`Server/Util/MeshTemplates` warned and built the model without that piece.
+and never read what `PreloadAsync` reports for each asset; `Server/Util/MeshTemplates` warned and built the
+model without that piece.
 **Fix** — `Shared/Util/Retry` (`tests/Retry.spec`): the mesh cache tries a mesh three times (0.3 s and 1 s
 apart) before leaving it out; the preloader reads each asset's outcome, asks again in the background for
 what failed (after 1, 3 and 8 s), and forgets an id that never comes so the next screen to want it asks
-afresh.
+afresh. What never loads is warned about with its first id.
 
 ## Details lying flush on a model fought with the surface under them (2026-12-05)
 

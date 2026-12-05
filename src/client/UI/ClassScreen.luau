@@ -1,7 +1,6 @@
 --!strict
 --[[ Class select: pick a class on its card, BOY or GIRL, then CHOOSE; and
      the game's loading cover, which the area loading screen shares. ]]
-local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -18,6 +17,7 @@ local LoadingPick = require(ReplicatedStorage.Shared.Util.LoadingPick)
 local LoadingScreen = require(ReplicatedStorage.Shared.Config.LoadingScreen)
 local LoadingTips = require(ReplicatedStorage.Shared.Config.LoadingTips)
 local PadFocus = require(script.Parent.PadFocus)
+local Preload = require(script.Parent.Parent.Preload)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -621,7 +621,8 @@ function ClassScreen.start()
 		for _, stat in ClassSelect.stats do
 			table.insert(assets, stat.icon)
 		end
-		pcall(ContentProvider.PreloadAsync, ContentProvider, assets)
+		-- through `Preload`: a bare id handed to `PreloadAsync` fetches nothing
+		Preload.fetch(assets)
 	end)
 	--[[ Laid out again when the screen changes shape, as when a phone
 	     turns. ]]

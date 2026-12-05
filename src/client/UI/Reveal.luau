@@ -25,7 +25,6 @@
 	by itself.
 ]]
 local AssetService = game:GetService("AssetService")
-local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -38,6 +37,7 @@ local Kit = require(script.Parent.Kit)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local PadFocus = require(script.Parent.PadFocus)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
+local Preload = require(script.Parent.Parent.Preload)
 local RevealLayout = require(ReplicatedStorage.Shared.Util.RevealLayout)
 local RevealTimeline = require(ReplicatedStorage.Shared.Util.RevealTimeline)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -359,11 +359,8 @@ function Reveal.preloadModels()
 	for _, spec in specs do
 		table.insert(textures, spec.texture)
 	end
-	task.spawn(function()
-		pcall(function()
-			ContentProvider:PreloadAsync(textures)
-		end)
-	end)
+	-- through `Preload`: a bare id handed to `PreloadAsync` fetches nothing
+	Preload.fetchAsync(textures)
 	for _, spec in specs do
 		if templates[spec.mesh] then
 			continue

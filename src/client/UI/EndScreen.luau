@@ -26,7 +26,6 @@
 	carries, which is nothing yet.
 ]]
 
-local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
@@ -49,6 +48,7 @@ local Device = require(script.Parent.Parent.Device)
 local EndScreenMotion = require(script.Parent.EndScreenMotion)
 local Kit = require(script.Parent.Kit)
 local PadFocus = require(script.Parent.PadFocus)
+local Preload = require(script.Parent.Parent.Preload)
 local Reveal = require(script.Parent.Reveal)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
 local VictoryChests = require(script.Parent.VictoryChests)
@@ -1447,9 +1447,8 @@ function EndScreen.start(restart: () -> (), lobby: () -> ())
 	for _, star in EndScreenAssets.heroStars do
 		table.insert(images, star.image)
 	end
-	task.spawn(function()
-		ContentProvider:PreloadAsync(images)
-	end)
+	-- through `Preload`: a bare id handed to `PreloadAsync` fetches nothing
+	Preload.fetchAsync(images)
 end
 
 return EndScreen

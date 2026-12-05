@@ -23,6 +23,10 @@ local CardTheme = {
 		disabled = rgb(154, 163, 173),
 		danger = rgb(255, 61, 61),
 		mythicTitle = rgb(255, 59, 71),
+		--[[ An evolution's word on its banner plate and its reveal's title
+		     (docs/EVOLUTIONS.md). ]]
+		evolution = rgb(196, 112, 0),
+		evolutionTitle = rgb(255, 214, 64),
 		lightning = rgb(255, 42, 54),
 		lightningCore = rgb(255, 214, 214),
 		white = rgb(255, 255, 255),

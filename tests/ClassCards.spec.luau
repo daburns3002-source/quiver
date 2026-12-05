@@ -348,7 +348,8 @@ return function(t: TestRunner.Helper)
 		for _, class in ClassList.all() do
 			local dealt = 0
 			for _, ability in pool(class) do
-				if not ability.benched then
+				-- an evolution is dealt for its pair, not drawn from the pool
+				if not ability.benched and not ability.evolvesFrom then
 					dealt += 1
 				end
 			end

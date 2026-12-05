@@ -414,13 +414,17 @@ function CardBuilder.build(abilityId: string, options: Options): Card
 	local nameLabel = label(banner, "Name", nameText, CardTheme.fonts.display, nameSize, WHITE, 2)
 	onBanner(nameLabel, GLOW_TOY.nameBox)
 	nameLabel.LineHeight = 1.1
+	--[[ An evolution (docs/EVOLUTIONS.md) says so where the rarity goes. ]]
+	local evolvesFrom = ability.evolvesFrom
 	local rarityWord = label(
 		banner,
 		"Rarity",
-		string.upper(ability.rarity),
+		if evolvesFrom then "EVOLUTION" else string.upper(ability.rarity),
 		CardTheme.fonts.display,
 		8,
-		CardTheme.bannerRarity[ability.rarity] or INK,
+		if evolvesFrom
+			then CardTheme.colors.evolution
+			else CardTheme.bannerRarity[ability.rarity] or INK,
 		0
 	)
 	onBanner(rarityWord, GLOW_TOY.rarityBox)
@@ -484,6 +488,41 @@ function CardBuilder.build(abilityId: string, options: Options): Card
 		{ color = WHITE, transparency = 0 }
 	)
 	icon.Size = UDim2.fromScale(1, 1)
+	--[[ An evolution's tile carries its partner's icon too, small on a gold
+	     disc in the corner: the pair it is made of. ]]
+	if evolvesFrom then
+		local partner: Abilities.Ability? = nil
+		for _, id in evolvesFrom do
+			local parent = Abilities.byId[id]
+			if parent and parent.icon ~= ability.icon then
+				partner = parent
+			end
+		end
+		if partner then
+			local disc = frame(holder, "Partner", Z.content + 1)
+			disc.AnchorPoint = Vector2.new(0.5, 0.5)
+			disc.Position = UDim2.fromScale(0.9, 0.86)
+			disc.Size = UDim2.fromOffset(tileSize * 0.46, tileSize * 0.46)
+			fill(disc, { color = CardTheme.colors.gold, transparency = 0 })
+			round(disc)
+			stroke(disc, INK, 3)
+			local small = image(
+				disc,
+				"Icon",
+				Z.content + 2,
+				CardAssets.icons[partner.icon] or "",
+				{ color = WHITE, transparency = 0 }
+			)
+			small.AnchorPoint = Vector2.new(0.5, 0.5)
+			small.Position = UDim2.fromScale(0.5, 0.5)
+			small.Size = UDim2.fromScale(0.92, 0.92)
+			local plus = label(holder, "Plus", "+", CardTheme.fonts.display, 22, WHITE, 3)
+			plus.ZIndex = Z.content + 3
+			plus.AnchorPoint = Vector2.new(0.5, 0.5)
+			plus.Position = UDim2.fromScale(0.62, 0.66)
+			plus.Size = UDim2.fromOffset(20, 20)
+		end
+	end
 
 	--[[ The level chip, overlapping the medallion: what this pick takes you
 	     from and to. Gold on the last level. ]]
@@ -567,16 +606,29 @@ function CardBuilder.build(abilityId: string, options: Options): Card
 	pipsHolder.Size = UDim2.fromOffset(FACE.X - 16, 14)
 	pips(pipsHolder, ability, level, maxed)
 
-	-- A new skill wears a NEW! sticker.
+	-- A new skill wears a NEW! sticker; an evolution, a gold EVOLVED! one.
 	if level == 0 and state == "Default" and not ability.filler then
-		local sticker = label(face, "New", "NEW!", CardTheme.fonts.display, 13, WHITE, 0)
+		local sticker = label(
+			face,
+			"New",
+			if evolvesFrom then "EVOLVED!" else "NEW!",
+			CardTheme.fonts.display,
+			if evolvesFrom then 11 else 13,
+			if evolvesFrom then INK else WHITE,
+			0
+		)
 		sticker.ZIndex = Z.sticker
 		sticker.AnchorPoint = Vector2.new(1, 0)
 		sticker.Position = UDim2.new(1, 34, 0, -28)
 		sticker.Size = UDim2.fromOffset(52, 24)
 		sticker.Rotation = 10
 		sticker.BackgroundTransparency = 0
-		sticker.BackgroundColor3 = CardTheme.colors.danger
+		sticker.BackgroundColor3 = if evolvesFrom
+			then CardTheme.colors.gold
+			else CardTheme.colors.danger
+		if evolvesFrom then
+			sticker.Size = UDim2.fromOffset(70, 24)
+		end
 		corner(sticker, 10)
 		stroke(sticker, INK, 3)
 	end

@@ -188,9 +188,17 @@ local function strike(
 	--[[ Backstab: more from behind the enemy. ]]
 	if melee.backstab > 0 then
 		local facing = EnemyManager.facing(enemy.model)
+		--[[ Assassinate: the marked enemy is behind from every side. ]]
+		local marked = melee.assassinate > 0 and enemy.model:GetAttribute("DeathMarked") == true
 		if
-			facing
-			and AssassinRules.behind(facing, enemy.position, standing or from, assassin.backstabArc)
+			marked
+			or facing
+				and AssassinRules.behind(
+					facing,
+					enemy.position,
+					standing or from,
+					assassin.backstabArc
+				)
 		then
 			damage *= 1 + melee.backstab
 			upgradeFx:FireAllClients("Backstab", session.player, enemy.position)
@@ -200,6 +208,11 @@ local function strike(
 	local left = EnemyManager.healthFraction(enemy.model)
 	if melee.executeBonus > 0 and left and left < Balance.Player.executeBelow then
 		damage *= 1 + melee.executeBonus
+		--[[ Guillotine: finished outright, a boss excepted. ]]
+		if melee.guillotine > 0 and not EnemyManager.isBoss(enemy.model) then
+			damage = math.max(damage, EnemyManager.health(enemy.model) + 1)
+			upgradeFx:FireAllClients("Guillotine", session.player, enemy.position)
+		end
 	end
 	local kind: Types.HitKind = "Hit"
 	if lead and lead.critChance > 0 and math.random() < lead.critChance then
@@ -237,6 +250,18 @@ local function strike(
 			stacks = assassin.bleed.stacks,
 			duration = assassin.bleed.duration,
 		}, session.player, now)
+	end
+	--[[ Hemorrhage: a crit tears every bleed on it open, all that is left
+	     of it dealt at once, and more. ]]
+	if landed and kind == "Crit" and melee.hemorrhage > 0 then
+		local torn = Burning.rupture(enemy.model, now)
+		if torn > 0 and EnemyManager.healthFraction(enemy.model) then
+			local burst = torn * Balance.Player.evolutions.hemorrhage.burst
+			upgradeFx:FireAllClients("Hemorrhage", session.player, enemy.position, burst)
+			local _, burstXp, burstFell =
+				EnemyManager.damage(enemy.model, burst, from, "Crit", session.player)
+			RunSession.creditKill(session.player, burstXp, burstFell)
+		end
 	end
 	if landed and lead then
 		Burning.ignite(enemy.model, blow * lead.burn, lead.burnDuration, session.player, now)
@@ -336,8 +361,15 @@ local function land(swing: Pending, now: number)
 	if melee.parry >= (if slam and not swing.spin then 2 else 1) then
 		local centre = root.Position + swing.direction * shape.ahead
 		local radius = if shape.kind == "Circle" then shape.radius else shape.reach
-		ProjectileSystem.clearEnemyShotsNear(centre, radius)
+		local _, cleared = ProjectileSystem.clearEnemyShotsNear(centre, radius)
 		shotsParried:FireAllClients(centre, radius)
+		--[[ Mirror Guard: and every one of them flies back at its shooter,
+		     as Riposte throws a shot back. ]]
+		if melee.mirrorGuard > 0 then
+			for _, shot in cleared do
+				ProjectileSystem.throwBack(shot, session)
+			end
+		end
 	end
 
 	--[[ Shockwave: the slam's wave rolls on down a lane, hitting each enemy
@@ -345,13 +377,49 @@ local function land(swing: Pending, now: number)
 	if slam and not swing.spin and melee.shockwaveLength > 0 then
 		local wave = Balance.Player.shockwave
 		local origin = root.Position
+		--[[ Earthsplitter: the wave twice as wide, and once it has run its
+		     length the crack it leaves erupts under everything in the lane
+		     (drawn by `Fx/Upgrades/WardenFx` from the slam it predicts). ]]
+		local split = Balance.Player.evolutions.earthsplitter
+		local width = wave.width * (if melee.earthsplitter > 0 then split.widthScale else 1)
+		if melee.earthsplitter > 0 then
+			local direction = swing.direction
+			local length = melee.shockwaveLength
+			local ahead = shape.ahead
+			task.delay((ahead + length) / wave.speed + split.eruptDelay, function()
+				if not session.alive then
+					return
+				end
+				for _, enemy in candidates() do
+					local along = SwingBox.waveAlong(
+						origin,
+						direction,
+						ahead,
+						length,
+						width,
+						enemy.position,
+						enemy.halfWidth
+					)
+					if along then
+						local _, xp, fell = EnemyManager.damage(
+							enemy.model,
+							blow * split.eruptShare,
+							enemy.position - Vector3.yAxis,
+							"Hit",
+							session.player
+						)
+						RunSession.creditKill(session.player, xp, fell)
+					end
+				end
+			end)
+		end
 		for _, enemy in candidates() do
 			local along = SwingBox.waveAlong(
 				origin,
 				swing.direction,
 				shape.ahead,
 				melee.shockwaveLength,
-				wave.width,
+				width,
 				enemy.position,
 				enemy.halfWidth
 			)
@@ -490,7 +558,7 @@ local function land(swing: Pending, now: number)
 	end
 
 	--[[ Blade Storm: every few blows that land, the sword is thrown. ]]
-	ClassUpgrades.afterBlow(session, root.Position, swing.direction, now)
+	ClassUpgrades.afterBlow(session, root.Position, swing.direction, now, swing.spin)
 	--[[ Fan of Knives: and every few of the Assassin's, a fan of knives;
 	     and the themed daggers' own, from what the blow struck. ]]
 	AssassinUpgrades.afterBlow(session, root.Position, swing.direction, now, {

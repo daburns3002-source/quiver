@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local CardAssets = require(ReplicatedStorage.Shared.Config.CardAssets)
 local CardTheme = require(ReplicatedStorage.Shared.Config.CardTheme)
 
@@ -25,6 +26,8 @@ local SIZE = CardTheme.card.size
 local TIMING = CardTheme.timing
 
 local RED = Color3.fromRGB(232, 32, 46)
+local GOLD = Color3.fromRGB(255, 200, 50)
+local INK = CardTheme.colors.ink
 
 --[[ The moments of a reveal, in seconds from its start. ]]
 MythicReveal.shakeEnd = TIMING.mythicShake
@@ -78,6 +81,75 @@ function MythicReveal.buildBack(): Frame
 	back.Size = UDim2.fromOffset(398 * scale, 960 * scale)
 	back.ZIndex = 2
 	back.Parent = root
+
+	return root
+end
+
+--[[ An evolution's face-down card (docs/EVOLUTIONS.md; the owner's pick,
+     2026-12-05: "gold card, dealt face down"): the gold Legendary crystal
+     over a gold glow, darkened, with the two cards it is made of on it, one
+     over the other and a plus between, so the hand says what is fusing
+     before it flips. ]]
+function MythicReveal.buildEvolutionBack(abilityId: string): Frame
+	local root = frame(nil :: any, "EvolutionBack", 1)
+	root.BackgroundTransparency = 1
+	root.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
+
+	local glow = Instance.new("ImageLabel")
+	glow.Name = "Glow"
+	glow.BackgroundTransparency = 1
+	glow.Image = CardAssets.glow
+	glow.ImageColor3 = GOLD
+	glow.ImageTransparency = 0.4
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.5)
+	glow.Size = UDim2.fromOffset(SIZE.X * 1.9, SIZE.Y * 1.35)
+	glow.ZIndex = 1
+	glow.Parent = root
+
+	local body = Instance.new("ImageLabel")
+	body.Name = "Back"
+	body.BackgroundTransparency = 1
+	body.Image = CardAssets.bodies.Legendary or ""
+	body.ImageColor3 = Color3.fromRGB(150, 110, 40)
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	local scale = SIZE.X / 326
+	body.Position = UDim2.new(0.5, 0, 0.5, (480 - 497.5) * scale)
+	body.Size = UDim2.fromOffset(398 * scale, 960 * scale)
+	body.ZIndex = 2
+	body.Parent = root
+
+	local ability = Abilities.byId[abilityId]
+	local from: { string } = if ability and ability.evolvesFrom then ability.evolvesFrom else {}
+	local tile = SIZE.X * 0.5
+	for index, id in from do
+		local parent = Abilities.byId[id]
+		local icon = Instance.new("ImageLabel")
+		icon.Name = `Pair{index}`
+		icon.BackgroundTransparency = 1
+		icon.Image = if parent then CardAssets.icons[parent.icon] or "" else ""
+		icon.AnchorPoint = Vector2.new(0.5, 0.5)
+		icon.Position = UDim2.fromScale(0.5, if index == 1 then 0.3 else 0.7)
+		icon.Size = UDim2.fromOffset(tile, tile)
+		icon.ZIndex = 3
+		icon.Parent = root
+	end
+	local plus = Instance.new("TextLabel")
+	plus.Name = "Plus"
+	plus.BackgroundTransparency = 1
+	plus.Font = CardTheme.fonts.display
+	plus.Text = "+"
+	plus.TextSize = 64
+	plus.TextColor3 = GOLD
+	plus.AnchorPoint = Vector2.new(0.5, 0.5)
+	plus.Position = UDim2.fromScale(0.5, 0.5)
+	plus.Size = UDim2.fromOffset(60, 60)
+	plus.ZIndex = 4
+	plus.Parent = root
+	local outline = Instance.new("UIStroke")
+	outline.Color = INK
+	outline.Thickness = 5
+	outline.Parent = plus
 
 	return root
 end
@@ -159,7 +231,7 @@ export type Lightning = {
 	ends, re-rolled about thirty times a second for the crackle. Then they
 	grow wild, slow and fade. `elapsed` is seconds since the lightning began.
 ]]
-function MythicReveal.lightning(parent: Instance): Lightning
+function MythicReveal.lightning(parent: Instance, gold: boolean?): Lightning
 	local w, h, r = SIZE.X + 4, SIZE.Y + 4, 20
 	local perimeter = 2 * ((w - 2 * r) + (h - 2 * r)) + 2 * math.pi * r
 	local container = frame(parent, "Lightning", 30)
@@ -174,11 +246,13 @@ function MythicReveal.lightning(parent: Instance): Lightning
 		for index = 1, 22 do
 			local outer = frame(container, "Bolt", 30)
 			outer.AnchorPoint = Vector2.new(0.5, 0.5)
-			outer.BackgroundColor3 = CardTheme.colors.lightning
+			outer.BackgroundColor3 = if gold then GOLD else CardTheme.colors.lightning
 			local core = frame(outer, "Core", 31)
 			core.AnchorPoint = Vector2.new(0.5, 0.5)
 			core.Position = UDim2.fromScale(0.5, 0.5)
-			core.BackgroundColor3 = CardTheme.colors.lightningCore
+			core.BackgroundColor3 = if gold
+				then CardTheme.colors.paleGold
+				else CardTheme.colors.lightningCore
 			segments[index] = { outer = outer, core = core }
 		end
 		bolts[b] = {

@@ -30,10 +30,12 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local SaveLock = require(script.Parent.SaveLock)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local StudioUnlock = require(ReplicatedStorage.Shared.Util.StudioUnlock)
 
 local log = Log.forTag("Data")
 
@@ -179,10 +181,25 @@ local function letGo(player: Player)
 	end
 end
 
+--[[ Studio only: with the Workspace attribute `UnlockAll` ticked, the
+     profile comes in with everything unlocked for a playtest
+     (`Util/StudioUnlock`; owner, 2026-12-04). Never on a live server. ]]
+local function studioUnlock(player: Player, profile: SaveSchema.Profile)
+	if RunService:IsStudio() and Workspace:GetAttribute(StudioUnlock.ATTRIBUTE) == true then
+		StudioUnlock.apply(profile)
+		log.info(
+			"Studio: everything unlocked for %s (Workspace.%s)",
+			player.Name,
+			StudioUnlock.ATTRIBUTE
+		)
+	end
+end
+
 local function load(player: Player)
 	if not store then
-		entries[player] =
-			{ profile = SaveSchema.default(), saving = false, dirty = false, fresh = true }
+		local profile = SaveSchema.default()
+		studioUnlock(player, profile)
+		entries[player] = { profile = profile, saving = false, dirty = false, fresh = true }
 		loaded:Fire(player)
 		return
 	end
@@ -205,6 +222,7 @@ local function load(player: Player)
 			return true
 		end
 		if profile then
+			studioUnlock(player, profile)
 			entries[player] = { profile = profile, saving = saving, dirty = false, fresh = fresh }
 			if not saving then
 				log.warn("%s's save is from a newer version: playing without saving", player.Name)

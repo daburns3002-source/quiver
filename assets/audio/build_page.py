@@ -477,7 +477,14 @@ ROUND_38 = [
     }),
 ]
 
+ROUND_39 = [
+    ("Round 39 · the war cry with no voice", {
+        "fx_battle_cry": ("War cry", "The Warden's war cry: on every kill that adds a Battle Cry stack, and with Bellow's white rings on every fifth blow. No voices this time: horns, a war drum, brass, a boom and gongs.", (0.9, 3)),
+    }),
+]
+
 PAGES = {
+    "39": (ROUND_39, "picks39warcry", []),
     "38": (ROUND_38, "picks38warcry", []),
     "37": (ROUND_37, "picks37warcry", []),
     "36": (ROUND_36, "picks36heights", []),

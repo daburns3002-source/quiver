@@ -78,11 +78,21 @@ SOURCES = {
     "249807": ("spookymodem", "Battlecry.wav"),
     "588659": ("ThePig01", "CHARGE.wav"),
     "97977": ("oldedgar", "Kung Fu Yell.aif"),
+    # Round 39, the war cry with no voice (owner, 2026-12-05: "Not a voice",
+    # a blast of sound). CC0, checked 2026-12-05.
+    "539956": ("adharca", "war horn.wav"),
+    "392180": ("kirmm", "Battle_horn_1.wav"),
+    "856540": ("Artiom_Constantinov", "medieval viking horn"),
+    "332468": ("alienmothballs", "Drum.wav"),
+    "856173": ("brktkrgll", "Apocalyptic Cinematic Brass Braam Impact"),
+    "816376": ("harrisonlace", "DSGNStngr_basic trailer boom impact"),
+    "245878": ("thma", "gong hit loud close.wav"),
+    "879271": ("Qvantor", "Low Gong Hit"),
 }
 
 # Rounds whose takes keep the recording's own speed (a voice sped up 10%
 # sounds smaller).
-NATURAL = {"37", "38"}
+NATURAL = {"37", "38", "39"}
 
 # The slam's whoosh sits under its impact, as in the clip.
 WHOOSH, IMPACT = 0.5, 1.0
@@ -162,6 +172,22 @@ ROUNDS = {
             ("f", [("588659", 0.28, 1.92, 0, 1)], "Someone yelling 'CHARGE!' (ThePig01)."),
             ("g", [("97977", 0.28, 1.00, 0, 1)], "A kung fu yell (oldedgar)."),
             ("h", [("521832", 0.08, 0.70, 0, 1, 0.04, 1.35)], "Round 37's short shout, higher and quicker, like a little hero (joelcarrsound)."),
+        ],
+    },
+    # Round 39 (owner, 2026-12-05): none of round 38 fit either; "Not a
+    # voice", a blast of sound: real horns, a war drum, brass, a boom, gongs.
+    # None fit; the owner then chose no war cry at all, so Battle Cry and
+    # Bellow are silent and no take of rounds 37 to 39 was uploaded.
+    "39": {
+        "fx_battle_cry": [
+            ("a", [("539956", 0.08, 1.10, 0, 1, 0.30)], "A real war horn's blast (adharca)."),
+            ("b", [("392180", 0.06, 1.10, 0, 1, 0.30)], "A battle horn, brighter (kirmm)."),
+            ("c", [("856540", 0.30, 1.30, 0, 1, 0.30)], "A medieval viking horn (Artiom_Constantinov)."),
+            ("d", [("332468", 0.00, 0.44, 0, 1), ("539956", 0.08, 1.10, 0.03, 0.7, 0.30)], "A war drum hit with the horn over it (alienmothballs + adharca)."),
+            ("e", [("856173", 0.00, 1.20, 0, 1, 0.40)], "A big cinematic brass hit (brktkrgll)."),
+            ("f", [("816376", 0.00, 1.20, 0, 1, 0.35)], "A movie-trailer boom (harrisonlace)."),
+            ("g", [("245878", 0.00, 1.20, 0, 1, 0.50)], "A gong struck hard (thma)."),
+            ("h", [("332468", 0.00, 0.44, 0, 1), ("879271", 0.00, 1.10, 0, 0.6, 0.40)], "A war drum and a low gong together (alienmothballs + Qvantor)."),
         ],
     },
 }

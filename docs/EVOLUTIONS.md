@@ -78,8 +78,11 @@ crit), `ProjectileSystem` + `EnemyManager.freeze` (ice), `AssassinUpgrades`
   rays, the panel deepens to gold, **EVOLUTION!** pops over it, and gold
   lightning runs round its face. The Legendary sound plays at the reveal.
 - **The face** (`CardBuilder`) is the gold Legendary crystal with
-  **EVOLUTION** where the rarity goes, a gold **EVOLVED!** sticker, and the
-  partner's icon on a gold disc in the corner of its tile.
+  **EVOLUTION** where the rarity goes and a gold **EVOLVED!** sticker. The
+  tile shows its own icon (all 24 drawn by Codex in the set's style with a gold
+  glow, owner 2026-12-05: `assets/concepts/blocky/ui/cards/evolution_cards_prompts.py`,
+  composed on the Legendary tile). Below the icon sit its pair's two icons on
+  gold discs, with a plus between them.
 - **In the fight** (`Fx/Upgrades/EvolutionFx`, `RangerBuildFx`, `WardenFx`,
   `AssassinFx`): gold starburst rays on every blast; a white-gold phoenix; a
   bigger black hole; enemies frozen in ice blocks that shatter; a steel ring

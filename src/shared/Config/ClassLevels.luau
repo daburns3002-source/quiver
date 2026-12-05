@@ -64,6 +64,13 @@ local ClassLevels = {
 	--[[ The level a class's golden weapon is given at, and which it is
 	     (`Config/Weapons`, `Config/WeaponStats`). ]]
 	weaponLevel = 10,
+
+	--[[ What every level past 1 adds to its class for good, as shares of
+	     the run's damage and max health (owner, 2026-12-04: "there should
+	     be tangible upgrades every level of the classes"): level 10 is +27%
+	     of each (`Util/PowerBoosts`). Starting numbers. ]]
+	perLevel = { damage = 0.03, health = 0.03 },
+
 	weapons = {
 		Ranger = "GoldenBow",
 		Arcanist = "GoldenStaff",

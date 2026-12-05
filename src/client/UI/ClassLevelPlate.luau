@@ -18,6 +18,7 @@ local ClassLevels = require(ReplicatedStorage.Shared.Config.ClassLevels)
 local ClassSelect = require(ReplicatedStorage.Shared.Config.ClassSelect)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
+local PowerBoosts = require(ReplicatedStorage.Shared.Util.PowerBoosts)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 local WeaponStats = require(ReplicatedStorage.Shared.Config.WeaponStats)
@@ -217,6 +218,15 @@ function ClassLevelPlate.build(
 				else
 					task.wait(0.6)
 				end
+				if not alive() then
+					return
+				end
+				--[[ and what the level itself gave the class, for good
+				     (`Util/PowerBoosts`; owner, 2026-12-04: "tangible upgrades
+				     every level of the classes") ]]
+				words.Text = PowerBoosts.levelWords(reached)
+				Chunky.pop(words)
+				task.wait(1)
 				if not alive() then
 					return
 				end

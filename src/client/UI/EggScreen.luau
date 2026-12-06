@@ -25,6 +25,9 @@ local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local EggScreen = {}
 local screen: StationScreen.Screen? = nil
 local selected = 1
+--[[ Whether `selected` has been set from the save yet this session
+     (`SaveSchema.lastPicks`): once, the first time a profile is drawn. ]]
+local restored = false
 --[[ The luck the odds were last drawn at: a boost starting or ending
      redraws them (docs/LIVE-EVENTS.md). ]]
 local drawnLuck = 1
@@ -114,6 +117,17 @@ function EggScreen.start()
 	end)
 	s.draw = function()
 		local p = s.profile
+		--[[ The egg last stepped to, from the save, the first time there
+		     is one to read (`SaveSchema.lastPicks`). ]]
+		if p and not restored then
+			restored = true
+			local saved = p.lastPicks and p.lastPicks.egg
+			for index, each in Eggs.list do
+				if each.key == saved then
+					selected = index
+				end
+			end
+		end
 		local egg = Eggs.list[selected]
 		drawnLuck = LiveState.luck()
 		local pool = EggRules.pool(egg.key, drawnLuck)
@@ -138,6 +152,8 @@ function EggScreen.start()
 			picker = egg.name,
 			onPick = function()
 				selected = selected % #Eggs.list + 1
+				-- kept in the save, so the screen opens here again
+				Remotes.event(Remotes.PickRemember):FireServer("egg", Eggs.list[selected].key)
 				s.open()
 			end,
 			tabs = {},

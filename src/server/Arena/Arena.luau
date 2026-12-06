@@ -1164,6 +1164,29 @@ function Arena.edges(): (boolean, Vector2, { CliffEdges.Void })
 	return edgesOn, halfSize, voids
 end
 
+--[[ Whether `point` (floor X, Z) is within `reach` studs of a cover box
+     that is not a void strip: what `Arena/Thorns` pricks. ]]
+function Arena.touchingCover(point: Vector2, reach: number): boolean
+	for _, box in boxes do
+		local d = point - box.centre
+		if
+			math.abs(d.X) < box.halfExtents.X + reach
+			and math.abs(d.Y) < box.halfExtents.Y + reach
+		then
+			local isVoid = false
+			for _, void in voids do
+				if void.centre == box.centre then
+					isVoid = true
+				end
+			end
+			if not isVoid then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 --[[ Whether `point` (floor X, Z) stands in cover: a box that is not a void
      strip. A push stops there. ]]
 function Arena.coverAt(point: Vector2): boolean

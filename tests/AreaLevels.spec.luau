@@ -16,10 +16,11 @@ local TestRunner = require(script.Parent.TestRunner)
 
 --[[ Each area's portal, its level prefix and how many levels it has. ]]
 local AREAS = {
-	{ portal = 2, area = "Thornwood", prefix = "2", count = 10 },
-	{ portal = 3, area = "DrownedVillage", prefix = "3", count = 15 },
-	{ portal = 4, area = "BogheartCaverns", prefix = "4", count = 15 },
-	{ portal = 5, area = "WindsweptCliffs", prefix = "5", count = 15 },
+	-- the owner's counts since 2026-12-05
+	{ portal = 2, area = "Thornwood", prefix = "2", count = 5 },
+	{ portal = 3, area = "DrownedVillage", prefix = "3", count = 7 },
+	{ portal = 4, area = "BogheartCaverns", prefix = "4", count = 7 },
+	{ portal = 5, area = "WindsweptCliffs", prefix = "5", count = 10 },
 	{ portal = 6, area = "FrostpeakPass", prefix = "6", count = 10 },
 }
 
@@ -42,7 +43,7 @@ end
 
 return function(t: TestRunner.Helper)
 	t.test(
-		"10 levels for Thornwood, 15 each for the Drowned Village, Bogheart and the Cliffs",
+		"5 levels for Thornwood, 7 each for the Drowned Village and Bogheart, 10 for the Cliffs and the Pass",
 		function()
 			for _, spec in AREAS do
 				local list = stages(spec.portal)
@@ -230,7 +231,7 @@ return function(t: TestRunner.Helper)
 						gusts += 1
 						t.isTrue(
 							area.prefix == "5" and number >= 6,
-							`{room.name} gusts outside 5-6..5-15`
+							`{room.name} gusts outside 5-6..5-10`
 						)
 						t.isTrue(room.encounter == nil, `{room.name}: an Angel room gusts`)
 						t.isTrue(position < #rooms, `{room.name}: the last room gusts`)

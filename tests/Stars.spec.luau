@@ -76,13 +76,13 @@ return function(t: TestRunner.Helper)
 
 	t.test("an area's stars are its levels' stars, three a level", function()
 		local levels = StarRules.levels("MossyGlade")
-		t.equal(#levels, 10)
+		t.equal(#levels, 5)
 		t.equal(levels[1], "1-1")
 		t.equal(#StarRules.levels("Nowhere"), 0)
 		local stars: { [string]: number } = { ["1-1"] = 7, ["1-2"] = 1, ["2-1"] = 7 }
 		local have, most = StarRules.area(stars, "MossyGlade")
 		t.equal(have, 4)
-		t.equal(most, 30)
+		t.equal(most, 15)
 		for _, stage in Balance.Stages do
 			if stage.tutorial then
 				t.isNil(
@@ -106,14 +106,17 @@ return function(t: TestRunner.Helper)
 			t.isFalse(chest.claimed)
 		end
 		t.notNil(seen["MossyGlade:10"])
-		t.notNil(seen["MossyGlade:30"])
+		-- five levels since 2026-12-05: fifteen stars, so its only chest is 10;
+		-- a ten-level area has all three
+		t.isNil(seen["MossyGlade:20"])
+		t.notNil(seen["WindsweptCliffs:30"])
 		t.equal(chests[1].key, "MossyGlade:10", "the first area first, its smallest chest first")
 		t.equal(StarRules.tally(profile), 0)
 		t.isNil(StarRules.claim(profile, "MossyGlade:10"), "no stars, no chest")
 		for index, level in StarRules.levels("MossyGlade") do
 			profile.levelStars[level] = if index <= 3 then 7 else 1
 		end
-		-- 3 x 3 + 7 x 1 = 16 stars
+		-- 3 x 3 + 2 x 1 = 11 stars
 		t.equal(StarRules.tally(profile), 1)
 		t.isNil(StarRules.claim(profile, "MossyGlade:20"), "twenty is not reached")
 		t.isNil(StarRules.claim(profile, "MossyGlade:15"), "no such chest")

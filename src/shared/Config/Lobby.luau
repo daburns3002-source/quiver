@@ -244,27 +244,29 @@ local Lobby = {
 	portals = {
 		{
 			name = "Mossy Glade",
-			--[[ Mossy Glade 1-1..1-10 (owner, 2026-10-26), each opened by
-			     beating the one before (`Util/LevelUnlocks`). ]]
-			levels = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 },
+			--[[ Mossy Glade 1-1..1-5 (owner, 2026-12-05: "for area one it
+			     should be 5 levels"; it was ten), each opened by beating the
+			     one before (`Util/LevelUnlocks`). Stages 12-16 are retired. ]]
+			levels = { 7, 8, 9, 10, 11 },
 			tint = GREEN,
 		},
-		--[[ Thornwood 2-1..2-10 (owner, 2026-11-13: "there is 10 levels for
-		     area 1, there should also be 10 for area 2, 15 for 3, 15 for 4"),
-		     the Broodmother only at the end of 2-10. Each area's levels are
+		--[[ The areas' level counts (owner, 2026-12-05): Thornwood 2-1..2-5,
+		     the Drowned Village and Bogheart Caverns seven each, the
+		     Windswept Cliffs and Frostpeak Pass ten; each boss only at the
+		     end of its area's last level. Each area's levels are
 		     `Balance.Stages` in a run (`tools/area_levels.py`). ]]
 		{
 			name = "Thornwood",
-			levels = stageRun(20, 10),
+			levels = stageRun(20, 5),
 			tint = PURPLE,
-			atLaunch = { requires = "1-10" },
+			atLaunch = { requires = "1-5" },
 		},
 		--[[ The Drowned Village (2026-11-07, owner: "MAKE SURE ARENA 3 AND 4
 		     ARE PLAYABLE"): 3-1..3-15 since 2026-11-13, the Old Tollcrab only
 		     at the end of 3-15. ]]
 		{
 			name = "Drowned Village",
-			levels = stageRun(30, 15),
+			levels = stageRun(25, 7),
 			tint = BLUE,
 			atLaunch = { boss = "Thornwood" },
 		},
@@ -272,7 +274,7 @@ local Lobby = {
 		     Grandmother Gulp only at the end of 4-15. ]]
 		{
 			name = "Bogheart Caverns",
-			levels = stageRun(45, 15),
+			levels = stageRun(32, 7),
 			tint = CYAN,
 			atLaunch = { boss = "DrownedVillage" },
 		},
@@ -281,7 +283,7 @@ local Lobby = {
 		     launch by Grandmother Gulp's fall. ]]
 		{
 			name = "Windswept Cliffs",
-			levels = stageRun(60, 15),
+			levels = stageRun(39, 10),
 			tint = SKY,
 			atLaunch = { boss = "BogheartCaverns" },
 		},
@@ -290,7 +292,7 @@ local Lobby = {
 		     Tempest Roc's fall. ]]
 		{
 			name = "Frostpeak Pass",
-			levels = stageRun(75, 10),
+			levels = stageRun(49, 10),
 			tint = ICE,
 			atLaunch = { boss = "WindsweptCliffs" },
 		},
@@ -316,7 +318,7 @@ local Lobby = {
 			name = "Endless",
 			levels = { 17 },
 			tint = CYAN,
-			atLaunch = { requires = "1-10" },
+			atLaunch = { requires = "1-5" },
 			aside = { at = plan(61.5, 4.6), turn = -1.65 },
 		},
 	} :: { Portal },

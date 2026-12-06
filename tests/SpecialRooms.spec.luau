@@ -56,8 +56,8 @@ local function glade(): { Balance.StageConfig }
 end
 
 return function(t: TestRunner.Helper)
-	t.test("all ten Mossy Glade levels are found", function()
-		t.equal(#glade(), 10)
+	t.test("all five Mossy Glade levels are found", function()
+		t.equal(#glade(), 5)
 	end)
 
 	t.test("every Mossy Glade level has a special room, in a plain fight", function()

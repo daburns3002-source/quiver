@@ -74,6 +74,7 @@ return function(t: TestRunner.Helper)
 			end
 		end
 		t.equal(#Balance.campaign, position)
-		t.equal(position, 10 + 10 + 15 + 15 + 15 + 10)
+		-- the owner's counts since 2026-12-05
+		t.equal(position, 5 + 5 + 7 + 7 + 10 + 10)
 	end)
 end

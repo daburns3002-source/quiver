@@ -794,4 +794,44 @@ return function(t: TestRunner.Helper)
 		local again = SaveSchema.migrate(stored)
 		t.isTrue(again.secrets.Stowaway == true and again.secretDays.HiddenButton == 20400)
 	end)
+
+	--[[ Version 34, the shorter areas (owner, 2026-12-05): a level before
+	     an area's new last keeps its record, the new last takes the old
+	     last's, and the levels past it go. ]]
+	t.test("an older save moves onto the shorter areas", function()
+		local p = SaveSchema.migrate({
+			version = 33,
+			levelsBeaten = {
+				["1-1"] = true,
+				["1-7"] = true,
+				["2-10"] = true,
+				["3-15"] = true,
+				["6-10"] = true,
+			},
+			levelStars = { ["1-4"] = 7, ["1-5"] = 3, ["1-10"] = 5, ["3-15"] = 7 },
+			hardBeaten = { ["1-10"] = true, ["1-5"] = true },
+		})
+		-- 1-1 keeps its win; 1-7 is gone; 1-5 is the King's now, and the
+		-- old 1-10 was not won
+		t.isTrue(p.levelsBeaten["1-1"] == true)
+		t.isNil(p.levelsBeaten["1-7"])
+		t.isNil(p.levelsBeaten["1-5"])
+		-- an area's old last level won is its new last won
+		t.isTrue(p.levelsBeaten["2-5"] == true)
+		t.isNil(p.levelsBeaten["2-10"])
+		t.isTrue(p.levelsBeaten["3-7"] == true)
+		t.isNil(p.levelsBeaten["3-15"])
+		-- Frostpeak Pass kept its ten
+		t.isTrue(p.levelsBeaten["6-10"] == true)
+		-- the stars and hard wins move the same way
+		t.equal(p.levelStars["1-4"], 7)
+		t.equal(p.levelStars["1-5"], 5)
+		t.isNil(p.levelStars["1-10"])
+		t.equal(p.levelStars["3-7"], 7)
+		t.isTrue(p.hardBeaten["1-5"] == true)
+		t.isNil(p.hardBeaten["1-10"])
+		-- and a save already moved is left alone
+		local again = SaveSchema.migrate(p)
+		t.isTrue(again.levelsBeaten["2-5"] == true and again.levelStars["1-5"] == 5)
+	end)
 end

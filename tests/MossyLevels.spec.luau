@@ -23,19 +23,15 @@ local KING = Balance.Enemies.SlimeKing
 --[[ The old twenty-room Mossy Glade run, which 1-1 must be harder than. ]]
 local OLD_RUN = 5
 
---[[ The owner's counts, 1-5..1-9 fought as waves (owner, 2026-11-05, asked
-     about 1-6..1-9: "waves"; before that, 2026-11-02, only 1-5 was). ]]
+--[[ The owner's counts (2026-12-05: "for area one it should be 5 levels
+     and each should have 10 rooms except the last one with king bloblin
+     should have 15"). It was ten levels, five of them waves. ]]
 local SHAPE: { { mode: string, size: number } } = {
 	{ mode = "Rooms", size = 10 },
 	{ mode = "Rooms", size = 10 },
+	{ mode = "Rooms", size = 10 },
+	{ mode = "Rooms", size = 10 },
 	{ mode = "Rooms", size = 15 },
-	{ mode = "Rooms", size = 15 },
-	{ mode = "Waves", size = 20 },
-	{ mode = "Waves", size = 20 },
-	{ mode = "Waves", size = 20 },
-	{ mode = "Waves", size = 20 },
-	{ mode = "Waves", size = 20 },
-	{ mode = "Rooms", size = 25 },
 }
 
 --[[ Thornwood's last level, 2-10, the Broodmother's (2026-11-13: the area
@@ -53,7 +49,8 @@ local function levels(): { Balance.StageConfig }
 	return out
 end
 
---[[ Every fight a level holds, in order: its rooms', or each wave's. ]]
+--[[ Every fight a level holds, in order: its rooms' (an Angel room is no
+     fight, as `Waves.damageRamp` counts them), or each wave's. ]]
 local function fights(stage: Balance.StageConfig): { { count: number, roster: { any } } }
 	local out = {}
 	if stage.mode == "Waves" then
@@ -67,7 +64,9 @@ local function fights(stage: Balance.StageConfig): { { count: number, roster: { 
 	else
 		for _, index in stage.rooms or ({} :: { number }) do
 			local room = Balance.Rooms[index]
-			table.insert(out, { count = room.enemyCount, roster = room.roster })
+			if room.encounter == nil then
+				table.insert(out, { count = room.enemyCount, roster = room.roster })
+			end
 		end
 	end
 	return out
@@ -98,9 +97,9 @@ local function hasKing(roster: { any }): boolean
 end
 
 return function(t: TestRunner.Helper)
-	t.test("ten levels, 1-1 to 1-10, all in the Mossy Glade", function()
+	t.test("five levels, 1-1 to 1-5, all in the Mossy Glade", function()
 		local all = levels()
-		t.equal(#all, 10)
+		t.equal(#all, 5)
 		for position, stage in all do
 			t.equal(stage.level, `1-{position}`)
 			t.equal(stage.name, `Mossy Glade 1-{position}`)
@@ -218,7 +217,7 @@ return function(t: TestRunner.Helper)
 		local gear = (1 + bonus.Mythic) / (1 + bonus.Common)
 		t.isTrue(
 			last / first <= gear,
-			`1-10's enemies are {last / first} times 1-1's, past the {gear} times a weapon can grow`
+			`1-5's enemies are {last / first} times 1-1's, past the {gear} times a weapon can grow`
 		)
 	end)
 
@@ -355,7 +354,8 @@ return function(t: TestRunner.Helper)
 	end)
 
 	t.test("Thornwood, after the glade, is harder than all of it", function()
-		local last = levels()[10]
+		local all = levels()
+		local last = all[#all]
 		local first = thornwood(1)
 		t.equal(first.area, "Thornwood")
 		t.isTrue((first.enemyHealth or 1) > (last.enemyHealth or 1))
@@ -367,7 +367,7 @@ return function(t: TestRunner.Helper)
 	     2026-10-26: "king bloblin will not appear until the end of level
 	     10"). It was 1-10's twenty-fifth wave until the owner asked for the
 	     levels to be rooms (2026-11-02). ]]
-	t.test("King Bloblin only as 1-10's last fight, alone", function()
+	t.test("King Bloblin only as 1-5's last fight, alone", function()
 		local all = levels()
 		for position, stage in all do
 			local list = fights(stage)
@@ -388,18 +388,18 @@ return function(t: TestRunner.Helper)
 		--[[ And the run really ends on him: 1-10's last room is the one he
 		     is in, which is what `RoomController.endsInBoss` reads to pay
 		     the boss drop. ]]
-		local ten = all[10]
-		local rooms: { number } = ten.rooms or {}
+		local final = all[#all]
+		local rooms: { number } = final.rooms or {}
 		local last = Balance.Rooms[rooms[#rooms]]
-		t.notNil(last, "1-10 has a last room")
+		t.notNil(last, "1-5 has a last room")
 		if last then
-			t.isTrue(hasKing(last.roster), "1-10's last room is King Bloblin's")
+			t.isTrue(hasKing(last.roster), "1-5's last room is King Bloblin's")
 		end
 	end)
 
-	t.test("exactly one glade room holds King Bloblin, and it is 1-10's last", function()
-		local ten = levels()[10]
-		local rooms: { number } = ten.rooms or {}
+	t.test("exactly one glade room holds King Bloblin, and it is 1-5's last", function()
+		local all = levels()
+		local rooms: { number } = all[#all].rooms or {}
 		local his = rooms[#rooms]
 		for index, room in Balance.Rooms do
 			if string.sub(room.arena or "", 1, 5) == "Glade" then

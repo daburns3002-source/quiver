@@ -323,7 +323,11 @@ function ShopRules.crateWords(
 end
 
 --[[ The store's price for a weapon, or nil when the store does not sell
-     it (the class weapons, Mythics, the earned golden weapons). A themed
+     it: an area's store sells its Legendaries alone (owner, 2026-12-05:
+     "the store for each area should only include the legendaries you should
+     not be able to buy the uncommons rares and epics"); those come out of
+     its crates. Nil too for the class weapons, Mythics and the earned
+     golden weapons. A themed
      set's weapon costs its set's coins and gems (`Shop.sets`): no area, so
      no boss item and no area number to multiply by; a Mythic set would be
      earned, as every Mythic is never sold. ]]
@@ -350,11 +354,7 @@ function ShopRules.price(entry: Entry): Purse.Cost?
 			items = { [item] = Shop.legendaryItems },
 		}
 	end
-	local gems = Shop.gemPrices[entry.rarity]
-	if not gems then
-		return nil
-	end
-	return { gems = gems * entry.area }
+	return nil
 end
 
 --[[ Whether a weapon has merge tiers (`Util/MergeRules`): every weapon but

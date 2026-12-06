@@ -57,7 +57,7 @@ local Tutorial = {
 	--[[ A level-up in these rooms deals this hand instead (once per room).
 	     Room 3: Multishot, a Legendary, in the middle slot. ]]
 	roomHands = {
-		[3] = { "Lightfoot", "Multishot", "Precision" },
+		[3] = { "Lightfoot", "Multishot", "WindArrows" },
 	} :: { [number]: { string } },
 	--[[ Rooms that always level up: if one clears without a level-up, the
 	     XP still owed is granted. All three since levelling slowed (owner,
@@ -68,7 +68,7 @@ local Tutorial = {
 	     `benched`). ]]
 	hands = {
 		{ "Vitality", "SideArrows", "Blaze" },
-		{ "Heal", "BouncyWall", "DeadlyStrike" },
+		{ "Heal", "BouncyWall", "PinDown" },
 		{ "DiagonalArrows", "Bloodthirst", "Ricochet" },
 	},
 

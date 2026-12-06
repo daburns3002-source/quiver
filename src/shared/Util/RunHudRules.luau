@@ -116,7 +116,7 @@ function RunHudRules.phoneStack(view: Vector2): PhoneStack
 	local buttonLeft = view.X - u.dashButtonMargin - u.dashButtonSize
 	local buttonBottom = if view.X / 2 + stackHalf > buttonLeft - 6
 		then stackTop + u.dashButtonAboveStack
-		else u.dashButtonMargin
+		else u.dashButtonBottom
 	return {
 		scale = scale,
 		barsWidth = barsWidth,

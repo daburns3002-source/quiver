@@ -971,6 +971,9 @@ function Chunky.tile(
 	return t
 end
 
+--[[ The tier ring's thickness in sheet pixels, by merge tier. ]]
+local TIER_RING: { [string]: number } = { B = 4, A = 5, S = 6 }
+
 --[[
 	The merge tier of the weapon or pet on a tile (`Util/MergeRules`: C, B,
 	A, S), as a letter on a square of the tier's own colour in the tile's
@@ -991,6 +994,24 @@ function Chunky.tier(tile: GuiObject, tier: string?): Frame?
 	local chip = tile:FindFirstChild("Caption")
 	if chip and chip:IsA("GuiObject") then
 		chip.Position, chip.Size = UDim2.fromScale(0.38, 0.75), UDim2.fromScale(0.56, 0.2)
+	end
+	--[[ A merged-up tile shows it all round, not only in its corner (owner,
+	     2026-12-05: "merge tiers don't show up differently in gear
+	     screen"): B, A and S ring the tile inside its rarity frame in the
+	     tier's own colour, thicker each step. C, every new copy, keeps the
+	     plain frame. ]]
+	local thick = TIER_RING[tier :: string]
+	local look = Palette.tier[tier :: string]
+	if thick and look then
+		local ring = Instance.new("Frame")
+		ring.Name = "TierRing"
+		ring.BackgroundTransparency = 1
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.Position, ring.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.93, 0.93)
+		ring.ZIndex = 13
+		ring.Parent = tile
+		Chunky.round(ring, 12)
+		Chunky.outline(ring, thick, look.top)
 	end
 	return badge
 end

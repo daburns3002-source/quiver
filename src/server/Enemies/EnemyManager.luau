@@ -745,12 +745,13 @@ end
      is never fooled. ]]
 function EnemyManager.decoy(model: Model, at: Vector3, seconds: number)
 	local enemy = enemies[model]
-	local parent = folder
-	if not enemy or enemy.boss or seconds <= 0 or not parent then
+	if not enemy or enemy.boss or seconds <= 0 then
 		return
 	end
 	local part = enemy.decoyPart
 	if not part then
+		--[[ Kept on the server (ServerStorage), out of the Enemies folder
+		     the clients read every child of: only its place is wanted. ]]
 		local made = Instance.new("Part")
 		made.Name = "Decoy"
 		made.Anchored = true
@@ -759,7 +760,7 @@ function EnemyManager.decoy(model: Model, at: Vector3, seconds: number)
 		made.CanTouch = false
 		made.Transparency = 1
 		made.Size = Vector3.one
-		made.Parent = parent
+		made.Parent = game:GetService("ServerStorage")
 		part = made
 		enemy.decoyPart = made
 	end

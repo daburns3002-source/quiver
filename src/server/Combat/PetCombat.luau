@@ -578,13 +578,13 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 		if spec.grow then
 			amount *= 1 + spec.grow * (index - 1)
 		end
-		--[[ The Whistle Marmot cuts a wind-up short, and that one takes more;
-		     the Cliff Puffin's pebble hits anything in the air harder. ]]
 		--[[ The Dock Otter's opener: harder on one nothing has hurt yet. ]]
 		local fresh = spec.fresh
 		if fresh and (EnemyManager.healthFraction(model) or 0) >= 0.999 then
 			amount *= fresh.scale
 		end
+		--[[ The Whistle Marmot cuts a wind-up short, and that one takes more;
+		     the Cliff Puffin's pebble hits anything in the air harder. ]]
 		local interrupt = spec.interrupt
 		if interrupt and EnemyManager.interrupt(model) then
 			amount *= interrupt.scale

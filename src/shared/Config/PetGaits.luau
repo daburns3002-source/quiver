@@ -364,16 +364,22 @@ local Gaits: { [string]: Gait } = {
 		pace = { kind = "Steps", period = 0.45, from = 0.05, to = 0.6, reach = 2.2 },
 		turn = 12,
 		moving = { { axis = "Roll", wave = "Sine", amount = 6, rate = 2.2 } },
+		idle = {
+			{ axis = "Pitch", wave = "Sine", amount = 3, rate = 0.3 },
+			{ axis = "Yaw", wave = "Wander", amount = 6, rate = 0.15 },
+		},
 	},
 	ReedDuck = { -- a duckling's waddle, side to side
 		pace = { kind = "Steps", period = 0.4, from = 0.05, to = 0.6, reach = 1.8 },
 		turn = 14,
 		moving = { { axis = "Roll", wave = "Sine", amount = 9, rate = 2.5 } },
+		idle = { { axis = "Y", wave = "Bounce", amount = 0.05, rate = 0.6 } },
 	},
 	TollPrince = { -- scuttles in little bursts under its bell
 		pace = { kind = "Surge", rate = 7, beat = 0.6 },
 		turn = 10,
 		moving = { { axis = "Roll", wave = "Sine", amount = 4, rate = 3 } },
+		idle = { { axis = "Roll", wave = "Pulse", amount = 3, rate = 0.25 } },
 	},
 	AbyssJelly = { -- each squeeze of the bell pushes it on; it drifts between
 		pace = { kind = "Surge", rate = 6, beat = 0.71 },

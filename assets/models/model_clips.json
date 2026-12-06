@@ -823,5 +823,15 @@
   "moving": [
    "Attack"
   ]
+ },
+ "TollPrince": {
+  "glb": "assets/models/pets/drowned/toll_prince_merged.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

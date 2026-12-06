@@ -1140,8 +1140,6 @@ function RunSession.onEnemyKilled(session: Session, position: Vector3?)
 			else config
 		session.battleCryStacks = math.min(session.battleCryStacks + 1, frenzy.maxStacks)
 		session.battleCryUntil = now + frenzy.duration
-		local cries = session.player:GetAttribute("BattleCry")
-		session.player:SetAttribute("BattleCry", (if type(cries) == "number" then cries else 0) + 1)
 	end
 	--[[ Mana Surge: the kill charges the next cast (`ClassUpgrades.spendSurge`);
 	     the attribute lights the staff and swells the orb the client draws. ]]

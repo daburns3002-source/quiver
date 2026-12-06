@@ -14,7 +14,8 @@
 	  Warden as the spin lands, with its sound.
 	- Shockwave: earth cubes bursting up one after another down the slam's
 	  lane, at the wave's own pace, with its sound.
-	- Battle Cry: its sound on every kill that adds a stack.
+	- Battle Cry: no effect or sound of its own (the owner chose no war cry,
+	  2026-12-05).
 	- Parry: no effect of its own; the parried shots simply stop being drawn.
 
 	Whirlwind and Shockwave are built here in cubes, as the bosses' effects
@@ -326,9 +327,6 @@ function WardenFx.start()
 
 	local player = Players.LocalPlayer
 	player:GetAttributeChangedSignal("WhirlwindAt"):Connect(onSpin)
-	player:GetAttributeChangedSignal("BattleCry"):Connect(function()
-		SoundFx.play("fx_battle_cry")
-	end)
 	--[[ Parry: shots the server knocked out of the air stop being drawn. ]]
 	Remotes.event(Remotes.ShotsParried).OnClientEvent
 		:Connect(function(centre: Vector3, radius: number)

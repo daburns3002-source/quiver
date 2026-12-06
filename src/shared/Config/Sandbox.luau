@@ -94,6 +94,7 @@ local Sandbox = {
 		{ weapon = "EventideBow", class = "Ranger", label = "EVENTIDE BOW" },
 		{ weapon = "MaelstromStaff", class = "Arcanist", label = "MAELSTROM STAFF" },
 		{ weapon = "StormglassBlade", class = "Warden", label = "STORMGLASS BLADE" },
+		{ weapon = "MooringBow", class = "Ranger", label = "MOORING BOW" },
 		{ weapon = "PeatwoodBow", class = "Ranger", label = "PEATWOOD BOW" },
 		{ weapon = "SporestringBow", class = "Ranger", label = "SPORESTRING BOW" },
 		{ weapon = "GlowcapLongbow", class = "Ranger", label = "GLOWCAP LONGBOW" },

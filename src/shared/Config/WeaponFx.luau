@@ -159,6 +159,15 @@ local shots: { [string]: Look } = {
 		bob = { amount = 0.35, rate = 16 },
 		sparkle = sparkle(rgb(255, 240, 130), 0.2, 0),
 	}),
+	--[[ The Mooring Bow's shot: a stubby plank of dock timber that rocks
+	     and bobs as a plank does on the water. ]]
+	MooringBow = shot({
+		colour = rgb(176, 116, 64),
+		shape = "Block",
+		scale = Vector3.new(1.3, 0.7, 0.9),
+		wobble = { amount = 0.3, rate = 10 },
+		bob = { amount = 0.2, rate = 10 },
+	}),
 	SlatefinBow = shot({
 		colour = rgb(146, 196, 222),
 		shape = "Block",

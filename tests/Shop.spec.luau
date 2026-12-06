@@ -105,8 +105,8 @@ return function(t: TestRunner.Helper)
 				t.near(sum, 1, 1e-9, `{name}: the chances do not add up`)
 				t.notNil(mythic, `{name}: no Mythic in the chest`)
 				if mythic then
-					--[[ The Drowned Village has no Uncommon bow: its share goes
-					     to the Rare and the Epic, never to the Mythic. ]]
+					--[[ A rarity a chest lacks gives its share to the others,
+					     never to the Mythic. ]]
 					t.near(ShopRules.chance(index, mythic, chest.class), 0.01, 0.003, name)
 				end
 			end

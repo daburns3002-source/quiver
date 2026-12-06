@@ -268,7 +268,8 @@ local WeaponStats = {
 		},
 
 		--[[ Area 3, the Drowned Village (docs/WEAPONS-DROWNED.md). Tiers read
-		     off Codex's sheets; there is no Uncommon bow at all.
+		     off Codex's sheets. The Uncommon bow, the Mooring Bow, came last
+		     (2026-12-06), built in Claude Design when Tripo refused it.
 
 		     The area is not stocked yet (`Config/Shop`'s `stocked`), so none
 		     of these can be bought: they have no 2D icons and the area has no
@@ -279,6 +280,7 @@ local WeaponStats = {
 
 		     Each effect is a card its own class can draw: a bow's is the
 		     Ranger's, a staff's the Arcanist's, a blade's the Warden's. ]]
+		MooringBow = { rarity = "Uncommon", area = 3 },
 		SlatefinBow = { rarity = "Rare", area = 3 },
 		EelcrestBow = { rarity = "Epic", area = 3 },
 		TollstringBow = {

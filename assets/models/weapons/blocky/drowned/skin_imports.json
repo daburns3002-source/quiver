@@ -334,5 +334,148 @@
    0.9995,
    0.2114
   ]
+ },
+ "MooringBow": {
+  "parts": [
+   {
+    "at": [
+     0.119,
+     0,
+     -0.0
+    ],
+    "color": [
+     74,
+     47,
+     28
+    ],
+    "meshId": "rbxassetid://126934113475473",
+    "name": "M_MooringBow_timberdark",
+    "size": [
+     0.23,
+     0.62,
+     0.1
+    ]
+   },
+   {
+    "at": [
+     0.0238,
+     0,
+     0.0
+    ],
+    "color": [
+     156,
+     92,
+     44
+    ],
+    "meshId": "rbxassetid://116062275574320",
+    "name": "M_MooringBow_timberlight",
+    "size": [
+     0.3111,
+     1.0442,
+     0.12
+    ]
+   },
+   {
+    "at": [
+     0.0185,
+     0,
+     0
+    ],
+    "color": [
+     126,
+     138,
+     54
+    ],
+    "meshId": "rbxassetid://81167694566467",
+    "name": "M_MooringBow_algae",
+    "size": [
+     0.2576,
+     1.0342,
+     0.14
+    ]
+   },
+   {
+    "at": [
+     0.0067,
+     0,
+     0.0
+    ],
+    "color": [
+     122,
+     69,
+     32
+    ],
+    "meshId": "rbxassetid://106448866441003",
+    "name": "M_MooringBow_grainlight",
+    "size": [
+     0.2899,
+     0.9207,
+     0.1072
+    ]
+   },
+   {
+    "at": [
+     0.1145,
+     0,
+     -0.0
+    ],
+    "color": [
+     55,
+     32,
+     15
+    ],
+    "meshId": "rbxassetid://94252205480752",
+    "name": "M_MooringBow_graindark",
+    "size": [
+     0.189,
+     0.54,
+     0.1032
+    ]
+   },
+   {
+    "at": [
+     0.018,
+     0,
+     -0.0
+    ],
+    "color": [
+     245,
+     233,
+     191
+    ],
+    "meshId": "rbxassetid://90275738691202",
+    "name": "M_MooringBow_ropecream",
+    "size": [
+     0.472,
+     1.1,
+     0.112
+    ]
+   },
+   {
+    "at": [
+     -0.19,
+     0,
+     0.0
+    ],
+    "color": [
+     185,
+     138,
+     50
+    ],
+    "meshId": "rbxassetid://105125861675874",
+    "name": "M_MooringBow_bronze",
+    "size": [
+     0.128,
+     1.22,
+     0.096
+    ]
+   }
+  ],
+  "size": [
+   0.508,
+   1.22,
+   0.14
+  ],
+  "asset": 98456642701671
  }
 }

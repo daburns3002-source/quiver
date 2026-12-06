@@ -20,14 +20,19 @@ area's Legendary costs coins plus the boss item.
 
 | Tier | Bow (Ranger) | Staff (Arcanist) | Blade (Warden) |
 |---|---|---|---|
-| Uncommon | **— missing —** | Reed Staff | Tidewood Blade |
+| Uncommon | Mooring Bow | Reed Staff | Tidewood Blade |
 | Rare | Slatefin Bow | Buoy Staff | Tidehook Blade |
 | Epic | Eelcrest Bow | Wellpearl Staff | Causeway Blade |
 | Legendary | Tollstring Bow | Tollkeeper Staff | Tollguard Blade |
 | Mythic | Eventide Bow | Maelstrom Staff | Stormglass Blade |
 
-Fourteen designed against fifteen slots. **There is no Uncommon bow**, which is a real gap in
-the set rather than a missing sheet — staffs and blades both have their full five.
+Fifteen, the set whole. The Uncommon bow was the gap until 2026-12-06: the **Mooring Bow**, two
+weathered dock-plank limbs with algae near the tips, a cream rope grip and bronze rings at the
+tips (Codex's view `concepts/blocky/weapons/skins/drowned/mooring_bow.png`). Tripo refused every
+generation of it (a 403), so the owner had it built in Claude Design instead
+(https://claude.ai/design/p/094ad06f-4a18-4044-b30a-78e654556687): 40 voxel parts merged one mesh
+a colour by `assets/models/weapons/design_merge.py` into 7, uploaded as Model 98456642701671,
+each part carrying its colour in `Config/Weapons`.
 
 The naming follows the area's cast: *eelcrest* to the Ditch Eel, *tollstring*, *tollkeeper* and
 *tollguard* to the Old Tollcrab, *stormglass* and *maelstrom* to the weather.

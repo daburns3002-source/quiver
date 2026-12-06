@@ -60,8 +60,10 @@ local Tutorial = {
 		[3] = { "Lightfoot", "Multishot", "Precision" },
 	} :: { [number]: { string } },
 	--[[ Rooms that always level up: if one clears without a level-up, the
-	     XP still owed is granted. ]]
-	levelUpIn = { 3 },
+	     XP still owed is granted. All three since levelling slowed (owner,
+	     2026-12-05: "level ups are way too fast", `Config/Progression`):
+	     the tutorial still deals a hand in each of its first rooms. ]]
+	levelUpIn = { 1, 2, 3 },
 	--[[ Every other level-up, in order. Only cards in rotation (none
 	     `benched`). ]]
 	hands = {

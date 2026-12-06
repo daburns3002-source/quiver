@@ -85,6 +85,18 @@ return function(t: TestRunner.Helper)
 		t.equal(rarity(h[3]), "Rare")
 	end)
 
+	t.test("rooms 1 and 2 are owed a level-up until one comes in them", function()
+		local progress = TutorialHands.newProgress()
+		t.isTrue(TutorialHands.owesLevel(c, progress, 1))
+		TutorialHands.dealt(progress, "First", 1)
+		t.isFalse(TutorialHands.owesLevel(c, progress, 1))
+		t.isTrue(TutorialHands.owesLevel(c, progress, 2))
+		TutorialHands.dealt(progress, "Ordinary", 2)
+		t.isFalse(TutorialHands.owesLevel(c, progress, 2))
+		-- a room not on the list never is
+		t.isFalse(TutorialHands.owesLevel(c, progress, 4))
+	end)
+
 	t.test("room 3's level-up is Multishot, a Legendary, in the middle slot", function()
 		local progress = TutorialHands.newProgress()
 		TutorialHands.dealt(progress, "First", 1)
@@ -144,13 +156,17 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
-	t.test("the rooms' XP levels the player up in rooms 1, 2 and 3", function()
+	t.test("the rooms' XP, and the XP owed, level the player up in rooms 1, 2 and 3", function()
 		local xp, level, cost = 0, 1, Progression.baseLevelCost
 		local levelledIn = {}
 		for position, index in stageRooms do
 			local room = Balance.Rooms[index]
 			for k = 1, room.enemyCount do
 				xp += room.roster[(k - 1) % #room.roster + 1].xpReward
+			end
+			-- a room that must level up and has not is granted what is owed
+			if xp < cost and table.find(Tutorial.levelUpIn, position) then
+				xp = cost
 			end
 			while xp >= cost do
 				xp -= cost

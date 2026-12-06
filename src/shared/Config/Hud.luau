@@ -66,6 +66,12 @@ local Hud = {
 		     under it. ]]
 		dashButtonSize = 92,
 		dashButtonMargin = 28,
+		--[[ How far up from the bottom edge the button stands when the
+		     stack is clear of it: higher than the side margin, so a thumb
+		     resting low does not have to reach down for it (owner,
+		     2026-12-05: "bring the dash button up a little bit on
+		     mobile"). It was the same 28 as the side. ]]
+		dashButtonBottom = 64,
 		dashButtonAboveStack = 14,
 		--[[ The lobby's JUMP and SPRINT, which stand where the dash button
 		     does (`Input/LobbyButtons`). They were the dash button's own 92

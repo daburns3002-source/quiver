@@ -215,6 +215,13 @@ function ClassScreen.start()
 	local shown = false
 	local hasProfile = false
 	local hasLook = false
+	--[[ Only once the tutorial has been won (owner, 2026-12-05: "choose
+	     class needs to be after the tutorial"). The tutorial plays its own
+	     class (`Config/Tutorial`), and any moment `InLobby` before its
+	     first room was enough for this screen to come up ahead of it.
+	     `tutorialDone` is also set by beating 1-1, so a returning player
+	     without a class still gets the screen. ]]
+	local tutorialDone = false
 	--[[ Each class's own level (`Config/ClassLevels`), from the profile. ]]
 	local classLevels: ClassLevelRules.Levels = {}
 	local cards: { { holder: Frame, ring: Frame, scale: UIScale, portrait: ImageLabel } } = {}
@@ -595,6 +602,7 @@ function ClassScreen.start()
 			not shown
 			and hasProfile
 			and not hasLook
+			and tutorialDone
 			and not RunPaused.beforeArrival()
 			and Workspace:GetAttribute("InLobby") == true
 		then
@@ -640,6 +648,7 @@ function ClassScreen.start()
 		end
 		hasProfile = true
 		hasLook = profile.look ~= nil
+		tutorialDone = profile.tutorialDone == true
 		if type(profile.classLevels) == "table" then
 			classLevels = profile.classLevels
 		end

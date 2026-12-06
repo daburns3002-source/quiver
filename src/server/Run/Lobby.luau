@@ -1619,16 +1619,24 @@ end
      within `LobbyConfig.portalReach` (plus `slack`) of, or nil. ]]
 function Lobby.portalAt(position: Vector3, slack: number?): number?
 	local best, bestDistance = nil, LobbyConfig.portalReach + (slack or 0)
+	local rise = LobbyConfig.portalRise
 	for index, portal in LobbyConfig.portals do
 		if portal.levels then
-			local mouth = world(LobbyConfig.mouthAt(index))
+			local mouth = Lobby.mouthStand(index)
+			local above = position.Y - mouth.Y
 			local distance = Vector3.new(position.X - mouth.X, 0, position.Z - mouth.Z).Magnitude
-			if distance <= bestDistance then
+			if above >= rise.Min and above <= rise.Max and distance <= bestDistance then
 				best, bestDistance = index, distance
 			end
 		end
 	end
 	return best
+end
+
+--[[ The floor of arch `index`'s mouth: on its row's ledge, where a player
+     stands to go in (`portalAt` counts a body only that high). ]]
+function Lobby.mouthStand(index: number): Vector3
+	return world(LobbyConfig.mouthAt(index), LAWN + LobbyConfig.archFoot(index))
 end
 
 --[[

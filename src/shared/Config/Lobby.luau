@@ -621,9 +621,20 @@ local Lobby = {
 
 	--[[ Studs from an active arch's mouth a player must come within for its
 	     screen to open (`UI/PortalScreen`), and how much further the server
-	     still grants START from, for the time the press takes to arrive. ]]
-	portalReach = 8.5,
+	     still grants START from, for the time the press takes to arrive.
+	     6.5 since 2026-12-05 (owner: "when you go up the stairs to go to
+	     the portal you get caught in another portal that you were not
+	     trying to touch"): at 8.5, 4 in front of the arch, a front-row
+	     mouth reached past its ledge's edge onto the stairs, and only 6
+	     studs were left between two portals' circles; at 6.5, 3 in front,
+	     it stops at the ledge's edge and 10 are left. ]]
+	portalReach = 6.5,
 	startSlack = 4,
+	--[[ And how far above an arch's foot a player's body may be, in studs,
+	     for its mouth to count: only on its own ledge, so the back row
+	     never opens from the front row's ledge under it and the front row
+	     never from the stairs below its ledge. Room above for a jump. ]]
+	portalRise = NumberRange.new(-1, 12),
 	--[[ The level selector's slots per area: its levels, then locked ones
 	     (COMING SOON) up to this many. ]]
 	levelSlots = 3,
@@ -636,8 +647,9 @@ local Lobby = {
 	     A or JUMP jumps this high (studs). Runs keep the dash and never jump. ]]
 	sprint = 1.7,
 	jumpHeight = 7.2,
-	--[[ Studs in front of an arch where its mouth is. ]]
-	mouthAhead = 4,
+	--[[ Studs in front of an arch where its mouth is (4 until 2026-12-05,
+	     with `portalReach`). ]]
+	mouthAhead = 3,
 	--[[
 		The stations, one to each corner of the clearing (owner,
 		2026-11-01: "every building should be either northwest,

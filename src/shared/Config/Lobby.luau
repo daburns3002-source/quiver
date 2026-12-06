@@ -443,6 +443,68 @@ local Lobby = {
 			vortex = "rbxassetid://89240563088907",
 			glow = Color3.fromRGB(154, 223, 255),
 		},
+		--[[ Areas 7-10 (owner, 2026-12-05: "make portals for the other areas
+		     in the same style as the current 6"), built in Claude Design from
+		     `assets/concepts/blocky/lobby/portals/areas7to10_portals_sheet.png`
+		     and bundled by `assets/models/lobby/portal_bundle.py`: the frame,
+		     and what glows in it drawn Neon. Each vortex is the shared sheet
+		     in the build's own vortex colours (`assets/ui/portals/vortex_recolour.py`). ]]
+		["Obsidian Forge"] = {
+			mesh = "rbxassetid://101448125809513",
+			texture = "",
+			size = Vector3.new(14.035, 16, 4.01),
+			vortex = "rbxassetid://120441623572960",
+			glow = Color3.fromRGB(255, 64, 40),
+			parts = {
+				{
+					mesh = "rbxassetid://101448125809513",
+					size = Vector3.new(14.035, 16, 4.01),
+					middle = Vector3.new(0, 8, 0),
+				},
+				-- the furnace vents and the chimney's slits
+				{
+					mesh = "rbxassetid://107002072780328",
+					size = Vector3.new(13.353, 10.326, 2.667),
+					middle = Vector3.new(0, 9.764, 0.17),
+					neon = true,
+				},
+			},
+		},
+		["Shattered Kingdom"] = {
+			mesh = "rbxassetid://135550337285769",
+			texture = "",
+			size = Vector3.new(14.45, 16, 4.129),
+			vortex = "rbxassetid://129801024980234",
+			glow = Color3.fromRGB(200, 96, 255),
+			parts = {
+				{
+					mesh = "rbxassetid://135550337285769",
+					size = Vector3.new(14.45, 16, 4.129),
+					middle = Vector3.new(0, 8, 0),
+				},
+			},
+		},
+		["Void Rift"] = {
+			mesh = "rbxassetid://73074993334924",
+			texture = "",
+			size = Vector3.new(14.058, 16, 4.017),
+			vortex = "rbxassetid://121275249804841",
+			glow = Color3.fromRGB(224, 61, 255),
+			parts = {
+				{
+					mesh = "rbxassetid://73074993334924",
+					size = Vector3.new(14.058, 16, 4.017),
+					middle = Vector3.new(0, 8, 0),
+				},
+				-- the wisp, the crystals and the stars
+				{
+					mesh = "rbxassetid://94164469064593",
+					size = Vector3.new(14.058, 15.029, 3.367),
+					middle = Vector3.new(0, 8.313, -0.178),
+					neon = true,
+				},
+			},
+		},
 		--[[ The Endless Rift Gate (owner, 2026-11-19: "make the portal for
 		     endless look cooler"), Claude Design v2 bundled by
 		     `assets/models/lobby/gate_bundle.py`: its stone, and its runes,

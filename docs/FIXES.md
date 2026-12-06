@@ -45,9 +45,15 @@ Mythic is that class's, from its furthest crate; bought and daily marks come bac
 `tests/StoreLayout.spec`: 16 shelves wide and upright, every piece on its banner and apart, every
 buy button at least 60 by 190 sheet pixels. `tools/check.sh` clean.
 
+Seen in Studio Play on a wide screen with everything unlocked (area 6): the strip scrolls (a
+1,717-pixel strip in an 815-pixel window), DEALS shows 40K, 60K and 20K coins, and debug receipts
+gave the Hunter's Bundle as 60 gems, 20,000 coins, 2 Frostpeak eggs and 2 area-6 crates, the
+Ranger Bundle as 150 gems, 60,000 coins and the Aurora Bow (the same receipt sent twice: once),
+after which it left the shelf, and the Daily Deal as 40 gems and 40,000 coins.
+
 **Not done:** the nine products are not on Roblox (`id = 0`, the buttons say SOON):
-`developer-product:write` is not switched on for Claude. **Not seen** in Studio or on a phone:
-Studio was in use by another session.
+`developer-product:write` is not switched on for Claude. **Not seen:** a phone, a new player's
+Mossy Glade amounts on screen (the specs hold them), a real Robux purchase.
 
 ---
 

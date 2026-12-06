@@ -622,7 +622,7 @@ local function drawClasses(sheet: Chunky.Sheet, classes: { Offer }, L: StoreLayo
 		if offer.colour then
 			name.TextColor3 = offer.colour:Lerp(Chunky.white, 0.35)
 		end
-		say(sheet, offer.weaponName or "", cell.weapon, 3).TextXAlignment = Enum.TextXAlignment.Left
+		say(sheet, offer.weaponName or "", cell.weapon, 3)
 		flag(sheet, "MYTHIC", cell.flag)
 		if #offer.chips > 0 then
 			gives(sheet, offer.chips, cell.gives)

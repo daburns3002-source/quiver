@@ -243,7 +243,8 @@ local products: { Product } = {
 		eggCoins = 1,
 		paidRandom = true,
 		art = "deal",
-		flag = "BEST DEAL",
+		-- the starter pack's banner already says BEST DEAL
+		flag = "HOT",
 	},
 	{
 		key = "RangerBundle",

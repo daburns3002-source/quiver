@@ -88,17 +88,18 @@ local function rect(x: number, y: number, w: number, h: number): Rect
 end
 
 --[[ A class bundle's card, the same wide and upright: its Mythic's tile
-     with the class and the weapon named beside it, what else it gives, and
-     its button. ]]
+     with the class named beside it (clear of the tile's glow), the weapon's
+     name across the card under them, what else it gives, and its button. ]]
+local CLASS_CARD = 322
 local function classCard(cx: number, cy: number, cw: number): Class
 	return {
-		box = rect(cx, cy, cw, 300),
-		tile = rect(cx + 12, cy + 12, 132, 132),
-		name = rect(cx + 154, cy + 12, cw - 166, 40),
-		weapon = rect(cx + 154, cy + 54, cw - 166, 36),
-		flag = rect(cx + 154, cy + 98, math.min(cw - 166, 170), 34),
-		gives = rect(cx + 12, cy + 154, cw - 24, 50),
-		buy = rect(cx + 12, cy + 212, cw - 24, 78),
+		box = rect(cx, cy, cw, CLASS_CARD),
+		tile = rect(cx + 14, cy + 14, 116, 116),
+		name = rect(cx + 152, cy + 20, cw - 164, 48),
+		flag = rect(cx + 152, cy + 78, math.min(cw - 164, 170), 36),
+		weapon = rect(cx + 12, cy + 138, cw - 24, 34),
+		gives = rect(cx + 12, cy + 178, cw - 24, 50),
+		buy = rect(cx + 12, cy + 236, cw - 24, 76),
 	}
 end
 
@@ -185,13 +186,14 @@ local function wide(on: Shelf): Layout
 		for i = 1, on.classes do
 			table.insert(cells, classCard(left + (i - 1) * (cw + between), y + 84, cw))
 		end
+		local h = 84 + CLASS_CARD + 16
 		out.classes = {
-			box = rect(x, y, inner, 400),
+			box = rect(x, y, inner, h),
 			title = rect(x + 24, y + 12, 560, 60),
 			line = rect(x + 600, y + 22, 760, 40),
 			cells = cells,
 		}
-		y += 400 + gap
+		y += h + gap
 	end
 	if on.packs > 0 then
 		local cells: { Pack } = {}
@@ -285,7 +287,7 @@ local function tall(on: Shelf): Layout
 	end
 	if on.classes > 0 then
 		-- two to a row, a last one alone in the middle
-		local per, between, cardH, rowGap = 2, 12, 300, 12
+		local per, between, cardH, rowGap = 2, 12, CLASS_CARD, 12
 		local room = inner - 32
 		local cw = (room - (per - 1) * between) / per
 		local rows = math.ceil(on.classes / per)

@@ -175,9 +175,11 @@ local Shop = {
 	} :: { [string]: number },
 
 	--[[ A Legendary's price: coins (times the area's crate price over the
-	     first's) and this many of the area's boss item. ]]
+	     first's) and this many of the area's boss item: one since the
+	     owner's call (2026-12-05: "change the king slime drop required to
+	     make a legendary weapon to 1 instead of 3"), in every area. ]]
 	legendaryCoins = 3000,
-	legendaryItems = 3,
+	legendaryItems = 1,
 }
 
 return table.freeze(Shop)

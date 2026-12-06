@@ -53,6 +53,10 @@ export type Enemy = {
 	     enemies are (2026-11-07); the Ember Wilf was, until the owner took
 	     it out for good on 2026-11-01. ]]
 	benched: boolean?,
+	--[[ Another enemy's spawn, not one of its area's four (owner,
+	     2026-12-05: "there should be 4 new enemies ... for each area"): its
+	     NEW ENEMY! screen still shows, the dex leaves it out. ]]
+	spawn: boolean?,
 }
 
 local WHITE = Color3.fromRGB(248, 248, 240)
@@ -219,6 +223,7 @@ local NewEnemies = {
 			description = "A quick little piglet from a Bramble Sow. Don't let it nip you!",
 			picture = "rbxassetid://98945040362699",
 			area = "Thornwood",
+			spawn = true,
 		},
 		--[[ Drowned Village: designed, not built yet; named as they will be,
 		     and benched until each is modelled and in a roster (the area

@@ -166,7 +166,10 @@ function DexBook.entries(book: string, profile: SaveSchema.Profile?): { Entry }
 	if book == "Enemies" then
 		local seen = if saved then saved.enemiesSeen else {}
 		for key, enemy in NewEnemies.enemies do
-			if enemy.picture and enemy.picture ~= "" and not enemy.benched then
+			--[[ An area's own four (owner, 2026-12-05: "4 new enemies, 20 new
+			     weapons, and 8 new pets for each area"): not a benched one,
+			     nor a spawn of another (the Bramble Sow's Boarlet). ]]
+			if enemy.picture and enemy.picture ~= "" and not enemy.benched and not enemy.spawn then
 				table.insert(ranked, {
 					rank = AREAS[enemy.area] or LAST_AREA,
 					entry = {
@@ -196,7 +199,18 @@ function DexBook.entries(book: string, profile: SaveSchema.Profile?): { Entry }
 			     comes with its shelf (`Config/Shop.sets`). A set's weapons
 			     have a page of their own, after the areas'. ]]
 			local hidden = stats.set ~= nil and not ShopRules.stocked(stats)
-			if art ~= "" and not stats.earned and not hidden and ShopRules.shown(key) then
+			--[[ Nor the classes' own Common weapons, which every player
+			     starts with: an area's page is its twenty, Uncommon to
+			     Mythic for each class (owner, 2026-12-05: "20 new weapons
+			     ... for each area"; Mossy Glade's showed 24). ]]
+			local starter = stats.rarity == "Common"
+			if
+				art ~= ""
+				and not stats.earned
+				and not hidden
+				and not starter
+				and ShopRules.shown(key)
+			then
 				table.insert(ranked, {
 					rank = (if stats.set
 						then SET_RANK + ShopRules.setIndex(stats.set)
@@ -230,7 +244,12 @@ function DexBook.entries(book: string, profile: SaveSchema.Profile?): { Entry }
 		local tiers = if saved then saved.tiers.pets else {}
 		for key, pet in Pets do
 			local icon = ItemIcons.pet(key)
-			if icon ~= "" then
+			--[[ Only a pet an egg hatches: an area's eight (owner,
+			     2026-12-05: "8 new pets for each area"). The four benched
+			     from each of the first two eggs (`Config/Pets`) showed as
+			     well, twelve to a page, and an area with no egg yet shows
+			     none. ]]
+			if icon ~= "" and pet.egg ~= nil then
 				table.insert(ranked, {
 					rank = (AREAS[pet.area] or LAST_AREA) * 10 + (RANK[pet.rarity] or 9),
 					entry = {

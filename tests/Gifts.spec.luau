@@ -105,13 +105,16 @@ return function(t: TestRunner.Helper)
 				areas += 1
 			end
 		end
-		--[[ A little an area: an area's pets page and its weapons page pay
-		     75 each, so the bound grows with the areas (it was a flat 800
-		     until the sixth area opened at 825). A themed set's page that
-		     paid gems would still break it. ]]
-		t.isTrue(gems <= 150 * areas, gems .. " gems for every page there is")
-		t.isTrue((Rewards.pages.Pets.eggs or 0) >= 5)
-		t.isTrue((Rewards.pages.Weapons.crates or 0) >= 5)
+		--[[ An area's pets page and its weapons page pay 250 each since the
+		     pages became a real prize (owner, 2026-12-05), so the bound grows
+		     with the areas. A themed set's page that paid gems would still
+		     break it. ]]
+		t.isTrue(gems <= 500 * areas, gems .. " gems for every page there is")
+		t.isTrue((Rewards.pages.Pets.eggs or 0) >= 10)
+		t.isTrue((Rewards.pages.Weapons.crates or 0) >= 10)
+		for book, prize in Rewards.pages do
+			t.isTrue((prize.coins or 0) > 0, `a page of {book} pays coins`)
+		end
 		t.equal(Rewards.pages.Enemies.gems, nil, "a page of enemies pays no gems")
 	end)
 

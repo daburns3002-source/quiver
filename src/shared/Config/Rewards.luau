@@ -173,19 +173,22 @@ local Rewards = {
 	--[[ A chest for each finished Dex page (`Util/PageRules`; owner,
 	     2026-11-14), by book: every enemy of an area met, or the collection
 	     sets, all of an area's pets or all of its weapons, which pay the
-	     big gifts. Once each. With four areas the gems come to 600 in all,
-	     for collecting everything there is, Mythics included: years, not
-	     days, so the store keeps its price. ]]
+	     big gifts. Once each. Made a real prize (owner, 2026-12-05: "for
+	     every dex page completed there needs to be a really good reward"):
+	     every page pays coins and a stack of the best eggs or crates open
+	     to the player, and an area's pets and weapons pages 250 gems each.
+	     The gems were held low so the store kept its gem prices; the store
+	     sells Legendaries alone now (`Util/ShopRules.price`). ]]
 	pages = {
-		Enemies = { eggs = 1, crates = 1 },
-		Pets = { eggs = 5, gems = 75 },
-		Weapons = { crates = 5, gems = 75 },
+		Enemies = { eggs = 3, crates = 3, coins = 10000 },
+		Pets = { eggs = 10, gems = 250, coins = 15000 },
+		Weapons = { crates = 10, gems = 250, coins = 15000 },
 	} :: { [string]: Prize },
 	--[[ A themed set's weapons page (`Config/Shop.sets`; 2026-11-18): its
 	     crates and no gems. A set's weapons are bought with gems already,
 	     and eight sets paying 75 each would break the cap on what every page
 	     pays in gems (`tests/Gifts.spec`). ]]
-	setPage = { crates = 5 } :: Prize,
+	setPage = { crates = 10, coins = 15000 } :: Prize,
 
 	--[[ Level stars (`Util/StarRules`; owner, 2026-11-14): a campaign
 	     level has three stars, for winning it, for finishing with more

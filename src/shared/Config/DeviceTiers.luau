@@ -77,6 +77,20 @@ export type Tier = {
 	     cutscene and frames behind it are dropped, because holding all forty
 	     is about 120 MB of texture on a device that has just been asked to
 	     load an arena as well. A high tier can afford the lot. ]]
+	--[[ Every how many frames a clip-driven model (an enemy, a boss, a pet,
+	     an effect) is posed (`Fx/ModelAnimator`), half of them one frame and
+	     half the next. Posing is the client's biggest script cost
+	     (docs/PERFORMANCE.md), and a phone runs Luau several times slower
+	     than a computer (owner, 2026-12-05: "the mobile lags a lot so that
+	     needs to be fixed still with less strain"): every other frame there
+	     halves it, still 30 poses a second at 60 fps. ]]
+	animateEvery: number,
+	--[[ Whether the lobby fetches and draws its 251 pet and weapon preview
+	     models at join (`Fx/LobbyPreload`), so the Gear screen, the Dex and
+	     the eggs never show one untextured. Off on the lowest tier: it is
+	     the bulk of a lobby client's memory, and there a model's textures
+	     load when its screen first shows it. ]]
+	warmPreviews: boolean,
 	warmStoryFrames: number,
 	--[[ How many of the lobby screens' pictures and model textures are held in
 	     video memory while the player is in the lobby (`Fx/LobbyPreload`), most
@@ -111,6 +125,8 @@ local low: Tier = {
 	warmCardImages = false,
 	warmStoryFrames = 4,
 	warmLobbyImages = 60,
+	animateEvery = 2,
+	warmPreviews = false,
 }
 
 local medium: Tier = {
@@ -134,6 +150,8 @@ local medium: Tier = {
 	warmCardImages = true,
 	warmStoryFrames = 10,
 	warmLobbyImages = 180,
+	animateEvery = 1,
+	warmPreviews = true,
 }
 
 local high: Tier = {
@@ -157,6 +175,8 @@ local high: Tier = {
 	warmCardImages = true,
 	warmStoryFrames = 40,
 	warmLobbyImages = 600,
+	animateEvery = 1,
+	warmPreviews = true,
 }
 
 local DeviceTiers = {

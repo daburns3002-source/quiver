@@ -163,6 +163,12 @@ function LobbyPreload.start()
 		Preload.warm(WARM, table.move(wanted, 1, room, 1, {}) :: { string })
 	end
 	local function previews()
+		--[[ Not on the lowest tier (`DeviceTiers.warmPreviews`): there each
+		     model's textures load when a screen first shows it. ]]
+		if not Device.tier().warmPreviews then
+			log.info("preview models left to their screens on this tier")
+			return
+		end
 		local folders: { Instance } = {}
 		local models: { Model } = {}
 		local textures: { [string]: boolean } = {}

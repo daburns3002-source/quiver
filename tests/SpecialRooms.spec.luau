@@ -88,6 +88,11 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
+	t.test("the cursed altar stands ten seconds, and goes sooner once used", function()
+		t.equal(SpecialRooms.altar.seconds, 10)
+		t.isTrue(SpecialRooms.doneWait < SpecialRooms.altar.seconds)
+	end)
+
 	t.test("all three kinds turn up", function()
 		local random = Random.new(11)
 		local stage = glade()[3]

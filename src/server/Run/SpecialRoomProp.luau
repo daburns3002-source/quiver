@@ -33,6 +33,8 @@ export type Prop = {
 	--[[ The chest's lid, hinged at the back. ]]
 	lid: BasePart?,
 	light: PointLight?,
+	--[[ The altar's countdown: the seconds left, over its sign. ]]
+	clock: TextLabel?,
 }
 
 local SpecialRoomProp = {}
@@ -192,6 +194,53 @@ local function sign(model: Model, base: CFrame, kind: SpecialRooms.Kind): (TextL
 	return title, line
 end
 
+--[[ The altar's countdown (owner, 2026-12-05: "make the cursed alter have
+     a 10 second timer above it until it disappears and the next room or
+     wave starts"): a round clock in the curse's purple over the sign, its
+     seconds in big white figures, empty until `tick` sets it. ]]
+local function clock(model: Model, base: CFrame): TextLabel
+	local anchor = part("Clock", Vector3.new(0.2, 0.2, 0.2), Color3.new(1, 1, 1))
+	anchor.Transparency = 1
+	anchor.CFrame = base * CFrame.new(SpecialRooms.signOffset + SpecialRooms.altar.clockLift)
+	anchor.Parent = model
+
+	local board = Instance.new("BillboardGui")
+	board.Name = "Clock"
+	board.Size = UDim2.fromScale(3.4, 3.4)
+	board.LightInfluence = 0
+	board.MaxDistance = 250
+	board.Enabled = false
+	board.Parent = anchor
+
+	local face = Instance.new("Frame")
+	face.Size = UDim2.fromScale(1, 1)
+	face.BackgroundColor3 = SpecialRooms.altar.pad
+	face.Parent = board
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = face
+	local ring = Instance.new("UIStroke")
+	ring.Color = CREAM
+	ring.Thickness = 4
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ring.Parent = face
+
+	local figure = Instance.new("TextLabel")
+	figure.Name = "Seconds"
+	figure.BackgroundTransparency = 1
+	figure.AnchorPoint = Vector2.new(0.5, 0.5)
+	figure.Position = UDim2.fromScale(0.5, 0.52)
+	figure.Size = UDim2.fromScale(0.7, 0.7)
+	figure.Font = Enum.Font.FredokaOne
+	figure.TextScaled = true
+	figure.TextColor3 = Color3.new(1, 1, 1)
+	figure.TextStrokeColor3 = BROWN
+	figure.TextStrokeTransparency = 0
+	figure.Text = ""
+	figure.Parent = face
+	return figure
+end
+
 local function pad(model: Model, base: CFrame, color: Color3): (Part, Vector3)
 	local spec = SpecialRooms.pad
 	local block = part("Pad", spec.size, color, true)
@@ -261,6 +310,7 @@ function SpecialRoomProp.build(
 		light.Parent = flame
 		prop.light = light
 		prop.pad, prop.padAt = pad(model, base, altar.pad)
+		prop.clock = clock(model, base)
 	else
 		local vault = SpecialRooms.vault
 		blocks(model, base, vault.blocks, "Vault")
@@ -350,6 +400,19 @@ end
 --[[ What the sign's second line says. ]]
 function SpecialRoomProp.say(prop: Prop, words: string)
 	prop.line.Text = words
+end
+
+--[[ The altar's clock shows `seconds`, or goes when that is nil. ]]
+function SpecialRoomProp.tick(prop: Prop, seconds: number?)
+	local figure = prop.clock
+	if not figure then
+		return
+	end
+	local board = figure:FindFirstAncestorOfClass("BillboardGui")
+	if board then
+		board.Enabled = seconds ~= nil
+	end
+	figure.Text = if seconds then tostring(seconds) else ""
 end
 
 --[[ The point a reward flies from: the chest, or the wheel's hub. ]]

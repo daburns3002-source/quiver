@@ -1273,7 +1273,8 @@ local function stepRooms(now: number)
 		return
 	end
 
-	if not anyPlayerAtDoor() then
+	-- the door, or a cursed altar's time running out (`Run/SpecialRooms`)
+	if not anyPlayerAtDoor() and not SpecialRooms.timeUp(now) then
 		return
 	end
 

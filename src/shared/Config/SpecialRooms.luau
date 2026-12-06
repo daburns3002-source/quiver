@@ -14,7 +14,9 @@
 
 	The wheel and the altar can be walked past: the exit is open from the
 	start, and in a Waves level the next wave comes after `waveWait`
-	seconds whether or not anyone has used them.
+	seconds whether or not anyone has used them. The altar stands only
+	`altar.seconds`, counted down over it, in either kind of level: then it
+	goes and the next room or wave starts.
 
 	Which fight is swapped, and for which room, is decided once a run starts
 	(`Util/SpecialRoomRules.plan`), so a level plays a little differently
@@ -207,6 +209,13 @@ local SpecialRooms = {
 		--[[ The next fight only, at these multiples, paying double. ]]
 		curseFights = 1,
 		rewardScale = 2,
+		--[[ How long it stands, in a Rooms level or a Waves one, before it
+		     goes and the next room or wave starts, counted down on a clock
+		     over its sign (owner, 2026-12-05: "make the cursed alter have a
+		     10 second timer above it until it disappears and the next room
+		     or wave starts"); and how high over the sign that clock is. ]]
+		seconds = 10,
+		clockLift = Vector3.new(0, 3.6, 0),
 		blocks = {
 			-- base step, body and top slab
 			block(Vector3.new(6.4, 0.8, 4), Vector3.new(0, 0.4, 0), STONE),

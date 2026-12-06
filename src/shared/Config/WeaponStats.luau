@@ -173,7 +173,8 @@ local WeaponStats = {
 			rarity = "Mythic",
 			area = 1,
 			innate = { Whirlwind = 1 },
-			effect = "Heartwood whirl: every fourth swing spins all around you.",
+			--[[ And every swing sends a glimmer wave (`Config/GlimmerWave`). ]]
+			effect = "Heartwood whirl: every fourth swing spins all around you, and every swing sends a glimmer wave through enemies.",
 		},
 
 		--[[ The Assassin's (owner, 2026-11-16 and 17: every pair remade or
@@ -193,7 +194,8 @@ local WeaponStats = {
 			rarity = "Mythic",
 			area = 1,
 			innate = { ThousandCuts = 1 },
-			effect = "Glimmer shadows: every ten seconds, shadows cut every enemy.",
+			--[[ And every strike sends a glimmer wave (`Config/GlimmerWave`). ]]
+			effect = "Glimmer shadows: every ten seconds, shadows cut every enemy, and every strike sends a glimmer wave through enemies.",
 		},
 
 		--[[ Area 2, Thornwood (docs/WEAPONS-THORNWOOD.md): the Assassin's

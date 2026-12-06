@@ -34,6 +34,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local FxEvents = require(script.Parent.FxEvents)
+local GlimmerWave = require(ReplicatedStorage.Shared.Config.GlimmerWave)
 local ProjectileRenderer = require(script.Parent.Parent.ProjectileRenderer)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local SoundFx = require(script.Parent.Parent.SoundFx)
@@ -159,6 +160,43 @@ local function splinter(part: BasePart)
 	part.Color = GREEN[1]
 	Voxel.burst(part.Position, 4, GREEN, 7, 0.3, 0.35, 3)
 	SoundFx.play("fx_split_shot")
+end
+
+--[[ Glimmer waves (`Config/GlimmerWave`) ]]
+
+--[[ A crescent of glowing blocks across the wave's flight, bowed forward
+     in the middle, its colours shimmering along it while it flies. ]]
+local function glimmerWave(part: BasePart)
+	local colours = GlimmerWave.colours
+	part.Color = colours[1]
+	part.Material = Enum.Material.Neon
+	local count = GlimmerWave.blocks
+	local bits: { Part } = {}
+	for index = 1, count do
+		bits[index] = Voxel.cube(0.62, colours[(index - 1) % #colours + 1], true)
+	end
+	Voxel.burst(part.Position, 3, colours, 6, 0.24, 0.3, 3)
+	local started = os.clock()
+	local last = part.Position
+	Voxel.run(1.5, function()
+		if gone(part, last) then
+			return false
+		end
+		last = part.Position
+		local time = os.clock() - started
+		local frame = part.CFrame
+		for index, bit in bits do
+			local across = (index - 1) / math.max(count - 1, 1) - 0.5
+			local bow = 1 - (across * 2) ^ 2
+			bit.CFrame = frame * CFrame.new(across * GlimmerWave.width, 0, -bow * 0.9)
+			bit.Color = colours[(index + math.floor(time * 12)) % #colours + 1]
+		end
+		return nil
+	end, function()
+		for _, bit in bits do
+			bit:Destroy()
+		end
+	end)
 end
 
 --[[ Wind Arrows ]]
@@ -563,6 +601,10 @@ local function onLaunched(part: BasePart, pool: string, _aim: Vector3, from: Mod
 	end
 	if look == "Splinter" then
 		splinter(part)
+		return
+	end
+	if look == "GlimmerWave" then
+		glimmerWave(part)
 		return
 	end
 	if from ~= nil then

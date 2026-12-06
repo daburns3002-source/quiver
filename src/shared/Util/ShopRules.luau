@@ -171,8 +171,8 @@ end
 --[[ Each rarity's share (0..1) of an open from `pool`, by `Shop.crateOdds`.
      A Mythic keeps its own share of the full odds whatever else the chest
      holds (owner, 2026-10-28: "make the odds of pulling a mythic 1%"); a
-     rarity the chest lacks (the Drowned Village has no Uncommon bow) gives
-     its share to the other rarities, in proportion. For a chest with every
+     rarity the chest lacks gives its share to the other rarities, in
+     proportion. For a chest with every
      rarity that is exactly `crateOdds` over its total. ]]
 local FIXED = { Mythic = true }
 local function shares(pool: { Entry }): { [string]: number }

@@ -134,9 +134,8 @@ out of order.
 - **The egg itself.** No `Config/Eggs` entry and no hatch art (whole, crack1,
   crack2, burst) — a Codex job.
 - **The weapons' pixel icons**, running overnight 2026-11-04.
-- **There is no Uncommon bow.** Fourteen weapons against fifteen slots, and it
-  is a real gap in the set rather than a missing sheet
-  (`docs/WEAPONS-DROWNED.md`).
+- ~~**There is no Uncommon bow.**~~ The Mooring Bow filled it on 2026-12-06,
+  built in Claude Design when Tripo refused it (`docs/WEAPONS-DROWNED.md`).
 - **The five pets move now, as far as one mesh can.** They came out of Tripo as
   single static meshes with no clips, so until 2026-11-04 they stood dead still.
   `tools/pet_motions.py` generates `Config/ModelClips` for all five from a

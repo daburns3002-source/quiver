@@ -184,6 +184,8 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 - **The footsteps in the water.** Every stride throws droplets, a foam flash and two ripple rings. Big enough? (Silent until the sprite is uploaded.)
 - **Its five pets' attacks** (O, sandbox). Three do no damage at all, which is the thing to judge: the Slate Turtle's 20% cut for 3 s in 14, the Buoy Puffer's 240 only once you are hurt, the Inkpot's 3 s blind, the Tide Wilf's 138 a 3 studs. None of the five plays an animation - do they need rigged models, or is a pose and an effect piece enough?
 
+- **The Mooring Bow, its Uncommon bow (2026-12-06; "build it in Design").** The area's fifteenth weapon, the gap since its set was drawn. Tripo refused it (a 403 on every try, no credits spent), so it is a Claude Design model of Codex's picture: two dock-plank limbs, algae, a rope grip, bronze rings, 7 coloured parts. In the Drowned chest and the sandbox; its shop picture is cut from the same picture. **Seen:** the Design build against the picture in three views. **Look:** does it sit in the hand the right way round, and does its blockier look stand beside the Tripo bows?
+
 ### Bogheart Caverns
 
 - **The Toxic Toad, its fourth enemy (2026-12-06).** From the cut Sunken Marsh: it spits a glob of slime at where you stand and the glob leaves a poison puddle for 4.5 s. It joins Bogheart's rosters from 4-2. **Seen by probe:** the ring, the glob's flight, the splat and the puddle; **not seen drawn.** **Look:** is the puddle easy to read, and does a long fight fill the cave too much?

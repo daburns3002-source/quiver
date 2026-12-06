@@ -144,6 +144,9 @@ local ShopAssets = {
 		     merge, which is why all fourteen had no picture at all
 		     (`docs/BALANCE-REPORT.md` S5). Recovered from bfe0227 and cut by
 		     the same `three_quarter.py` as the rest, to the same angle. ]]
+		--[[ Cut from Codex's single view by assets/ui/shop/mooring_bow_icon.py
+		     (2026-12-06). ]]
+		MooringBow = "rbxassetid://107030388177053",
 		SlatefinBow = "rbxassetid://116241747271084",
 		EelcrestBow = "rbxassetid://94554601626369",
 		TollstringBow = "rbxassetid://127068128813093",

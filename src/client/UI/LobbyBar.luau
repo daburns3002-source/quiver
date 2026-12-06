@@ -3,8 +3,10 @@
 	The lobby's bottom bar on a touch layout: a phone, or any screen held
 	upright (owner, 2026-12-02: "the buttons are overlapping on the phone, i
 	dont like the vertical layout for the lobby", and chose "Bottom bar").
-	REWARDS, BADGES, a big PLAY, PARTY and SETTINGS in one row along the
-	bottom, each round button with its word under it, laid out by
+	REWARDS, BADGES, a big PLAY, PARTY and SHOP in one row along the
+	bottom (SHOP, the Robux STORE, took SETTINGS's place on 2026-12-06: the
+	owner looked for "the shop button at the bottom", and chose to swap them;
+	settings is the cog under the wallet, `UI/LobbyHud`), each round button with its word under it, laid out by
 	`Util/LobbyBarRules` and drawn on `UI/LobbyHud`'s canvas, which shows and
 	hides it with PLAY.
 
@@ -16,7 +18,8 @@
 	A computer, a television and a tablet held sideways keep the buttons
 	where they were, each drawn by its own module (`UI/RewardsScreen`,
 	`UI/BadgeCase`, `UI/PlaytimeButton`, `UI/PartyScreen`,
-	`UI/SettingsScreen`), which puts its own away on a touch layout.
+	`UI/SettingsScreen`), which puts its own away on a touch layout; there
+	the STORE opens from the green + beside the gems.
 ]]
 
 local Players = game:GetService("Players")
@@ -34,10 +37,11 @@ local LobbyBarRules = require(ReplicatedStorage.Shared.Util.LobbyBarRules)
 local PartyScreen = require(script.Parent.PartyScreen)
 local PlaytimeRules = require(ReplicatedStorage.Shared.Util.PlaytimeRules)
 local RewardsScreen = require(script.Parent.RewardsScreen)
+local RobuxStore = require(script.Parent.RobuxStore)
 local RunPaused = require(script.Parent.Parent.RunPaused)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
-local SettingsScreen = require(script.Parent.SettingsScreen)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
+local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 
 local LobbyBar = {}
 
@@ -74,7 +78,7 @@ local wasReady = false
      every word the same size. ]]
 local function wordSize(width: number): number
 	local longest = 1
-	for _, word in { "REWARDS", "BADGES", "PARTY", "SETTINGS" } do
+	for _, word in { "REWARDS", "BADGES", "PARTY", "SHOP" } do
 		local size = TextService:GetTextSize(word, 100, Chunky.font, Vector2.new(10000, 1000))
 		longest = math.max(longest, size.X)
 	end
@@ -287,17 +291,21 @@ function LobbyBar.draw(sheet: Chunky.Sheet, play: () -> ()): Frame
 	parts.party = party
 	parts.members, parts.memberWords = count(partyFace, Chunky.green)
 
-	local settings = round(
+	-- the STORE, with the starter pack's chest of gems on it
+	local starter = StoreRules.product("StarterPack")
+	local shop = round(
 		sheet,
-		"Settings",
-		layout.slots.Settings,
-		Chunky.panelTop,
-		"SETTINGS",
+		"Shop",
+		layout.slots.Shop,
+		Chunky.orange,
+		"SHOP",
 		size,
-		SettingsScreen.cog,
-		SettingsScreen.toggle
+		image(if starter then RobuxStore.art(starter) else ShopAssets.gem),
+		function()
+			RobuxStore.open("GEMS")
+		end
 	)
-	table.insert(parts.sides, settings)
+	table.insert(parts.sides, shop)
 	return playButton
 end
 

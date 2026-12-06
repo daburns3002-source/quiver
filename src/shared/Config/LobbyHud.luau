@@ -22,7 +22,7 @@ local LobbyHud = {
 	--[[ The coin and gem pills' height, pinned to the top. ]]
 	pillHeight = 44,
 	--[[ The bottom bar on a touch layout (`Util/LobbyBarRules`, owner,
-	     2026-12-02): REWARDS, BADGES, PLAY, PARTY, SETTINGS in one row. ]]
+	     2026-12-02): REWARDS, BADGES, PLAY, PARTY, SHOP in one row. ]]
 	bar = table.freeze({
 		-- kept clear at the screen's sides and under the bar
 		edge = 8,

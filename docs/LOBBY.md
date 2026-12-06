@@ -70,7 +70,7 @@ button runs at `Config/Lobby.sprint` times walking speed, and Space, A or the ph
 **The phone's bottom bar** (owner, 2026-12-02: "the buttons are overlapping on the phone, i dont
 like the vertical layout for the lobby", then "Bottom bar"): on a touch layout (a phone, or any
 screen held upright) the lobby's buttons are one row along the bottom, REWARDS, BADGES, a big
-PLAY, PARTY and SETTINGS, round buttons with a word under each (`UI/LobbyBar`). The playtime gift
+PLAY, PARTY and SHOP (the Robux STORE; it took SETTINGS's place on 2026-12-06, and settings is a cog under the wallet), round buttons with a word under each (`UI/LobbyBar`). The playtime gift
 is a clock over REWARDS. The station button stands over the bar, and JUMP and SPRINT over that at
 the right; the coin and gem pills keep the top. `Util/LobbyBarRules` places all of it and
 `tests/LobbyHud.spec` keeps every piece clear of every other from 320 to 768 points wide. A

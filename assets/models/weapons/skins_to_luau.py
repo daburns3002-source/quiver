@@ -85,6 +85,11 @@ DROWNED = [
     ("EventideBow", "EVENTIDE BOW", "Ranger", "eventide bow arena 3", None, (90, 240, 225), 5),
     ("MaelstromStaff", "MAELSTROM STAFF", "Arcanist", "maelstrom staff arena 3", None, (90, 240, 225), 5),
     ("StormglassBlade", "STORMGLASS BLADE", "Warden", "stormglass blade arena 3", None, (90, 240, 225), 5),
+    # The Uncommon bow, the set's fifteenth: Tripo refused it (a 403 on every
+    # generation, 2026-12-06), so the owner had it built in Claude Design from
+    # Codex's view (`concepts/.../drowned/mooring_bow.png`). Its voxel parts
+    # are merged one mesh a colour (design_merge.py), each carrying its colour.
+    ("MooringBow", "MOORING BOW", "Ranger", "MooringBow", None, None, 1),
 ]
 # Area 4, Bogheart Caverns (docs/WEAPONS-BOGHEART.md): the low-poly Tripo
 # set imported 2026-11-06 (Workspace/TripoImports/Weapons, each one MeshPart
@@ -297,6 +302,8 @@ YAW = {
     "MossSlimeBow": "math.pi",
     "SlatefinBow": "math.pi",
     "EelcrestBow": "math.pi / 2",
+    # riser on +X of its uploaded mesh (-X of its Design GLB)
+    "MooringBow": "math.pi / 2",
     "TollstringBow": "math.pi / 2",
     "EventideBow": "math.pi / 2",
     "PeatwoodBow": "math.pi / 2",
@@ -409,6 +416,9 @@ GRIPS = {
     "SlatefinBow": (0.002, 0.5, 0.0917),
     "TidehookBlade": (0.0, 0.175, 0.0),
     "EelcrestBow": (0.0355, 0.5, 0.0014),
+    # the Mooring Bow (Claude Design): the middle of its three rope bands,
+    # read off its GLB (x negated as the upload does)
+    "MooringBow": (0.1311, 0.5, 0.0),
     "WellpearlStaff": (-0.001, 0.43, 0.001),
     "CausewayBlade": (0.0006, 0.1625, 0.0),
     "TollstringBow": (0.1075, 0.5, 0.0126),
@@ -568,6 +578,9 @@ def entry(imports, key, cls, name, projectile, glow, tier=None, aura=False) -> s
         # A Tripo model carries its colours in a texture, not its vertices.
         if part.get("textureId"):
             out.append(f'\t\t\t\ttextureId = "{part["textureId"]}",')
+        # A Claude Design model carries its colours on its parts, one a part.
+        if part.get("color") and not (part["name"] in GLOWS and glow):
+            out.append(f"\t\t\t\tcolour = {rgb(part['color'])},")
         if part["name"] in GLOWS and glow:
             out.append("\t\t\t\tglow = true,")
             out.append(f"\t\t\t\tcolour = {rgb(glow)},")

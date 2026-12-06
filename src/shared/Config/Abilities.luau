@@ -307,6 +307,10 @@ local abilities: { Ability } = {
 		levels = { 2, 4, 6 },
 		stats = { "+200% crit dmg", "+400% crit dmg", "+600% crit dmg" },
 		icon = "deadly-strike",
+		--[[ Out of rotation (owner, 2026-12-05: "take out the crit cards", then
+		     "Just remove the crit cards"): every hit still has the base crit
+		     chance and damage (`Balance.Player.critChance`). ]]
+		benched = true,
 	},
 	{
 		id = "Overdraw",
@@ -364,6 +368,10 @@ local abilities: { Ability } = {
 		levels = { 0.04, 0.08, 0.12, 0.16, 0.2 },
 		stats = { "+4% crit", "+8% crit", "+12% crit", "+16% crit", "+20% crit" },
 		icon = "precision",
+		--[[ Out of rotation (owner, 2026-12-05: "take out the crit cards", then
+		     "Just remove the crit cards"): every hit still has the base crit
+		     chance and damage (`Balance.Player.critChance`). ]]
+		benched = true,
 	},
 
 	--[[ Element skills: what a hit does beyond its damage. ]]
@@ -1911,10 +1919,12 @@ local abilities: { Ability } = {
 		group = "power",
 		rarity = "Legendary",
 		levels = { 1 },
-		stats = { "Precision + Hunter" },
+		stats = { "Sniper + Hunter" },
 		icon = "deadeye",
 		classes = RANGER,
-		evolvesFrom = { "Precision", "Headhunter" },
+		--[[ Sniper Shot since Precision was benched (2026-12-05): the two
+		     sure hits, made every third shot. ]]
+		evolvesFrom = { "SniperShot", "Headhunter" },
 	},
 	{
 		id = "SpectralLegion",
@@ -2002,10 +2012,12 @@ local abilities: { Ability } = {
 		group = "power",
 		rarity = "Legendary",
 		levels = { 1 },
-		stats = { "Precision + Starfall" },
+		stats = { "Lightfoot + Starfall" },
 		icon = "meteor-shower",
 		classes = { "Arcanist", "Assassin" },
-		evolvesFrom = { "Precision", "Starfall" },
+		--[[ Lightfoot since Precision was benched (2026-12-05): a card both
+		     its classes draw that no other evolution uses. ]]
+		evolvesFrom = { "Lightfoot", "Starfall" },
 	},
 	{
 		id = "WarFrenzy",

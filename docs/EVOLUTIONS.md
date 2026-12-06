@@ -43,14 +43,14 @@ of the cards (`benched`; its revive stays in the code).
 | Class | Evolution | Pair (first at its cap) | What it adds |
 |---|---|---|---|
 | Ranger | Arrow Storm | Multishot + Rain of Arrows | a rain every 3rd volley (was 6th), 20 arrows (was 12) within 6.5 (was 4.5) |
-| Ranger | Deadeye | Precision + Headhunter | every 3rd shot is a guaranteed crit (was every 7th) |
+| Ranger | Deadeye | Sniper Shot + Headhunter (Precision until 2026-12-05) | every 3rd shot is a guaranteed crit (was every 7th) |
 | Ranger | Spectral Legion | Front Arrow + Ghost Quiver | two ghost archers, 2.8 studs either side of where the one stood |
 | Arcanist | Twin Turrets | Twin Cast + Arcane Turret | a second crystal on the other side; each casts a pair of orbs |
 | Arcanist | Storm Seeker | Chain Lightning + Tracking Eye | every hit arcs on 2 more times |
 | Arcanist | Orbit Nova | Bigger Orbs + Orbiting Orb | twice the circling orbs |
 | Arcanist | Stasis Field | Mana Flow + Time Dilation | kill fields 1.5× as wide, lasting twice as long |
 | Arcanist | Prism Cascade | Split Orb + Prismatic Burst | twice the seeking shards |
-| Arcanist, Assassin | Meteor Shower | Precision + Starfall | the falls come twice as often |
+| Arcanist, Assassin | Meteor Shower | Lightfoot + Starfall (Precision until 2026-12-05) | the falls come twice as often |
 | Warden | War Frenzy | Quick Hands + Battle Cry | up to 10 stacks (was 5), lasting 6 s (was 4) |
 | Warden | Mirror Guard | Parry + Riposte | every shot a swing knocks down is thrown back at its shooter (Riposte's throw) |
 | Warden, Assassin | Guillotine | Sunder + Execute | a blow on an enemy under Execute's line kills it outright, bosses excepted |

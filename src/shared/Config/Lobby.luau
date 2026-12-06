@@ -157,10 +157,18 @@ end
 
 local MIDDLE = plan(0, 6)
 local SPAWN = plan(0, 54)
-local TERRACE = plan(0, -66)
-local ROW_DEPTH = 19.2
+--[[ The portal stage made bigger (owner, 2026-12-05: "the stage isn't big
+     enough so when you go up the stairs to go to the portal you get caught
+     in another portal", and then "the portals were not changes like i said
+     earlier"): each row's ledge 26 studs deep, not 19.2, and the arches 26
+     apart, not 23.4. The terrace's centre comes forward so the back row
+     stays where it stood: the front ledge gains its depth over the lawn,
+     and a player who has climbed the steps has a few strides of ledge
+     before the nearest mouth. ]]
+local TERRACE = plan(0, -60.75)
+local ROW_DEPTH = 26
 local PER_ROW = 5
-local ARCH_SPACING = 18 * SPREAD
+local ARCH_SPACING = 20 * SPREAD
 --[[ The portal terraces' width, the arches and a margin either side, and the
      line of its front, where the courtyard's floor meets it. It keeps the
      width it had at six to a row, one arch more than a row holds now, so
@@ -912,9 +920,18 @@ local Lobby = {
 	     no turn a board reads south, towards the camera, as the layout sheet
 	     draws them (owner, 2026-11-05); they read north from 2026-11-01, which
 	     showed the camera their backs. ]]
+	--[[ All four moved in front of the spawn (owner, 2026-12-05: "the
+	     leaderboards need to be in a more readable spot"): behind it they sat
+	     below the player at the foot of the screen, upright, so the camera
+	     looking down at 68 degrees saw little more than their top edges. Now
+	     they stand on the plaza's south rim, two each side of the walk up
+	     from the arrival circle, read by a player the moment they arrive, and
+	     `lean` degrees back like easels, so their faces turn up to the
+	     camera (it was 68 degrees off it, now 28). ]]
 	leaderboard = {
-		at = plan(-22, 78),
+		at = plan(-15.4, 40),
 		turn = 0,
+		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
@@ -922,8 +939,9 @@ local Lobby = {
 	     of the path south from the spawn, so the two still flank a walk and
 	     a player sees both at once. Same build, same face, same turn. ]]
 	endlessLeaderboard = {
-		at = plan(22, 78),
+		at = plan(15.4, 40),
 		turn = 0,
+		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
@@ -932,8 +950,9 @@ local Lobby = {
 	     side, so the two Endless boards stand together: all time, then this
 	     week. Same build, same face, same turn. ]]
 	weeklyLeaderboard = {
-		at = plan(52, 78),
+		at = plan(34, 40),
 		turn = 0,
+		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
@@ -942,8 +961,9 @@ local Lobby = {
 	     the weekly board, so the walk south from the spawn has two boards
 	     each side. Same build, same face, same turn. ]]
 	dailyLeaderboard = {
-		at = plan(-52, 78),
+		at = plan(-34, 40),
 		turn = 0,
+		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 

@@ -1363,9 +1363,30 @@ function Lobby.build(parent: Instance)
 	     south of the spawn"). In `base` the board always reads toward +Z. ]]
 	local function buildBoard(name: string, board: typeof(LobbyConfig.leaderboard)): Part
 		local face = board.face
-		local base = CFrame.new(world(board.at, LAWN)) * CFrame.Angles(0, board.turn, 0)
+		--[[ Leaned back about its foot like an easel (`lean`, degrees), so
+		     the camera looking down sees its face rather than its top edge;
+		     two struts behind hold it. ]]
+		local lean = math.rad(board.lean or 0)
+		local foot = CFrame.new(world(board.at, LAWN)) * CFrame.Angles(0, board.turn, 0)
+		local base = foot * CFrame.Angles(-lean, 0, 0)
 		local model = Instance.new("Model")
 		model.Name = name
+		if lean > 0 then
+			local high = (face.centre.Y + face.size.Y / 2) * 0.55
+			for _, side in { -1, 1 } do
+				local x = side * (face.size.X / 2 + 1.3)
+				local held = (foot * CFrame.Angles(-lean, 0, 0) * CFrame.new(x, high, -0.9)).Position
+				local ground = (foot * CFrame.new(x, 0, -(high * math.sin(lean)) - high * 0.55)).Position
+				local strut = part(
+					"Strut",
+					Vector3.new(1.1, 1.1, (held - ground).Magnitude),
+					CFrame.lookAt((held + ground) / 2, held),
+					COLOURS.stone,
+					model
+				)
+				strut.CanCollide = true
+			end
+		end
 		for _, side in { -1, 1 } do
 			local post = part(
 				"Post",

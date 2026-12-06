@@ -17,9 +17,9 @@ local GoalRules = require(ReplicatedStorage.Shared.Util.GoalRules)
 local RewardRules = require(ReplicatedStorage.Shared.Util.RewardRules)
 local Rewards = require(ReplicatedStorage.Shared.Config.Rewards)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
-local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local StarRules = require(ReplicatedStorage.Shared.Util.StarRules)
 local TestRunner = require(script.Parent.TestRunner)
+local Trails = require(ReplicatedStorage.Shared.Config.Trails)
 
 local DAY = 20000
 
@@ -413,7 +413,8 @@ return function(t: TestRunner.Helper)
 			quests += leastByGroup[group]
 		end
 		local daily = week / #Rewards.calendar + quests + Economy.areas.MossyGlade.bossGems
-		local days = Shop.gemPrices.Epic / daily
+		-- an Epic trail, gems' sink since the store stopped selling for them
+		local days = Trails.gemPrices.Epic / daily
 		t.isTrue(days <= 7, `an Epic takes {days} days of daily play`)
 		t.isTrue(days >= 2, "and is not handed out in a day either")
 		t.isTrue(Rewards.dexGems > 0)

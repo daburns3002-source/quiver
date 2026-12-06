@@ -28,6 +28,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
 local SoulstoneShopRules = require(ReplicatedStorage.Shared.Util.SoulstoneShopRules)
+local WeaponStats = require(ReplicatedStorage.Shared.Config.WeaponStats)
 
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 
@@ -220,18 +221,54 @@ local function draw(): Frame?
 	for n, offer in offers do
 		local y = rowsTop + (n - 1) * (rowH + rowGap)
 		local card = Chunky.card(sheet, pad, y, w - 2 * pad, rowH)
-		--[[ What the row sells, as its area's own picture (it was words
-		     only; the run-through, 2026-11-14). ]]
-		local picture = Instance.new("ImageLabel")
-		picture.Name = "Picture"
-		picture.BackgroundTransparency = 1
-		picture.Image = artOf(offer)
-		picture.ScaleType = Enum.ScaleType.Fit
-		picture.Position, picture.Size = UDim2.fromScale(0.015, 0.08), UDim2.fromScale(0.1, 0.84)
-		picture.ZIndex = 8
-		picture.Parent = card
+		--[[ A skin shows its rarity (owner, 2026-12-05: "the skins in the
+		     soul shop should also have a distinction so you can tell their
+		     rarity"), as the Gear screen does: its picture on the rarity's
+		     tile (a Legendary's and a Mythic's glowing), the row framed in
+		     the rarity's colour and the rarity's name under the weapon's. ]]
+		local stats = if offer.kind == "Set" and offer.weapon
+			then WeaponStats.weapons[offer.weapon]
+			else nil
+		local rarity = if stats then stats.rarity else nil
+		local look = if rarity then Chunky.rarityTile[rarity] else nil
+		if rarity and look then
+			local plain = card:FindFirstChildOfClass("UIStroke")
+			if plain then
+				plain:Destroy()
+			end
+			Chunky.outline(card, 5, look.frame)
+			local holder = Instance.new("Frame")
+			holder.Name = "RarityTile"
+			holder.BackgroundTransparency = 1
+			holder.Position, holder.Size = UDim2.fromScale(0.012, 0.06), UDim2.fromScale(0.1, 0.88)
+			holder.ZIndex = 6
+			holder.Parent = card
+			local square = Instance.new("UIAspectRatioConstraint")
+			square.Parent = holder
+			local tile = Chunky.tile(holder, rarity, artOf(offer))
+			Chunky.grand(tile, rarity, nil)
+		else
+			--[[ What the row sells, as its area's own picture (it was words
+			     only; the run-through, 2026-11-14). ]]
+			local picture = Instance.new("ImageLabel")
+			picture.Name = "Picture"
+			picture.BackgroundTransparency = 1
+			picture.Image = artOf(offer)
+			picture.ScaleType = Enum.ScaleType.Fit
+			picture.Position, picture.Size =
+				UDim2.fromScale(0.015, 0.08), UDim2.fromScale(0.1, 0.84)
+			picture.ZIndex = 8
+			picture.Parent = card
+		end
 		local name = Chunky.text(card, offer.name, Chunky.ink, 0)
 		name.Position, name.Size = UDim2.fromScale(0.125, 0.14), UDim2.fromScale(0.35, 0.72)
+		if rarity and look then
+			name.Size = UDim2.fromScale(0.35, 0.5)
+			local word = Chunky.text(card, string.upper(rarity), look.frame, 2)
+			word.Name = "Rarity"
+			word.Position, word.Size = UDim2.fromScale(0.125, 0.64), UDim2.fromScale(0.35, 0.26)
+			word.TextXAlignment = Enum.TextXAlignment.Left
+		end
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextWrapped = true
 		--[[ One size down the list, however long a name is. ]]

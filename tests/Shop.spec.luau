@@ -211,29 +211,28 @@ return function(t: TestRunner.Helper)
 		t.isNil(ShopRules.crateWords(1, nil, true))
 	end)
 
-	t.test(
-		"the store: gems by rarity, Legendaries for coins and 3 boss items, no Mythics",
-		function()
-			for _, entry in ShopRules.catalog() do
-				local price = ShopRules.price(entry)
-				if entry.set then
-					-- a themed set's weapon is priced by its set, coins and gems
-					-- (`WeaponSets.spec`)
-					continue
-				elseif entry.rarity == "Legendary" and not entry.earned then
-					t.notNil(price, entry.weapon)
-					local item = Economy.areas[Shop.crates[entry.area].area].bossItem
-					t.isTrue(price ~= nil and (price.coins or 0) > 0, entry.weapon)
-					t.equal(price and price.items and price.items[item], Shop.legendaryItems)
-				elseif entry.earned or entry.rarity == "Mythic" or entry.rarity == "Common" then
-					-- a golden weapon is earned, never sold (`Config/ClassLevels`)
-					t.isNil(price, entry.weapon)
-				else
-					t.isTrue(price ~= nil and (price.gems or 0) > 0, entry.weapon)
-				end
+	t.test("the store: Legendaries alone, for coins and boss items", function()
+		for _, entry in ShopRules.catalog() do
+			local price = ShopRules.price(entry)
+			if entry.set then
+				-- a themed set's weapon is priced by its set, coins and gems
+				-- (`WeaponSets.spec`)
+				continue
+			elseif entry.rarity == "Legendary" and not entry.earned then
+				t.notNil(price, entry.weapon)
+				local item = Economy.areas[Shop.crates[entry.area].area].bossItem
+				t.isTrue(price ~= nil and (price.coins or 0) > 0, entry.weapon)
+				t.equal(price and price.items and price.items[item], Shop.legendaryItems)
+			else
+				--[[ Everything else comes out of a crate: an Uncommon, a Rare
+					     or an Epic since 2026-12-05 (owner: "you should not be
+					     able to buy the uncommons rares and epics"), a Mythic, a
+					     class weapon; a golden weapon is earned
+					     (`Config/ClassLevels`). ]]
+				t.isNil(price, entry.weapon)
 			end
 		end
-	)
+	end)
 
 	t.test("every weapon a player can own has its 2D icon, and every boss item too", function()
 		for _, entry in ShopRules.catalog() do

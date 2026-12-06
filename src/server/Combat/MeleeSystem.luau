@@ -32,6 +32,7 @@ local Classes = require(ReplicatedStorage.Shared.Config.Classes)
 local DashCut = require(ReplicatedStorage.Shared.Combat.DashCut)
 local EnemyManager = require(script.Parent.Parent.Enemies.EnemyManager)
 local FireRhythm = require(ReplicatedStorage.Shared.Combat.FireRhythm)
+local GlimmerWave = require(ReplicatedStorage.Shared.Config.GlimmerWave)
 local ProjectileSystem = require(script.Parent.ProjectileSystem)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunSession = require(script.Parent.Parent.Run.RunSession)
@@ -78,6 +79,31 @@ local pending: { Pending } = {}
      run (2026-11-11 playtest: the client's slam over the server's side
      swipe, every swing after one such cancel). Published only when settled,
      never at a swing's start, so it always names the blow before the next. ]]
+--[[ A glimmer wave, if the weapon in hand throws one (`Config/GlimmerWave`):
+     flung on from `origin` along `direction`, through every enemy in its
+     way. ]]
+local function glimmerWave(session: Session, origin: Vector3, direction: Vector3, now: number)
+	local held = session.loadout.weapon
+	if not held or not GlimmerWave.weapons[held] then
+		return
+	end
+	local flat = Vector3.new(direction.X, 0, direction.Z)
+	if flat.Magnitude < 1e-3 then
+		return
+	end
+	local speed = Balance.Projectile.speed * GlimmerWave.speed
+	local spec = ClassUpgrades.plainSpec(speed, GlimmerWave.range / speed, math.huge)
+	ClassUpgrades.invent(
+		session,
+		Aim.shotOrigin(origin),
+		flat.Unit,
+		spec,
+		session.damage * GlimmerWave.damage,
+		"GlimmerWave",
+		now
+	)
+end
+
 local function publishCombo(session: Session)
 	session.player:SetAttribute("Combo", session.swingIndex)
 end
@@ -559,6 +585,9 @@ local function land(swing: Pending, now: number)
 
 	--[[ Blade Storm: every few blows that land, the sword is thrown. ]]
 	ClassUpgrades.afterBlow(session, root.Position, swing.direction, now, swing.spin)
+	--[[ A glimmer wave from the Glimmerhorn Daggers and the Gladeheart
+	     Blade, through everything along the blow (`Config/GlimmerWave`). ]]
+	glimmerWave(session, root.Position, swing.direction, now)
 	--[[ Fan of Knives: and every few of the Assassin's, a fan of knives;
 	     and the themed daggers' own, from what the blow struck. ]]
 	AssassinUpgrades.afterBlow(session, root.Position, swing.direction, now, {

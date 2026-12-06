@@ -448,7 +448,30 @@ local Lobby = {
 		     `assets/concepts/blocky/lobby/portals/areas7to10_portals_sheet.png`
 		     and bundled by `assets/models/lobby/portal_bundle.py`: the frame,
 		     and what glows in it drawn Neon. Each vortex is the shared sheet
-		     in the build's own vortex colours (`assets/ui/portals/vortex_recolour.py`). ]]
+		     in the build's own vortex colours (`assets/ui/portals/vortex_recolour.py`).
+		     Ember Mines is a Fable 5.2 build (owner's pick, after four Sonnet
+		     tries missed the rock). ]]
+		["Ember Mines"] = {
+			mesh = "rbxassetid://119644131412057",
+			texture = "",
+			size = Vector3.new(14, 16, 4),
+			vortex = "rbxassetid://107714005696457",
+			glow = Color3.fromRGB(255, 148, 22),
+			parts = {
+				{
+					mesh = "rbxassetid://119644131412057",
+					size = Vector3.new(14, 16, 4),
+					middle = Vector3.new(0, 8, 0),
+				},
+				-- the lava cracks and the amber and ember crystals
+				{
+					mesh = "rbxassetid://128861248417481",
+					size = Vector3.new(13.425, 15.88, 1.4),
+					middle = Vector3.new(-0.013, 7.94, -1.3),
+					neon = true,
+				},
+			},
+		},
 		["Obsidian Forge"] = {
 			mesh = "rbxassetid://101448125809513",
 			texture = "",

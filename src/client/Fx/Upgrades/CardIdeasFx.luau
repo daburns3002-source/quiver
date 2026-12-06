@@ -260,9 +260,9 @@ local function onArcaneTether(a: Model, b: Model, duration: number)
 	end)
 end
 
---[[ Bellow: three white rings of sound rolling out from him. ]]
+--[[ Bellow: three white rings of sound rolling out from him, silent (the
+     owner chose no war cry, 2026-12-05). ]]
 local function onBellow(at: Vector3, radius: number)
-	SoundFx.play("fx_bellow")
 	for index = 0, 2 do
 		task.delay(index * 0.08, function()
 			Voxel.ring(at, radius * (0.6 + index * 0.2), SOUND, 0.35, 1.2 + index * 0.3)

@@ -386,7 +386,9 @@ local Sounds: { [string]: Sound } = {
 	},
 	--[[ The Warden's new cards (2026-10-25): the owner's picks from round 19
 	     (Whirlwind B, Shockwave C, Battle Cry B; `assets/audio/warden_card_synth.py`),
-	     each a region of `WARDEN_SPRITE`. ]]
+	     each a region of `WARDEN_SPRITE`. Battle Cry's horn (1.925 s on) is
+	     no longer played: the owner turned down 23 war cries in rounds 37 to
+	     39 and chose none at all for Battle Cry and Bellow (2026-12-05). ]]
 	fx_whirlwind = {
 		id = WARDEN_SPRITE,
 		region = { 0.0, 0.475 },
@@ -400,13 +402,6 @@ local Sounds: { [string]: Sound } = {
 		volume = 0.8,
 		pitchJitter = 0.03,
 		minGap = 0.3,
-	},
-	fx_battle_cry = {
-		id = WARDEN_SPRITE,
-		region = { 1.925, 0.759 },
-		volume = 0.6,
-		pitchJitter = 0.08,
-		minGap = 0.15,
 	},
 	fx_chain_lightning = {
 		id = "rbxassetid://126506552291541",
@@ -1127,14 +1122,6 @@ local Sounds: { [string]: Sound } = {
 		volume = 0.7,
 		pitchJitter = 0.05,
 		minGap = 1.0,
-	},
-	-- the shout (Battle Cry's)
-	fx_bellow = {
-		id = WARDEN_SPRITE,
-		region = { 1.925, 0.759 },
-		volume = 0.8,
-		pitchJitter = 0.08,
-		minGap = 0.8,
 	},
 	-- the stone guard breaking on a hit (Arcane Shield's)
 	fx_stone_skin = {

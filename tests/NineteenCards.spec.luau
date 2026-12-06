@@ -28,7 +28,7 @@ local MELEE = { "Assassin", "Warden" }
 
 --[[ Each card: its classes, the stat it reaches (`upgrades.x` or
      `melee.x`), and its sound. ]]
-type Card = { classes: { string }, side: "upgrades" | "melee", stat: string, sound: string }
+type Card = { classes: { string }, side: "upgrades" | "melee", stat: string, sound: string? }
 local CARDS: { [string]: Card } = {
 	HuntersMark = {
 		classes = { "Assassin", "Ranger" },
@@ -88,7 +88,8 @@ local CARDS: { [string]: Card } = {
 		stat = "singularity",
 		sound = "fx_singularity",
 	},
-	Bellow = { classes = MELEE, side = "melee", stat = "bellow", sound = "fx_bellow" },
+	-- silent: the owner chose no war cry (2026-12-05)
+	Bellow = { classes = MELEE, side = "melee", stat = "bellow" },
 	StoneSkin = { classes = MELEE, side = "melee", stat = "stoneSkin", sound = "fx_stone_skin" },
 	GraveChains = {
 		classes = MELEE,
@@ -143,8 +144,10 @@ return function(t: TestRunner.Helper)
 			t.equal(#ability.levels, #ability.stats, `{id} has a level with no words`)
 			local picture = (CardAssets.icons :: any)[ability.icon]
 			t.isTrue(type(picture) == "string" and picture ~= "", `{id} has no picture`)
-			local sound = (Sounds :: any)[card.sound]
-			t.isTrue(sound ~= nil and sound.id ~= "", `{id}'s sound {card.sound} is silent`)
+			if card.sound then
+				local sound = (Sounds :: any)[card.sound]
+				t.isTrue(sound ~= nil and sound.id ~= "", `{id}'s sound {card.sound} is silent`)
+			end
 		end
 		t.equal(count, 19)
 	end)

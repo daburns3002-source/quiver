@@ -31,8 +31,9 @@ codex." This picks option C of `docs/WARDEN-CARDS.md` (a card set per class).
     Wilf's howl.
   - **Parry** (Epic): side blows (and the slam at level 2) destroy enemy shots
     in their shape.
-  Whirlwind, Shockwave and Battle Cry have sounds waiting on the owner's picks
-  (audition round 19).
+  Whirlwind and Shockwave have sounds (audition round 19). Battle Cry has
+  none: the owner turned down 23 war cries (rounds 37 to 39) and chose
+  silence for it and Bellow (2026-12-05).
 
 ## The nineteen (2026-11-27)
 

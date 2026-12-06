@@ -1,6 +1,6 @@
 --!strict
 --[[
-	The DEEPEST DELVERS board: each player's best Endless floor
+	The HIGHEST ENDLESS FLOOR board: each player's best Endless floor
 	(`SaveSchema.endlessBest`), kept in one OrderedDataStore
 	(`Config/Leaderboard.endlessStoreName`, key `tostring(userId)`, value the
 	floor), and the top ten drawn on a part in the lobby.
@@ -45,6 +45,7 @@ local BoardRank = require(ReplicatedStorage.Shared.Util.BoardRank)
 local BoardYou = require(script.Parent.BoardYou)
 local Leaderboard = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 
 local log = Log.forTag("Leaderboard")
 
@@ -75,6 +76,9 @@ local best: { [number]: number } = {}
 local dirty: { [number]: boolean } = {}
 local lastFlush: { [number]: number } = {}
 local names: { [number]: string } = {}
+--[[ Players whose stored best has been asked for (or cannot be), so the
+     save's own figure is compared with it rather than written blind. ]]
+local asked: { [number]: boolean } = {}
 --[[ Writes under way, which closing waits for. ]]
 local inFlight = 0
 
@@ -338,10 +342,32 @@ function EndlessLeaderboard.start()
 		end
 	end)
 
+	--[[ The save's own best floor (`SaveSchema.endlessBest`), once the
+	     store has been asked: raises the board's to it, and marks it for
+	     writing only when the store did not already have it. So a write
+	     that was lost mends itself on the next join (2026-12-06). ]]
+	local function seed(player: Player)
+		local userId = player.UserId
+		local profile = PlayerData.get(player)
+		if not profile or not asked[userId] or player.Parent ~= Players then
+			return
+		end
+		names[userId] = player.Name
+		local saved = math.min(math.floor(profile.endlessBest), Balance.Endless.maxFloor)
+		if saved > (best[userId] or 0) then
+			best[userId] = saved
+			dirty[userId] = true
+		end
+		refreshBoards()
+	end
+	PlayerData.onLoaded(seed)
+
 	local function load(player: Player)
 		local userId = player.UserId
 		if not store then
 			-- no store to ask: their own row from what this server knows
+			asked[userId] = true
+			seed(player)
 			refreshBoards()
 			return
 		end
@@ -353,6 +379,8 @@ function EndlessLeaderboard.start()
 		elseif type(stored) == "number" and stored > (best[userId] or 0) then
 			best[userId] = stored
 		end
+		asked[userId] = true
+		seed(player)
 		-- their own row, now that their best is known
 		refreshBoards()
 	end
@@ -367,6 +395,7 @@ function EndlessLeaderboard.start()
 			task.spawn(flush, userId)
 		end
 		lastFlush[userId] = nil
+		asked[userId] = nil
 	end)
 
 	--[[ Everything still dirty is written, and closing waits for every
@@ -428,8 +457,8 @@ local function label(
 	return text
 end
 
---[[ Draws the board on `face`'s front: `Leaderboard.rows` rows of rank,
-     name and floor, kept up to date. ]]
+--[[ Draws the board on `face`'s front: its heading, `Leaderboard.rows`
+     rows of rank, name and floor, and the YOU row, kept up to date. ]]
 function EndlessLeaderboard.attach(face: BasePart)
 	local existing = face:FindFirstChild("DeepestDelvers")
 	if existing then
@@ -455,14 +484,15 @@ function EndlessLeaderboard.attach(face: BasePart)
 	local count = Leaderboard.rows
 	local pad = Leaderboard.padding
 	local gap = Leaderboard.gap
-	-- one more slot than the rows: the YOU row under them (`Run/BoardYou`)
-	local height = (1 - pad * 2 - gap * count) / (count + 1)
+	-- the heading, the rows, then the YOU row (`Run/BoardYou`)
+	local height = (1 - pad * 2 - gap * (count + 1)) / (count + 2)
+	BoardYou.heading(back, Leaderboard.endlessHeading, height)
 	local columns = Leaderboard.endlessColumns
 	local rows: { Row } = {}
 	for rank = 1, count do
 		local frame = Instance.new("Frame")
 		frame.Name = `Row{rank}`
-		frame.Position = UDim2.fromScale(pad, pad + (rank - 1) * (height + gap))
+		frame.Position = UDim2.fromScale(pad, pad + rank * (height + gap))
 		frame.Size = UDim2.fromScale(1 - pad * 2, height)
 		frame.BackgroundColor3 = colors.row
 		frame.BorderSizePixel = 0
@@ -490,7 +520,7 @@ function EndlessLeaderboard.attach(face: BasePart)
 		}
 	end
 
-	BoardYou.row(back, "Endless", pad + count * (height + gap), height)
+	BoardYou.row(back, "Endless", pad + (count + 1) * (height + gap), height)
 	local board = { gui = gui, rows = rows }
 	table.insert(boards, board)
 	draw(board)

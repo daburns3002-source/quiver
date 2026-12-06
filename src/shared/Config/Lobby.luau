@@ -928,40 +928,32 @@ local Lobby = {
 	     from the arrival circle, read by a player the moment they arrive, and
 	     `lean` degrees back like easels, so their faces turn up to the
 	     camera (it was 68 degrees off it, now 28). ]]
+	--[[ Two boards, not four (owner, 2026-12-06: "There should be farthest
+	     adventurer, and highest endless room reached. only 2
+	     leaderboards"): THIS WEEK'S DELVERS and TODAY'S RUNNERS, which
+	     stood outside these at x = 34 and -34, are gone from the lobby.
+	     These two were the inner pair, one each side of the walk.
+
+	     Both moved in and north the same day, from (15.4, 40): seen from the
+	     arrival circle through the lobby's first camera (12 studs behind
+	     the player, 40 degrees of lens), a board there ran 38 degrees out
+	     to the side, so on a 16:9 screen (33 degrees) the outer third of
+	     each was off the edge, the YOU row's best with it. At (12.5, 34)
+	     the outer post is 31 degrees out and both are whole. They still
+	     clear the walk (`tests/Lobby.spec`), and their struts stop short of
+	     the plaza's rim. ]]
 	leaderboard = {
-		at = plan(-15.4, 40),
+		at = plan(-12.5, 34),
 		turn = 0,
 		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
-	--[[ The DEEPEST DELVERS board (`Run/EndlessLeaderboard`) the other side
+	--[[ The HIGHEST ENDLESS FLOOR board (`Run/EndlessLeaderboard`) the other side
 	     of the path south from the spawn, so the two still flank a walk and
 	     a player sees both at once. Same build, same face, same turn. ]]
 	endlessLeaderboard = {
-		at = plan(15.4, 40),
-		turn = 0,
-		lean = 40,
-		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
-	},
-
-	--[[ The THIS WEEK'S DELVERS board (`Run/WeeklyTournament`, the weekly
-	     Endless tournament, 2026-11-18) past DEEPEST DELVERS on the same
-	     side, so the two Endless boards stand together: all time, then this
-	     week. Same build, same face, same turn. ]]
-	weeklyLeaderboard = {
-		at = plan(34, 40),
-		turn = 0,
-		lean = 40,
-		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
-	},
-
-	--[[ The TODAY'S RUNNERS board (`Run/DailyRun`, the Daily Run,
-	     2026-12-05) past FARTHEST ADVENTURERS on the other side, mirroring
-	     the weekly board, so the walk south from the spawn has two boards
-	     each side. Same build, same face, same turn. ]]
-	dailyLeaderboard = {
-		at = plan(-34, 40),
+		at = plan(12.5, 34),
 		turn = 0,
 		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },

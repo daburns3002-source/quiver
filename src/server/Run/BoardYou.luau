@@ -1,7 +1,8 @@
 --!strict
 --[[
 	The "YOU: #N" row under each lobby leaderboard (the loop review's item
-	13), shared by `Run/StoryLeaderboard` and `Run/EndlessLeaderboard`.
+	13), shared by `Run/StoryLeaderboard` and `Run/EndlessLeaderboard`, and
+	the heading over each.
 
 	A board is one SurfaceGui every player sees, so it cannot say "you" by
 	itself. The server builds one empty row under the top ten, tagged
@@ -63,6 +64,24 @@ function BoardYou.row(back: Frame, kind: string, y: number, height: number)
 	end
 	frame.Parent = back
 	CollectionService:AddTag(frame, BoardYou.TAG)
+end
+
+--[[ The board's name across its top, at the height of one row (owner,
+     2026-12-06: the two boards stood with nothing written on them to say
+     which was which). ]]
+function BoardYou.heading(back: Frame, words: string, height: number)
+	local pad = Leaderboard.padding
+	local text = Instance.new("TextLabel")
+	text.Name = "Heading"
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromScale(pad, pad)
+	text.Size = UDim2.fromScale(1 - pad * 2, height)
+	text.Font = Enum.Font.FredokaOne
+	text.TextScaled = true
+	text.TextXAlignment = Enum.TextXAlignment.Center
+	text.TextColor3 = Leaderboard.colors.heading
+	text.Text = words
+	text.Parent = back
 end
 
 --[[ Tells every player here their place on the board `kind`. `sorted` is

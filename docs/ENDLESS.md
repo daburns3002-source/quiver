@@ -264,12 +264,17 @@ that the mode is worth opening.
 ## Leaderboard
 
 A board on `endlessBest`, following `Run/StoryLeaderboard`'s pattern and
-`docs/LEADERBOARD.md`.
+`docs/LEADERBOARD.md`: HIGHEST ENDLESS FLOOR, one of the lobby's two boards
+(its heading is on it since 2026-12-06; it was DEEPEST DELVERS in the docs
+and nameless in the game). A player's best is also raised to their save's
+`endlessBest` as they join, so a lost write mends itself.
 
-**And a weekly one** (2026-11-18): THIS WEEK'S DELVERS, each player's best
-floor this week (Monday 00:00 UTC reset), the faster run breaking a tie, with
-prizes for the top 1, 10 and 100 and a band for every floor reached, paid on
-the next join (`Run/WeeklyTournament`, `docs/LEADERBOARD.md`).
+**And a weekly tournament** (2026-11-18): each player's best floor this week
+(Monday 00:00 UTC reset), the faster run breaking a tie, with prizes for the
+top 1, 10 and 100 and a band for every floor reached, paid on the next join
+(`Run/WeeklyTournament`, `docs/LEADERBOARD.md`). Its board, THIS WEEK'S
+DELVERS, is gone from the lobby since 2026-12-06 (two boards only); the
+tournament runs and pays as before.
 
 ---
 

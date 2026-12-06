@@ -1,10 +1,17 @@
 --!strict
 --[[
 	The weekly Endless tournament (owner, 2026-11-18): each player's best
-	Endless floor this week, the THIS WEEK'S DELVERS board in the lobby
-	beside DEEPEST DELVERS, and the week's prizes, paid on the next join
+	Endless floor this week and the week's prizes, paid on the next join
 	once the week is over. Rules in `Util/TournamentRules`, numbers in
 	`Config/Tournament`, the store in `docs/LEADERBOARD.md`.
+
+	**No board stands in the lobby** since 2026-12-06 (owner: "There should
+	be farthest adventurer, and highest endless room reached. only 2
+	leaderboards"). THIS WEEK'S DELVERS is not built; the week is still
+	scored, written and paid exactly as before (a prize's place comes from
+	its own read of the finished week, never from the board), and `attach`
+	still draws the board on any face it is given, should it come back.
+	With no board the minute's read of this week's top is not spent.
 
 	Built like `Run/EndlessLeaderboard`, and for the same reasons:
 
@@ -588,7 +595,11 @@ function WeeklyTournament.start()
 
 	task.spawn(function()
 		while true do
-			readTop()
+			--[[ The top is read for a board to draw, and none stands in the
+			     lobby since 2026-12-06, so the read is not spent. ]]
+			if #boards > 0 then
+				readTop()
+			end
 			refreshBoards()
 			task.wait(Leaderboard.refreshEvery)
 		end

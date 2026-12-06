@@ -34,6 +34,12 @@
 	once. Studio never writes the store unless `Leaderboard.writeFromStudio`
 	says so, because a playtest's debug keys (room jumps, granted cards) make
 	runs that are not real.
+
+	**Filled from the save** (2026-12-06). A player's save says which levels
+	they have beaten, so as their profile loads their best is raised to
+	what those levels are worth (`StoryProgress.fromBeaten`). A board under
+	a new store name is therefore right for each player from their next
+	join, and a store that lost a write mends itself. It only ever raises.
 ]]
 
 local DataStoreService = game:GetService("DataStoreService")
@@ -46,6 +52,7 @@ local BoardRank = require(ReplicatedStorage.Shared.Util.BoardRank)
 local BoardYou = require(script.Parent.BoardYou)
 local Leaderboard = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local StoryProgress = require(ReplicatedStorage.Shared.Util.StoryProgress)
 
 local log = Log.forTag("Leaderboard")
@@ -86,6 +93,9 @@ local best: { [number]: number } = {}
 local dirty: { [number]: boolean } = {}
 local lastFlush: { [number]: number } = {}
 local names: { [number]: string } = {}
+--[[ Players whose stored best has been asked for (or cannot be), so the
+     save's own figure is compared with it rather than written blind. ]]
+local asked: { [number]: boolean } = {}
 --[[ Writes under way, which closing waits for. ]]
 local inFlight = 0
 
@@ -346,11 +356,33 @@ function StoryLeaderboard.start()
 		end
 	end)
 
+	--[[ What the player's save says they have beaten, once the store has
+	     been asked: raises their best to it, and marks it for writing only
+	     when the store did not already have it. ]]
+	local function seed(player: Player)
+		local userId = player.UserId
+		local profile = PlayerData.get(player)
+		if not profile or not asked[userId] or player.Parent ~= Players then
+			return
+		end
+		names[userId] = player.Name
+		local saved =
+			StoryProgress.fromBeaten(Balance.campaign, Balance.Stages, profile.levelsBeaten)
+		if saved > (best[userId] or 0) then
+			best[userId] = saved
+			dirty[userId] = true
+		end
+		refreshBoards()
+	end
+	PlayerData.onLoaded(seed)
+
 	-- each player's stored best, so a later area counts once it is theirs
 	local function load(player: Player)
 		local userId = player.UserId
 		if not store then
 			-- no store to ask: their own row from what this server knows
+			asked[userId] = true
+			seed(player)
 			refreshBoards()
 			return
 		end
@@ -363,6 +395,8 @@ function StoryLeaderboard.start()
 		elseif type(stored) == "number" and stored > (best[userId] or 0) then
 			best[userId] = stored
 		end
+		asked[userId] = true
+		seed(player)
 		-- their own row, now that their best is known
 		refreshBoards()
 	end
@@ -377,6 +411,7 @@ function StoryLeaderboard.start()
 			task.spawn(flush, userId)
 		end
 		lastFlush[userId] = nil
+		asked[userId] = nil
 	end)
 
 	--[[ Everything still dirty is written, and closing waits for every
@@ -439,8 +474,8 @@ local function label(
 	return text
 end
 
---[[ Draws the board on `face`'s front: `Leaderboard.rows` rows of rank,
-     name, area and room, kept up to date. `names` maps a stage index to
+--[[ Draws the board on `face`'s front: its heading, `Leaderboard.rows`
+     rows of rank, name, area and room, and the YOU row, kept up to date. `names` maps a stage index to
      its area's name (7 = "Mossy Glade 1-1", 4 = "Thornwood"). ]]
 function StoryLeaderboard.attach(face: BasePart, areaNames: { [number]: string })
 	local existing = face:FindFirstChild("FarthestAdventurers")
@@ -467,14 +502,15 @@ function StoryLeaderboard.attach(face: BasePart, areaNames: { [number]: string }
 	local count = Leaderboard.rows
 	local pad = Leaderboard.padding
 	local gap = Leaderboard.gap
-	-- one more slot than the rows: the YOU row under them (`Run/BoardYou`)
-	local height = (1 - pad * 2 - gap * count) / (count + 1)
+	-- the heading, the rows, then the YOU row (`Run/BoardYou`)
+	local height = (1 - pad * 2 - gap * (count + 1)) / (count + 2)
+	BoardYou.heading(back, Leaderboard.heading, height)
 	local columns = Leaderboard.columns
 	local rows: { Row } = {}
 	for rank = 1, count do
 		local frame = Instance.new("Frame")
 		frame.Name = `Row{rank}`
-		frame.Position = UDim2.fromScale(pad, pad + (rank - 1) * (height + gap))
+		frame.Position = UDim2.fromScale(pad, pad + rank * (height + gap))
 		frame.Size = UDim2.fromScale(1 - pad * 2, height)
 		frame.BackgroundColor3 = colors.row
 		frame.BorderSizePixel = 0
@@ -506,7 +542,7 @@ function StoryLeaderboard.attach(face: BasePart, areaNames: { [number]: string }
 		}
 	end
 
-	BoardYou.row(back, "Story", pad + count * (height + gap), height)
+	BoardYou.row(back, "Story", pad + (count + 1) * (height + gap), height)
 	youNames = areaNames
 	local board: Board = { gui = gui, rows = rows, names = areaNames }
 	table.insert(boards, board)

@@ -49,8 +49,6 @@ local COLOURS = LobbyConfig.colours
 local folder: Folder? = nil
 local leaderboardFace: Part? = nil
 local endlessLeaderboardFace: Part? = nil
-local weeklyLeaderboardFace: Part? = nil
-local dailyLeaderboardFace: Part? = nil
 
 --[[ The courtyard's floor, which the buildings and the terrace stand on, and
      the ground past the balustrade, below it. ]]
@@ -1351,9 +1349,9 @@ function Lobby.build(parent: Instance)
 	end
 
 	--[[ A leaderboard: a stone board on two posts, the names on its dark face.
-	     Built three times — FARTHEST ADVENTURERS, DEEPEST DELVERS and THIS
-	     WEEK'S DELVERS (`LobbyConfig.leaderboard`, `.endlessLeaderboard`,
-	     `.weeklyLeaderboard`) — so the boards are the same board, drawn on
+	     Built twice — FARTHEST ADVENTURERS and HIGHEST ENDLESS FLOOR
+	     (`LobbyConfig.leaderboard`, `.endlessLeaderboard`), the lobby's only
+	     boards since 2026-12-06 — so the two are the same board, drawn on
 	     by different modules.
 
 	     Everything is placed off `base`, which carries the board's `turn`.
@@ -1455,8 +1453,6 @@ function Lobby.build(parent: Instance)
 
 	leaderboardFace = buildBoard("Leaderboard", LobbyConfig.leaderboard)
 	endlessLeaderboardFace = buildBoard("EndlessLeaderboard", LobbyConfig.endlessLeaderboard)
-	weeklyLeaderboardFace = buildBoard("WeeklyLeaderboard", LobbyConfig.weeklyLeaderboard)
-	dailyLeaderboardFace = buildBoard("DailyLeaderboard", LobbyConfig.dailyLeaderboard)
 
 	-- waterfalls down the corner cliffs into round pools
 	for _, at in LobbyConfig.waterfalls do
@@ -1783,19 +1779,9 @@ function Lobby.leaderboardFace(): Part?
 	return leaderboardFace
 end
 
---[[ The DEEPEST DELVERS board's face (`Run/EndlessLeaderboard`). ]]
+--[[ The HIGHEST ENDLESS FLOOR board's face (`Run/EndlessLeaderboard`). ]]
 function Lobby.endlessLeaderboardFace(): Part?
 	return endlessLeaderboardFace
-end
-
---[[ The THIS WEEK'S DELVERS board's face (`Run/WeeklyTournament`). ]]
-function Lobby.weeklyLeaderboardFace(): Part?
-	return weeklyLeaderboardFace
-end
-
---[[ The TODAY'S RUNNERS board's face (`Run/DailyRun`). ]]
-function Lobby.dailyLeaderboardFace(): Part?
-	return dailyLeaderboardFace
 end
 
 function Lobby.folder(): Folder?

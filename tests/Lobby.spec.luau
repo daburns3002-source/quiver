@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local LaunchLocks = require(ReplicatedStorage.Shared.Util.LaunchLocks)
+local Leaderboard = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local Lobby = require(ServerScriptService.Server.Run.Lobby)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyCourtyard = require(ServerScriptService.Server.Run.LobbyCourtyard)
@@ -488,6 +489,39 @@ return function(t: TestRunner.Helper)
 		t.isTrue(LobbyCourtyard.inside(LobbyConfig.middle, 10), "the fountain is outside")
 		t.isTrue(LobbyCourtyard.inside(LobbyConfig.leaderboard.at, 2), "a board is outside")
 		t.isTrue(LobbyCourtyard.inside(LobbyConfig.endlessLeaderboard.at, 2), "a board is outside")
+	end)
+
+	--[[ Owner, 2026-12-06: "There should be farthest adventurer, and
+	     highest endless room reached. only 2 leaderboards". ]]
+	t.test("the lobby has two boards, each with its name on it", function()
+		local boards = {}
+		for key in LobbyConfig :: any do
+			if string.find(string.lower(key), "leaderboard", 1, true) then
+				table.insert(boards, key)
+			end
+		end
+		table.sort(boards)
+		t.equal(table.concat(boards, ","), "endlessLeaderboard,leaderboard")
+		t.equal(Leaderboard.heading, "FARTHEST ADVENTURERS")
+		t.equal(Leaderboard.endlessHeading, "HIGHEST ENDLESS FLOOR")
+		-- one each side of the walk, level with each other
+		local west, east = LobbyConfig.leaderboard, LobbyConfig.endlessLeaderboard
+		t.near(west.at.X, -east.at.X, 1e-3, "the two do not mirror each other")
+		t.near(west.at.Y, east.at.Y, 1e-3, "the two are not level")
+		--[[ Both whole on a 16:9 screen from the arrival circle: the first
+		     camera is 12 studs behind the spawn with a 40 degree lens, and
+		     a leaned face stands about 5.7 studs north of its foot. ]]
+		local edge = east.at.X + east.face.size.X / 2 + 2
+		local away = LobbyConfig.spawn.Y + 12 - (east.at.Y - 5.7)
+		t.isTrue(
+			edge / away < math.tan(math.rad(20)) * 16 / 9,
+			"a board runs off the side of the screen from where a player arrives"
+		)
+		-- and south of the fountain plaza's rim, struts and all
+		t.isTrue(
+			east.at.Y - 11 > LobbyConfig.middle.Y + LobbyConfig.plaza / 2,
+			"a board's struts stand in the plaza"
+		)
 	end)
 
 	--[[ Owner, 2026-11-27: the blocky tree goes in the lobby. A few of them

@@ -82,7 +82,9 @@ return table.freeze({
 	winsAttribute = "TournamentWins",
 
 	--[[ The board's own words and colours; the rest is
-	     `Config/Leaderboard`'s, so the three boards read as one set. ]]
+	     `Config/Leaderboard`'s. Not built in the lobby since 2026-12-06
+	     (two boards only); `WeeklyTournament.attach` still draws with
+	     these. ]]
 	heading = "THIS WEEK'S DELVERS",
 	columns = { rank = 0.11, name = 0.43, floor = 0.26, time = 0.2 },
 	colors = {

@@ -33,11 +33,11 @@ type Progress = { beaten: LevelUnlocks.Beaten, bosses: { [string]: boolean } }
 --[[ The campaign a step at a time, as a player goes through it: nothing,
      then each area's last level and boss in turn. ]]
 local STEPS: { { level: string, boss: string } } = {
-	{ level = "1-10", boss = "MossyGlade" },
-	{ level = "2-10", boss = "Thornwood" },
-	{ level = "3-15", boss = "DrownedVillage" },
-	{ level = "4-15", boss = "BogheartCaverns" },
-	{ level = "5-15", boss = "WindsweptCliffs" },
+	{ level = "1-5", boss = "MossyGlade" },
+	{ level = "2-5", boss = "Thornwood" },
+	{ level = "3-7", boss = "DrownedVillage" },
+	{ level = "4-7", boss = "BogheartCaverns" },
+	{ level = "5-10", boss = "WindsweptCliffs" },
 	{ level = "6-10", boss = "FrostpeakPass" },
 }
 

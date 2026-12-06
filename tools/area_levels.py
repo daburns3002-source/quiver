@@ -89,6 +89,11 @@ BOGHEART_LAYOUTS = [
     ("BogheartStream", D.STREAM + D.TWO_NORTH),
 ]
 
+#: The level counts since 2026-12-05 (owner: "for 2 it should be 5 levels,
+#: same waves, for area 3 it should be 7 levels. For area 4 it should be 7
+#: levels and for 5 and up it should be 10"): every level ten rooms and the
+#: boss's fifteen, as Mossy Glade's (`tools/glade_levels.py`).
+#:
 #: Each area: its name in the rooms, its level prefix, its rooms per level,
 #: its layouts, its boss room, its mixes (two a level, in order), and the
 #: stage numbers its first level starts at and its last keeps.
@@ -98,7 +103,7 @@ AREAS = [
         "area": "Thornwood",
         "title": "Thornwood",
         "prefix": "2",
-        "rooms": [10, 10, 15, 15, 15, 15, 20, 20, 20, 25],
+        "rooms": [10, 10, 10, 10, 15],
         "layout": lambda rng, n: thorn_layout(rng),
         "angel": lambda rng: thorn_layout(rng, light=True),
         "heart": ("Brood Clearing", "ThornBoss", thorn.BOSS_ARENA),
@@ -120,7 +125,7 @@ AREAS = [
         "area": "DrownedVillage",
         "title": "Drowned Village",
         "prefix": "3",
-        "rooms": [10, 10, 10, 15, 15, 15, 15, 15, 20, 20, 20, 20, 20, 20, 25],
+        "rooms": [10, 10, 10, 10, 10, 10, 15],
         "layout": lambda rng, n: DROWNED_LAYOUTS[n % len(DROWNED_LAYOUTS)],
         "angel": lambda rng: ("DrownedOpen", []),
         "heart": ("Toll Clearing", "DrownedBoss", D.RUINS + D.CRATES),
@@ -140,7 +145,7 @@ AREAS = [
         "area": "BogheartCaverns",
         "title": "Bogheart Caverns",
         "prefix": "4",
-        "rooms": [10, 10, 10, 15, 15, 15, 15, 15, 20, 20, 20, 20, 20, 20, 25],
+        "rooms": [10, 10, 10, 10, 10, 10, 15],
         "layout": lambda rng, n: BOGHEART_LAYOUTS[n % len(BOGHEART_LAYOUTS)],
         "angel": lambda rng: ("BogheartOpen", D.MUSHROOMS),
         "heart": ("Bogheart Clearing", "BogheartBoss", D.STREAM + D.MUSHROOMS),
@@ -165,12 +170,15 @@ AREAS = [
         "area": "WindsweptCliffs",
         "title": "Windswept Cliffs",
         "prefix": "5",
-        "rooms": [10, 10, 10, 15, 15, 15, 15, 15, 20, 20, 20, 20, 20, 20, 25],
+        "rooms": [10, 10, 10, 10, 10, 10, 10, 10, 10, 15],
         "layout": lambda rng, n: a5.LAYOUTS[n % len(a5.LAYOUTS)],
         "angel": lambda rng: a5.ANGEL,
         "heart": ("Peak Clearing", a5.HEART[0], a5.HEART[1]),
         "boss": ("Tempest Peak", "tempestRoc"),
-        "elite": {4: "stormRoc, harpy, harpy", 9: "stormRoc, cliffGoat, gustShaman, cliffGoat"},
+        #: 5-5's heart a Storm Roc with four more since its level became ten
+        #: rooms (2026-12-05): with two harpies it brought less health than
+        #: the fight before it (tests/AreaLevels.spec)
+        "elite": {4: "stormRoc, cliffGoat, harpy, gustShaman, cliffGoat, harpy", 9: "stormRoc, cliffGoat, gustShaman, cliffGoat"},
         #: Wind Tunnel rooms: from 5-6 on, every third fight a gust
         #: crosses (`RoomConfig.gust`, `Arena/WindGusts`).
         "gust": {"from": 6, "every": 3},
@@ -195,7 +203,7 @@ AREAS = [
         "area": "FrostpeakPass",
         "title": "Frostpeak Pass",
         "prefix": "6",
-        "rooms": [10, 10, 10, 15, 15, 15, 15, 20, 20, 25],
+        "rooms": [10, 10, 10, 10, 10, 10, 10, 10, 10, 15],
         "layout": lambda rng, n: a6.LAYOUTS[n % len(a6.LAYOUTS)],
         "angel": lambda rng: a6.ANGEL,
         "heart": ("Frozen Lake", a6.HEART[0], a6.HEART[1], a6.HEART[2]),
@@ -204,7 +212,7 @@ AREAS = [
         #: health than the fight before it (tests/AreaLevels.spec)
         "elite": {4: "glacierGolem, frostGolem, yeti, yeti, snowSprite"},
         #: a room in the heart of a level that the elite leads
-        "mid": {(9, 13): "glacierGolem, frostGolem, yeti, yeti, snowSprite, snowSprite, snowSprite"},
+        "mid": {(9, 14): "glacierGolem, frostGolem, frostGolem, yeti, yeti, yeti, snowSprite, snowSprite"},
         #: Icefall rooms: from 6-6 on, every third fight icicles fall
         #: (`RoomConfig.icefall`, `Arena/Icefall`).
         "icefall": {"from": 6, "every": 3},

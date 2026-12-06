@@ -146,7 +146,10 @@ return function(t: TestRunner.Helper)
 				end
 			end
 		end
-		t.isTrue(waves >= 5 and rooms >= 5 and endless >= 1, "every kind of stage was read")
+		--[[ No campaign level is fought in waves since the areas were cut to
+		     rooms-only levels (2026-12-05); any Waves stage left is read
+		     all the same. ]]
+		t.isTrue(waves >= 0 and rooms >= 5 and endless >= 1, "every kind of stage was read")
 	end)
 
 	t.test("a stage names the arena of every room it plays", function()

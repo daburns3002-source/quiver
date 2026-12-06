@@ -639,13 +639,13 @@ return function(t: TestRunner.Helper)
 				Lobby.levelOpen(index, 1, { ["1-1"] = true }, nil, true) == nil,
 				"Endless before 1-10"
 			)
-			t.equal(Lobby.levelOpen(index, 1, { ["1-10"] = true }, nil, true), levels[1])
+			t.equal(Lobby.levelOpen(index, 1, { ["1-5"] = true }, nil, true), levels[1])
 			-- started from its mouth with 1-10 beaten, whichever way the switch is
-			t.equal(Lobby.startFor(at, index, 1, { ["1-10"] = true }), levels[1])
+			t.equal(Lobby.startFor(at, index, 1, { ["1-5"] = true }), levels[1])
 			-- and only from its own mouth
 			local spawn = origin + Vector3.new(LobbyConfig.spawn.X, 3, LobbyConfig.spawn.Y)
 			t.isTrue(
-				Lobby.startFor(spawn, index, 1, { ["1-10"] = true }) == nil,
+				Lobby.startFor(spawn, index, 1, { ["1-5"] = true }) == nil,
 				"Endless started from the campfire"
 			)
 		end
@@ -659,7 +659,7 @@ return function(t: TestRunner.Helper)
 		t.equal(Lobby.startFor(at, 1, 1, {}), levels[1])
 		t.equal(Lobby.startFor(at, 1, 1, nil), levels[1])
 		t.isTrue(Lobby.startFor(at, 1, 2, {}) == nil, "started 1-2 with 1-1 unbeaten")
-		t.isTrue(Lobby.startFor(at, 1, 10, nil) == nil, "started 1-10 with nothing beaten")
+		t.isTrue(Lobby.startFor(at, 1, 5, nil) == nil, "started 1-5 with nothing beaten")
 		-- 1-1 to 1-3 beaten: up to 1-4
 		local beaten = { ["1-1"] = true, ["1-2"] = true, ["1-3"] = true }
 		t.equal(Lobby.startFor(at, 1, 4, beaten), levels[4])

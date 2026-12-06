@@ -207,6 +207,13 @@
 	the day of the player's best Daily Run and that best (rooms cleared,
 	then time), and the last day they cleared one, which pays that day's
 	prize once. Nobody had played one, so an older profile has neither.
+
+	Version 34 (2026-12-05, the shorter areas): Mossy Glade and Thornwood
+	are five levels, the Drowned Village and Bogheart Caverns seven, the
+	Windswept Cliffs ten. A level before an area's new last keeps its name
+	and its record; the new last level is the boss's, so it takes what the
+	old last level held (won, stars, won on hard), and the levels past it
+	go (`SaveSchema.shorten`).
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -231,7 +238,38 @@ local TournamentRules = require(script.Parent.TournamentRules)
 
 local SaveSchema = {}
 
-SaveSchema.VERSION = 33
+--[[ Version 34's move onto the shorter areas, on `profile`'s level-keyed
+     records (`levelsBeaten`, `levelStars`, `hardBeaten`): a level before the
+     new last keeps its name and so its record; the new last level is the
+     boss's, so it takes the old last level's; the levels past it go. ]]
+local function shortenOne(record: { [string]: any }, prefix: string, was: number, now: number)
+	local last = record[`{prefix}-{was}`]
+	for n = now, was do
+		record[`{prefix}-{n}`] = nil
+	end
+	record[`{prefix}-{now}`] = last
+end
+
+SaveSchema.VERSION = 34
+
+--[[ Moves `profile`'s level records onto the shorter areas (version 34). ]]
+function SaveSchema.shorten(profile: Profile)
+	for _, area in SaveSchema.SHORTENED do
+		shortenOne(profile.levelsBeaten, area.prefix, area.was, area.now)
+		shortenOne(profile.levelStars, area.prefix, area.was, area.now)
+		shortenOne(profile.hardBeaten, area.prefix, area.was, area.now)
+	end
+end
+
+--[[ The areas made shorter in version 34 (owner, 2026-12-05): each one's
+     level prefix, how many levels it had, and how many it has now. ]]
+SaveSchema.SHORTENED = table.freeze({
+	{ prefix = "1", was = 10, now = 5 },
+	{ prefix = "2", was = 10, now = 5 },
+	{ prefix = "3", was = 15, now = 7 },
+	{ prefix = "4", was = 15, now = 7 },
+	{ prefix = "5", was = 15, now = 10 },
+})
 
 --[[ The classes' own weapons, owned from the start: one for every class a
      player can choose (`Util/ClassList`). Given on every load (`migrate`
@@ -796,6 +834,10 @@ function SaveSchema.migrate(raw: unknown): Profile
 	--[[ 32 -> 33: no Daily Run was played; a stored one is read field by
 	     field (`DailyRules.read`). ]]
 	profile.daily = DailyRules.read(data.daily)
+	--[[ 33 -> 34: the shorter areas (`SaveSchema.SHORTENED`, `shorten`). ]]
+	if version < 34 then
+		SaveSchema.shorten(profile)
+	end
 	return profile
 end
 

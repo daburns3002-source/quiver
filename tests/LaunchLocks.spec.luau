@@ -88,10 +88,10 @@ return function(t: TestRunner.Helper)
 		t.notNil(thornwood, "Thornwood is built")
 		t.notNil(endless, "Endless is built")
 		if thornwood and endless then
-			t.equal(LaunchLocks.portalWords(thornwood, true), "BEAT 1-10")
+			t.equal(LaunchLocks.portalWords(thornwood, true), "BEAT 1-5")
 			t.isFalse(LaunchLocks.portalOpen(thornwood, { ["1-9"] = true }, {}, true))
 			t.isFalse(LaunchLocks.portalOpen(endless, {}, { MossyGlade = true }, true))
-			t.isTrue(LaunchLocks.portalOpen(endless, { ["1-10"] = true }, {}, true))
+			t.isTrue(LaunchLocks.portalOpen(endless, { ["1-5"] = true }, {}, true))
 		end
 	end)
 

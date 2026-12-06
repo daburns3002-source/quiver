@@ -53,7 +53,9 @@
 	(`Server/Data/Season`). It gives fixed things only, never random ones.
 
 	`id` is the Creator Dashboard's number (universe 10772468005, "Archer Legends
-	[TEST]", created 2026-11-14 with managed pricing off so these prices hold);
+	[TEST]", created 2026-11-14 with managed pricing off so these prices hold;
+	the five deals and the four class bundles on 2026-12-06, the same way, at
+	the owner's word: "Use the dashboard");
 	a product or pass at 0 is shown but cannot be bought. What to create there:
 	`docs/ROBUX-STORE.md`.
 ]]
@@ -192,7 +194,7 @@ local products: { Product } = {
 	},
 	{
 		key = "DailyDeal",
-		id = 0,
+		id = 3740892206,
 		name = "Daily Deal",
 		robux = 19,
 		description = "40 gems and coins for 2 of your best egg. Once a day.",
@@ -204,7 +206,7 @@ local products: { Product } = {
 	},
 	{
 		key = "CoinSack",
-		id = 0,
+		id = 3740892540,
 		name = "Coin Sack",
 		robux = 25,
 		description = "Coins for 3 of your best egg.",
@@ -213,7 +215,7 @@ local products: { Product } = {
 	},
 	{
 		key = "EggPack",
-		id = 0,
+		id = 3740892813,
 		name = "Egg Pack",
 		robux = 29,
 		description = "4 of your best egg, hatched on the spot.",
@@ -223,7 +225,7 @@ local products: { Product } = {
 	},
 	{
 		key = "CratePack",
-		id = 0,
+		id = 3740892891,
 		name = "Crate Pack",
 		robux = 29,
 		description = "4 of your best crate for the class you play, opened on the spot.",
@@ -233,7 +235,7 @@ local products: { Product } = {
 	},
 	{
 		key = "HunterBundle",
-		id = 0,
+		id = 3740892959,
 		name = "Hunter's Bundle",
 		robux = 39,
 		description = "60 gems, 2 of your best egg, 2 of your best crate and coins for 1 more egg.",
@@ -248,7 +250,7 @@ local products: { Product } = {
 	},
 	{
 		key = "RangerBundle",
-		id = 0,
+		id = 3740893289,
 		name = "Ranger Bundle",
 		robux = 99,
 		description = "The Ranger's Mythic bow from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
@@ -260,7 +262,7 @@ local products: { Product } = {
 	},
 	{
 		key = "ArcanistBundle",
-		id = 0,
+		id = 3740893353,
 		name = "Arcanist Bundle",
 		robux = 99,
 		description = "The Arcanist's Mythic staff from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
@@ -272,7 +274,7 @@ local products: { Product } = {
 	},
 	{
 		key = "WardenBundle",
-		id = 0,
+		id = 3740893411,
 		name = "Warden Bundle",
 		robux = 99,
 		description = "The Warden's Mythic blade from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
@@ -284,7 +286,7 @@ local products: { Product } = {
 	},
 	{
 		key = "AssassinBundle",
-		id = 0,
+		id = 3740893475,
 		name = "Assassin Bundle",
 		robux = 99,
 		description = "The Assassin's Mythic daggers from your furthest area, 150 gems and coins for 3 eggs. Once per player.",

@@ -8,8 +8,10 @@
 	Laid out in points, not on the 16:9 sheet, so an upright phone (the game
 	is locked portrait) gets buttons a finger can hit. On a touch layout PLAY
 	is the middle of the bottom bar (`UI/LobbyBar`, owner, 2026-12-02), with
-	REWARDS, BADGES, PARTY and SETTINGS beside it and the station button just
-	above it (`UI/StationScreen`'s prompt). Sizes in `Config/LobbyHud`.
+	REWARDS, BADGES, PARTY and SHOP beside it and the station button just
+	above it (`UI/StationScreen`'s prompt), and settings is a cog under the
+	wallet (owner, 2026-12-06: SHOP took its place in the bar). Sizes in
+	`Config/LobbyHud`.
 
 	PLAY opens the area list (`UI/AreaScreen`; owner, 2026-11-14: "there
 	should be a screen where they can choose the area and then the level"),
@@ -30,6 +32,7 @@ local PadFocus = require(script.Parent.PadFocus)
 local PortalScreen = require(script.Parent.PortalScreen)
 local RobuxStore = require(script.Parent.RobuxStore)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local SettingsScreen = require(script.Parent.SettingsScreen)
 local StationScreen = require(script.Parent.StationScreen)
 
 local LobbyHud = {}
@@ -110,6 +113,33 @@ function LobbyHud.start()
 			end
 		)
 		plus.Name = "StorePlus"
+		if touch then
+			--[[ Settings, which SHOP took the bar's place of: a cog on a
+			     round piece under the +, a finger's size. ]]
+			local holder = Instance.new("Frame")
+			holder.Name = "Settings"
+			holder.BackgroundTransparency = 1
+			holder.ZIndex = 10
+			Chunky.put(sheet, holder, x + h * 6.5, g * k / 2 + h * 1.18, h, h)
+			local face = Instance.new("Frame")
+			face.Name = "Face"
+			face.BorderSizePixel = 0
+			face.Size = UDim2.fromScale(1, 1)
+			face.ZIndex = 11
+			face.Parent = holder
+			Chunky.light(face, Chunky.panelTop)
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0.5, 0)
+			corner.Parent = face
+			Chunky.outline(face, 4)
+			local inside = Instance.new("Frame")
+			inside.BackgroundTransparency = 1
+			inside.Position, inside.Size = UDim2.fromScale(0.13, 0.13), UDim2.fromScale(0.74, 0.74)
+			inside.ZIndex = 12
+			inside.Parent = face
+			SettingsScreen.cog(inside)
+			Chunky.press(holder, SettingsScreen.toggle)
+		end
 		-- one short glyph: its box grows so it reads as large as the amounts
 		local words = plus:FindFirstChild("Words", true)
 		if words and words:IsA("TextLabel") then

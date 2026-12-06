@@ -5,8 +5,10 @@
 	vertical layout for the lobby", and chose "Bottom bar"), in points on a
 	screen `w` by `h`, from its top left.
 
-	One row along the bottom: REWARDS, BADGES, a big PLAY, PARTY, SETTINGS
-	(`UI/LobbyBar`). Over it, the station button (`UI/StationScreen`); over
+	One row along the bottom: REWARDS, BADGES, a big PLAY, PARTY, SHOP
+	(`UI/LobbyBar`; SHOP took SETTINGS's place on 2026-12-06, owner: "where
+	is the shop button at the bottom", and settings became a cog under the
+	wallet, `UI/LobbyHud`). Over it, the station button (`UI/StationScreen`); over
 	that, JUMP and SPRINT at the right (`Input/LobbyButtons`), so nothing on a
 	phone's lobby can touch anything else. Sizes in `Config/LobbyHud`.
 ]]
@@ -36,7 +38,7 @@ export type Layout = {
 	jumpBottom: number,
 }
 
-LobbyBarRules.ORDER = table.freeze({ "Rewards", "Badges", "Play", "Party", "Settings" })
+LobbyBarRules.ORDER = table.freeze({ "Rewards", "Badges", "Play", "Party", "Shop" })
 
 --[[ Whether a screen gets the bar: held upright, or a phone. The same test
      as `StationScreen.touchLayout`. ]]

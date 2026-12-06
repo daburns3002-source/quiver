@@ -31,14 +31,25 @@
 	turning a page or picking a tile never rebuilds the panel or re-pops it.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Chunky = require(script.Parent.Chunky)
 local Dex = require(ReplicatedStorage.Shared.Config.Dex)
 local DexBook = require(ReplicatedStorage.Shared.Util.DexBook)
+local EggRules = require(ReplicatedStorage.Shared.Util.EggRules)
+local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local HatchStand = require(script.Parent.HatchStand)
 local Kit = require(script.Parent.Kit)
 local NewEnemies = require(ReplicatedStorage.Shared.Config.NewEnemies)
+local PageRules = require(ReplicatedStorage.Shared.Util.PageRules)
+local PrizeRules = require(ReplicatedStorage.Shared.Util.PrizeRules)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local RobuxStore = require(script.Parent.RobuxStore)
+local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
 local StationScreen = require(script.Parent.StationScreen)
 
 local DexScreen = {}
@@ -84,6 +95,10 @@ type Layout = {
 	title: { number },
 	count: { number },
 	grid: { number }, -- the box the tiles are fitted into
+	--[[ The strip along a page's foot that says what finishing it pays
+	     (`Util/PageRules`), and how tall the tiles' box is over it. ]]
+	prize: { number },
+	prizeGrid: number,
 	gap: number,
 	--[[ The largest a tile is drawn: three enemies would otherwise be a
 	     third of the page each and run off its foot. ]]
@@ -105,6 +120,8 @@ local WIDE: Layout = {
 	title = { 700, 310, 620, 72 },
 	count = { 1334, 310, 284, 72 },
 	grid = { 606, 396, 1106, 598 },
+	prize = { 606, 908, 1106, 88 },
+	prizeGrid = 500,
 	gap = 14,
 	most = 300,
 }
@@ -124,6 +141,8 @@ local TALL: Layout = {
 	title = { 200, 862, 420, 80 },
 	count = { 632, 862, 250, 80 },
 	grid = { 82, 960, 916, 872 },
+	prize = { 82, 1742, 916, 92 },
+	prizeGrid = 770,
 	gap = 12,
 	most = 300,
 }
@@ -201,6 +220,84 @@ local function leaf(sheet: Chunky.Sheet, theme: Dex.AreaTheme, box: { number }):
 		end)
 	end
 	return ground
+end
+
+--[[ What a finished page pays, as pictures beside numbers: the best egg
+     and crate open to the player, as REWARDS draws them, then the one
+     diamond and the one coin (rule 15). ]]
+local function prizeChips(profile: SaveSchema.Profile, prize: Goals.Prize): { RobuxStore.Chip }
+	local chips: { RobuxStore.Chip } = {}
+	if prize.eggs and prize.eggs > 0 then
+		local eggs = GearAssets.areaPictures.eggs
+		local key = PrizeRules.eggKey(profile.bossesBeaten)
+		local egg = if key then EggRules.find(key) else nil
+		table.insert(chips, {
+			icon = (if egg then eggs[egg.area] else nil) or eggs.MossyGlade,
+			words = `x{prize.eggs}`,
+		})
+	end
+	if prize.crates and prize.crates > 0 then
+		local chests = GearAssets.areaPictures.chests
+		local class = Players.LocalPlayer:GetAttribute("Class")
+		local index = PrizeRules.crateIndex(
+			if type(class) == "string" then class else nil,
+			profile.bossesBeaten
+		)
+		local crate = if index then Shop.crates[index] else nil
+		table.insert(chips, {
+			icon = (if crate then chests[crate.area] else nil) or chests.MossyGlade,
+			words = `x{prize.crates}`,
+		})
+	end
+	if prize.gems and prize.gems > 0 then
+		table.insert(chips, { icon = ShopAssets.gem, words = Chunky.commas(prize.gems) })
+	end
+	if prize.coins and prize.coins > 0 then
+		table.insert(chips, { icon = ShopAssets.coin, words = Chunky.commas(prize.coins) })
+	end
+	return chips
+end
+
+--[[ The strip along a page's foot (owner, 2026-12-06: "there should be
+     rewards for completing dex pages"; the prizes were there since
+     2026-11-14, but only REWARDS showed them): PAGE PRIZE, what it pays,
+     and CLAIM once every entry the page asks for is found. The server
+     judges the claim (`Data/Rewards`, `Util/PageRules`). ]]
+local function prizeStrip(
+	sheet: Chunky.Sheet,
+	profile: SaveSchema.Profile,
+	prize: PageRules.Page,
+	box: { number }
+)
+	local x, y, w, h = box[1], box[2], box[3], box[4]
+	plate(sheet, "PAGE PRIZE", { x, y + (h - 64) / 2, w * 0.22, 64 }, Chunky.gold).Name =
+		"PrizeWord"
+	local gives = Instance.new("Frame")
+	gives.Name = "Prize"
+	gives.BorderSizePixel = 0
+	gives.BackgroundColor3 = Chunky.panelBottom
+	gives.ZIndex = 6
+	Chunky.put(sheet, gives, x + w * 0.24, y + 4, w * 0.46, h - 8)
+	Chunky.round(gives, h)
+	Chunky.outline(gives, 3, Chunky.glow).Transparency = 0.4
+	RobuxStore.chipRow(gives, prizeChips(profile, prize.prize), 6)
+	local bx, bw = x + w * 0.72, w * 0.28
+	if prize.claimed then
+		plate(sheet, "CLAIMED", { bx, y + (h - 64) / 2, bw, 64 }, Chunky.green).Name = "Claimed"
+	elseif PageRules.ready(prize) then
+		local claim = Chunky.button(sheet, "CLAIM", Chunky.green, bx, y, bw, h, function()
+			Remotes.event(Remotes.RewardClaim):FireServer("page", prize.key)
+		end)
+		claim.Name = "Claim"
+		local face = claim:FindFirstChild("Face", true)
+		if face and face:IsA("GuiObject") then
+			Chunky.gleam(face)
+		end
+	else
+		-- how far along: a pets page asks only for the pets an egg holds
+		plate(sheet, `{prize.found} / {prize.total}`, { bx, y + (h - 64) / 2, bw, 64 }).Name =
+			"PrizeCount"
+	end
 end
 
 function DexScreen.start()
@@ -405,7 +502,19 @@ function DexScreen.start()
 
 			--[[ The tiles, as large as the page allows for however many the
 			     area has, centred on it. ]]
-			local gx, gy, gw, gh = L.grid[1], L.grid[2], L.grid[3], L.grid[4]
+			-- this page's prize, if it has one: the tiles give its strip their foot
+			local prize: PageRules.Page? = nil
+			local profile = s.profile
+			if here and profile then
+				local key = PageRules.key(book, here)
+				for _, each in PageRules.pages(profile) do
+					if each.key == key then
+						prize = each
+					end
+				end
+			end
+			local gx, gy, gw = L.grid[1], L.grid[2], L.grid[3]
+			local gh = if prize then L.prizeGrid else L.grid[4]
 			local columns, size = HatchStand.grid(#shown, gw, gh, L.gap)
 			size = math.min(size, L.most)
 			local rows = math.max(math.ceil(#shown / columns), 1)
@@ -463,6 +572,10 @@ function DexScreen.start()
 						fill(0)
 					end
 				end)
+			end
+
+			if prize and profile then
+				prizeStrip(leafOn, profile, prize, L.prize)
 			end
 
 			if step ~= 0 then

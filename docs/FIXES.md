@@ -16,6 +16,29 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## The STORE was two tabs of small cards; the Dex did not show a page's prize (2026-12-06)
+
+**Seen:** the owner, with another game's shop open: "this is what i want my shop to look like",
+"make everything more readable", "it should look like the shop from the game"; then "there should
+be rewards for completing dex pages" and "where is the shop button at the bottom".
+**Cause:** the STORE hid half of what it sells behind a tab, on cards a third of the panel wide. A
+finished Dex page has paid a prize since 2026-11-14, but only REWARDS listed it: the Dex itself
+said nothing. The phone's bottom bar had no way to the STORE but the small + by the gems.
+**Fix:** the STORE is one panel of wide banners, everything on show at once (`Util/StoreLayout`,
+`UI/RobuxStore`): STARTER PACK with what it gives, GEMS with a column a pack, PASSES with a column
+a pass, each over its own green button. Every Dex page has a PAGE PRIZE strip along its foot: what
+it pays, how far along it is, and CLAIM when it is finished (`UI/DexScreen`; the server judges it
+as before). SHOP took SETTINGS's place in the phone's bottom bar (the owner chose the swap), and
+settings is a cog under the wallet (`UI/LobbyBar`, `UI/LobbyHud`).
+**Tried and put back the same day:** the hatchery and the Blacksmith's crates as a one-at-a-time
+showcase ("i dont like that actually for the crates and pets, change it back to the other one").
+**Measured:** `tests/StoreLayout.spec` (2: every banner on the panel, every piece on its banner
+and apart, buttons a finger tall, wide and upright, with the starter pack or without) passes under
+Lune with the RobuxStore, LobbyHud, Gifts and DexBook specs (53 tests).
+**Seen in Studio (wide screen):** the STORE, and the Mossy Glade enemies page with its prize strip.
+**Not seen:** either on an upright phone; the bottom bar's SHOP and the cog (touch only); CLAIM
+pressed on a finished page.
+
 ## On a phone the egg and chest openings were small (2026-12-02)
 
 **Seen:** the owner, on their own phone: "make the models on the phone bigger", "models for opening

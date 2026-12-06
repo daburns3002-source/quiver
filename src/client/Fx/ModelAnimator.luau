@@ -50,6 +50,8 @@ local Workspace = game:GetService("Workspace")
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local ModelClip = require(ReplicatedStorage.Shared.Util.ModelClip)
 
+local Device = require(script.Parent.Parent.Device)
+
 local log = Log.forTag("ModelAnimator")
 
 local ModelAnimator = {}
@@ -110,12 +112,21 @@ type Animator = {
 	driven: { Driven },
 	pivotRest: CFrame,
 	time: number,
+	--[[ On a tier that poses every few frames (`DeviceTiers.animateEvery`):
+	     which of those frames is this model's, and the time gathered since
+	     its last pose. ]]
+	slot: number,
+	owed: number,
 	rigid: boolean,
 	--[[ Where a part rests in the pivot's space (see `attach`). ]]
 	restOf: (BasePart) -> CFrame,
 }
 
 local animators: { [Model]: Animator } = {}
+--[[ The frame count, and the slot the next model attached takes: models are
+     spread over the frames a tier poses on, so each frame does its share. ]]
+local frame = 0
+local nextSlot = 0
 --[[ When each model still arriving was first found short of its parts. ]]
 local arriving: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local folder: Instance? = nil
@@ -219,9 +230,12 @@ function ModelAnimator.attach(model: Model, key: string, quiet: boolean?): boole
 		driven = {},
 		pivotRest = pivot,
 		time = 0,
+		slot = nextSlot,
+		owed = 0,
 		rigid = model:GetAttribute(RIGID_ATTRIBUTE) == true,
 		restOf = restOf,
 	}
+	nextSlot += 1
 	for _, part in parts do
 		drive(a, part)
 	end
@@ -339,6 +353,8 @@ function ModelAnimator.pose(model: Model, time: number)
 end
 
 local function step(dt: number)
+	frame += 1
+	local every = Device.tier().animateEvery
 	for model, a in animators do
 		if not model.Parent then
 			animators[model] = nil
@@ -355,12 +371,18 @@ local function step(dt: number)
 		if type(span) == "number" and span > 0 and clip then
 			pace *= clip.length / span
 		end
+		--[[ Not this model's frame: its time waits for the next pose. ]]
+		if every > 1 and (frame + a.slot) % every ~= 0 then
+			a.owed += dt
+			continue
+		end
 		local at = model:GetAttribute(AT_ATTRIBUTE)
 		if type(at) == "number" then
 			a.time = math.max(0, Workspace:GetServerTimeNow() - at) * pace
 		else
-			a.time += dt * pace
+			a.time += (dt + a.owed) * pace
 		end
+		a.owed = 0
 		queuePose(model, a.time)
 	end
 	flush()

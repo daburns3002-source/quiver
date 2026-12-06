@@ -758,7 +758,8 @@ function Chunky.tab(
 	y: number,
 	w: number,
 	h: number,
-	action: () -> ()
+	action: () -> (),
+	accent: Color3?
 ): Frame
 	local holder = Instance.new("Frame")
 	holder.Name = "ChunkyTab"
@@ -787,6 +788,17 @@ function Chunky.tab(
 	local t = Chunky.text(face, words, if on then Palette.tabOnText else Palette.tabOffText, 0)
 	t.Name = "Words"
 	t.Position, t.Size = UDim2.fromScale(0.08, 0.16), UDim2.fromScale(0.84, 0.66)
+	--[[ A tab with a colour of its own carries it in a strip under its word,
+	     lit full on the tab shown (`UI/RewardColours`). ]]
+	if accent then
+		local strip = fill(face, accent, 12)
+		strip.Name = "Accent"
+		strip.AnchorPoint = Vector2.new(0.5, 0)
+		strip.Position, strip.Size = UDim2.fromScale(0.5, 0.83), UDim2.fromScale(0.56, 0.09)
+		strip.BackgroundTransparency = if on then 0 else 0.25
+		Chunky.round(strip, 6)
+		Chunky.outline(strip, 2, Chunky.edge)
+	end
 	pressable(holder, body, action)
 	return holder
 end

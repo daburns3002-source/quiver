@@ -61,6 +61,7 @@ local PrizeRules = require(ReplicatedStorage.Shared.Util.PrizeRules)
 local QuestPointer = require(script.Parent.Parent.Fx.QuestPointer)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Reveal = require(script.Parent.Reveal)
+local RewardColours = require(script.Parent.RewardColours)
 local RewardRules = require(ReplicatedStorage.Shared.Util.RewardRules)
 local Rewards = require(ReplicatedStorage.Shared.Config.Rewards)
 local RunPaused = require(script.Parent.Parent.RunPaused)
@@ -145,6 +146,11 @@ local function words(
 end
 
 local function icon(sheet: Chunky.Sheet, asset: string, x: number, y: number, size: number)
+	-- a gem, a coin, an egg or a crate glows in its own colour (`UI/RewardColours`)
+	local colour = RewardColours.of(asset)
+	if colour then
+		RewardColours.behind(sheet, x, y, size, colour)
+	end
 	local picture = Kit.image(sheet.canvas, asset)
 	picture.ZIndex = 30
 	Chunky.put(sheet, picture, x, y, size, size)
@@ -281,14 +287,24 @@ local function row(
 )
 	local card = Chunky.card(sheet, x, y, w, h)
 	local ready = spec.have >= spec.goal and not spec.claimed
+	-- a quest or a goal still to finish carries its tab's colour, lightly
+	if not spec.claimed then
+		RewardColours.wash(card, RewardColours.tabs[tab or "QUESTS"], 0.72)
+	end
 	local buttonW, giftW = 190, 150
 	local size = h - 28
 	local art = PICTURES[spec.kind] or ShopAssets.gem
+	--[[ A quest's or a goal's own picture glows in its tab's colour, unless
+	     it is a prize with a colour of its own (`icon`). ]]
+	local tint = if RewardColours.of(art) then nil else RewardColours.tabs[tab or "QUESTS"]
 	if spec.medals then
 		--[[ A goal: its picture a little smaller, and bronze, silver and
 		     gold in a row under it, each lit once it is won. ]]
 		local disc, gap = math.floor(size * 0.24), 6
 		local small = size - disc - 6
+		if tint then
+			RewardColours.behind(sheet, x + 16 + (size - small) / 2, y + 12, small, tint, 0.5)
+		end
 		icon(sheet, art, x + 16 + (size - small) / 2, y + 12, small)
 		local mx = x + 16 + (size - (disc + gap) * #Goals.medals + gap) / 2
 		for index, colour in Goals.medalColours do
@@ -302,6 +318,9 @@ local function row(
 			Chunky.outline(medal, 3)
 		end
 	else
+		if tint then
+			RewardColours.behind(sheet, x + 16, y + 14, size, tint, 0.5)
+		end
 		icon(sheet, art, x + 16, y + 14, size)
 	end
 	local tx = x + 16 + size + 18
@@ -382,8 +401,28 @@ local function dayCard(
 )
 	local gift = Rewards.calendar[index]
 	local card = Chunky.card(sheet, x, y, w, h)
-	if state == "ready" then
-		Chunky.outline(card, 9, Chunky.gold)
+	--[[ Each day's frame in its prize's colour, the gems' blue, and the
+	     last day, the week's biggest, purple (`UI/RewardColours`); the day
+	     to claim today in gold. ]]
+	local last = index == #Rewards.calendar
+	local plain = card:FindFirstChildOfClass("UIStroke")
+	if plain then
+		plain:Destroy()
+	end
+	local ring = Chunky.outline(
+		card,
+		if state == "ready" then 9 else 5,
+		if state == "ready"
+			then Chunky.gold
+			elseif last then RewardColours.big
+			else RewardColours.gem
+	)
+	ring.Transparency = if state == "ready" then 0 else 0.15
+	if state ~= "claimed" then
+		RewardColours.wash(card, if last then RewardColours.big else RewardColours.gem)
+	end
+	if last and state ~= "claimed" then
+		RewardColours.behind(sheet, x + w * 0.1, y + h * 0.1, w * 0.8, RewardColours.big, 0.55)
 	end
 	words(sheet, `DAY {index}`, x + 10, y + h * 0.05, w - 20, h * 0.17, Enum.TextXAlignment.Center)
 	local size = h * 0.3
@@ -517,6 +556,9 @@ local function chestBar(sheet: Chunky.Sheet, x: number, y: number, w: number, h:
 	local textW = if up then w - (tx - x) - 20 else w - (tx - x) - buttonW - 330
 	if spec.faded then
 		card.BackgroundColor3 = Chunky.pale
+	else
+		-- in its prize's colour: an egg's pink, a crate's green (`UI/RewardColours`)
+		RewardColours.wash(card, RewardColours.of(spec.art) or RewardColours.egg, 0.62)
 	end
 	words(
 		sheet,
@@ -663,22 +705,23 @@ local function giftCard(
 )
 	local state = PlaytimeRules.state(p.playtime, now, index)
 	local card = Chunky.card(sheet, x, y, w, h)
+	local pay = prizePay(p, PlaytimeRules.prize(index))
 	if state == "claimed" then
 		card.BackgroundColor3 = Chunky.pale
+	else
+		-- in the colour of its first prize (`UI/RewardColours`)
+		local first = pay[1]
+		RewardColours.wash(
+			card,
+			RewardColours.of(first and first.asset) or RewardColours.tabs.GIFTS,
+			0.6
+		)
 	end
 	local minutes = PlaytimeRules.opensAt(index) // 60
 	words(sheet, `{minutes} MIN`, x + 10, y + 12, w - 20, 40, Enum.TextXAlignment.Center)
 	local bh = 72
 	local top = y + 60
-	payAt(
-		sheet,
-		prizePay(p, PlaytimeRules.prize(index)),
-		x + 18,
-		top,
-		w - 30,
-		h - (top - y) - bh - 26,
-		72
-	)
+	payAt(sheet, pay, x + 18, top, w - 30, h - (top - y) - bh - 26, 72)
 	local bx, by, bw = x + 14, y + h - bh - 14, w - 28
 	if state == "ready" then
 		Chunky.gleam(Chunky.button(sheet, "CLAIM", Chunky.green, bx, by, bw, bh, function()
@@ -769,6 +812,7 @@ local function draw(s: StationScreen.Screen)
 		table.insert(modes, {
 			words = name,
 			on = showing == name,
+			accent = RewardColours.tabs[name],
 			pick = function()
 				if tab ~= name then
 					tab = name

@@ -23,6 +23,7 @@ local Chunky = require(script.Parent.Chunky)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Kit = require(script.Parent.Kit)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local RewardColours = require(script.Parent.RewardColours)
 local RewardPickRules = require(ReplicatedStorage.Shared.Util.RewardPickRules)
 local RobuxStore = require(script.Parent.RobuxStore)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
@@ -88,6 +89,11 @@ local function words(
 end
 
 local function icon(sheet: Chunky.Sheet, asset: string, x: number, y: number, size: number)
+	-- a gem, a coin, an egg or a crate glows in its own colour (`UI/RewardColours`)
+	local colour = RewardColours.of(asset)
+	if colour then
+		RewardColours.behind(sheet, x, y, size, colour)
+	end
 	local picture = Kit.image(sheet.canvas, asset)
 	picture.ZIndex = 30
 	Chunky.put(sheet, picture, x, y, size, size)
@@ -194,8 +200,23 @@ local function cell(
 	local locked = track == "premium" and not s.premium
 	if claimed then
 		card.BackgroundColor3 = Chunky.pale
-	elseif track == "premium" then
-		card.BackgroundColor3 = Chunky.lit(Chunky.gold)
+	else
+		RewardColours.wash(
+			card,
+			if track == "premium" then RewardColours.premium else RewardColours.free
+		)
+		-- each track framed in its own colour: FREE green, PREMIUM gold
+		local plain = card:FindFirstChildOfClass("UIStroke")
+		if plain then
+			plain:Destroy()
+		end
+		Chunky.outline(
+			card,
+			5,
+			if track == "premium" then RewardColours.premium else RewardColours.free
+		).Transparency = if locked
+			then 0.45
+			else 0.1
 	end
 	local buttonW = math.min(170, w * 0.36)
 	local list = lines(prize, def, area, track)
@@ -382,8 +403,15 @@ function SeasonTab.draw(profile: SaveSchema.Profile, area: Area)
 	local tier = SeasonRules.tier(mine.xp)
 	words(sheet, string.format("TIER %d / %d", tier, #Season.tiers), x, rowY, w * 0.3, tierH)
 	local into, need = SeasonRules.bar(mine.xp)
-	local trough =
-		Chunky.bar(sheet, into / need, Chunky.lime, x + w * 0.32, rowY + 6, w * 0.68, tierH - 12)
+	local trough = Chunky.bar(
+		sheet,
+		into / need,
+		RewardColours.gem,
+		x + w * 0.32,
+		rowY + 6,
+		w * 0.68,
+		tierH - 12
+	)
 	local count = Chunky.text(
 		trough,
 		if tier >= #Season.tiers
@@ -412,8 +440,8 @@ function SeasonTab.draw(profile: SaveSchema.Profile, area: Area)
 		)
 		t.TextColor3 = colour
 	end
-	trackName("FREE", 0, Chunky.ink)
-	trackName("PREMIUM", 1, Chunky.gold)
+	trackName("FREE", 0, RewardColours.free)
+	trackName("PREMIUM", 1, RewardColours.premium)
 
 	-- the tiers, from 1, the list starting where the player is
 	local owed = if running and s.key == running.key then #SeasonRules.owed(s) else 0

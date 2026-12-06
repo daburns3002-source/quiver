@@ -55,6 +55,8 @@ local PetAuras = {
 		-- family's gold aura and sparkles, the Abyss Jelly the Mythic rainbow
 		TideWilf = "Legendary",
 		AbyssJelly = "Mythic",
+		-- the Old Tollcrab's heir (2026-12-06), the egg's other Legendary
+		TollPrince = "Legendary",
 		-- Bogheart Caverns (docs/PETS-BOGHEART.md): the Wilf and the boss
 		-- heir in the gold; the Prism Leviathan glows its own lake cyan
 		-- (owner, 2026-11-06: a Mythic no longer has to be rainbow)

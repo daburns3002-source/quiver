@@ -71,6 +71,7 @@ local Economy = {
 			bossItem = "TollBronze",
 			firstBossGems = 110,
 			bossGems = 20,
+			firstClearEgg = "DrownedEgg",
 		},
 		BogheartCaverns = {
 			killCoins = 70,

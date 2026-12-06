@@ -54,14 +54,26 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
-	--[[ Drowned Village (docs/PETS-DROWNED.md): five imported, benched
-	     until the egg has its eight and its hatch art. ]]
-	t.test("the Drowned Village's five are modelled and benched", function()
-		for _, pet in { "SlateTurtle", "BuoyPuffer", "Inkpot", "TideWilf", "AbyssJelly" } do
+	--[[ Drowned Village (docs/PETS-DROWNED.md): the owner's five Tripo
+	     pets and the three Claude Design ones (2026-12-06), all modelled and
+	     all in the Drowned Egg. ]]
+	t.test("the Drowned Village's eight are modelled and in its egg", function()
+		for _, pet in
+			{
+				"DockOtter",
+				"ReedDuck",
+				"SlateTurtle",
+				"BuoyPuffer",
+				"Inkpot",
+				"TideWilf",
+				"TollPrince",
+				"AbyssJelly",
+			}
+		do
 			t.notNil(Pets[pet], pet)
 			t.notNil(ReplicatedStorage.Shared.Config.PetModels:FindFirstChild(pet), pet)
 			if Pets[pet] then
-				t.isNil(Pets[pet].egg, pet)
+				t.equal(Pets[pet].egg, "DrownedEgg", pet)
 			end
 		end
 	end)

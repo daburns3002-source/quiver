@@ -727,6 +727,27 @@ export type EnemyLunge = {
 	--[[ Seconds whoever a landed `spot` hits stays chilled
 	     (`Balance.Chill`). Nil chills nobody. ]]
 	chill: number?,
+	--[[ What a thrown `spot` (`lob`) is (docs/DROWNED-VILLAGE.md,
+	     2026-12-06): nil a snowball; "Glob" a ball of poison slime (the
+	     Toxic Toad's spit); "Echo" nothing in the air at all -- the mark
+	     glows on the floor and the echo of a bell strikes it (the Bell
+	     Ringer's Echo Mark). ]]
+	look: ("Glob" | "Echo")?,
+	--[[ Poison left on the floor where a `spot` lands (the Toxic Toad's
+	     puddle): the Spore Puff's cloud, laid where the spit came down
+	     rather than where a body fell, so the room fills with ground to keep
+	     off. Nil leaves the floor alone. ]]
+	puddle: EnemyBurst?,
+}
+
+--[[ Its first fall is not its last (the Drowned Zombie, owner 2026-10-26:
+     "rises once after it is killed, then stays dead for good; killed while
+     burning, it never rises at all"). It lies where it fell for `delay`
+     seconds, out of reach of every shot, then stands up with `health` of
+     its full health. ]]
+export type EnemyRise = {
+	delay: number,
+	health: number,
 }
 
 export type EnemyConfig = {
@@ -759,6 +780,8 @@ export type EnemyConfig = {
 	split: EnemySplit?,
 	--[[ A cloud of spores where it dies (`EnemyBurst`). ]]
 	burst: EnemyBurst?,
+	--[[ It gets back up once (`EnemyRise`). ]]
+	rise: EnemyRise?,
 	boss: EnemyBoss?,
 	--[[ Lunging attacks, in place of the plain melee hit. ]]
 	lunges: { EnemyLunge }?,
@@ -1383,6 +1406,118 @@ local thornling: EnemyConfig = {
 }
 
 --[[
+	The Drowned Village's own three (docs/ENEMIES-AND-ARENAS.md, "3.
+	Drowned Village"; owner 2026-12-06: "build the drowned village and
+	bogheart content"), on their Claude Design models
+	(docs/design-prompts/drowned-bogheart-2026-12.md). PLACEHOLDER NUMBERS
+	until the owner plays them: area 3 sits between Thornwood and Bogheart,
+	so each is set between its nearest kin from the two.
+
+	The Drowned Zombie: the Charger, slow, that gets back up once
+	(`EnemyRise`). Killed while burning it stays down -- the counter the
+	owner named. Half its health when it rises, so the second fall is
+	quicker than the first.
+]]
+local drownedZombie: EnemyConfig = {
+	displayName = "DrownedZombie",
+	--[[ A shambler: it comes round slowly. ]]
+	turnRate = 300,
+	health = 340,
+	moveSpeed = 4.2,
+	attackRange = 4,
+	attackDamage = 60,
+	attackCooldown = 1.4,
+	knockback = 2,
+	hitboxSize = Vector3.new(3.2, 4.2, 2.6),
+	color = Color3.fromRGB(110, 140, 80),
+	xpReward = 18,
+	shot = nil,
+	rise = {
+		--[[ Long enough to walk away from the body and turn round. ]]
+		delay = 2.6,
+		health = 0.5,
+	},
+}
+
+--[[ The Ditch Eel: the Burrower's dive (`EnemyBurrow`) with a bite in
+     place of a volley. Under the flooded ground it passes beneath cover
+     and houses, so there is no hiding from it behind a wall; the ring
+     where it will come up is the warning, and it bites a beat after. ]]
+local ditchEel: EnemyConfig = {
+	displayName = "DitchEel",
+	--[[ Its box is a little bigger than the Burr Thistle's, so it turns no
+	     faster than the slowest of the size below it (`Balance.spec`). ]]
+	turnRate = 240,
+	health = 300,
+	moveSpeed = 5.4,
+	attackRange = 4.5,
+	attackDamage = 60,
+	attackCooldown = 0.9,
+	knockback = 2.5,
+	hitboxSize = Vector3.new(3.4, 4.2, 3.4),
+	color = Color3.fromRGB(70, 120, 50),
+	xpReward = 18,
+	shot = nil,
+	burrow = {
+		duration = 2.4,
+		surfaceTell = 0.8,
+		surfaceDistance = 3,
+		speedScale = 2,
+		cooldown = 3.2,
+	},
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 5.5,
+			telegraph = 0.45,
+			tell = "Flash" :: EnemyTell,
+			distance = 3,
+			speed = 16,
+			damageScale = 1,
+		},
+	},
+}
+
+--[[ The Bell Ringer's Echo Mark (owner's pick, 2026-10-26): it rings at
+     the player and a glowing ring lands under their feet; a beat later
+     the echo strikes that exact spot. A thrown `spot` with nothing thrown
+     (`EnemyLunge.look` "Echo"). Standing still gets you hit, so it
+     counters stop-to-shoot; it keeps its distance to ring again. ]]
+local bellRinger: EnemyConfig = {
+	displayName = "BellRinger",
+	--[[ A small figure: as quick to come round as the Spitter's size. ]]
+	turnRate = 360,
+	health = 300,
+	moveSpeed = 4.4,
+	--[[ The distance it holds; it rings from further. ]]
+	attackRange = 11,
+	attackDamage = 64,
+	attackCooldown = 3.2,
+	knockback = 3,
+	hitboxSize = Vector3.new(3, 4, 2.6),
+	color = Color3.fromRGB(130, 140, 100),
+	xpReward = 18,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 20,
+			--[[ It lifts the bell and rings: the mark is down from here. ]]
+			telegraph = 0.5,
+			tell = "Flash" :: EnemyTell,
+			distance = 20,
+			speed = 0,
+			damageScale = 1,
+			spot = 3.5,
+			--[[ The echo: a beat after the ring, 1.3 s from mark to strike,
+			     about the Yeti's snowball (1.5). ]]
+			lob = 0.8,
+			look = "Echo" :: "Echo",
+		},
+	},
+}
+
+--[[
 	The Hollow Fisherman, Drowned Village's caster (docs/ENEMIES-AND-ARENAS.md,
 	"3. Drowned Village"; its NEW ENEMY! card already reads "Casts its hook
 	and reels you in. Dodge the line and keep your distance!").
@@ -1571,6 +1706,52 @@ local oldTollcrab: EnemyConfig = {
 			clip = "",
 			windup = 1.4,
 		} :: BossSummon,
+	},
+}
+
+--[[ The Toxic Toad, Bogheart's fourth (from the cut Sunken Marsh,
+     docs/ENEMIES-AND-ARENAS.md: "Spitter · twist: shots leave a poison
+     puddle"; owner 2026-12-05: four enemies an area). It spits a glob of
+     slime at the spot the player stands on (a thrown `spot`, `look`
+     "Glob") and the glob leaves a puddle that hurts to stand in
+     (`EnemyLunge.puddle`), so a long fight fills the cave with ground to
+     keep off. PLACEHOLDER NUMBERS until the owner plays it. ]]
+local toxicToad: EnemyConfig = {
+	displayName = "ToxicToad",
+	turnRate = 240,
+	health = 420,
+	moveSpeed = 3.8,
+	--[[ The distance it holds; it spits from further. ]]
+	attackRange = 10,
+	attackDamage = 58,
+	attackCooldown = 2.8,
+	knockback = 2,
+	hitboxSize = Vector3.new(4, 3, 4),
+	color = Color3.fromRGB(120, 60, 170),
+	xpReward = 18,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 17,
+			telegraph = 0.6,
+			tell = "Flash" :: EnemyTell,
+			distance = 17,
+			speed = 0,
+			damageScale = 0.8,
+			spot = 3,
+			lob = 0.75,
+			look = "Glob" :: "Glob",
+			--[[ The Spore Puff's cloud, flat and longer: it is ground to
+			     keep off, not a burst to step out of. ]]
+			puddle = {
+				radius = 3,
+				delay = 0.3,
+				linger = 4.5,
+				every = 0.6,
+				damageScale = 0.25,
+			},
+		},
 	},
 }
 
@@ -4550,7 +4731,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 3,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4561,7 +4742,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 3,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4573,7 +4754,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4586,14 +4767,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4604,7 +4785,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4615,7 +4796,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-1",
@@ -4627,7 +4808,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village Angel 3-1",
@@ -4647,7 +4828,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { brambleBoar, hollowFisherman },
+		roster = { drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4658,7 +4839,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 3,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4669,7 +4850,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 4,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4681,7 +4862,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4694,14 +4875,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 4,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4712,7 +4893,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4723,7 +4904,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 5,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-2",
@@ -4735,7 +4916,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village Angel 3-2",
@@ -4755,7 +4936,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { burrThistle, hollowFisherman, brambleBoar },
+		roster = { drownedZombie, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4766,7 +4947,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4777,7 +4958,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 4,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4789,7 +4970,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4802,14 +4983,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4820,7 +5001,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4831,7 +5012,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-3",
@@ -4843,7 +5024,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village Angel 3-3",
@@ -4863,7 +5044,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { hollowFisherman, brambleBoar, burrThistle },
+		roster = { drownedZombie, ditchEel, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4874,7 +5055,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4885,7 +5066,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 4,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4897,7 +5078,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4910,14 +5091,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 5,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4928,7 +5109,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4939,7 +5120,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 6,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-4",
@@ -4951,7 +5132,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village Angel 3-4",
@@ -4971,7 +5152,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { brambleBoar, hollowFisherman, brambleSow },
+		roster = { ditchEel, drownedZombie, bellRinger },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -4982,7 +5163,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 4,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -4993,7 +5174,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -5005,7 +5186,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -5018,14 +5199,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -5036,7 +5217,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -5047,7 +5228,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-5",
@@ -5059,7 +5240,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village Angel 3-5",
@@ -5079,7 +5260,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 8,
-		roster = { hollowFisherman, brambleLurker, burrThistle },
+		roster = { bellRinger, ditchEel, drownedZombie, hollowFisherman },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5090,7 +5271,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5101,7 +5282,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 5,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5113,7 +5294,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5126,14 +5307,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 6,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5144,7 +5325,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5155,7 +5336,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 7,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-6",
@@ -5167,7 +5348,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village Angel 3-6",
@@ -5187,7 +5368,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 8,
-		roster = { brambleSow, hollowFisherman, brambleLurker },
+		roster = { drownedZombie, bellRinger, hollowFisherman, ditchEel },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5198,7 +5379,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5209,7 +5390,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5221,7 +5402,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 5,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5234,14 +5415,14 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5252,7 +5433,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5263,7 +5444,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 6,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5275,7 +5456,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village Angel 3-7",
@@ -5290,7 +5471,7 @@ local drownedLevelRooms: { RoomConfig } = {
 		arena = "DrownedOpen",
 		obstacles = {},
 		enemyCount = 7,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5301,7 +5482,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 7,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5312,7 +5493,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -16), size = Vector3.new(4.6, 1.6, 3.2) },
 		},
 		enemyCount = 8,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5324,7 +5505,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 8,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Drowned Village 3-7",
@@ -5337,7 +5518,7 @@ local drownedLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 11), size = Vector3.new(5, 1.6, 2.5) },
 		},
 		enemyCount = 8,
-		roster = { hollowFisherman, brambleBoar, brambleLurker, burrThistle },
+		roster = { hollowFisherman, bellRinger, ditchEel, drownedZombie },
 	},
 	{
 		name = "Toll Gate",
@@ -5647,7 +5828,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 4,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5663,7 +5844,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 4,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5677,7 +5858,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 4,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5689,7 +5870,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5703,7 +5884,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5719,7 +5900,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5733,7 +5914,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-3",
@@ -5745,7 +5926,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns Angel 4-3",
@@ -5774,7 +5955,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { sporePuff, glowcap },
+		roster = { sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-4",
@@ -5929,7 +6110,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 4,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -5945,7 +6126,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -5959,7 +6140,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -5971,7 +6152,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -5985,7 +6166,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -6001,7 +6182,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -6015,7 +6196,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-5",
@@ -6027,7 +6208,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns Angel 4-5",
@@ -6056,7 +6237,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 8,
-		roster = { sporePuff, glowcap, shellback },
+		roster = { sporePuff, toxicToad, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6070,7 +6251,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6086,7 +6267,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6100,7 +6281,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6112,7 +6293,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6126,7 +6307,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6142,7 +6323,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6156,7 +6337,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-6",
@@ -6168,7 +6349,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns Angel 4-6",
@@ -6197,7 +6378,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 8,
-		roster = { shellback, glowcap, sporePuff, sporePuff },
+		roster = { shellback, glowcap, sporePuff, toxicToad },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6211,7 +6392,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6227,7 +6408,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6241,7 +6422,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 5,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6253,7 +6434,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6267,7 +6448,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6283,7 +6464,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6297,7 +6478,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 6,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6309,7 +6490,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns Angel 4-7",
@@ -6338,7 +6519,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6352,7 +6533,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, -17.5), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 7,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6364,7 +6545,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 8,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6378,7 +6559,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 8,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Caverns 4-7",
@@ -6394,7 +6575,7 @@ local bogheartLevelRooms: { RoomConfig } = {
 			{ offset = Vector2.new(9, 10), size = Vector3.new(5, 4, 5) },
 		},
 		enemyCount = 8,
-		roster = { glowcap, glowcap, sporePuff, shellback },
+		roster = { glowcap, toxicToad, sporePuff, shellback },
 	},
 	{
 		name = "Bogheart Heart",
@@ -11022,8 +11203,12 @@ local Balance = {
 		SporePuff = sporePuff,
 		Glowcap = glowcap,
 		Shellback = shellback,
+		ToxicToad = toxicToad,
 		GrandmotherGulp = grandmotherGulp,
 		-- Drowned Village (2026-11-07: its portal opened)
+		DrownedZombie = drownedZombie,
+		DitchEel = ditchEel,
+		BellRinger = bellRinger,
 		HollowFisherman = hollowFisherman,
 		OldTollcrab = oldTollcrab,
 		-- the Windswept Cliffs (2026-11-27: its portal opened)
@@ -11262,6 +11447,13 @@ local Balance = {
 		     and the puff that blooms in it, the puff's own pink gone sickly. ]]
 		sporeColor = Color3.fromRGB(170, 230, 90),
 		sporeCloudColor = Color3.fromRGB(214, 150, 190),
+		--[[ The Toxic Toad's spit and the puddle it leaves: its own slime's
+		     lime over a deep poison purple (docs/design-prompts/
+		     drowned-bogheart-2026-12.md). ]]
+		globColor = Color3.fromRGB(176, 255, 60),
+		puddleColor = Color3.fromRGB(120, 60, 170),
+		--[[ The Reed Duck's decoy spot: its reed green. ]]
+		quackColor = Color3.fromRGB(120, 200, 70),
 		--[[
 			The footprint, drawn instantly at full size and left there.
 

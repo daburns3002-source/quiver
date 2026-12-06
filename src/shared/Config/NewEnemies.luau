@@ -49,9 +49,9 @@ export type Enemy = {
 	--[[ The area it is from, for a stage without one. ]]
 	area: string,
 	--[[ Out of the game but kept here, so it shows on neither the loading
-	     screen nor the dex. The Drowned Village's three unbuilt
-	     enemies are (2026-11-07); the Ember Wilf was, until the owner took
-	     it out for good on 2026-11-01. ]]
+	     screen nor the dex. The Drowned Village's three were until they
+	     were built (2026-11-07 to 2026-12-06); the Ember Wilf was, until the
+	     owner took it out for good on 2026-11-01. ]]
 	benched: boolean?,
 	--[[ Another enemy's spawn, not one of its area's four (owner,
 	     2026-12-05: "there should be 4 new enemies ... for each area"): its
@@ -225,29 +225,27 @@ local NewEnemies = {
 			area = "Thornwood",
 			spawn = true,
 		},
-		--[[ Drowned Village: designed, not built yet; named as they will be,
-		     and benched until each is modelled and in a roster (the area
-		     opened 2026-11-07 with the Hollow Fisherman alone). ]]
+		--[[ Drowned Village: the Hollow Fisherman opened the area alone
+		     (2026-11-07); the other three came in on their Claude Design
+		     models on 2026-12-06 (owner: "build the drowned village and
+		     bogheart content"). ]]
 		DrownedZombie = {
 			name = "DROWNED ZOMBIE",
-			description = "Slow but relentless. Rises again after it falls - unless it burns!",
+			description = "Slow but relentless. Gets back up once after it falls - unless it burns!",
 			picture = "rbxassetid://94789496316745",
 			area = "DrownedVillage",
-			benched = true,
 		},
 		DitchEel = {
 			name = "DITCH EEL",
 			description = "Slides through the flooded ground, under walls, and surfaces to bite!",
 			picture = "rbxassetid://103799368773499",
 			area = "DrownedVillage",
-			benched = true,
 		},
 		BellRinger = {
 			name = "BELL RINGER",
-			description = "Rings out a wide cone of sound. Step outside the wave!",
+			description = "Rings a mark under your feet. Keep moving before the echo strikes!",
 			picture = "rbxassetid://79054509181559",
 			area = "DrownedVillage",
-			benched = true,
 		},
 		HollowFisherman = {
 			name = "HOLLOW FISHERMAN",
@@ -272,6 +270,13 @@ local NewEnemies = {
 			name = "SHELLBACK",
 			description = "Slow, heavy and tough. A walking wall - shoot past it at the turrets!",
 			picture = "rbxassetid://127886942453836",
+			area = "BogheartCaverns",
+		},
+		--[[ Bogheart's fourth (2026-12-06), from the cut Sunken Marsh. ]]
+		ToxicToad = {
+			name = "TOXIC TOAD",
+			description = "Spits poison where you stand. Don't stay in the puddles!",
+			picture = "rbxassetid://101801158411008",
 			area = "BogheartCaverns",
 		},
 		-- Windswept Cliffs

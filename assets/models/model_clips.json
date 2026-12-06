@@ -770,5 +770,68 @@
   "moving": [
    "Attack"
   ]
+ },
+ "DockOtter": {
+  "glb": "assets/models/pets/drowned/dock_otter_merged.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "DrownedZombie": {
+  "glb": "assets/models/enemies/drowned/drowned_zombie_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "ToxicToad": {
+  "glb": "assets/models/enemies/bogheart/toxic_toad_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "DitchEel": {
+  "glb": "assets/models/enemies/drowned/ditch_eel_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "BellRinger": {
+  "glb": "assets/models/enemies/drowned/bell_ringer_merged.glb",
+  "loops": [
+   "Idle",
+   "Move",
+   "Attack wind-up"
+  ],
+  "moving": []
+ },
+ "ReedDuck": {
+  "glb": "assets/models/pets/drowned/reed_duck_merged.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
+ },
+ "TollPrince": {
+  "glb": "assets/models/pets/drowned/toll_prince_merged.glb",
+  "loops": [
+   "Idle",
+   "Follow"
+  ],
+  "moving": [
+   "Attack"
+  ]
  }
 }

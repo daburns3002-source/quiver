@@ -431,6 +431,31 @@ function PetBlurb.lines(key: string): { string }
 	if aloft then
 		add(string.format("Pebble Drop: %gx on anything in the air.", aloft.scale))
 	end
+	--[[ The Drowned Village's last three (2026-12-06). ]]
+	local fresh = spec.fresh
+	if fresh then
+		add(string.format("First Crack: %gx on an enemy nothing has hurt yet.", fresh.scale))
+	end
+	local decoy = spec.decoy
+	if decoy then
+		add(
+			string.format(
+				"False Quack: every %g seconds it quacks at the nearest enemy, which aims at an empty spot %g studs to your side for %g seconds. No damage, and bosses are not fooled.",
+				spec.every,
+				decoy.offset,
+				decoy.duration
+			)
+		)
+	end
+	local hush = spec.hush
+	if hush then
+		add(
+			string.format(
+				"Quiet Toll: each enemy its notes find starts no ranged attack for %g seconds. It still walks and bites; bosses only take the hit.",
+				hush
+			)
+		)
+	end
 	local wall = spec.wall
 	if wall then
 		add(

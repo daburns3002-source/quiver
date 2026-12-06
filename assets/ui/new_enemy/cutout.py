@@ -34,7 +34,7 @@ AREAS = [
     "mossy_glade", "thornwood", "drowned_village", "bogheart_caverns", "windswept_cliffs", "frostpeak_pass",
 ]
 # drawn on blue, because their own colours are magenta-pink
-BLUE = {"burr_thistle", "bramble_lurker", "spore_puff", "harpy"}
+BLUE = {"burr_thistle", "bramble_lurker", "spore_puff", "harpy", "toxic_toad"}
 # loose pieces that are part of the creature (the Snow Sprite's trail of ice
 # cubes): the smallest speck kept, as a share of the picture
 LOOSE = {"snow_sprite": 0.0002}

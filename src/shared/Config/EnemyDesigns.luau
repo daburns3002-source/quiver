@@ -128,6 +128,9 @@ local EYE_AMBER = Color3.fromRGB(255, 176, 32)
 local EYE_YELLOW = Color3.fromRGB(255, 226, 64)
 local EYE_ORANGE = Color3.fromRGB(255, 150, 40)
 local EYE_PINK = Color3.fromRGB(255, 96, 196)
+--[[ Act 2's glow (the Lowlands: poison and slow): a sickly lime, the
+     Drowned Village's and Bogheart's 2026-12-06 Claude Design enemies. ]]
+local EYE_LIME = Color3.fromRGB(180, 255, 70)
 --[[ Act 3's glow: the Windswept Cliffs' pale ice blue. ]]
 local EYE_ICE = Color3.fromRGB(150, 225, 255)
 local SPIKE_CYAN = Color3.fromRGB(90, 236, 255)
@@ -747,6 +750,14 @@ local secretChest: Design = {
 	imports, which face +Z and all carry `BLOCKY_TURN`. If it casts over its
 	shoulder in a playtest, this one field is the fix.
 ]]
+--[[ The Drowned Village's own three and Bogheart's Toxic Toad
+     (2026-12-06): each a shadow under its imported model (`Imported`
+     below), sized to its box in `Balance`. ]]
+local drownedZombie: Design = { shadow(3.2, 2.6, 4.2) }
+local ditchEel: Design = { shadow(3.4, 3.4, 4.2) }
+local bellRinger: Design = { shadow(3, 2.6, 4) }
+local toxicToad: Design = { shadow(4, 4, 3) }
+
 local hollowFisherman: Design = {
 	shadow(3.2, 2.8, 3.6),
 	{
@@ -909,12 +920,16 @@ local EnemyDesigns = {
 	Broodmother = broodmother,
 	Thornling = thornling,
 	-- Drowned Village
+	DrownedZombie = drownedZombie,
+	DitchEel = ditchEel,
+	BellRinger = bellRinger,
 	HollowFisherman = hollowFisherman,
 	OldTollcrab = oldTollcrab,
 	-- Bogheart Caverns
 	SporePuff = sporePuff,
 	Glowcap = glowcap,
 	Shellback = shellback,
+	ToxicToad = toxicToad,
 	GrandmotherGulp = grandmotherGulp,
 	-- Windswept Cliffs
 	Harpy = harpy,
@@ -931,6 +946,32 @@ local EnemyDesigns = {
 
 	--[[ Archetypes built from an imported model, by display name. ]]
 	Imported = {
+		--[[ The Drowned Village and Bogheart (Claude Design, 2026-12-06),
+		     Act 2's lime eyes. ]]
+		DrownedZombie = {
+			model = "DrownedZombie",
+			clips = "DrownedZombie",
+			eyes = "^M_Head_eyelime$",
+			eyeColor = EYE_LIME,
+		},
+		DitchEel = {
+			model = "DitchEel",
+			clips = "DitchEel",
+			eyes = "^Eyes$",
+			eyeColor = EYE_LIME,
+		},
+		BellRinger = {
+			model = "BellRinger",
+			clips = "BellRinger",
+			eyes = "^M_Face_eyeglow$",
+			eyeColor = EYE_LIME,
+		},
+		ToxicToad = {
+			model = "ToxicToad",
+			clips = "ToxicToad",
+			eyes = "^M_Head_eyelime$",
+			eyeColor = EYE_LIME,
+		},
 		--[[ The Windswept Cliffs (Claude Design, 2026-11-26), Act 3's
 		     pale-blue eyes; the flyers hover over their shadows (`lift`),
 		     the Tempest Roc's eyes are his own lightning yellow. ]]

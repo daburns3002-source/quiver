@@ -6,6 +6,11 @@ This is the one place the area's state is written down. It was spread across
 three tracker rows, two pet docs, a weapons doc and `docs/BOSSES.md`, which is
 why it kept looking more finished than it is.
 
+**2026-12-06: the area is whole.** Its own four enemies (the Drowned Zombie,
+Ditch Eel and Bell Ringer on Claude Design models, with the Hollow Fisherman)
+fill its rosters in place of Thornwood's stand-ins, and the Drowned Egg holds
+its eight pets (`docs/design-prompts/drowned-bogheart-2026-12.md`).
+
 **The short version (2026-11-05): the arena and its rooms are built; the area's
 own enemies are next.** The owner's kit is in game (`Config/ArenaKits.Drowned`),
 ten rooms are generated from the approved sheet (`tools/area34_rooms.py`), and
@@ -101,9 +106,11 @@ out of order.
 1. ~~**The arena.**~~ Done 2026-11-05: the owner's kit, imported.
 2. ~~**The kit, the rooms and the stages.**~~ Done 2026-11-05 (above). The
    stage is behind no portal until step 3 gives it its own enemies.
-3. **Three enemy models** — Drowned Zombie, Ditch Eel, Bell Ringer. Their cards
-   and pictures are already waiting for them. Then rosters, and the Hollow
-   Fisherman comes off the bench.
+3. ~~**Three enemy models**~~ — Drowned Zombie, Ditch Eel, Bell Ringer. Built
+   2026-12-06 in Claude Design (Sonnet 5.5), merged per joint and uploaded
+   through Open Cloud (`assets/models/drowned_model_assets.json`); their
+   moves in `Balance` and `Enemies/EnemyManager` (`EnemyRise`, the burrow,
+   an echo `spot`), their rosters from `tools/area_levels.py`.
 4. ~~**The Old Tollcrab.**~~ Built 2026-11-07 and the portal opened (owner:
    "MAKE SURE ARENA 3 AND 4 ARE PLAYABLE"): `Balance.oldTollcrab`, Gulp's slam,
    lash and summon in his numbers, Hollow Fishermen at his thirds. Still new

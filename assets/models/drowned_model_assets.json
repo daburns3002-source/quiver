@@ -1,0 +1,10 @@
+{
+ "_note": "Open Cloud Model uploads of the Drowned Village's and Bogheart's 2026-12-06 Claude Design models, each merged per joint by tools/merge_joints.py, read back by tools/studio/dump_assets.luau (lines kept in assets/models/drowned_dumps/).",
+ "DockOtter": 114666289721641,
+ "DrownedZombie": 94104495802186,
+ "ToxicToad": 126121442359190,
+ "DitchEel": 137354316429097,
+ "BellRinger": 72698936757997,
+ "ReedDuck": 140087512827310,
+ "TollPrince": 72020671519973
+}

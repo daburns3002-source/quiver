@@ -23,8 +23,8 @@ room of a block of ten is an Angel room, as the glade's are (`BLOCK` and
 Each room's layout is its area's own: Thornwood's are drawn as
 `tools/thornwood_rooms.py` draws them, the Drowned Village's and Bogheart's
 are the variants of their reference sheets `tools/area34_rooms.py` uses.
-Rosters are each area's enemies (the Drowned Village's still Thornwood's
-with the Hollow Fisherman, until its own are modelled), one mix a level,
+Rosters are each area's enemies (the Drowned Village's own four since
+2026-12-06, Thornwood's stand-ins gone), one mix a level,
 the area's mixes in order across its levels. A room's count never falls
 within a level, so neither does the health it brings (owner, 2026-11-05:
 "the levels should scale difficulty per room").
@@ -131,10 +131,11 @@ AREAS = [
         "heart": ("Toll Clearing", "DrownedBoss", D.RUINS + D.CRATES),
         "boss": ("Toll Gate", "oldTollcrab"),
         "mixes": [
-            ("brambleBoar, hollowFisherman", "burrThistle, hollowFisherman, brambleBoar"),
-            ("hollowFisherman, brambleBoar, burrThistle", "brambleBoar, hollowFisherman, brambleSow"),
-            ("hollowFisherman, brambleLurker, burrThistle", "brambleSow, hollowFisherman, brambleLurker"),
-            ("hollowFisherman, brambleBoar, brambleLurker, burrThistle", "hollowFisherman, brambleSow, burrThistle, brambleBoar"),
+            # the area's own four since 2026-12-06 (the Thornwood stand-ins out)
+            ("drownedZombie", "drownedZombie, ditchEel, drownedZombie"),
+            ("drownedZombie, ditchEel, bellRinger", "ditchEel, drownedZombie, bellRinger"),
+            ("bellRinger, ditchEel, drownedZombie, hollowFisherman", "drownedZombie, bellRinger, hollowFisherman, ditchEel"),
+            ("hollowFisherman, bellRinger, ditchEel, drownedZombie", "drownedZombie, hollowFisherman, bellRinger, ditchEel, drownedZombie"),
         ],
         "health": (1.67, 1.85),
         "damage": (1.06, 1.1),
@@ -152,10 +153,11 @@ AREAS = [
         "boss": ("Bogheart Heart", "grandmotherGulp"),
         "mixes": [
             ("sporePuff", "sporePuff, glowcap"),
-            ("sporePuff, glowcap", "glowcap, sporePuff, sporePuff"),
-            ("shellback, sporePuff", "sporePuff, glowcap, shellback"),
-            ("glowcap, shellback, sporePuff", "shellback, glowcap, sporePuff, sporePuff"),
-            ("glowcap, glowcap, sporePuff, shellback", "shellback, shellback, glowcap, sporePuff"),
+            # the Toxic Toad, the area's fourth, from 4-2 on (2026-12-06)
+            ("sporePuff, toxicToad", "glowcap, sporePuff, toxicToad"),
+            ("shellback, sporePuff", "sporePuff, toxicToad, shellback"),
+            ("glowcap, shellback, toxicToad", "shellback, glowcap, sporePuff, toxicToad"),
+            ("glowcap, toxicToad, sporePuff, shellback", "shellback, toxicToad, glowcap, sporePuff"),
         ],
         "health": (1.87, 2.1),
         "damage": (1.11, 1.15),

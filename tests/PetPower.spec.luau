@@ -34,6 +34,8 @@ local TestRunner = require(script.Parent.TestRunner)
 local AREA: { [string]: number } = {
 	MossyEgg = 1,
 	ThornwoodEgg = 2,
+	-- the Drowned Village's egg opened 2026-12-06 with its last three pets
+	DrownedEgg = 3,
 	-- Bogheart Caverns is area 4 (the egg opened 2026-11-06; this line was missing until 2026-11-16)
 	BogheartEgg = 4,
 	WindsweptEgg = 5,

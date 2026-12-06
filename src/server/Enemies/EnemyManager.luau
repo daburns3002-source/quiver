@@ -163,6 +163,11 @@ type Enemy = {
 	     code can skip republishing a position for something that is not
 	     currently a target. ]]
 	submerged: boolean,
+	--[[ A body that gets back up (`EnemyConfig.rise`, the Drowned Zombie):
+	     until `downUntil` it lies where it fell, out of reach; `risen` once
+	     it has, so its next fall is its last. ]]
+	downUntil: number?,
+	risen: boolean,
 	--[[
 		Which way round an obstacle this enemy committed to, or nil when it has
 		a clear path. Held rather than recomputed: see the steering block in
@@ -195,6 +200,15 @@ type Enemy = {
 	     still walks and still swings at whatever is close. ]]
 	blindUntil: number?,
 	blindRange: number?,
+	--[[ The Reed Duck's False Quack (`EnemyManager.decoy`): until
+	     `decoyUntil` it aims, walks and throws at `decoyPart`, the spot the
+	     duck quacked from, instead of at a player. ]]
+	decoyUntil: number?,
+	decoyPart: BasePart?,
+	--[[ The Toll Prince's Quiet Toll (`EnemyManager.hush`): until
+	     `hushUntil` it begins no ranged attack -- no volley, no thrown
+	     spot. One already wound up still goes. ]]
+	hushUntil: number?,
 	--[[ The Tide Wilf's Wake Chase (`Shared/Util/PetWake`): foam on this
 	     enemy until `wakeUntil` that bites it for walking. `wakeFrom` is
 	     where it stood when travel was last counted, `wakeTravelled` the
@@ -460,8 +474,24 @@ end
 --[[ Volleys decided this step, drained by EnemyFiring. ]]
 local pendingVolleys: { Volley } = {}
 
---[[ Spore clouds still hanging where their enemies died. ]]
+--[[ Spore clouds still hanging where their enemies died, and poison
+     puddles where a Toxic Toad's spit came down. ]]
 local clouds: { Cloud } = {}
+
+--[[ Lays a cloud (`EnemyBurst`) at `at` and tells the clients to draw it
+     as `tell` ("SporeCloud" for a body's, "PoisonPuddle" for a spit's). ]]
+local function addCloud(config: EnemyConfig, burst: Balance.EnemyBurst, at: Vector3, tell: string)
+	local now = os.clock()
+	table.insert(clouds, {
+		at = at,
+		radius = burst.radius,
+		damage = config.attackDamage * burst.damageScale * difficulty().damage,
+		every = burst.every,
+		nextAt = now + burst.delay,
+		endsAt = now + burst.linger,
+	})
+	enemyTelegraph:FireAllClients(at, Vector3.zAxis, burst.linger, tell, burst.radius)
+end
 
 --[[ Grandmother Gulp's slime trails (`BossSlide`): each hurts whoever
      stands on it, every `every` seconds until `endsAt`, but only as far
@@ -706,6 +736,48 @@ function EnemyManager.blind(model: Model, range: number, seconds: number)
 	local blinded = (enemy.blindUntil or 0) > now
 	enemy.blindRange = if blinded then math.min(enemy.blindRange or range, range) else range
 	enemy.blindUntil = math.max(enemy.blindUntil or 0, now + seconds)
+end
+
+--[[ The Reed Duck's False Quack (docs/PETS-DROWNED.md): for `seconds`
+     this enemy takes the spot `at` for its target -- it walks there, and
+     its next shots and throws go there -- so whatever it fires lands on
+     the duck's empty puddle. A melee bite on the spot hits nobody. A boss
+     is never fooled. ]]
+function EnemyManager.decoy(model: Model, at: Vector3, seconds: number)
+	local enemy = enemies[model]
+	if not enemy or enemy.boss or seconds <= 0 then
+		return
+	end
+	local part = enemy.decoyPart
+	if not part then
+		--[[ Kept on the server (ServerStorage), out of the Enemies folder
+		     the clients read every child of: only its place is wanted. ]]
+		local made = Instance.new("Part")
+		made.Name = "Decoy"
+		made.Anchored = true
+		made.CanCollide = false
+		made.CanQuery = false
+		made.CanTouch = false
+		made.Transparency = 1
+		made.Size = Vector3.one
+		made.Parent = game:GetService("ServerStorage")
+		part = made
+		enemy.decoyPart = made
+	end
+	(part :: BasePart).Position = Vector3.new(at.X, 2.5, at.Z)
+	enemy.decoyUntil = os.clock() + seconds
+end
+
+--[[ The Toll Prince's Quiet Toll (docs/PETS-DROWNED.md): for `seconds` it
+     begins no ranged attack. It still walks and bites, and a shot already
+     wound up still leaves. A boss takes the note as a plain hit instead
+     (`Combat/PetCombat`). ]]
+function EnemyManager.hush(model: Model, seconds: number)
+	local enemy = enemies[model]
+	if not enemy or enemy.boss or seconds <= 0 then
+		return
+	end
+	enemy.hushUntil = math.max(enemy.hushUntil or 0, os.clock() + seconds)
 end
 
 --[[ Foam on a live enemy (the Tide Wilf's Wake Chase, `Shared/Util/PetWake`):
@@ -1271,8 +1343,11 @@ local function animate(enemy: Enemy, deltaTime: number, now: number)
 		else 0
 	enemy.lastPosition = enemy.position
 	local emerge = data.clips.Emerge
-	local clip = if enemy.submerged
-		then "Move"
+	local rise = data.clips.Rise
+	local downUntil = enemy.downUntil
+	local clip = if downUntil
+		then (if rise and now >= downUntil - rise.length then "Rise" else "Death")
+		elseif enemy.submerged then "Move"
 		elseif
 			emerge
 			and enemy.lastSurfacedAt > 0
@@ -1377,6 +1452,7 @@ function EnemyManager.spawn(
 		surfaceTold = false,
 		lastSurfacedAt = 0,
 		submerged = false,
+		risen = false,
 		lungeIndex = nil,
 		lungeGoesAt = 0,
 		lungeDirection = Vector3.zAxis,
@@ -1739,6 +1815,21 @@ end
 ]]
 --[[ `knock`, when given, is the share of the enemy's knockback this blow
      gives (0 to 1; all of it when omitted). ]]
+--[[ A Drowned Zombie down or back up (`EnemyConfig.rise`): out of every
+     target list and every shot's way, as a burrower under the floor is,
+     but its body stays on the floor to be seen getting up. ]]
+local function setDowned(enemy: Enemy, downUntil: number?)
+	enemy.downUntil = downUntil
+	local down = downUntil ~= nil
+	enemy.hitbox.CanQuery = not down
+	enemy.model:SetAttribute("Targetable", not down)
+	if down then
+		positions[enemy.model] = nil
+	else
+		positions[enemy.model] = enemy.position
+	end
+end
+
 --[[ `fromPosition` is where the blow came from, for knockback; nil for
      damage that does not push, like a burn ticking. `kind` is how the
      number is drawn; omitted is a plain hit. ]]
@@ -1751,7 +1842,7 @@ function EnemyManager.damage(
 	knock: number?
 ): (boolean, number, Vector3?)
 	local enemy = enemies[model]
-	if not enemy or amount <= 0 then
+	if not enemy or amount <= 0 or enemy.downUntil then
 		return false, 0, nil
 	end
 
@@ -1899,10 +1990,34 @@ function EnemyManager.damage(
 		return true, 0, nil
 	end
 
+	--[[ The Drowned Zombie's first fall (`EnemyConfig.rise`): it goes down
+	     and gets back up, unless fire put it down -- a body killed while
+	     burning, or by the burn itself, stays down for good. ]]
+	local rise = enemy.config.rise
+	if rise and not enemy.risen and kind ~= "Burn" and not model:GetAttribute("Burning") then
+		enemy.risen = true
+		enemy.health = enemy.maxHealth * rise.health
+		enemy.knockbackVelocity = Vector3.zero
+		enemy.volleyAt = nil
+		enemy.lungeIndex = nil
+		enemy.lungeSpot = nil
+		enemy.lungeLandsAt = nil
+		enemy.lungeMoving = false
+		setDowned(enemy, os.clock() + rise.delay)
+		model:SetAttribute("Health", enemy.health)
+		enemyHit:FireAllClients(model, amount, enemy.position, kind or "Hit", fromPosition)
+		return true, 0, nil
+	end
+
 	enemies[model] = nil
 	positions[model] = nil
 	if not enemy.config.secret then
 		aliveCount -= 1
+	end
+	local decoyPart = enemy.decoyPart
+	if decoyPart then
+		decoyPart:Destroy()
+		enemy.decoyPart = nil
 	end
 
 	--[[ A boss killed mid-grab lets go at once. ]]
@@ -1954,22 +2069,7 @@ function EnemyManager.damage(
 	     player at arm's length sees it before its first tick lands. ]]
 	local burst = enemy.config.burst
 	if burst then
-		local now = os.clock()
-		table.insert(clouds, {
-			at = enemy.position,
-			radius = burst.radius,
-			damage = enemy.config.attackDamage * burst.damageScale * difficulty().damage,
-			every = burst.every,
-			nextAt = now + burst.delay,
-			endsAt = now + burst.linger,
-		})
-		enemyTelegraph:FireAllClients(
-			enemy.position,
-			Vector3.zAxis,
-			burst.linger,
-			"SporeCloud",
-			burst.radius
-		)
+		addCloud(enemy.config, burst, enemy.position, "SporeCloud")
 	end
 
 	return true, enemy.config.xpReward, enemy.position
@@ -3141,7 +3241,15 @@ local function landSpot(
 		-- the ice it leaves, and the crack of it landing (`Fx/IceFx`)
 		enemyTelegraph:FireAllClients(spot, Vector3.zAxis, lunge.ice, "IceRing", lunge.spot or 0)
 	elseif lunge.lob then
-		enemyTelegraph:FireAllClients(spot, Vector3.zAxis, 0.4, "SnowBurst", lunge.spot or 0)
+		-- what it was lands: snow, a splat of slime, or the bell's echo
+		local burst = if lunge.look == "Glob"
+			then "GlobBurst"
+			elseif lunge.look == "Echo" then "EchoStrike"
+			else "SnowBurst"
+		enemyTelegraph:FireAllClients(spot, Vector3.zAxis, 0.4, burst, lunge.spot or 0)
+	end
+	if lunge.puddle then
+		addCloud(config, lunge.puddle, spot, "PoisonPuddle")
 	end
 	enemy.model:SetAttribute("AttackAt", now)
 	if lunge.volley and config.shot then
@@ -3170,9 +3278,13 @@ local function stepDive(
 		local landsAt: number = enemy.lungeLandsAt or now + lunge.lob
 		if not enemy.lungeLandsAt then
 			enemy.lungeLandsAt = landsAt
-			-- the snowball's arc, from over its head to the mark (`Fx/IceFx`)
+			-- the snowball's arc, from over its head to the mark (`Fx/IceFx`);
+			-- a glob of slime flies the same arc; an echo flies nothing
 			local from = enemy.position + Vector3.new(0, config.hitboxSize.Y, 0)
-			enemyTelegraph:FireAllClients(from, spot - from, lunge.lob, "Lob", lunge.spot or 0)
+			if lunge.look ~= "Echo" then
+				local tell = if lunge.look == "Glob" then "GlobLob" else "Lob"
+				enemyTelegraph:FireAllClients(from, spot - from, lunge.lob, tell, lunge.spot or 0)
+			end
 		end
 		if now >= landsAt then
 			landSpot(enemy, lunge, spot, targetRoot, now)
@@ -3222,6 +3334,10 @@ local function stepLunge(
 		local radius = math.max(config.hitboxSize.X, config.hitboxSize.Z) / 2
 		for i, lunge in lunges do
 			if distance < lunge.minRange or distance >= lunge.maxRange then
+				continue
+			end
+			--[[ Hushed by a Toll Prince: nothing thrown or rung from afar. ]]
+			if lunge.lob and (enemy.hushUntil or 0) > now then
 				continue
 			end
 			--[[ A dive flies over cover, so only a charge needs a clear line. ]]
@@ -3481,6 +3597,17 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 		end
 	end
 
+	--[[ A Drowned Zombie down (`EnemyConfig.rise`): it lies still where it
+	     fell, then stands up a target again. ]]
+	local downUntil = enemy.downUntil
+	if downUntil then
+		if now < downUntil then
+			return
+		end
+		setDowned(enemy, nil)
+		enemy.lastAttackAt = now
+	end
+
 	local boss = enemy.boss
 	if boss then
 		stepBoss(enemy, boss, now)
@@ -3535,6 +3662,23 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 	local targetRoot, distance = nearestAlivePlayerRoot(enemy.position)
 	if not targetRoot then
 		return
+	end
+	--[[ Fooled by a Reed Duck: the duck's spot is its target until the
+	     quack wears off. ]]
+	local decoyPart = enemy.decoyPart
+	if decoyPart then
+		if (enemy.decoyUntil or 0) > now then
+			targetRoot = decoyPart
+			distance = Vector3.new(
+				decoyPart.Position.X - enemy.position.X,
+				0,
+				decoyPart.Position.Z - enemy.position.Z
+			).Magnitude
+		else
+			decoyPart:Destroy()
+			enemy.decoyPart = nil
+			enemy.decoyUntil = nil
+		end
 	end
 
 	local config = enemy.config
@@ -3926,6 +4070,10 @@ local function stepEnemy(enemy: Enemy, deltaTime: number, now: number)
 		fireRange = math.min(fireRange, enemy.blindRange or fireRange)
 	end
 	if distance > fireRange then
+		return
+	end
+	--[[ Hushed by a Toll Prince: no new volley until it wears off. ]]
+	if shot and (enemy.hushUntil or 0) > now then
 		return
 	end
 

@@ -431,6 +431,46 @@ local PetAttacks: { [string]: { Shot } } = {
 		},
 	},
 
+	--[[ The egg's last three (2026-12-06), on pieces already in the game.
+	     First Crack: one flat pebble clapped off its tail (0.35). ]]
+	DockOtter = {
+		{
+			effect = "FxPetAcornPellet",
+			clip = "Spin",
+			kind = "Projectile",
+			at = 0.35,
+			speed = 34,
+			arc = 2,
+			homing = true,
+		},
+	},
+	--[[ False Quack: a ring of sound at the enemy it fools. ]]
+	ReedDuck = {
+		{
+			effect = "FxPetChirpRing",
+			clip = "Fly",
+			kind = "Projectile",
+			at = 0.3,
+			speed = 44,
+			arc = 1,
+			homing = true,
+		},
+	},
+	--[[ Quiet Toll: the bell's ring round the prince, then a note to each
+	     of the three it hushes. ]]
+	TollPrince = {
+		{ effect = "FxPetCrownShockwave", clip = "Play", kind = "Ground", at = 0.3, life = 0.9 },
+		{
+			effect = "FxPetChirpRing",
+			clip = "Fly",
+			kind = "Projectile",
+			at = 0.35,
+			speed = 40,
+			arc = 2,
+			homing = true,
+		},
+	},
+
 	--[[ Bogheart Caverns (docs/PETS-BOGHEART.md, Attacks). Its own pieces
 	     since 2026-11-26: Claude Design from the sheet
 	     `assets/concepts/pets/attacks/bogheart_pieces.png`, cave stone, bog

@@ -222,10 +222,11 @@ function IceFx.lob(
 	from: Vector3,
 	offset: Vector3,
 	seconds: number,
-	radius: number
+	radius: number,
+	colour: Color3?
 )
 	local size = math.clamp(radius * 0.55, 1.2, 3.2)
-	local ball = cube(parent, Vector3.one * size, SNOW)
+	local ball = cube(parent, Vector3.one * size, colour or SNOW, colour ~= nil)
 	ball.Name = "Snowball"
 	local to = Vector3.new(from.X + offset.X, size / 2, from.Z + offset.Z)
 	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude

@@ -135,9 +135,9 @@ that slows — the act where standing still in the wrong place costs you.
 
 | Enemy | Made from | What it does |
 |---|---|---|
-| **Drowned Zombie** | Charger, slow · twist: rises **once** after it is killed, then stays dead for good; killed while **burning**, it never rises at all (owner, 2026-10-26) | Slow, relentless |
-| **Ditch Eel** | **New: phaser** — slides through the flooded ground, under walls and houses, and surfaces to bite | Can't be hidden from |
-| **Bell Ringer** | **Echo Mark** (owner's pick, 2026-10-26): rings at the player and a glowing ring lands under their feet; a beat later the echo strikes that exact spot. Standing still gets you hit, so it counters stop-to-shoot | Keep moving between shots |
+| **Drowned Zombie** | Charger, slow · twist: rises **once** after it is killed, then stays dead for good; killed while **burning**, it never rises at all (owner, 2026-10-26; built 2026-12-06: `EnemyRise`, down 2.6 s, up with half its health) | Slow, relentless |
+| **Ditch Eel** | **New: phaser** — slides through the flooded ground, under walls and houses, and surfaces to bite (built 2026-12-06: the Burrower's dive with a bite) | Can't be hidden from |
+| **Bell Ringer** | **Echo Mark** (owner's pick, 2026-10-26): rings at the player and a glowing ring lands under their feet; a beat later the echo strikes that exact spot. Standing still gets you hit, so it counters stop-to-shoot (built 2026-12-06: a thrown `spot` with `look = "Echo"`, the Old Tollcrab's echo drawn) | Keep moving between shots |
 | *Elite:* **Hollow Fisherman** | Bulwark · twist: hooks you toward it (pull) | Being pulled |
 
 **Arenas.** *Flooded Street* — two rows of broken houses, a lane between.
@@ -152,6 +152,7 @@ gaps between roofs are drops (void edges, a light preview of Act 5).
 | **Glowcap** | **New: stationary** — a mushroom turret that sprays spores in a spiral (built 2026-11-06: a ring of four, each ring turned 25° on, `EnemyShot.spin`) | A rotating hazard |
 | ~~**Cave Crawler**~~ | *Cut (owner, 2026-10-24): the Lurker again; only Thornwood's Bramble Lurker stays* | — |
 | **Shellback** | Bulwark · reskin (beetle) | The wall between you and the turrets |
+| **Toxic Toad** | Spitter · twist: its spit leaves a poison puddle (built 2026-12-06 from the cut Sunken Marsh, the area's fourth: a thrown `spot` with `look = "Glob"` and `EnemyLunge.puddle`) | Poisons the ground |
 
 **Arenas.** *Fungus Grove* — giant mushrooms as pillars; their caps glow.
 *Underground Lake* — a lake splits the room; a bridge crosses it. *Spore

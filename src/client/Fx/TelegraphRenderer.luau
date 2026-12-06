@@ -364,6 +364,38 @@ end
 	puff that blooms inside it and drifts away over its `duration`. What it
 	hurts is the ring; the puff is only how it reads.
 ]]
+--[[
+	A Toxic Toad's puddle (`EnemyLunge.puddle`): a flat pool of poison
+	purple as wide as the server hurts, a glowing lime rim round it, there at
+	full size until its last half second, then gone. Lying flat, it reads as
+	ground to keep off rather than a cloud to wait out.
+]]
+local function drawPoisonPuddle(origin: Vector3, duration: number, radius: number)
+	local config = Balance.Telegraph
+	local rim = groundDisc(origin, "PoisonPuddleRim", config.globColor, radius * 2)
+	rim.Transparency = 0.45
+	local pool = groundDisc(origin, "PoisonPuddle", config.puddleColor, radius * 1.8)
+	pool.Material = Enum.Material.SmoothPlastic
+	pool.Transparency = 0.15
+	pool.CFrame += Vector3.new(0, 0.02, 0)
+	local fade = math.min(0.5, duration)
+	for _, part in { rim, pool } do
+		TweenService:Create(
+			part,
+			TweenInfo.new(
+				fade,
+				Enum.EasingStyle.Quad,
+				Enum.EasingDirection.In,
+				0,
+				false,
+				duration - fade
+			),
+			{ Transparency = 1 }
+		):Play()
+		Debris:AddItem(part, duration)
+	end
+end
+
 local function drawSporeCloud(origin: Vector3, duration: number, radius: number)
 	local config = Balance.Telegraph
 	local ring = groundDisc(origin, "SporeCloudRing", config.sporeColor, radius * 2)
@@ -437,6 +469,13 @@ function TelegraphRenderer.onTelegraph(
 			return
 		elseif tell == "SnowBurst" then
 			IceFx.burst(parent, origin, reach)
+			return
+		elseif tell == "GlobLob" then
+			-- the Toxic Toad's spit: the snowball's arc, in glowing slime
+			IceFx.lob(parent, origin, direction, duration, reach * 0.7, Balance.Telegraph.globColor)
+			return
+		elseif tell == "GlobBurst" then
+			IceFx.burst(parent, origin, reach, Balance.Telegraph.globColor)
 			return
 		elseif tell == "PetSlick" then
 			-- the Floe Pup's slick: enemies slip on it, players do not
@@ -613,6 +652,25 @@ function TelegraphRenderer.onTelegraph(
 
 	if tell == "SporeCloud" then
 		drawSporeCloud(origin, duration, reach)
+		return
+	end
+
+	if tell == "PoisonPuddle" then
+		drawPoisonPuddle(origin, duration, reach)
+		return
+	end
+
+	if tell == "QuackSpot" then
+		--[[ The Reed Duck's False Quack: the empty spot an enemy is fooled
+		     into aiming at, a reed-green ring that fades as the quack does. ]]
+		local ring = groundDisc(origin, "QuackSpot", Balance.Telegraph.quackColor, reach * 2)
+		ring.Transparency = 0.4
+		TweenService:Create(
+			ring,
+			TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ Transparency = 1 }
+		):Play()
+		Debris:AddItem(ring, duration)
 		return
 	end
 

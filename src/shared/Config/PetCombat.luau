@@ -180,6 +180,19 @@ export type Spec = {
 	     has it cut short and takes `scale` times the blow. Bosses are not
 	     cut short. ]]
 	interrupt: { scale: number }?,
+	--[[ The Drowned Village's last three (2026-12-06, docs/PETS-DROWNED.md).
+	     The Dock Otter's First Crack: `scale` times on an enemy still at
+	     full health, so its pebble opens a fight. ]]
+	fresh: { scale: number }?,
+	--[[ The Reed Duck's False Quack: the enemy it quacks at takes a spot
+	     `offset` studs to its owner's side for its target for `duration`
+	     seconds (`EnemyManager.decoy`): it walks there, and its shots and
+	     throws land there. Bosses are never fooled. ]]
+	decoy: { duration: number, offset: number }?,
+	--[[ The Toll Prince's Quiet Toll: each enemy its note hits begins no
+	     ranged attack for this many seconds (`EnemyManager.hush`); a boss
+	     takes the note as a plain hit. ]]
+	hush: number?,
 	--[[ The Cliff Puffin's Pebble Drop: `scale` times on an enemy in the
 	     air (a flyer, or one still sliding from a knockback). ]]
 	aloft: { scale: number }?,
@@ -524,6 +537,37 @@ local PetCombat: { damageScale: number, health: { [string]: number }, pets: { [s
 			hits = 3,
 			targets = 3,
 			accord = { targets = 3, duration = 4 },
+		},
+		--[[ The egg's last three, on their Claude Design models (2026-12-06).
+		     First Crack: a flat pebble clapped at one enemy every 4 s, twice
+		     as hard on one nothing has touched yet. 80 / 4 is 20 a second,
+		     30 with `damageScale`: area 3's Common band, before the
+		     opener's bonus. ]]
+		DockOtter = {
+			every = 4,
+			range = 60,
+			damage = 80,
+			fresh = { scale = 2 },
+		},
+		--[[ False Quack: every 9 s it quacks at the nearest enemy, which
+		     for 2.5 s takes a spot 7 studs to its owner's side for its
+		     target -- its shots and throws land on an empty puddle. No
+		     damage of its own, like the Slate Turtle. ]]
+		ReedDuck = {
+			every = 9,
+			range = 40,
+			decoy = { duration = 2.5, offset = 7 },
+		},
+		--[[ Quiet Toll: every 12 s it rings its bell and three notes go
+		     out; each enemy one finds is hit for 220 and begins no ranged
+		     attack for 2 s. 220 x 3 / 12 is 55 a second, 82.5 with
+		     `damageScale`: area 3's Legendary band. ]]
+		TollPrince = {
+			every = 12,
+			range = 60,
+			damage = 220,
+			targets = 3,
+			hush = 2,
 		},
 
 		--[[ Bogheart Caverns (docs/PETS-BOGHEART.md, Attacks). PLACEHOLDER

@@ -237,6 +237,27 @@ local function afflict(
 	if spec.expose then
 		EnemyManager.expose(model, spec.expose.scale, now + spec.expose.duration)
 	end
+	if spec.hush then
+		EnemyManager.hush(model, spec.hush)
+	end
+	--[[ The Reed Duck's quack: a spot to its owner's side, away from the
+	     line to the enemy, becomes the enemy's target for a moment. ]]
+	local decoy = spec.decoy
+	local root = if decoy then rootOf(session) else nil
+	local at = EnemyManager.positions()[model]
+	if decoy and root and at then
+		local from = root.Position
+		local toward = Vector3.new(at.X - from.X, 0, at.Z - from.Z)
+		local side = if toward.Magnitude > 1e-3
+			then Vector3.new(-toward.Unit.Z, 0, toward.Unit.X)
+			else Vector3.xAxis
+		if math.random() < 0.5 then
+			side = -side
+		end
+		local spot = from + side * decoy.offset
+		EnemyManager.decoy(model, spot, decoy.duration)
+		floorFx:FireAllClients(spot, Vector3.zAxis, decoy.duration, "QuackSpot", 2)
+	end
 end
 
 --[[ A piece leaves the pet for `model`, and its blow lands when it gets
@@ -411,7 +432,15 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 				table.insert(struck, other.model)
 			end
 		end
-	elseif spec.damage or spec.root or spec.mark or spec.blind or spec.wake then
+	elseif
+		spec.damage
+		or spec.root
+		or spec.mark
+		or spec.blind
+		or spec.wake
+		or spec.decoy
+		or spec.hush
+	then
 		for i = 1, math.min(held, #targets) do
 			table.insert(struck, targets[i].model)
 		end
@@ -551,6 +580,11 @@ local function strike(session: Session, state: State, spec: Spec, origin: Vector
 		end
 		--[[ The Whistle Marmot cuts a wind-up short, and that one takes more;
 		     the Cliff Puffin's pebble hits anything in the air harder. ]]
+		--[[ The Dock Otter's opener: harder on one nothing has hurt yet. ]]
+		local fresh = spec.fresh
+		if fresh and (EnemyManager.healthFraction(model) or 0) >= 0.999 then
+			amount *= fresh.scale
+		end
 		local interrupt = spec.interrupt
 		if interrupt and EnemyManager.interrupt(model) then
 			amount *= interrupt.scale

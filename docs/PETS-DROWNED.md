@@ -1,7 +1,14 @@
 # Pets — Drowned Village (Act 2, area 3)
 
-The third egg's pet pool. **Design only; nothing here is built; the owner
-picks.** Ideas by Codex (2026-10-27), from the owner's ask: "ok make pets
+The third egg's pet pool. **Built 2026-12-06: the Drowned Egg (2,000 coins,
+`Config/Eggs`) holds all eight.** The Dock Otter, Reed Duck and Toll Prince
+are Claude Design models with clips; their attacks are First Crack
+(`PetCombat.fresh`, an 80 pebble, double on an enemy at full health), False
+Quack (`decoy`: the quacked-at enemy aims at a spot 7 studs to its owner's
+side for 2.5 s) and Quiet Toll (`hush`: three notes of 220, no new ranged
+attack for 2 s), on effect pieces already in the game. The Buoy Puffer, Tide
+Wilf and Abyss Jelly sit on area 3's bands as they were. Below is the design
+as it was written, **originally design only; the owner picks.** Ideas by Codex (2026-10-27), from the owner's ask: "ok make pets
 and weapons for the 3rd area". The meta loop is `PROGRESSION.md` ("Pets"),
 the area is `WORLD.md` (3, Act 2 · The Lowlands), and its enemies and arenas
 are in `ENEMIES-AND-ARENAS.md` ("3. Drowned Village"). This follows

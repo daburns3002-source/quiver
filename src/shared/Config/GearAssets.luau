@@ -120,6 +120,11 @@ local GearAssets = {
 		Inkpot = "rbxassetid://118912345465564",
 		TideWilf = "rbxassetid://126851107750395",
 		AbyssJelly = "rbxassetid://127216427421276",
+		-- the egg's last three (2026-12-06), cut by
+		-- assets/ui/pets/drowned_icons.py from their model sheets
+		DockOtter = "rbxassetid://72593279352070",
+		ReedDuck = "rbxassetid://87335572977232",
+		TollPrince = "rbxassetid://114088344813872",
 		-- Bogheart Caverns: Codex's 2D art each Tripo model was made from,
 		-- keyed out (assets/ui/shop/bogheart_icons.py, assets/ui/pets/icons)
 		CaveCricket = "rbxassetid://71981670304520",

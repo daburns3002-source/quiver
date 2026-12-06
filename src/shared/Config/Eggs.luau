@@ -44,6 +44,17 @@ local Eggs = {
 			-- it waits on King Bloblin
 			atLaunch = "MossyGlade",
 		},
+		--[[ The Drowned Village, area 3 (2026-12-06): its last three pets
+		     built in Claude Design, so the egg holds its eight. Priced as
+		     the area's crate (`Config/Shop`, 2000). At launch it waits on
+		     Thornwood's boss, as the crate does. ]]
+		{
+			key = "DrownedEgg",
+			name = "DROWNED EGG",
+			area = "DrownedVillage",
+			price = 2000,
+			atLaunch = "Thornwood",
+		},
 		--[[ Bogheart Caverns, area 4 (2026-11-06): its eight Tripo pets
 		     imported. Priced off the area's crate (`Config/Shop`, 4000), a
 		     placeholder like the others. Open from the start while the game

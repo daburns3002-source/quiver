@@ -85,6 +85,15 @@ EnemySounds.clips = {
 	},
 	--[[ A fallen Sow plays Death as its Boarlets tumble out. ]]
 	BrambleSowFallen = { Death = "enemy_sow_drop" },
+	--[[ The Drowned Village's three and Bogheart's Toxic Toad
+	     (2026-12-06), on sounds already uploaded until a round of their
+	     own: the bell's ring is the Old Tollcrab's, the toad's spit the
+	     Spitter's, the eel's surfacing and the zombie's rising the
+	     Lurker's coming up. ]]
+	BellRinger = { ["Attack wind-up"] = "boss_toll_ring" },
+	ToxicToad = { ["Attack wind-up"] = "enemy_spitter_spit" },
+	DitchEel = { Emerge = "enemy_lurker_emerge" },
+	DrownedZombie = { Rise = "enemy_lurker_emerge" },
 } :: { [string]: { [string]: string } }
 
 --[[ A blow that lands with no wind-up to hear (`AttackAt`): a bite, a
@@ -106,6 +115,11 @@ EnemySounds.attacks = {
 	Yeti = "enemy_yeti_burst",
 	FrostGolem = "enemy_golem_stomp",
 	GlacierGolem = "enemy_glacier_stomp",
+	-- the Drowned Village's and Bogheart's (2026-12-06), borrowed
+	DrownedZombie = "enemy_charger_bite",
+	DitchEel = "enemy_boarlet_bite",
+	BellRinger = "fx_bell_chime",
+	ToxicToad = "enemy_spore_puff_bite",
 } :: { [string]: string }
 
 --[[ A volley leaving (`ShotAt`), timed to the shots: the Burr Thistle's
@@ -127,7 +141,10 @@ EnemySounds.shots = {
 
 --[[ Arriving (Targetable true) and diving (false). ]]
 EnemySounds.arrive = { Thornling = "enemy_thornling_hatch" } :: { [string]: string }
-EnemySounds.dive = { BrambleLurker = "enemy_lurker_dive" } :: { [string]: string }
+EnemySounds.dive = {
+	BrambleLurker = "enemy_lurker_dive",
+	DitchEel = "enemy_lurker_dive",
+} :: { [string]: string }
 
 export type Tell = {
 	--[[ The boss whose move shows this telegraph: it sounds only while

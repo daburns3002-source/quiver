@@ -360,6 +360,21 @@ local Gaits: { [string]: Gait } = {
 		},
 		idle = { { axis = "Y", wave = "Sine", amount = 0.06, rate = 0.2 } },
 	},
+	DockOtter = { -- a busy waddle, stopping to sit up on its tail
+		pace = { kind = "Steps", period = 0.45, from = 0.05, to = 0.6, reach = 2.2 },
+		turn = 12,
+		moving = { { axis = "Roll", wave = "Sine", amount = 6, rate = 2.2 } },
+	},
+	ReedDuck = { -- a duckling's waddle, side to side
+		pace = { kind = "Steps", period = 0.4, from = 0.05, to = 0.6, reach = 1.8 },
+		turn = 14,
+		moving = { { axis = "Roll", wave = "Sine", amount = 9, rate = 2.5 } },
+	},
+	TollPrince = { -- scuttles in little bursts under its bell
+		pace = { kind = "Surge", rate = 7, beat = 0.6 },
+		turn = 10,
+		moving = { { axis = "Roll", wave = "Sine", amount = 4, rate = 3 } },
+	},
 	AbyssJelly = { -- each squeeze of the bell pushes it on; it drifts between
 		pace = { kind = "Surge", rate = 6, beat = 0.71 },
 		turn = 2,

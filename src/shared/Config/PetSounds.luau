@@ -62,6 +62,11 @@ local PetSounds: { [string]: { Cue } } = {
 	Inkpot = { { sound = "pet_inkpot", at = 0.38 } },
 	TideWilf = { { sound = "pet_tide_wilf", at = 0.42 } },
 	AbyssJelly = { { sound = "pet_abyss_jelly", at = 0.14 } },
+	-- the egg's last three (2026-12-06) on sounds already uploaded, so no
+	-- new audio is spent: a seal pup's flop, a puffin's cry, a hand bell
+	DockOtter = { { sound = "pet_floe_pup", at = 0.35 } },
+	ReedDuck = { { sound = "pet_cliff_puffin", at = 0.3 } },
+	TollPrince = { { sound = "fx_bell_chime", at = 0.3 } },
 	-- Bogheart Caverns
 	CaveCricket = { { sound = "pet_cave_cricket", at = 0.6 } },
 	LichenGecko = { { sound = "pet_lichen_gecko", at = 0.3 } },

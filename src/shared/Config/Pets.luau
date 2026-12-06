@@ -112,24 +112,55 @@ local Pets: { [string]: Pet } = {
 		egg = "ThornwoodEgg",
 	},
 	Thornwake = { name = "THORNWAKE", rarity = "Mythic", area = "Thornwood", egg = "ThornwoodEgg" },
-	--[[ Drowned Village (docs/PETS-DROWNED.md), the five the owner has
-	     imported so far. No egg yet: `Config/Eggs` holds none for the area
-	     and `tests/Eggs.spec` pins an egg at eight pets, so the Drowned
-	     Village Egg waits on three more models -- two of the Commons (Dock
-	     Otter, Reed Duck, Foam Pup) and the Toll Prince, the boss heir that
-	     shares the Legendary slot with the Tide Wilf -- and on its own
-	     hatch art in `Config/GearAssets.eggs`. Until then these five are
-	     benched like any other petless pet: modelled, previewable and
-	     ready to be rolled the day the egg opens.
-
-	     They are single Tripo meshes rather than blocky Claude Design
-	     builds, so none of them has clips, an attack or a combat spec yet;
-	     `Combat/PetCombat` simply skips a pet it has no spec for. ]]
-	SlateTurtle = { name = "SLATE TURTLE", rarity = "Uncommon", area = "DrownedVillage" },
-	BuoyPuffer = { name = "BUOY PUFFER", rarity = "Rare", area = "DrownedVillage" },
-	Inkpot = { name = "INKPOT", rarity = "Epic", area = "DrownedVillage" },
-	TideWilf = { name = "TIDE WILF", rarity = "Legendary", area = "DrownedVillage" },
-	AbyssJelly = { name = "ABYSS JELLY", rarity = "Mythic", area = "DrownedVillage" },
+	--[[ Drowned Village (docs/PETS-DROWNED.md), all eight since
+	     2026-12-06 (owner: "build the drowned village and bogheart
+	     content"), so the Drowned Egg holds them. Five are the owner's
+	     Tripo meshes (their gaits in `Config/PetGaits`); the Dock Otter,
+	     Reed Duck and Toll Prince are Claude Design models with their own
+	     clips. ]]
+	DockOtter = {
+		name = "DOCK OTTER",
+		rarity = "Common",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	ReedDuck = {
+		name = "REED DUCK",
+		rarity = "Common",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	SlateTurtle = {
+		name = "SLATE TURTLE",
+		rarity = "Uncommon",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	BuoyPuffer = {
+		name = "BUOY PUFFER",
+		rarity = "Rare",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	Inkpot = { name = "INKPOT", rarity = "Epic", area = "DrownedVillage", egg = "DrownedEgg" },
+	TideWilf = {
+		name = "TIDE WILF",
+		rarity = "Legendary",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	TollPrince = {
+		name = "TOLL PRINCE",
+		rarity = "Legendary",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
+	AbyssJelly = {
+		name = "ABYSS JELLY",
+		rarity = "Mythic",
+		area = "DrownedVillage",
+		egg = "DrownedEgg",
+	},
 	--[[ Bogheart Caverns (docs/PETS-BOGHEART.md), all eight, modelled on
 	     Tripo and imported 2026-11-06 (`Config/PetModels`), so the Bogheart
 	     Egg holds the full eight. Their attacks and clips are in. ]]

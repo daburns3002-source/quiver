@@ -798,6 +798,24 @@ return function(t: TestRunner.Helper)
 	--[[ Version 34, the shorter areas (owner, 2026-12-05): a level before
 	     an area's new last keeps its record, the new last takes the old
 	     last's, and the levels past it go. ]]
+	--[[ Version 35: the EGGS and CHESTS screens' last picks (owner,
+	     2026-12-05: "save which one the player was on last"). ]]
+	t.test("the last egg and crate picked are kept, and a broken one dropped", function()
+		local fresh = SaveSchema.migrate({ version = 34 })
+		t.isNil(fresh.lastPicks.egg)
+		t.isNil(fresh.lastPicks.crate)
+		local kept =
+			SaveSchema.migrate({ version = 35, lastPicks = { egg = "Thornwood", crate = 2 } })
+		t.equal(kept.lastPicks.egg, "Thornwood")
+		t.equal(kept.lastPicks.crate, 2)
+		local broken = SaveSchema.migrate({ version = 35, lastPicks = { egg = 7, crate = 1.5 } })
+		t.isNil(broken.lastPicks.egg)
+		t.isNil(broken.lastPicks.crate)
+		t.isNil(SaveSchema.readPicks({ crate = 999 }).crate)
+		t.isNil(SaveSchema.readPicks({ crate = 0 }).crate)
+		t.isNil(SaveSchema.readPicks("nope").egg)
+	end)
+
 	t.test("an older save moves onto the shorter areas", function()
 		local p = SaveSchema.migrate({
 			version = 33,

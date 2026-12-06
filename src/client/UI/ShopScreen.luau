@@ -34,6 +34,14 @@ local StationScreen = require(script.Parent.StationScreen)
 local ShopScreen = {}
 local screen: StationScreen.Screen? = nil
 local selected = 1
+--[[ Whether `selected` has been set from the save yet this session
+     (`SaveSchema.lastPicks`): once, the first time a profile is drawn. ]]
+local restored = false
+--[[ Keeps the crate now selected in the save, so the screen opens on it
+     again after a run's trip or a rejoin. ]]
+local function rememberCrate()
+	Remotes.event(Remotes.PickRemember):FireServer("crate", selected)
+end
 local store = false
 --[[ Where GEAR's GET IT asked the Blacksmith to open (`ShopScreen.show`),
      taken on the next draw; nil once taken. ]]
@@ -151,6 +159,7 @@ local function drawStore(s: StationScreen.Screen, area: HatchStand.Area, set: Sh
 					setAt = (setAt - 1 + direction) % #shelves + 1
 				else
 					selected = (selected - 1 + direction) % #Shop.crates + 1
+					rememberCrate()
 				end
 				s.open()
 			end
@@ -444,6 +453,15 @@ function ShopScreen.start()
 	end)
 	s.draw = function()
 		local p = s.profile
+		--[[ The crate last stepped to, from the save, the first time there
+		     is one to read (`SaveSchema.lastPicks`). ]]
+		if p and not restored then
+			restored = true
+			local saved = p.lastPicks and p.lastPicks.crate
+			if saved and Shop.crates[saved] then
+				selected = saved
+			end
+		end
 		if fresh then
 			fresh = false
 			local mine = Players.LocalPlayer:GetAttribute("Class")
@@ -546,6 +564,7 @@ function ShopScreen.start()
 			picker = crate.name,
 			onPick = function()
 				selected = selected % #Shop.crates + 1
+				rememberCrate()
 				s.open()
 			end,
 			tabs = tabs,

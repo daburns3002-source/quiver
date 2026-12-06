@@ -98,6 +98,7 @@ local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local StoryBeatRules = require(ReplicatedStorage.Shared.Util.StoryBeatRules)
 local StoryLeaderboard = require(script.Parent.StoryLeaderboard)
 local StoryProgress = require(ReplicatedStorage.Shared.Util.StoryProgress)
+local Thorns = require(script.Parent.Parent.Arena.Thorns)
 local Tutorial = require(ReplicatedStorage.Shared.Config.Tutorial)
 local VictoryChests = require(script.Parent.VictoryChests)
 local Wallet = require(script.Parent.Parent.Data.Wallet)
@@ -363,6 +364,7 @@ local function clearFight()
 	WindGusts.stop()
 	IcePatches.stop()
 	Icefall.stop()
+	Thorns.stop()
 	collectAt = nil
 end
 
@@ -496,6 +498,8 @@ local function enterRoom(position: number)
 	buildArena(room)
 	WindGusts.start(room.gust == true, began)
 	Icefall.start(room.icefall == true, began)
+	-- Thornwood's brambles prick (`Arena/Thorns`)
+	Thorns.start(room.arena)
 	RunSession.setRoom(position)
 	Arena.setDoorLabel(if position < total() then tostring(position + 1) else "")
 	setCombatEncounter(position)
@@ -2026,6 +2030,7 @@ function RoomController.step(now: number)
 	--[[ A Wind Tunnel room's gusts, while its fight is on. ]]
 	WindGusts.step(now, state == "Fighting")
 	Icefall.step(now, state == "Fighting")
+	Thorns.step(now, state == "Fighting")
 
 	--[[ And an Endless checkpoint waits on its screen, not on a clock, so
 	     the run stands still until every living player has picked

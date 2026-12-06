@@ -473,6 +473,14 @@ Remotes.SoulstoneBuy = "SoulstoneBuy"
 ]]
 Remotes.SettingSet = "SettingSet"
 
+--[[
+	Client → server. "Remember this pick": "egg" and an egg's key, or
+	"crate" and a crate's place in `Config/Shop.crates` (`UI/EggScreen`,
+	`UI/ShopScreen`). A request: the server cleans both
+	(`SaveSchema.readPicks`) and keeps it in the save (`Data/LastPicks`).
+]]
+Remotes.PickRemember = "PickRemember"
+
 --[[ Client → server, Studio only: Soulstones into the wallet
      (`Server/Data/SoulstoneShop`), to test the Soulstone shop without
      playing Endless for them. ]]

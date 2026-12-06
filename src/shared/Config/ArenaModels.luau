@@ -43,7 +43,15 @@ export type ArenaPart = {
 	tint: Color3?,
 }
 
+--[[ Cover that hurts to touch (owner, 2026-12-05: "the terrain should do
+     dmg in thorn wood"): a player within `reach` studs of a cover box takes
+     `damage`, at most once every `every` seconds, while the fight is on
+     (`Arena/Thorns`). ]]
+export type Thorns = { damage: number, every: number, reach: number }
+
 export type ArenaModel = {
+	--[[ Its cover hurts to touch (`Thorns`), if it does. ]]
+	thorns: Thorns?,
 	parts: { ArenaPart },
 	--[[
 		What fills the screen past the model's edges, so the camera never
@@ -173,6 +181,11 @@ local THORNWOOD_FLOOR = Color3.fromRGB(10, 36, 3)
      (`Balance.Ambience.Thornwood`). Thickets are thorn bushes. ]]
 local function thornwood(): ArenaModel
 	return {
+		--[[ The brambles prick (owner, 2026-12-05: "the terrain should do
+		     dmg in thorn wood"): about a twentieth of a fresh player's 225
+		     a second against them, a quarter of an icicle, so walking into
+		     one is a mistake and hiding in one a bad idea. ]]
+		thorns = { damage = 12, every = 1, reach = 0.8 },
 		parts = THORNWOOD_FOREST,
 		outsideColor = THORNWOOD_FLOOR,
 		ambience = "Thornwood",

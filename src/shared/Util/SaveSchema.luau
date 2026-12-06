@@ -214,6 +214,12 @@
 	and its record; the new last level is the boss's, so it takes what the
 	old last level held (won, stars, won on hard), and the levels past it
 	go (`SaveSchema.shorten`).
+
+	Version 35 (2026-12-05, the pickers remembered -- owner: "the eggs and
+	chests need to also save which one the player was on last so it didn't
+	reset"): `lastPicks`, the egg and the crate the EGGS and CHESTS screens
+	were last stepped to. An older profile remembers none, and the screens
+	open on the first as before.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -250,7 +256,29 @@ local function shortenOne(record: { [string]: any }, prefix: string, was: number
 	record[`{prefix}-{now}`] = last
 end
 
-SaveSchema.VERSION = 34
+SaveSchema.VERSION = 35
+
+--[[ A stored `lastPicks`, cleaned: an egg key of at most 40 letters, and a
+     crate place from 1 to `Config/Shop.crates`'s count. ]]
+function SaveSchema.readPicks(raw: unknown): { egg: string?, crate: number? }
+	local out: { egg: string?, crate: number? } = {}
+	if type(raw) ~= "table" then
+		return out
+	end
+	local egg, crate = (raw :: any).egg, (raw :: any).crate
+	if type(egg) == "string" and #egg > 0 and #egg <= 40 then
+		out.egg = egg
+	end
+	if
+		type(crate) == "number"
+		and crate == math.floor(crate)
+		and crate >= 1
+		and crate <= #Shop.crates
+	then
+		out.crate = crate
+	end
+	return out
+end
 
 --[[ Moves `profile`'s level records onto the shorter areas (version 34). ]]
 function SaveSchema.shorten(profile: Profile)
@@ -410,6 +438,10 @@ export type Profile = {
 	--[[ The Daily Run (version 33, `Util/DailyRules`): the day of the
 	     player's best and that best, and the last day they cleared it. ]]
 	daily: DailyRules.State,
+	--[[ The egg (its key) and the crate (its place in `Config/Shop.crates`)
+	     the player last stepped the EGGS and CHESTS screens to (version 35),
+	     so they open there again after a run's trip or a rejoin. ]]
+	lastPicks: { egg: string?, crate: number? },
 }
 
 export type RewardState = {
@@ -520,6 +552,7 @@ function SaveSchema.default(): Profile
 		secrets = {},
 		secretDays = {},
 		daily = DailyRules.new(),
+		lastPicks = {},
 	}
 end
 
@@ -834,6 +867,9 @@ function SaveSchema.migrate(raw: unknown): Profile
 	--[[ 32 -> 33: no Daily Run was played; a stored one is read field by
 	     field (`DailyRules.read`). ]]
 	profile.daily = DailyRules.read(data.daily)
+	--[[ 34 -> 35: nothing was remembered; a stored pick is kept if it is a
+	     key and a whole place in range (`readPicks`). ]]
+	profile.lastPicks = SaveSchema.readPicks(data.lastPicks)
 	--[[ 33 -> 34: the shorter areas (`SaveSchema.SHORTENED`, `shorten`). ]]
 	if version < 34 then
 		SaveSchema.shorten(profile)

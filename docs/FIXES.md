@@ -16,6 +16,63 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Four boards in the lobby, the two all-time ones with no name on them; FARTHEST ADVENTURERS put players in the wrong place (2026-12-06)
+
+**Seen:** the owner: "i need you to also fix the leaderboards. There should be farthest adventurer,
+and highest endless room reached. only 2 leaderboards". In the lobby stood four stone boards in a
+row. Two had a heading (THIS WEEK'S DELVERS, TODAY'S RUNNERS); the story board and the Endless
+board had none, so nothing said which was which. From where a player arrives, the outer two were
+off the screen and the inner two ran off its edges.
+
+**Cause:** four things.
+
+1. *Too many.* The weekly tournament (2026-11-18) and the Daily Run (2026-12-05) each added a
+   board beside the first two.
+2. *No name.* `StoryLeaderboard.attach` and `EndlessLeaderboard.attach` drew ten rows and the YOU
+   row and nothing else. The docs said the title "is the frame's", but `Run/Lobby`'s `buildBoard`
+   never wrote one. The two later boards drew their own heading, which is why only they had one.
+3. *Wrong places on the story board.* A story score is rooms counted along `Balance.campaign`, and
+   the store's name carries that meaning (`docs/LEADERBOARD.md`, "Versioning"). The campaign was
+   reshaped on 2026-11-13 and again in PR #759 (2026-12-05: 44 levels of ten and fifteen rooms,
+   where `FarthestStory_v2` had been counted along ten Mossy Glade levels of up to 25 waves), and
+   the name stayed `_v2`. A stored 175, which had meant "all of Mossy Glade", read as Drowned
+   Village 3-7. And `StoryLeaderboard.record` counts a level's rooms only for a player whose best
+   has reached that level's first room, so a player whose old score fell short of their real
+   level could clear rooms for ever without the board moving.
+4. *Off the screen.* The inner pair stood at plan (15.4, 40) so that four fitted. Through the
+   lobby's first camera (12 studs behind the spawn, a 40 degree lens) a board there runs 38
+   degrees out to the side; a 16:9 screen shows 33.
+
+**Done:**
+
+- Two boards (`Config/Lobby.leaderboard`, `.endlessLeaderboard`; `Run/Lobby` builds two and
+  `Main` attaches two). The weekly tournament and the Daily Run are untouched as features: they
+  score, write `EndlessWeekly_v1` and `DailyRun_v1`, and pay as before. Their `attach` functions
+  stay, unused; with no board attached they no longer spend a `GetSortedAsync` a minute each on a
+  top nobody sees.
+- Each board has its name across the top: FARTHEST ADVENTURERS (the layout sheet's) and HIGHEST
+  ENDLESS FLOOR (`Config/Leaderboard.heading`, `.endlessHeading`, `BoardYou.heading`).
+- The story board is `FarthestStory_v3`; `_v2` is left exactly as it was. So nobody starts again,
+  a player's best is raised as their profile loads to what their save's beaten levels are worth
+  (`StoryProgress.fromBeaten`). The Endless board is raised to the save's `endlessBest` the same
+  way, so a lost write mends itself; its store and its scores are unchanged.
+- `Config/Leaderboard.storyShape` pins the campaign's shape to the store's name, and
+  `tests/StoryProgress.spec` fails with what to do when the campaign changes without it.
+- Both boards moved to plan (12.5, 34), still one each side of the walk.
+
+**Measured:** in Studio Play, by probe: two board models in the lobby (`Leaderboard`,
+`EndlessLeaderboard`) and two SurfaceGuis, headed FARTHEST ADVENTURERS and HIGHEST ENDLESS FLOOR;
+a profile with every level beaten read `1. <player>  Frostpeak Pass 6-10  15/15` with no run
+played, and its YOU row "YOU: #1"; the Endless board's YOU row "NO RUN YET". Through the arrival
+camera at 2364 x 1113 the two faces span x 241..915 and 1449..2123, inside the 193..2171 a 16:9
+screen of that height shows (before: the right board's YOU row was cut at the screen's edge);
+nothing else stands in either board's box. `tests/StoryProgress.spec` (+3) and `tests/Lobby.spec`
+(+1); the in-Roblox suite passes, 1,624. **Not seen:** a phone, the live stores (Studio cannot
+reach an ordered store, so each board showed this server's player only), a second player's row,
+and a returning live player's first join under `_v3`.
+
+---
+
 ## Nothing in the STORE cost less than 49 Robux, and nothing in it grew with the player (2026-12-06)
 
 **Seen:** the owner: "come up with cheap robux bundles now", then "they need to scale with the

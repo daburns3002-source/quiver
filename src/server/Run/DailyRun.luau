@@ -1,9 +1,15 @@
 --!strict
 --[[
-	The Daily Run's board and prize (`docs/DAILY.md`, `Config/Daily`,
-	`Util/DailyRules`): TODAY'S RUNNERS in the lobby, each player's best of
-	the day (rooms cleared, then time), and the day's prize for the first
-	clear.
+	The Daily Run's scores and prize (`docs/DAILY.md`, `Config/Daily`,
+	`Util/DailyRules`): each player's best of the day (rooms cleared, then
+	time), and the day's prize for the first clear.
+
+	**No board stands in the lobby** since 2026-12-06 (owner: "There should
+	be farthest adventurer, and highest endless room reached. only 2
+	leaderboards"). TODAY'S RUNNERS is not built; the day's bests are still
+	recorded and written, the prize still pays, and `attach` still draws
+	the board on any face it is given, should it come back. With no board
+	the minute's read of the top is not spent.
 
 	**The store** is the weekly tournament's shape (`Run/WeeklyTournament`,
 	`docs/LEADERBOARD.md`): one OrderedDataStore, `Daily.storeName`, scoped
@@ -545,7 +551,11 @@ function DailyRun.start()
 
 	task.spawn(function()
 		while true do
-			readTop()
+			--[[ The top is read for a board to draw, and none stands in the
+			     lobby since 2026-12-06, so the read is not spent. ]]
+			if #boards > 0 then
+				readTop()
+			end
 			refreshBoards()
 			task.wait(Leaderboard.refreshEvery)
 		end

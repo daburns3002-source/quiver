@@ -3,8 +3,12 @@
 	How far a player has come through the story (`Balance.campaign`), as one
 	number the leaderboard can sort on (`Run/StoryLeaderboard`): every room of
 	the campaign's earlier stages, plus the rooms (or waves) cleared in this
-	one. Mossy Glade 1-1..1-10's 175 then Thornwood's twenty, so 187 is
-	Thornwood, 12 of 20.
+	one. Mossy Glade 1-1..1-5 is 55 rooms, so 62 is Thornwood 2-1, 7 of 10.
+
+	`fromBeaten` is the same number worked out from a save's beaten levels,
+	which is how a new board is filled without anyone starting again;
+	`shape` is the campaign the scores were counted along, which
+	`Config/Leaderboard.storyShape` pins to the store's name.
 
 	`describe` turns a score back into what the board prints: the area, and
 	the room out of its stage's rooms. A score that lands exactly on a
@@ -67,6 +71,41 @@ function StoryProgress.best(campaign: { number }, stages: { [number]: Stage }): 
 		sum += size(stages[index])
 	end
 	return sum
+end
+
+--[[ The score a save's beaten levels are worth: every room of the
+     campaign's stages up to the first one not beaten (`beaten` is the
+     profile's `levelsBeaten`, keyed by each stage's `level`). A level
+     beaten past a gap counts for nothing, as a room cleared past one does
+     (`Run/StoryLeaderboard.record`). ]]
+function StoryProgress.fromBeaten(
+	campaign: { number },
+	stages: { [number]: Stage },
+	beaten: { [string]: boolean }?
+): number
+	local sum = 0
+	if not beaten then
+		return sum
+	end
+	for _, index in campaign do
+		local stage = stages[index]
+		local level = stage and stage.level
+		if not level or beaten[level] ~= true then
+			break
+		end
+		sum += size(stage)
+	end
+	return sum
+end
+
+--[[ The campaign as its scores see it: each stage's rooms, in order
+     ("10,10,15"). Two campaigns with the same shape score alike. ]]
+function StoryProgress.shape(campaign: { number }, stages: { [number]: Stage }): string
+	local counts = {}
+	for _, index in campaign do
+		table.insert(counts, tostring(size(stages[index])))
+	end
+	return table.concat(counts, ",")
 end
 
 --[[ A score as the board prints it. `names` maps a stage index to its

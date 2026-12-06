@@ -1,9 +1,31 @@
+# The lobby's two leaderboards
+
+**Two boards and no more** (owner, 2026-12-06: "There should be farthest
+adventurer, and highest endless room reached. only 2 leaderboards"):
+
+| Board | Heading on it | Score | Store | Module |
+|---|---|---|---|---|
+| The story | FARTHEST ADVENTURERS | `Util/StoryProgress`: rooms along `Balance.campaign` | `FarthestStory_v3` | `Run/StoryLeaderboard` |
+| Endless | HIGHEST ENDLESS FLOOR | the deepest floor cleared | `EndlessBest_v1` | `Run/EndlessLeaderboard` (`docs/ENDLESS.md`) |
+
+They stand one each side of the walk north of the arrival circle
+(`Config/Lobby.leaderboard`, `.endlessLeaderboard`, at plan (12.5, 34) either
+side), leaned back 40 degrees, placed so both faces are whole on a 16:9 screen
+through the lobby's first camera (`tests/Lobby.spec`). Each has its heading
+across the top (`Config/Leaderboard.heading`, `.endlessHeading`,
+`BoardYou.heading`), ten rows and the YOU row.
+
+The weekly Endless tournament and the Daily Run **had boards too** (THIS WEEK'S
+DELVERS, TODAY'S RUNNERS) until 2026-12-06. Both features still run, score,
+write their stores and pay; neither has a board in the lobby. Their sections
+below say what is left.
+
 # The FARTHEST ADVENTURERS leaderboard
 
 Owner, 2026-10-25: "add a leaderboard for farthest story completion". The board
-stands in the lobby (`assets/concepts/blocky/lobby/lobby_v3.png`): ten rows of
-rank, name, area and room, e.g. `1. PlayerOne  Thornwood  12/20`, gold, silver
-and bronze for the top three.
+stands in the lobby (`assets/concepts/blocky/lobby/lobby_v3.png`): its name,
+then ten rows of rank, name, area and room, e.g.
+`1. <player>  Thornwood 2-3  7/10`, gold, silver and bronze for the top three.
 
 ## The score
 
@@ -11,12 +33,20 @@ and bronze for the top three.
 
 A player's score is one whole number: every room of the stages before this one
 in `Balance.campaign`, plus the rooms (or waves) cleared in this one. With the
-campaign as it is since 2026-10-26 (`{ 7, ..., 16, 4 }`: Mossy Glade 1-1..1-10,
-10 + 10 + 15 + 15 rooms then 20, 20, 20, 20, 20 and 25 waves, 175 in all, then
-Thornwood's 20 rooms), 7 is Mossy Glade 1-1 7/10, 50 is Mossy Glade 1-4 15/15,
-187 is Thornwood 12/20 and 195 is the whole story. The board names each glade
-level (`Mossy Glade 1-3`). `StoryProgress.describe` turns a score back into that area and
-room; the area names are passed in by whoever draws the board.
+campaign as it is since 2026-12-05 (PR #759: 5, 5, 7, 7, 10 and 10 levels, ten
+rooms each and fifteen for an area's last), 7 is Mossy Glade 1-1 7/10, 55 is
+Mossy Glade 1-5 15/15, 62 is Thornwood 2-1 7/10 and 470 is the whole story. The
+board names each level (`Mossy Glade 1-3`). `StoryProgress.describe` turns a
+score back into that area and room; the area names are passed in by whoever
+draws the board.
+
+**From the save** (2026-12-06). `StoryProgress.fromBeaten` is the same number
+worked out from a save's `levelsBeaten`: every room of the campaign's levels up
+to the first one not beaten. As a player's profile loads, their best is raised
+to it (`StoryLeaderboard`'s `seed`, after the store's own value has been asked
+for, so a best the store already holds costs no write). So a board under a new
+store name is right for each player from their next join, and a write that was
+lost mends itself. The Endless board does the same from `endlessBest`.
 
 The server records a score (`Run/RoomController`, `recordStory`) when a room is
 cleared and when a stage is won, for every player in the run. Nothing a client
@@ -29,7 +59,7 @@ jump). A stage outside the campaign has no score.
 | | |
 |---|---|
 | Kind | `OrderedDataStore` |
-| Name | `FarthestStory_v2` (`Config/Leaderboard.storeName`; `_v1` was the 40-room campaign before Mossy Glade's ten levels, left as it was) |
+| Name | `FarthestStory_v3` (`Config/Leaderboard.storeName`; `_v1` was the 40-room campaign and `_v2` the ten-level Mossy Glade, both left as they were) |
 | Key | `tostring(userId)` |
 | Value | the player's best score, a whole number |
 
@@ -42,11 +72,20 @@ stored one is already as large. A score never goes down (non-negotiable 7).
 and `UpdateAsync` applies it to the value actually stored, so two servers
 writing the same player can only both raise it. The key holds nothing else.
 
-**Versioning.** The `_v1` is the score's meaning: rooms counted along this
-campaign. If that meaning changes (an area inserted before Thornwood, rooms
-added to a stage already played), the board moves to a new name (`_v2`) and
-starts fresh, or a migration reads `_v1` and writes `_v2`. A `_v1` value is
-never rewritten in place to mean something else.
+**Versioning.** The number in the name is the score's meaning: rooms counted
+along this campaign. If that meaning changes (an area inserted, levels taken
+out, rooms added to a stage already played), the board moves to the next name
+and is filled again from the saves as players join. An old store's values are
+never rewritten in place to mean something else, and never deleted.
+
+**Held by a spec.** `Config/Leaderboard.storyShape` is the rooms of each
+campaign stage, in order, that the store's scores were counted along, and
+`tests/StoryProgress.spec` fails when `Balance.campaign` no longer has that
+shape, naming what to do: set the new shape and give `storeName` its next
+number in the same commit. This is there because it was missed twice
+(2026-11-13 and PR #759, `docs/FIXES.md` 2026-12-06): the name stayed `_v2`
+while the campaign went from ten glade levels of up to 25 waves to 44 levels of
+ten and fifteen rooms.
 
 **Budget.** Each player's best is kept in memory and marked dirty when it
 improves; it is written at most every 30 s per player
@@ -84,12 +123,23 @@ this separate ordered store, written only by the max rule above.
 
 `StoryLeaderboard.attach(face, areaNames)` builds a `SurfaceGui` on the front
 of `face` (sized by `Leaderboard.pixelsPerStud`, `Enum.Font.FredokaOne`), with
-`Leaderboard.rows` rows, and redraws it whenever the top changes. `areaNames`
-maps a stage index to its area's name, e.g. `{ [7] = "Mossy Glade 1-1",
-[4] = "Thornwood" }` (an area of several levels names the level too). The board's title, FARTHEST ADVENTURERS, is the frame's,
-not the SurfaceGui's.
+its heading, `Leaderboard.rows` rows and the YOU row, and redraws it whenever
+the top changes. `areaNames` maps a stage index to its area's name, e.g.
+`{ [7] = "Mossy Glade 1-1", [20] = "Thornwood 2-1" }` (an area of several
+levels names the level too). The board's title, FARTHEST ADVENTURERS, is the
+SurfaceGui's first line since 2026-12-06 (`BoardYou.heading`): the stone frame
+never carried one, so the board stood with no name on it.
 
 ## THIS WEEK'S DELVERS: the weekly Endless tournament
+
+**No board since 2026-12-06** (owner: "only 2 leaderboards"). Everything below
+about the week, the store, ties, write cost, prizes, picks and the title still
+holds: the week is scored, written and paid as before, and a prize's place has
+always come from its own read of the finished week, never from the board. What
+went is the board itself (`Config/Lobby.weeklyLeaderboard` and its build), and
+with it the only place a player saw this week's standing and the "RESETS IN"
+countdown. `WeeklyTournament.attach` still draws the board on any face it is
+given; with none attached the minute's read of this week's top is not spent.
 
 Owner, 2026-11-18 ("yes all of these create them"): a weekly board of each
 player's best Endless floor, with prizes when the week ends. Rules in
@@ -103,8 +153,8 @@ numbered from 1970-01-05 (the first Monday of Unix time) and named by their
 Monday's date ("2026-11-16"). The week rolls over by itself: the board
 empties and its countdown starts again.
 
-**The board** stands past DEEPEST DELVERS on the same side
-(`Config/Lobby.weeklyLeaderboard`, the same stone build): a heading,
+**The board** (not built since 2026-12-06) stood past the Endless board on
+the same side (`Config/Lobby.weeklyLeaderboard`, the same stone build): a heading,
 THIS WEEK'S DELVERS, with "RESETS IN 2D 4H" beside it (hours and minutes
 under a day, minutes under an hour), the top ten with rank, name, floor and
 time, and the YOU row (`WeeklyYouRank`, `WeeklyYouBest`, `Run/BoardYou`).
@@ -215,6 +265,10 @@ recorded by the debug remote; `RoomController` calls the same `record`), the
 live store (Studio has no DataStores), and two servers writing one week.
 
 ## TODAY'S RUNNERS: the Daily Run
+
+**No board since 2026-12-06** (owner: "only 2 leaderboards"). The Daily Run is
+played, scored and paid as before and `DailyRun_v1` is still written;
+`DailyRun.attach` still draws the board on any face it is given.
 
 Owner, 2026-12-05 ("add the daily run with a twist too", then "Build as proposed"):
 each player's best Daily Run of the day (rooms cleared, then time), on a

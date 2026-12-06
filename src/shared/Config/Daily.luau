@@ -100,7 +100,9 @@ return table.freeze({
 	--[[ The day's board: an OrderedDataStore scoped by the day's date
 	     ("2026-12-05"), so every day is its own board and an old one is
 	     never rewritten. The value is `DailyRules.score`: the rooms
-	     cleared, with the time it took breaking a tie. ]]
+	     cleared, with the time it took breaking a tie. The board itself is
+	     not built in the lobby since 2026-12-06 (two boards only);
+	     `DailyRun.attach` still draws with the words below. ]]
 	storeName = "DailyRun_v1",
 	heading = "TODAY'S RUNNERS",
 	columns = { rank = 0.11, name = 0.43, rooms = 0.26, time = 0.2 },

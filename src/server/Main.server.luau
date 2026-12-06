@@ -337,14 +337,16 @@ RoomController.start()
 Party.init()
 -- The FARTHEST ADVENTURERS board's store (`Run/StoryLeaderboard`).
 StoryLeaderboard.start()
--- The DEEPEST DELVERS board's store (`Run/EndlessLeaderboard`).
+-- The HIGHEST ENDLESS FLOOR board's store (`Run/EndlessLeaderboard`).
 EndlessLeaderboard.start()
--- The weekly tournament's board and prizes (`Run/WeeklyTournament`).
+-- The weekly tournament's scores and prizes (`Run/WeeklyTournament`).
 WeeklyTournament.start()
--- The Daily Run's board and prize (`Run/DailyRun`).
+-- The Daily Run's scores and prize (`Run/DailyRun`).
 DailyRun.start()
---[[ The three boards, written on the lobby's faces: as the lobby is built,
-     which on a run's own server is only if it has to stand in. ]]
+--[[ The lobby's two boards, written on its faces: as the lobby is built,
+     which on a run's own server is only if it has to stand in. Two and no
+     more (owner, 2026-12-06: "only 2 leaderboards"): the weekly tournament
+     and the Daily Run keep their stores and their prizes, with no board. ]]
 local function attachBoards()
 	-- written on the lobby's board, each area named as its portal is
 	local face = Lobby.leaderboardFace()
@@ -367,14 +369,6 @@ local function attachBoards()
 	local endless = Lobby.endlessLeaderboardFace()
 	if endless then
 		EndlessLeaderboard.attach(endless)
-	end
-	local weekly = Lobby.weeklyLeaderboardFace()
-	if weekly then
-		WeeklyTournament.attach(weekly)
-	end
-	local today = Lobby.dailyLeaderboardFace()
-	if today then
-		DailyRun.attach(today)
 	end
 end
 if not runServer then

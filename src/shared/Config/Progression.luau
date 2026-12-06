@@ -33,10 +33,12 @@ export type Progression = {
 
 local Progression: Progression = {
 	--[[ 40 and ×1.35 until the owner asked for faster levelling
-	     (2026-10-22): the first level now costs 28 XP and each costs ×1.25
-	     the last, so level 5 comes at 162 XP in all rather than 265. ]]
-	baseLevelCost = 28,
-	levelCostGrowth = 1.25,
+	     (2026-10-22), then 28 and ×1.25; now slower than either (owner,
+	     2026-12-05: "level ups are way too fast"): the first level costs
+	     45 XP and each ×1.4 the last, so level 5 comes at 320 XP in all
+	     rather than 162, and the XP that made level 8 makes about 5½. ]]
+	baseLevelCost = 45,
+	levelCostGrowth = 1.4,
 	offerCount = 3,
 	maxLevel = 20,
 }

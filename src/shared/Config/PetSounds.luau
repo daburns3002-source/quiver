@@ -62,10 +62,12 @@ local PetSounds: { [string]: { Cue } } = {
 	Inkpot = { { sound = "pet_inkpot", at = 0.38 } },
 	TideWilf = { { sound = "pet_tide_wilf", at = 0.42 } },
 	AbyssJelly = { { sound = "pet_abyss_jelly", at = 0.14 } },
-	-- the egg's last three (2026-12-06) on sounds already uploaded, so no
-	-- new audio is spent: a seal pup's flop, a puffin's cry, a hand bell
-	DockOtter = { { sound = "pet_floe_pup", at = 0.35 } },
-	ReedDuck = { { sound = "pet_cliff_puffin", at = 0.3 } },
+	-- the egg's last three (2026-12-06) on card sounds already uploaded, so
+	-- no new audio is spent and no other pet's sound is borrowed
+	-- (`AttackSounds.spec`): a splash, a puff of air, a hand bell. Stand-ins
+	-- until a round of their own.
+	DockOtter = { { sound = "fx_splash_wave", at = 0.35 } },
+	ReedDuck = { { sound = "fx_wind_gust", at = 0.3 } },
 	TollPrince = { { sound = "fx_bell_chime", at = 0.3 } },
 	-- Bogheart Caverns
 	CaveCricket = { { sound = "pet_cave_cricket", at = 0.6 } },

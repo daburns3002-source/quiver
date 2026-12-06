@@ -5,7 +5,7 @@ this in the same PR as the work it describes (CLAUDE.md): add a row when
 something starts or gets blocked, strike it when it lands. How each kind of
 thing gets made is in [PIPELINES.md](PIPELINES.md).
 
-Last brought up to date: 2026-12-05.
+Last brought up to date: 2026-12-06.
 
 **The owner's tickable checklist** (2026-11-26; "give me a checklist ... that i can check off"): https://claude.ai/artifact/WTdpxewhuSmYyYkuHh2bZt. It lists everything left to finish, decide, test or look at, and the ticks are saved. Claude reads them with ArtifactData (collection `checks`, one document per ticked item id) and adds or changes items in `sections`.
 
@@ -176,6 +176,7 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 
 ### The Drowned Village
 
+- **Its own enemies and its egg (2026-12-06; "build the drowned village and bogheart content").** The Drowned Zombie, Ditch Eel and Bell Ringer are in on Claude Design models (front, side and 3/4 matched to their concept art over two to four fix rounds) and fill the area's rosters with the Hollow Fisherman; Thornwood's stand-ins are gone. The **zombie** goes down at its first death, lies 2.6 s untouchable and gets up with half its health; killed while burning it stays down. The **eel** dives under the floor (and under cover), a ring marks where it comes up, and it bites. The **Bell Ringer** rings: a ring lands under your feet and the Old Tollcrab's echo strikes it 1.3 s later. The **Drowned Egg** (2,000 coins) holds all eight pets: the Dock Otter (First Crack: a pebble, double on an unhurt enemy), the Reed Duck (False Quack: the enemy it quacks at aims at an empty spot beside you for 2.5 s) and the Toll Prince (Quiet Toll: three notes, and those enemies start no ranged attack for 2 s) are new Design models. **Seen in Studio Play by probe:** the zombie's fall, Rise clip and second death; the eel's dive, ring and Emerge; the bell's ring and echo; the hits landing. **Not seen:** any of it drawn (Studio was not drawing the world), the pets' attacks in a run, a phone. **Look:** do the four read like their sheets in the room, and are the zombie's rise and the eel's surfacing fair? Their sounds are borrowed until a sound round of their own.
 - **The outer flood** (`Config/DrownedForest`, built 2026-11-05 after `area03_drowned_village_ambience_v2.png`): sunken houses, the leaning bell tower, the toll gate, dead trees with nets, boats, reeds and lantern posts in turquoise water, with gulls, glints, mist and warm shafts. Are the outer roofs too dark a blue?
 - **The arena** (`Balance.drownedStage`, its portal open since 2026-11-07). Hold it against `area03_drowned_village_v2.png`: the six sunken houses and their lanterns, the causeway, the well, the dock gates top and bottom, and the open-floor rooms (1, 5, 9).
 - **The footsteps in the water.** Every stride throws droplets, a foam flash and two ripple rings. Big enough? (Silent until the sprite is uploaded.)
@@ -183,6 +184,7 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 
 ### Bogheart Caverns
 
+- **The Toxic Toad, its fourth enemy (2026-12-06).** From the cut Sunken Marsh: it spits a glob of slime at where you stand and the glob leaves a poison puddle for 4.5 s. It joins Bogheart's rosters from 4-2. **Seen by probe:** the ring, the glob's flight, the splat and the puddle; **not seen drawn.** **Look:** is the puddle easy to read, and does a long fight fill the cave too much?
 - **Its fifteen weapons** (sandbox, 2026-11-06): the low-poly Tripo bows, staffs and blades from `WEAPONS-BOGHEART.md`, held as each class's base weapon is. Do the bows face the right way (each turned a quarter, as Tollstring is)? Do the Legendaries' and Mythics' auras (a light and motes, not Neon, so the texture shows) read as glowing? The five daggers wait for the Assassin class.
 
 - **The outer cavern** (`Config/BogheartForest`, built 2026-11-05 after `area04_bogheart_caverns_ambience*.png`): the stream running on under two bridges into its pools, rock rims and columns, giant mushroom groves, sprouts, the side cave mouths, with spores, glow-bugs, mist and cyan shafts. Is the outer floor dark enough, or too dark? Do the caps read cyan?

@@ -577,12 +577,47 @@ return function(t: TestRunner.Helper)
 	end)
 
 	local origin = LobbyConfig.origin
+	--[[ A body standing in arch `index`'s mouth, on its ledge, `ahead`
+	     studs further out. ]]
 	local function mouthOf(index: number, ahead: number?): Vector3
 		local turn = LobbyConfig.archTurn(index)
-		local at = LobbyConfig.mouthAt(index)
-			+ Vector2.new(math.sin(turn), math.cos(turn)) * (ahead or 0)
-		return origin + Vector3.new(at.X, 3, at.Y)
+		local step = Vector2.new(math.sin(turn), math.cos(turn)) * (ahead or 0)
+		return Lobby.mouthStand(index) + Vector3.new(step.X, 3, step.Y)
 	end
+
+	--[[ Owner, 2026-12-05: "when you go up the stairs to go to the portal
+	     you get caught in another portal that you were not trying to
+	     touch". ]]
+	t.test("a portal opens only from its own ledge, not the stairs or the row below", function()
+		for index, portal in LobbyConfig.portals do
+			if not portal.levels then
+				continue
+			end
+			local standing = mouthOf(index)
+			-- on the steps, well below its ledge
+			if LobbyConfig.archFoot(index) > 6 then
+				t.isTrue(
+					Lobby.portalAt(standing - Vector3.new(0, 6, 0)) ~= index,
+					`portal {index} opens from the stairs under its ledge`
+				)
+			end
+			-- the back row's mouths are over the front row's ledge
+			local row = LobbyConfig.slotOf(index)
+			if row == 2 then
+				local under = standing - Vector3.new(0, LobbyConfig.rowRise, 0)
+				t.isTrue(
+					Lobby.portalAt(under) ~= index,
+					`back-row portal {index} opens from the front row's ledge`
+				)
+			end
+			-- and between two neighbours, nothing
+			local turn = LobbyConfig.archTurn(index)
+			if row >= 1 and turn == 0 then
+				local between = standing + Vector3.new(LobbyConfig.archSpacing / 2, 0, 0)
+				t.isTrue(Lobby.portalAt(between) == nil, `half way past portal {index} opens one`)
+			end
+		end
+	end)
 
 	t.test("only a portal's mouth opens its screen", function()
 		local spawn = origin + Vector3.new(LobbyConfig.spawn.X, 3, LobbyConfig.spawn.Y)
@@ -597,13 +632,14 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
-	t.test("Mossy Glade's portal holds its ten levels, two rows of five", function()
+	t.test("Mossy Glade's portal holds its five levels, a row of five", function()
 		local glade = LobbyConfig.portals[1]
 		t.equal(glade.name, "Mossy Glade")
 		local levels = glade.levels :: { number }
-		t.equal(#levels, 10)
+		-- five since 2026-12-05 (owner: "for area one it should be 5 levels")
+		t.equal(#levels, 5)
 		t.equal(LobbyConfig.levelColumns, 5)
-		t.isTrue(#levels > LobbyConfig.levelSlots, "Mossy Glade's ten are not a grid")
+		t.isTrue(#levels > LobbyConfig.levelSlots, "Mossy Glade's five are not a grid")
 		for position, index in levels do
 			t.equal(Balance.Stages[index].level, `1-{position}`)
 		end
@@ -730,7 +766,8 @@ return function(t: TestRunner.Helper)
 			t.isNil(Lobby.levelStage(index, #levels + 1), `portal {index} past its last`)
 			t.isNil(Lobby.levelStage(index, 1.5), `portal {index} level 1.5`)
 		end
-		t.isTrue(named > 60, "every level was read")
+		-- 5 + 5 + 7 + 7 + 10 + 10 and Endless since 2026-12-05
+		t.isTrue(named > 40, "every level was read")
 		for _, forged in { "1", true, {}, 0, -1, 1.5, 99, 0 / 0, math.huge } :: { any } do
 			t.isNil(Lobby.levelStage(forged, 1), `portal {tostring(forged)}`)
 			t.isNil(Lobby.levelStage(1, forged), `level {tostring(forged)}`)

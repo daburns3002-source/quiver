@@ -341,8 +341,9 @@ return function(t: TestRunner.Helper)
 		t.isTrue(RewardRules.readyBy(profile, day).goals > 2)
 		-- an area's star chest reached counts with the goals too
 		local before = RewardRules.readyBy(profile, day).goals
+		-- three stars on each of its five levels (2026-12-05): its 10 chest
 		for _, level in StarRules.levels("MossyGlade") do
-			profile.levelStars[level] = 1
+			profile.levelStars[level] = 7
 		end
 		t.equal(RewardRules.readyBy(profile, day).goals, before + 1)
 		t.equal(RewardRules.owedAll(profile, day), RewardRules.ready(profile, day))

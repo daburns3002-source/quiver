@@ -16,6 +16,41 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Nothing in the STORE cost less than 49 Robux, and nothing in it grew with the player (2026-12-06)
+
+**Seen:** the owner: "come up with cheap robux bundles now", then "they need to scale with the
+farthest arena reached", "Yes, build them", "also there should be a mythic weapon bundle for each
+class as well that it a starter bundle for 99 robux", "a 1 time purchase", "make the bundles look
+special".
+
+**Cause:** the shelf was five gem packs from 49 Robux, one starter pack with Mossy Eggs and 2,000
+coins whatever the buyer had reached, and three passes. A fixed coin or egg amount is worth 40
+times less in Frostpeak Pass (an egg is 20,000 coins) than in the Mossy Glade (500).
+
+**Done:** five deals at 19 to 39 Robux and a 99 Robux bundle for each of the four classes
+(`Config/RobuxStore`). What they give is worked out for the buyer by `Util/BundleRules`: their best
+egg and best crate, as a free prize's are (`Util/PrizeRules`); coins counted in that egg's price;
+a class bundle's Mythic from the furthest crate they have reached. Gems stay fixed. The Daily Deal
+is once a UTC day and a class bundle once a player (`StoreRules.dealt`, `.bought`, `.mark`; save
+version 36). The server grants with the same rule the screen draws with
+(`Server/Data/Purchases.give`), hatching and opening on the spot and showing what came out. The
+STORE got a DEALS banner and a CLASS BUNDLES banner (`Util/StoreLayout`, `UI/RobuxStore`), EGG ODDS
+and CRATE ODDS for the random ones (`UI/EggOdds.openCrate`), and now scrolls.
+
+**Measured:** `tests/BundleRules.spec` (6 tests): a new player's bundle is the Mossy Glade's;
+with every boss beaten the coins are the same number of eggs at the furthest egg's price and the
+crate is a later one; coins never shrink as bosses fall; every deal is under 49 Robux and no
+unlimited one beats the 120-gem pack's 2.45 gems a Robux; each open class has one bundle whose
+Mythic is that class's, from its furthest crate; bought and daily marks come back out of a save.
+`tests/StoreLayout.spec`: 16 shelves wide and upright, every piece on its banner and apart, every
+buy button at least 60 by 190 sheet pixels. `tools/check.sh` clean.
+
+**Not done:** the nine products are not on Roblox (`id = 0`, the buttons say SOON):
+`developer-product:write` is not switched on for Claude. **Not seen** in Studio or on a phone:
+Studio was in use by another session.
+
+---
+
 ## The STORE was two tabs of small cards; the Dex did not show a page's prize (2026-12-06)
 
 **Seen:** the owner, with another game's shop open: "this is what i want my shop to look like",

@@ -24,6 +24,8 @@ local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
 local OddsText = require(ReplicatedStorage.Shared.Util.OddsText)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 
 local Chunky = require(script.Parent.Chunky)
 local Kit = require(script.Parent.Kit)
@@ -71,21 +73,17 @@ function EggOdds.isOpen(): boolean
 	return screen ~= nil and screen.Enabled
 end
 
---[[ Shows `eggKey`'s pets and their chances. `pets` is the player's own
-     (to show a Mythic they hold); nil keeps every Mythic a silhouette. ]]
-function EggOdds.open(eggKey: string, pets: { [string]: number }?)
+--[[ One thing that can come out, and its chance (0 to 1). `hidden` draws
+     its picture black: a Mythic not yet held. ]]
+type Row = { picture: string, name: string, rarity: string, chance: number, hidden: boolean }
+
+--[[ The panel: `name` ODDS over a row for everything that can come out. ]]
+local function show(name: string, pool: { Row })
 	local screen = layer()
 	if not screen then
 		return
 	end
 	screen:ClearAllChildren()
-	local pool = EggRules.pool(eggKey, LiveState.luck())
-	local name = eggKey
-	for _, egg in Eggs.list do
-		if egg.key == eggKey then
-			name = egg.name
-		end
-	end
 
 	local camera = Workspace.CurrentCamera
 	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
@@ -131,12 +129,11 @@ function EggOdds.open(eggKey: string, pets: { [string]: number }?)
 	end
 	for i, entry in pool do
 		local y = rowsTop + (i - 1) * rowH
-		local picture = Kit.image(box, ItemIcons.pet(entry.pet))
+		local picture = Kit.image(box, entry.picture)
 		put(picture, pad, y + 4, rowH - 8, rowH - 8)
 		local square = Instance.new("UIAspectRatioConstraint")
 		square.Parent = picture
-		local held = pets ~= nil and (pets[entry.pet] or 0) > 0
-		if entry.rarity == "Mythic" and not held then
+		if entry.hidden then
 			picture.ImageColor3 = Color3.new(0, 0, 0)
 		end
 		local petName = Chunky.text(box, string.upper(entry.name), Chunky.ink, 0)
@@ -170,6 +167,54 @@ function EggOdds.open(eggKey: string, pets: { [string]: number }?)
 	)
 	screen.Enabled = true
 	Chunky.pop(box)
+end
+
+--[[ Shows `eggKey`'s pets and their chances. `pets` is the player's own
+     (to show a Mythic they hold); nil keeps every Mythic a silhouette. ]]
+function EggOdds.open(eggKey: string, pets: { [string]: number }?)
+	local rows: { Row } = {}
+	for _, entry in EggRules.pool(eggKey, LiveState.luck()) do
+		local held = pets ~= nil and (pets[entry.pet] or 0) > 0
+		local row: Row = {
+			picture = ItemIcons.pet(entry.pet),
+			name = entry.name,
+			rarity = entry.rarity,
+			chance = entry.chance,
+			hidden = entry.rarity == "Mythic" and not held,
+		}
+		table.insert(rows, row)
+	end
+	local name = eggKey
+	for _, egg in Eggs.list do
+		if egg.key == eggKey then
+			name = egg.name
+		end
+	end
+	show(name, rows)
+end
+
+--[[ Shows what area `index`'s crate can give a player of `class`, and each
+     weapon's chance, before a bundle with crates in it is bought (the
+     STORE's CRATE ODDS). `weapons` is the player's own, to show a Mythic
+     they hold. ]]
+function EggOdds.openCrate(index: number, class: string?, weapons: { [string]: boolean }?)
+	local crate = Shop.crates[index]
+	if not crate then
+		return
+	end
+	local rows: { Row } = {}
+	for _, entry in ShopRules.cratePool(index, class) do
+		local held = weapons ~= nil and weapons[entry.weapon] == true
+		local row: Row = {
+			picture = ItemIcons.weapon(entry.weapon),
+			name = entry.label,
+			rarity = entry.rarity,
+			chance = ShopRules.chance(index, entry, class),
+			hidden = entry.rarity == "Mythic" and not held,
+		}
+		table.insert(rows, row)
+	end
+	show(`{crate.name} CRATE`, rows)
 end
 
 return EggOdds

@@ -3,8 +3,9 @@
 	The Robux STORE's layout (`Util/StoreLayout`; owner, 2026-12-06: "it
 	should look like the shop from the game", "make everything more
 	readable"): wide and on an upright phone, with the starter pack on the
-	shelf or bought, every banner is on the panel under its header, every
-	piece is on its banner, nothing stands on anything else, and every
+	shelf or bought and any number of deals and class bundles left, every
+	banner is on the strip that scrolls under the header, every piece is on
+	its banner or its card, nothing stands on anything else, and every
 	button is big enough for a finger.
 ]]
 
@@ -24,23 +25,40 @@ local function apart(a: Rect, b: Rect): boolean
 end
 
 return function(t: TestRunner.Helper)
-	t.test("every banner is on the panel and every piece on its banner, apart", function()
+	t.test("every banner is on the strip and every piece on its banner, apart", function()
 		for _, upright in { false, true } do
 			for _, starter in { true, false } do
-				for _, packs in { 5, 3, 0 } do
-					local L = StoreLayout.place(upright, starter, packs, 3)
-					local label = `upright {upright}, starter {starter}, {packs} packs`
-					local body = { x = 0, y = L.header, w = L.w, h = L.h - L.header }
+				for _, shelf in
+					{
+						{ deals = 5, classes = 4, packs = 5 },
+						{ deals = 2, classes = 3, packs = 3 },
+						{ deals = 4, classes = 1, packs = 5 },
+						{ deals = 0, classes = 0, packs = 0 },
+					}
+				do
+					local L = StoreLayout.place(upright, {
+						starter = starter,
+						deals = shelf.deals,
+						classes = shelf.classes,
+						packs = shelf.packs,
+						passes = 3,
+					})
+					local label =
+						`upright {upright}, starter {starter}, {shelf.deals} deals, {shelf.classes} classes, {shelf.packs} packs`
+					-- the strip the banners stand on, in its own pixels
+					local body = { x = 0, y = 0, w = L.w, h = L.content }
 					local boxes: { Rect } = {}
 					--[[ Checks a banner's pieces: on it, apart, and its
-					     buttons a finger tall (44 points, two pixels each). ]]
+					     buttons a finger tall (44 points, two pixels each)
+					     and `wide` across. ]]
 					local function banner(
 						name: string,
 						box: Rect,
 						pieces: { Rect },
-						buttons: { Rect }
+						buttons: { Rect },
+						wide: number
 					)
-						t.isTrue(inside(box, body), `{label}: {name} on the panel`)
+						t.isTrue(inside(box, body), `{label}: {name} on the strip`)
 						table.insert(boxes, box)
 						for i, piece in pieces do
 							t.isTrue(inside(piece, box), `{label}: {name} piece {i} on its banner`)
@@ -57,12 +75,31 @@ return function(t: TestRunner.Helper)
 								`{label}: {name} button {i} is {button.h} tall`
 							)
 							t.isTrue(
-								button.w >= 190,
+								button.w >= wide,
 								`{label}: {name} button {i} is {button.w} wide`
 							)
 						end
 					end
 
+					t.equal(L.deals ~= nil, shelf.deals > 0)
+					local d = L.deals
+					if d then
+						t.equal(#d.cells, shelf.deals)
+						local cards: { Rect } = { d.title, d.line, d.eggOdds, d.crateOdds }
+						for i, cell in d.cells do
+							table.insert(cards, cell.box)
+							-- a card is a banner of its own pieces
+							banner(
+								`deal {i}`,
+								cell.box,
+								{ cell.picture, cell.flag, cell.name, cell.gives, cell.buy },
+								{ cell.buy },
+								190
+							)
+							table.remove(boxes)
+						end
+						banner("deals", d.box, cards, { d.eggOdds, d.crateOdds }, 170)
+					end
 					t.equal(L.starter ~= nil, starter)
 					local s = L.starter
 					if s then
@@ -70,13 +107,34 @@ return function(t: TestRunner.Helper)
 							"starter",
 							s.box,
 							{ s.picture, s.tag, s.line, s.title, s.chips, s.buy, s.odds },
-							{ s.buy, s.odds }
+							{ s.buy, s.odds },
+							190
 						)
 					end
-					t.equal(L.gems ~= nil, packs > 0)
+					t.equal(L.classes ~= nil, shelf.classes > 0)
+					local c = L.classes
+					if c then
+						t.equal(#c.cells, shelf.classes)
+						local cards: { Rect } = { c.title, c.line }
+						for i, cell in c.cells do
+							table.insert(cards, cell.box)
+							banner(`class {i}`, cell.box, {
+								cell.tile,
+								cell.name,
+								cell.weapon,
+								cell.flag,
+								cell.gives,
+								cell.buy,
+							}, { cell.buy }, 190)
+							table.remove(boxes)
+							t.equal(cell.tile.w, cell.tile.h, "a Mythic's tile is square")
+						end
+						banner("classes", c.box, cards, {}, 0)
+					end
+					t.equal(L.gems ~= nil, shelf.packs > 0)
 					local g = L.gems
 					if g then
-						t.equal(#g.cells, packs)
+						t.equal(#g.cells, shelf.packs)
 						local pieces: { Rect } = { g.title }
 						local buttons: { Rect } = {}
 						if g.picture then
@@ -88,10 +146,10 @@ return function(t: TestRunner.Helper)
 							table.insert(pieces, cell.buy)
 							table.insert(buttons, cell.buy)
 						end
-						banner("gems", g.box, pieces, buttons)
+						banner("gems", g.box, pieces, buttons, 190)
 					end
 					local p = L.passes
-					t.isTrue(p ~= nil, `{label}: passes are on the panel`)
+					t.isTrue(p ~= nil, `{label}: passes are on the strip`)
 					if p then
 						t.equal(#p.cells, 3)
 						local pieces: { Rect } = { p.title }
@@ -104,33 +162,49 @@ return function(t: TestRunner.Helper)
 							table.insert(pieces, cell.buy)
 							table.insert(buttons, cell.buy)
 						end
-						banner("passes", p.box, pieces, buttons)
+						banner("passes", p.box, pieces, buttons, 190)
 					end
 					for i, box in boxes do
 						for j = i + 1, #boxes do
 							t.isTrue(apart(box, boxes[j]), `{label}: banners {i} and {j} apart`)
 						end
 					end
+					-- the window is on the panel under its header, and no taller than the strip
+					local panel = { x = 0, y = L.header, w = L.w, h = L.h - L.header }
+					t.isTrue(inside(L.view, panel), `{label}: the window is on the panel`)
+					t.isTrue(L.content >= L.view.h, `{label}: the strip fills its window`)
 				end
 			end
 		end
 	end)
 
-	t.test("the panel fits a phone, and is only as tall as what it holds", function()
+	t.test("the panel fits a phone, and scrolls what does not fit", function()
+		local everything = { starter = true, deals = 5, classes = 4, packs = 5, passes = 3 }
 		-- upright, everything on the shelf: no taller than 700 points, 380 wide
-		local full = StoreLayout.place(true, true, 5, 3)
+		local full = StoreLayout.place(true, everything)
 		t.equal(full.w, 760)
 		t.isTrue(full.h <= 1400, `upright is {full.h} tall`)
-		t.isTrue(
-			StoreLayout.place(true, false, 5, 3).h < full.h,
-			"shorter without the starter pack"
-		)
-		local wide = StoreLayout.place(false, true, 5, 3)
+		t.isTrue(full.content > full.view.h, "upright scrolls")
+		local wide = StoreLayout.place(false, everything)
 		-- wide, no taller than a 16:9 screen is for its width
 		t.isTrue(wide.h / wide.w <= 9 / 16 * 1.25, `wide is {wide.w} x {wide.h}`)
-		t.isTrue(
-			StoreLayout.place(false, false, 5, 3).h < wide.h,
-			"shorter without the starter pack"
-		)
+		t.isTrue(wide.content > wide.view.h, "wide scrolls")
+		for _, upright in { false, true } do
+			local without = StoreLayout.place(
+				upright,
+				{ starter = false, deals = 5, classes = 4, packs = 5, passes = 3 }
+			)
+			t.isTrue(
+				without.content < StoreLayout.place(upright, everything).content,
+				"a shorter strip without the starter pack"
+			)
+			-- little enough on the shelf needs no scrolling, and the panel shrinks to it
+			local few = StoreLayout.place(
+				upright,
+				{ starter = false, deals = 0, classes = 0, packs = 0, passes = 3 }
+			)
+			t.equal(few.content, few.view.h)
+			t.isTrue(few.h < StoreLayout.place(upright, everything).h, "a shorter panel")
+		end
 	end)
 end

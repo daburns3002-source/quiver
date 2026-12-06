@@ -16,6 +16,19 @@
 	the dashboard has not got yet says SOON. On an upright phone the gem
 	packs stand three to a row.
 
+	**DEALS and CLASS BUNDLES** (owner, 2026-12-06: "come up with cheap
+	robux bundles", "they need to scale with the farthest arena reached",
+	"a mythic weapon bundle for each class", "make the bundles look
+	special"). A deal is a card with its picture over slow rays, what it
+	gives THIS player (`Util/BundleRules`: their best egg and crate, coins
+	counted in that egg's price) and its button, with a shine that sweeps
+	across it; EGG ODDS and CRATE ODDS on the banner say what the eggs and
+	crates in them can give before one is bought (`UI/EggOdds`). The Daily
+	Deal bought today says TOMORROW. A class bundle is a card with the
+	class's Mythic in its rainbow tile, sparkling, on a dark banner ringed
+	in the same rainbow; one bought leaves the shelf. The banners are
+	taller than a screen now, so they scroll inside the panel.
+
 	It decides nothing. BUY sends `Remotes.StoreBuy`; the server opens
 	Roblox's prompt and grants on Roblox's receipt (`Server/Data/Purchases`,
 	`Server/Data/Passes`). When a grant lands (`Remotes.StoreGranted`) or a
@@ -26,12 +39,18 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local BundleRules = require(ReplicatedStorage.Shared.Util.BundleRules)
+local ClassSelect = require(ReplicatedStorage.Shared.Config.ClassSelect)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
+local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
+local PrizeRules = require(ReplicatedStorage.Shared.Util.PrizeRules)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RobuxConfig = require(ReplicatedStorage.Shared.Config.RobuxStore)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopAssets = require(ReplicatedStorage.Shared.Config.ShopAssets)
+local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 local StoreLayout = require(ReplicatedStorage.Shared.Util.StoreLayout)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 
@@ -55,7 +74,8 @@ type Offer = {
 	line: string?,
 	icon: string,
 	robux: number,
-	state: "buy" | "owned" | "soon",
+	--[[ "wait": the Daily Deal, bought today. ]]
+	state: "buy" | "owned" | "soon" | "wait",
 	flag: string?,
 	--[[ The egg it gives, whose odds its ODDS button shows before it is
 	     bought (`UI/EggOdds`; Roblox's paid random items policy). ]]
@@ -64,10 +84,22 @@ type Offer = {
 	amount: string?,
 	--[[ A game pass, bought once and kept, rather than a product. ]]
 	pass: boolean,
+	--[[ A class bundle: its class, that class's colour, and the Mythic it
+	     gives this player with its name. ]]
+	class: string?,
+	colour: Color3?,
+	weapon: string?,
+	weaponName: string?,
 }
---[[ What is for sale now: the starter pack until it is bought, the gem
-     packs and the passes. ]]
-type Shelf = { starter: Offer?, packs: { Offer }, passes: { Offer } }
+--[[ What is for sale now: the deals, the starter pack and each class's
+     bundle until it is bought, the gem packs and the passes. ]]
+type Shelf = {
+	deals: { Offer },
+	starter: Offer?,
+	classes: { Offer },
+	packs: { Offer },
+	passes: { Offer },
+}
 
 local gui: ScreenGui? = nil
 local toastGui: ScreenGui? = nil
@@ -75,6 +107,9 @@ local profile: SaveSchema.Profile? = nil
 local isOpen = false
 --[[ Whether the screen was last drawn for a phone held upright. ]]
 local drawnUpright = false
+--[[ The strip of banners, to keep its place when the screen is drawn again
+     under the player (a purchase landing). ]]
+local bannerList: ScrollingFrame? = nil
 --[[ Whether this screen is what set the player's `InStation`, which
      clears the lobby's own buttons from behind it and ducks the music as a
      station screen does. Opened over a station (the gear sheet's locked
@@ -100,8 +135,33 @@ function RobuxStore.owned(): StoreRules.Owned
 	return out
 end
 
+--[[ The class the player is on (the server's `Class` attribute). ]]
+local function classPlayed(): string?
+	local class = Players.LocalPlayer:GetAttribute("Class")
+	return if type(class) == "string" then class else nil
+end
+
+--[[ What `product` gives this player (`Util/BundleRules`): fixed for a gem
+     pack, by how far they have come for a deal or a class bundle. ]]
+local function contents(product: RobuxConfig.Product): BundleRules.Contents
+	local p = profile
+	return BundleRules.contents(product, classPlayed(), if p then p.bossesBeaten else nil)
+end
+
+--[[ The player's best egg's and best crate's pictures (a deal's). ]]
+local function eggPicture(key: string?): string
+	local look = if key then GearAssets.eggs[key] else nil
+	return if look then look.whole else GearAssets.eggs.MossyEgg.whole
+end
+local function cratePicture(index: number?): string
+	local crate = if index then Shop.crates[index] else Shop.crates[1]
+	local look = if crate then GearAssets.crates[crate.area] else nil
+	return if look then look.closed else ""
+end
+
 --[[ A product's picture: its own icon once uploaded, else the game's own
-     pictures (the diamond, the Mossy Egg, the heart). ]]
+     pictures (the diamond, the Mossy Egg, the heart; a deal's is the
+     biggest thing in it, the player's own egg or crate). ]]
 function RobuxStore.art(product: RobuxConfig.Product): string
 	if product.art == "gem" then
 		return ShopAssets.gem
@@ -112,22 +172,50 @@ function RobuxStore.art(product: RobuxConfig.Product): string
 	if product.art == "starter" then
 		return GearAssets.eggs.MossyEgg.whole
 	end
+	if product.art == "deal" or product.art == "class" then
+		local gives = contents(product)
+		if gives.weapon then
+			return ItemIcons.weapon(gives.weapon)
+		elseif gives.crates > 0 and gives.eggs == 0 then
+			return cratePicture(gives.crate)
+		elseif gives.eggs > 0 then
+			return eggPicture(gives.eggKey)
+		elseif gives.gems > 0 then
+			return ShopAssets.gem
+		end
+		return ShopAssets.coin
+	end
 	return GearAssets.uiIcons.heart
 end
 
---[[ What a product gives, as pictures beside numbers. ]]
+--[[ Coins as a chip says them: in thousands from 10,000 ("60K"), which a
+     scaled bundle's always are a whole number of. ]]
+local function shortCoins(coins: number): string
+	if coins >= 10000 and coins % 1000 == 0 then
+		return `{coins // 1000}K`
+	end
+	return Chunky.commas(coins)
+end
+
+--[[ What a product gives this player, as pictures beside numbers. ]]
 function RobuxStore.chips(product: RobuxConfig.Product): { Chip }
 	local out: { Chip } = {}
-	if product.gems then
-		table.insert(out, { icon = ShopAssets.gem, words = Chunky.commas(product.gems) })
+	local gives = contents(product)
+	if gives.gems > 0 then
+		table.insert(out, { icon = ShopAssets.gem, words = Chunky.commas(gives.gems) })
 	end
 	local eggs: { RobuxConfig.Egg } = product.eggs or {}
 	for _, egg in eggs do
-		local look = GearAssets.eggs[egg.key]
-		table.insert(out, { icon = if look then look.whole else "", words = `x{egg.count}` })
+		table.insert(out, { icon = eggPicture(egg.key), words = `x{egg.count}` })
 	end
-	if product.coins then
-		table.insert(out, { icon = ShopAssets.coin, words = Chunky.commas(product.coins) })
+	if gives.eggs > 0 then
+		table.insert(out, { icon = eggPicture(gives.eggKey), words = `x{gives.eggs}` })
+	end
+	if gives.crates > 0 then
+		table.insert(out, { icon = cratePicture(gives.crate), words = `x{gives.crates}` })
+	end
+	if gives.coins > 0 then
+		table.insert(out, { icon = ShopAssets.coin, words = shortCoins(gives.coins) })
 	end
 	return out
 end
@@ -153,8 +241,15 @@ local PASS_LINES: { [string]: string } = {
 	VIP = "GOLD NAME TAG",
 }
 
+--[[ The day the server is on (`RewardDay`, `Server/Data/Rewards`), for
+     the Daily Deal; nil until it has said. ]]
+local function today(): number?
+	local day = Players.LocalPlayer:GetAttribute("RewardDay")
+	return if type(day) == "number" then day else nil
+end
+
 local function shelf(): Shelf
-	local out: Shelf = { starter = nil, packs = {}, passes = {} }
+	local out: Shelf = { deals = {}, starter = nil, classes = {}, packs = {}, passes = {} }
 	local owned = RobuxStore.owned()
 	for _, pass in RobuxConfig.passes do
 		local offer: Offer = {
@@ -172,14 +267,27 @@ local function shelf(): Shelf
 			odds = nil,
 			amount = nil,
 			pass = true,
+			class = nil,
+			colour = nil,
+			weapon = nil,
+			weaponName = nil,
 		}
 		table.insert(out.passes, offer)
 	end
 	local p = profile
+	local purchases = if p then p.purchases else nil
 	local restricted = Players.LocalPlayer:GetAttribute(RobuxConfig.paidRandomAttribute)
-	for _, product in StoreRules.shelf(if p then p.purchases else nil, restricted) do
+	for _, product in StoreRules.shelf(purchases, restricted) do
 		local starter = product.art == "starter"
 		local eggs: { RobuxConfig.Egg } = product.eggs or {}
+		local gives = contents(product)
+		local found = if gives.weapon then ShopRules.find(gives.weapon) else nil
+		local colour: Color3? = nil
+		for _, card in ClassSelect.cards do
+			if card.class == product.mythic then
+				colour = card.colour
+			end
+		end
 		local offer: Offer = {
 			key = product.key,
 			title = string.upper(product.name),
@@ -187,14 +295,28 @@ local function shelf(): Shelf
 			line = if starter then "ONCE PER PLAYER" else nil,
 			icon = RobuxStore.art(product),
 			robux = product.robux,
-			state = if StoreRules.live(product) then "buy" else "soon",
+			state = if not StoreRules.live(product)
+				then "soon"
+				elseif StoreRules.dealt(purchases, product, today()) then "wait"
+				else "buy",
 			flag = if starter then "BEST DEAL" else product.flag,
 			odds = if eggs[1] then eggs[1].key else nil,
 			amount = if product.gems then Chunky.commas(product.gems) else nil,
 			pass = false,
+			class = product.mythic,
+			colour = colour,
+			weapon = gives.weapon,
+			weaponName = if found then found.label else nil,
 		}
 		if starter then
 			out.starter = offer
+		elseif product.art == "deal" then
+			table.insert(out.deals, offer)
+		elseif product.art == "class" then
+			-- a class with no Mythic to give has nothing to sell
+			if offer.weapon then
+				table.insert(out.classes, offer)
+			end
 		else
 			table.insert(out.packs, offer)
 		end
@@ -245,6 +367,7 @@ local function close()
 		Players.LocalPlayer:SetAttribute("InStation", nil)
 	end
 	EggOdds.close()
+	bannerList = nil
 	local screen = gui
 	if screen then
 		screen.Enabled = false
@@ -279,7 +402,7 @@ local function banner(
 	r: StoreLayout.Rect,
 	colour: Color3,
 	spot: StoreLayout.Rect?
-)
+): Frame
 	local strip = Instance.new("Frame")
 	strip.Name = name
 	strip.BorderSizePixel = 0
@@ -307,6 +430,7 @@ local function banner(
 			rays.Rotation = (t * 6) % 360
 		end)
 	end
+	return strip
 end
 
 --[[ The gold flag over something worth pointing at ("BEST DEAL",
@@ -347,6 +471,7 @@ local function buyButton(sheet: Chunky.Sheet, offer: Offer, r: StoreLayout.Rect)
 	local label = if offer.state == "owned"
 		then "OWNED"
 		elseif offer.state == "soon" then "SOON"
+		elseif offer.state == "wait" then "TOMORROW"
 		else RobuxStore.price(offer.robux)
 	Chunky.button(
 		sheet,
@@ -367,6 +492,143 @@ local function buyButton(sheet: Chunky.Sheet, offer: Offer, r: StoreLayout.Rect)
 		end
 	).Name = "Buy"
 		.. offer.key
+end
+
+--[[ A bundle's card on its banner: a deep navy well, ringed in gold when
+     it is one to point at, with a shine that sweeps across it. ]]
+local function bundleCard(sheet: Chunky.Sheet, r: StoreLayout.Rect, n: number, gold: boolean): Frame
+	local card = Chunky.card(sheet, r.x, r.y, r.w, r.h)
+	card.ZIndex = 5
+	if gold then
+		local ring = card:FindFirstChildOfClass("UIStroke")
+		if ring then
+			ring.Color = Chunky.gold
+			ring.Transparency = 0
+		end
+	end
+	-- out of step with its neighbours
+	Chunky.gleam(card, n * 0.37)
+	return card
+end
+
+--[[ Slow rays turning behind a picture at `r`. ]]
+local function raysBehind(sheet: Chunky.Sheet, r: StoreLayout.Rect, colour: Color3)
+	local rays = Kit.image(sheet.canvas, GearAssets.fx.rays)
+	rays.Name = "Rays"
+	rays.ImageColor3 = colour
+	rays.ImageTransparency = 0.55
+	rays.ZIndex = 6
+	Chunky.put(sheet, rays, r.x - r.w * 0.12, r.y - r.h * 0.12, r.w * 1.24, r.h * 1.24)
+	Kit.animate(rays, function(t)
+		rays.Rotation = (t * 10) % 360
+	end)
+end
+
+--[[ DEALS: the cheap bundles, each a card with what it gives this player. ]]
+local function drawDeals(sheet: Chunky.Sheet, deals: { Offer }, L: StoreLayout.Deals)
+	banner(sheet, "Deals", L.box, Chunky.red, nil)
+	say(sheet, "DEALS", L.title, 5).TextXAlignment = Enum.TextXAlignment.Left
+	say(sheet, "GROW WITH YOUR FURTHEST AREA", L.line, 3).TextXAlignment = Enum.TextXAlignment.Left
+	--[[ What the eggs and crates in them can give, before one is bought
+	     (Roblox's paid random items policy): this player's best egg and
+	     best crate, the ones every deal here gives. ]]
+	local p = profile
+	local beaten = if p then p.bossesBeaten else nil
+	local eggs, crates = false, false
+	for _, offer in deals do
+		local product = StoreRules.product(offer.key)
+		eggs = eggs or (product ~= nil and product.bestEggs ~= nil)
+		crates = crates or (product ~= nil and product.bestCrates ~= nil)
+	end
+	local eggKey = PrizeRules.eggKey(beaten)
+	if eggs and eggKey then
+		local at = L.eggOdds
+		Chunky.button(sheet, "EGG ODDS", Chunky.blue, at.x, at.y, at.w, at.h, function()
+			EggOdds.open(eggKey, if profile then profile.pets else nil)
+		end).Name =
+			"EggOdds"
+	end
+	local class = classPlayed()
+	local index = PrizeRules.crateIndex(class, beaten)
+	if crates and index then
+		local at = L.crateOdds
+		Chunky.button(sheet, "CRATE ODDS", Chunky.blue, at.x, at.y, at.w, at.h, function()
+			EggOdds.openCrate(index, class, if profile then profile.weapons else nil)
+		end).Name =
+			"CrateOdds"
+	end
+	for i, offer in deals do
+		local cell = L.cells[i]
+		bundleCard(sheet, cell.box, i, offer.flag ~= nil)
+		raysBehind(sheet, cell.picture, Chunky.gold)
+		local picture = Kit.image(sheet.canvas, offer.icon)
+		put(sheet, picture, cell.picture)
+		picture.ZIndex = 7
+		if offer.flag then
+			flag(sheet, offer.flag, cell.flag)
+		end
+		say(sheet, offer.title, cell.name, 4).TextXAlignment = Enum.TextXAlignment.Left
+		if #offer.chips > 0 then
+			gives(sheet, offer.chips, cell.gives)
+		end
+		buyButton(sheet, offer, cell.buy)
+	end
+end
+
+--[[ The rainbow a Mythic wears, round a banner, turning (`Kit.rainbowRing`
+     is a tile's). ]]
+local function rainbowEdge(item: GuiObject)
+	local ring = item:FindFirstChildOfClass("UIStroke")
+	if not ring then
+		return
+	end
+	ring.Color = Color3.new(1, 1, 1)
+	local spin = Instance.new("UIGradient")
+	spin.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 70)),
+		ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 170, 40)),
+		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 240, 60)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(70, 230, 90)),
+		ColorSequenceKeypoint.new(0.67, Color3.fromRGB(60, 190, 255)),
+		ColorSequenceKeypoint.new(0.83, Color3.fromRGB(170, 90, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 70, 70)),
+	})
+	spin.Parent = ring
+	Kit.animate(spin, function(t)
+		spin.Rotation = (t * 40) % 360
+	end)
+end
+
+--[[ CLASS BUNDLES: each class's Mythic in its rainbow tile, once a player. ]]
+local function drawClasses(sheet: Chunky.Sheet, classes: { Offer }, L: StoreLayout.Classes)
+	rainbowEdge(banner(sheet, "Classes", L.box, Chunky.purple:Lerp(Chunky.navy, 0.55), nil))
+	say(sheet, "CLASS BUNDLES", L.title, 5).TextXAlignment = Enum.TextXAlignment.Left
+	say(sheet, "A MYTHIC FOR YOUR CLASS - 1 TIME ONLY", L.line, 3).TextXAlignment =
+		Enum.TextXAlignment.Left
+	for i, offer in classes do
+		local cell = L.cells[i]
+		bundleCard(sheet, cell.box, i, true)
+		raysBehind(sheet, cell.tile, offer.colour or Chunky.gold)
+		local slot = Instance.new("Frame")
+		slot.Name = "Mythic"
+		slot.BackgroundTransparency = 1
+		slot.ZIndex = 7
+		put(sheet, slot, cell.tile)
+		-- the weapon's 2D art, as every screen draws it (CLAUDE.md rules 9 and 14)
+		local tile = Chunky.tile(slot, "Mythic", offer.icon)
+		Chunky.twinkle(tile)
+		local name = say(sheet, string.upper(offer.class or offer.title), cell.name, 4)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		if offer.colour then
+			name.TextColor3 = offer.colour:Lerp(Chunky.white, 0.35)
+		end
+		say(sheet, offer.weaponName or "", cell.weapon, 3).TextXAlignment = Enum.TextXAlignment.Left
+		flag(sheet, "MYTHIC", cell.flag)
+		if #offer.chips > 0 then
+			gives(sheet, offer.chips, cell.gives)
+		end
+		buyButton(sheet, offer, cell.buy)
+	end
 end
 
 local function drawStarter(sheet: Chunky.Sheet, offer: Offer, L: StoreLayout.Starter)
@@ -455,7 +717,16 @@ local function draw(): Frame?
 	local upright = view.Y > view.X
 	drawnUpright = upright
 	local on = shelf()
-	local L = StoreLayout.place(upright, on.starter ~= nil, #on.packs, #on.passes)
+	local L = StoreLayout.place(upright, {
+		starter = on.starter ~= nil,
+		deals = #on.deals,
+		classes = #on.classes,
+		packs = #on.packs,
+		passes = #on.passes,
+	})
+	-- where the strip was, if this is a redraw under the player
+	local was = bannerList
+	local at = if was and was.Parent then was.CanvasPosition else Vector2.zero
 	-- laid out in sheet pixels, two to a point
 	local width, height = L.w / 2, L.h / 2
 	local fit = RunHudRules.fit(view, width, height, MARGIN)
@@ -482,15 +753,47 @@ local function draw(): Frame?
 	Chunky.ribbon(sheet, "STORE", 0, 0, L.w, L.header)
 	Chunky.close(sheet, 0, 0, 0, close)
 
+	--[[ The banners stand on a strip that scrolls inside the panel
+	     (`StoreLayout`'s `view` and `content`), laid out in the same sheet
+	     pixels as the panel. ]]
+	local list = Instance.new("ScrollingFrame")
+	list.Name = "Banners"
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 10
+	list.ScrollBarImageColor3 = Chunky.glow
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	-- a canvas is sized against the frame's parent, the sheet, not the frame
+	list.CanvasSize = UDim2.fromScale(0, L.content / L.h)
+	list.ZIndex = 4
+	put(sheet, list, L.view)
+	local banners: Chunky.Sheet = {
+		canvas = list :: any,
+		w = L.w,
+		h = L.content,
+		upright = sheet.upright,
+		panel = nil,
+		panelFrame = nil,
+		panelFoot = nil,
+		header = nil,
+	}
+	if L.deals then
+		drawDeals(banners, on.deals, L.deals)
+	end
 	if on.starter and L.starter then
-		drawStarter(sheet, on.starter, L.starter)
+		drawStarter(banners, on.starter, L.starter)
+	end
+	if L.classes then
+		drawClasses(banners, on.classes, L.classes)
 	end
 	if L.gems then
-		drawGems(sheet, on.packs, L.gems)
+		drawGems(banners, on.packs, L.gems)
 	end
 	if L.passes then
-		drawPasses(sheet, on.passes, L.passes)
+		drawPasses(banners, on.passes, L.passes)
 	end
+	list.CanvasPosition = at
+	bannerList = list
 	screen.Enabled = true
 	return box
 end
@@ -624,6 +927,14 @@ function RobuxStore.start()
 			draw()
 		end
 	end)
+	-- a new day brings the Daily Deal back; another class has another crate
+	for _, attribute in { "RewardDay", "Class" } do
+		player:GetAttributeChangedSignal(attribute):Connect(function()
+			if isOpen then
+				draw()
+			end
+		end)
+	end
 	for _, pass in RobuxConfig.passes do
 		local attribute = RobuxConfig.passAttribute .. pass.key
 		player:GetAttributeChangedSignal(attribute):Connect(function()

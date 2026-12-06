@@ -32,6 +32,16 @@
 	(`offerStarter`), and bought once; its eggs are hatched on the spot and
 	shown as a prize (`UI/EndlessPrize`).
 
+	**The deals and the class bundles** (owner, 2026-12-06) give by how far
+	the buyer has come (`Util/BundleRules`): gems, coins counted in their
+	best egg's price, eggs of that egg hatched on the spot, crates of their
+	best crate opened on the spot (`Data/EndlessPrizes`, as a free prize's
+	are) and, for a class bundle, that class's Mythic. What came out is
+	shown as a prize. An egg or crate that cannot be given is paid in gems,
+	as a goal's is. A class bundle is bought once and the Daily Deal once a
+	day (`StoreRules.mark`); a second receipt for either, from a prompt
+	left open elsewhere, is still granted, since it was paid for.
+
 	**VIP's 25 gems a day** are paid here too, on join, when the pass is
 	bought, and every few minutes for a day that turns over mid-session.
 
@@ -43,16 +53,19 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local BundleRules = require(ReplicatedStorage.Shared.Util.BundleRules)
 local Inbound = require(script.Parent.Parent.Net.Inbound)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local PurchaseRules = require(ReplicatedStorage.Shared.Util.PurchaseRules)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local RewardConfig = require(ReplicatedStorage.Shared.Config.Rewards)
 local RobuxStore = require(ReplicatedStorage.Shared.Config.RobuxStore)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
 local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 
 local Analytics = require(script.Parent.Analytics)
 local Boosts = require(script.Parent.Boosts)
+local EndlessPrizes = require(script.Parent.EndlessPrizes)
 local Hatchery = require(script.Parent.Hatchery)
 local Passes = require(script.Parent.Passes)
 local PlayerData = require(script.Parent.PlayerData)
@@ -141,19 +154,23 @@ function Purchases.useRevive(player: Player): boolean
 end
 
 --[[ What a product gives, into the profile (`Config/RobuxStore`): gems,
-     coins, eggs hatched on the spot, the starter pack's once, a revive held.
-     Returns the pets the eggs gave, to show. ]]
+     coins, eggs hatched and crates opened on the spot, a class bundle's
+     Mythic, a once or a day marked, a revive held. A bundle's contents are
+     the buyer's own (`Util/BundleRules`). Returns the pets and the weapons
+     that came out, to show. ]]
 local function give(
 	player: Player,
 	profile: SaveSchema.Profile,
 	product: RobuxStore.Product
-): { any }
+): ({ any }, { any })
 	local pets: { any } = {}
-	if product.gems then
-		Wallet.addGems(player, product.gems, "Robux", product.key)
+	local weapons: { any } = {}
+	local contents = BundleRules.contents(product, nil, profile.bossesBeaten)
+	if contents.gems > 0 then
+		Wallet.addGems(player, contents.gems, "Robux", product.key)
 	end
-	if product.coins then
-		Wallet.addCoins(player, product.coins, "Robux", product.key)
+	if contents.coins > 0 then
+		Wallet.addCoins(player, contents.coins, "Robux", product.key)
 	end
 	local eggs: { RobuxStore.Egg } = product.eggs or {}
 	for _, egg in eggs do
@@ -161,10 +178,48 @@ local function give(
 			table.insert(pets, result)
 		end
 	end
-	if product.once then
-		profile.purchases.starterBought = true
-		profile.purchases.starterOffered = true
+	--[[ The buyer's best egg and best crate; one that cannot be given (no
+	     crate has weapons for their class) is gems, as a goal's is
+	     (`Data/QuestChest`). ]]
+	local missed = 0
+	if contents.eggs > 0 then
+		local key = contents.eggKey
+		local hatched: { any } = {}
+		if key then
+			hatched = Hatchery.grantMany(player, key, contents.eggs)
+		end
+		for _, result in hatched do
+			table.insert(pets, result)
+		end
+		missed += contents.eggs - #hatched
 	end
+	if contents.crates > 0 then
+		local index = EndlessPrizes.bestCrate(player)
+		local opened: { any } = {}
+		if index then
+			opened = EndlessPrizes.crates(player, index, contents.crates)
+		end
+		for _, result in opened do
+			table.insert(weapons, result)
+		end
+		missed += contents.crates - #opened
+	end
+	if missed > 0 then
+		Wallet.addGems(player, missed * RewardConfig.bonus.gems, "Swap", product.key)
+	end
+	if product.mythic then
+		local weapon = contents.weapon
+		if weapon then
+			table.insert(weapons, { weapon = weapon, new = Wallet.grantWeapon(player, weapon) })
+			local takeUp = EndlessPrizes.takeUp
+			if takeUp then
+				takeUp(player, { weapon })
+			end
+		else
+			log.warn("%s has no Mythic to give %s", product.key, player.Name)
+		end
+	end
+	StoreRules.mark(profile.purchases, product, Rewards.today(player))
 	if product.revive then
 		profile.purchases.reviveCredits += 1
 	end
@@ -176,17 +231,22 @@ local function give(
 		-- the season's premium track (`Data/Season`)
 		Season.grantPremium(player)
 	end
-	return pets
+	return pets, weapons
 end
 
 --[[ What follows a grant once it is saved: the client is told (the STORE
-     says thank you, the purchase burst plays), the eggs are shown, a
-     revive is spent. ]]
-local function afterGrant(player: Player, product: RobuxStore.Product, pets: { any })
+     says thank you, the purchase burst plays), the pets and weapons that
+     came out are shown, a revive is spent. ]]
+local function afterGrant(
+	player: Player,
+	product: RobuxStore.Product,
+	pets: { any },
+	weapons: { any }
+)
 	bought:FireClient(player, PurchaseRules.robux(product.robux))
 	granted:FireClient(player, product.key, product.gems or 0)
-	if #pets > 0 then
-		prize:FireClient(player, -1, string.upper(product.name), pets, {})
+	if #pets + #weapons > 0 then
+		prize:FireClient(player, -1, string.upper(product.name), pets, weapons)
 	end
 	if product.revive then
 		task.spawn(Purchases.useRevive, player)
@@ -217,8 +277,9 @@ function Purchases.settle(
 	end
 	local purchases = profile.purchases
 	local pets: { any } = {}
+	local weapons: { any } = {}
 	if not StoreRules.granted(purchases, id) then
-		pets = give(player, profile, product)
+		pets, weapons = give(player, profile, product)
 		StoreRules.keep(purchases, id)
 		PlayerData.touch(player)
 		log.info("%s bought %s (receipt %s)", player.Name, product.key, id)
@@ -240,7 +301,7 @@ function Purchases.settle(
 	end
 	if not shown[id] then
 		shown[id] = true
-		afterGrant(player, product, pets)
+		afterGrant(player, product, pets, weapons)
 	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
@@ -328,7 +389,8 @@ function Purchases.ask(player: Player, key: unknown, from: unknown)
 			key,
 			profile.purchases,
 			Passes.owned(player),
-			Policy.restricted(player)
+			Policy.restricted(player),
+			Rewards.today(player)
 		)
 	then
 		promptProduct(player, product, where)

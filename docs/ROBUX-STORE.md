@@ -2,13 +2,42 @@
 
 What the game sells for Robux (owner, 2026-11-13: "Yes, build them"). Prices are starting numbers, to tune after launch. The numbers live in `src/shared/Config/RobuxStore.luau`; the rules in `src/shared/Util/StoreRules.luau` (pinned by `tests/RobuxStore.spec.luau`).
 
-**Never sold:** Mythics, boss items, Starfall, boss badges. No energy and no timers.
+**Never sold:** boss items, Starfall, boss badges, and Mythics anywhere but a class bundle (owner, 2026-12-06: "there should be a mythic weapon bundle for each class"; until then no Mythic was sold at all). No energy and no timers.
+
+## Deals and class bundles (2026-12-06)
+
+Owner: "come up with cheap robux bundles", "they need to scale with the farthest arena reached", "Yes, build them", "a mythic weapon bundle for each class as well that it a starter bundle for 99 robux", "a 1 time purchase", "make the bundles look special". The rules are `src/shared/Util/BundleRules.luau` (pinned by `tests/BundleRules.spec.luau`).
+
+**What scales.** Gems never do. Eggs and crates are the buyer's best egg and the best crate for the class they play, the same two a free prize gives (`Util/PrizeRules`, by the launch's gates whichever way the launch switch is). Coins are counted in that best egg's price, so a bundle buys as many eggs in every area.
+
+| Deal | R$ | Gives | Limit |
+|---|---|---|---|
+| Daily Deal | 19 | 40 gems, coins for 2 eggs | once a UTC day |
+| Coin Sack | 25 | coins for 3 eggs | none |
+| Egg Pack | 29 | 4 of the best egg, hatched on the spot | none |
+| Crate Pack | 29 | 4 of the best crate, opened on the spot | none |
+| Hunter's Bundle | 39 | 60 gems, 2 eggs, 2 crates, coins for 1 egg | none |
+
+| Furthest area | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Coins for 1 egg | 500 | 1,000 | 2,000 | 4,000 | 10,000 | 20,000 |
+| Coins for 3 eggs | 1,500 | 3,000 | 6,000 | 12,000 | 30,000 | 60,000 |
+
+- Every deal costs less than the cheapest gem pack (49), and the ones sold without limit give fewer gems a Robux than it does. The Egg Pack beats the Coin Sack for eggs; the Coin Sack can buy anything.
+- Eggs and crates are random, so the Egg Pack, the Crate Pack and the Hunter's Bundle are `paidRandom`: never offered to a player PolicyService restricts, and the DEALS banner's EGG ODDS and CRATE ODDS show what that egg and that crate can give before one is bought (`UI/EggOdds.open`, `.openCrate`).
+- An egg or crate that cannot be given (no crate has weapons for the class) is paid as 25 gems, as a goal's is.
+
+**Class bundles**: Ranger, Arcanist, Warden and Assassin Bundle, 99 Robux each, **bought once a player** (`purchases.once`, save v36). Each gives that class's Mythic from the furthest area's crate the buyer has reached (`BundleRules.mythic`), 150 gems and coins for 3 eggs. The Mythic is fixed, not rolled, so they are not paid random items. One already held is one more copy to merge. A bought bundle leaves the shelf.
+
+**On the screen**: DEALS is a red banner of cards (picture over turning rays, what it gives this player, a shine sweeping across); CLASS BUNDLES is a dark banner ringed in the Mythic rainbow, each card with the Mythic's 2D art in its rainbow tile, sparkling. The banners scroll inside the panel now.
+
+**Not on Roblox yet.** All nine have `id = 0`, so the STORE shows them with SOON on the button and nothing can be bought. To sell them: create each as a developer product (name, price and description from `Config/RobuxStore`, on sale, managed pricing off) and put its id in the config. Claude can do that over Open Cloud once `developer-product:write` is switched on in Studio's Assistant Settings, MCP Permissions (asked for 2026-12-06; `developer-product:read` is on). They have no dashboard icons yet.
 
 ## On the Creator Dashboard
 
 **Created 2026-11-14** (the Server Luck 2026-11-19) in "Archer Legends [TEST]" (universe 10772468005), all on sale, **managed pricing off** so these prices hold (turn it on per item to let Roblox tune them). Every icon is a 512 x 512 PNG in `assets/ui/robux/dashboard/`, centred with room for Roblox's circle crop. The ids are in `Config/RobuxStore`. A new item: create it there, then put its id in the config.
 
-If the game is ever published to another universe, these eleven must be made there too and the ids changed: an id belongs to one universe.
+If the game is ever published to another universe, these eleven (and the nine bundles, once made) must be made there too and the ids changed: an id belongs to one universe.
 
 ### Developer products (Monetization → Developer Products → Create)
 

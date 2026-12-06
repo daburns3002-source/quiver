@@ -989,8 +989,14 @@ levels won, never over NEXT LEVEL: `RobuxStore.starterAfterWins`, marked offered
 it, since 2026-11-14) and a
 **15 Robux revive, Robux only, never gems** (owner; not sold in a run's first three rooms,
 `RobuxStore.reviveFromRoom`, where a held one can still be used) as developer products; 2x Coins, Extra Pet Slot (PET 3 on
-the Gear sheet) and VIP (gold name tag, +10% coins, 25 gems a day) as passes. Never sold: Mythics, boss items,
-Starfall, boss badges; no energy, no timers. **Every receipt is granted once**: `ProcessReceipt` looks its
+the Gear sheet) and VIP (gold name tag, +10% coins, 25 gems a day) as passes. **Deals and class bundles**
+(owner, 2026-12-06: "come up with cheap robux bundles", "they need to scale with the farthest arena reached",
+"a mythic weapon bundle for each class ... a starter bundle for 99 robux", "a 1 time purchase"; `Util/BundleRules`,
+`tests/BundleRules.spec`): five deals under 49 Robux whose eggs, crates and coins follow the buyer's furthest area
+(their best egg and crate as a free prize's, `Util/PrizeRules`; coins counted in that egg's price; gems fixed; the
+Daily Deal once a UTC day), and a 99 Robux bundle a class, bought once, with that class's Mythic from the furthest
+crate reached (save v36 `purchases.dealDay`, `purchases.once`). Never sold: boss items, Starfall, boss badges, and
+Mythics anywhere but a class bundle; no energy, no timers. **Every receipt is granted once**: `ProcessReceipt` looks its
 `PurchaseId` up in the save (`SaveSchema` v15 `purchases`), grants and writes it down together, and answers
 `PurchaseGranted` only after `PlayerData.saveNow` lands. Prompts are the server's (`Remotes.StoreBuy`). The
 revive puts the buyer back into the room they fell in, which starts over with their build (`RoomController.revive`);

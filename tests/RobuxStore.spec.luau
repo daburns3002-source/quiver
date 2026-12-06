@@ -52,7 +52,7 @@ return function(t: TestRunner.Helper)
 	end)
 
 	t.test(
-		"a product gives only gems, coins, eggs, a revive or luck: nothing never sold",
+		"a product gives only gems, coins, eggs, crates, a revive, luck or a class's Mythic",
 		function()
 			local allowed = {
 				key = true,
@@ -64,6 +64,11 @@ return function(t: TestRunner.Helper)
 				coins = true,
 				eggs = true,
 				once = true,
+				daily = true,
+				bestEggs = true,
+				bestCrates = true,
+				eggCoins = true,
+				mythic = true,
 				revive = true,
 				serverLuck = true,
 				paidRandom = true,
@@ -200,7 +205,7 @@ return function(t: TestRunner.Helper)
 		local purchases = StoreRules.empty()
 		local function onShelf(p: StoreRules.Purchases): boolean
 			for _, product in StoreRules.shelf(p, false) do
-				if product.once then
+				if product.art == "starter" then
 					return true
 				end
 			end

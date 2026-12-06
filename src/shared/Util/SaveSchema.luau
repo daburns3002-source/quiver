@@ -220,6 +220,13 @@
 	reset"): `lastPicks`, the egg and the crate the EGGS and CHESTS screens
 	were last stepped to. An older profile remembers none, and the screens
 	open on the first as before.
+
+	Version 36 (2026-12-06, the deals and the class bundles --
+	`Config/RobuxStore`): `purchases.dealDay`, the last day the Daily Deal
+	was bought, and `purchases.once`, the once-a-player products bought
+	(`Util/StoreRules`). An older profile has bought neither. A version of
+	its own so that a server from before it never saves over them and sells
+	a class bundle twice.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -256,7 +263,7 @@ local function shortenOne(record: { [string]: any }, prefix: string, was: number
 	record[`{prefix}-{now}`] = last
 end
 
-SaveSchema.VERSION = 35
+SaveSchema.VERSION = 36
 
 --[[ A stored `lastPicks`, cleaned: an egg key of at most 40 letters, and a
      crate place from 1 to `Config/Shop.crates`'s count. ]]

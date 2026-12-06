@@ -29,6 +29,12 @@ export type Purchases = {
 	reviveCredits: number,
 	--[[ The last whole UTC day VIP's gems were paid, 0 never. ]]
 	vipDay: number,
+	--[[ The last whole UTC day the Daily Deal was bought, 0 never
+	     (`SaveSchema` version 36). ]]
+	dealDay: number,
+	--[[ The once-a-player products bought, by key, but for the starter
+	     pack, which has `starterBought` (version 36: the class bundles). ]]
+	once: { [string]: boolean },
 }
 
 function StoreRules.empty(): Purchases
@@ -38,7 +44,50 @@ function StoreRules.empty(): Purchases
 		starterOffered = false,
 		reviveCredits = 0,
 		vipDay = 0,
+		dealDay = 0,
+		once = {},
 	}
+end
+
+--[[ Whether a once-a-player product has been bought (never, for a product
+     sold again and again). ]]
+function StoreRules.bought(purchases: Purchases?, product: RobuxStore.Product): boolean
+	if not product.once or not purchases then
+		return false
+	end
+	if product.art == "starter" then
+		return purchases.starterBought
+	end
+	return purchases.once[product.key] == true
+end
+
+--[[ Whether the once-a-day product has been bought on `today` (whole UTC
+     days since 1970; unknown counts as not). ]]
+function StoreRules.dealt(
+	purchases: Purchases?,
+	product: RobuxStore.Product,
+	today: number?
+): boolean
+	return product.daily == true
+		and purchases ~= nil
+		and today ~= nil
+		and purchases.dealDay >= today
+end
+
+--[[ Writes down that `product` was granted on `today`: a once-a-player one
+     is bought, the daily one is bought for today. ]]
+function StoreRules.mark(purchases: Purchases, product: RobuxStore.Product, today: number)
+	if product.once then
+		if product.art == "starter" then
+			purchases.starterBought = true
+			purchases.starterOffered = true
+		else
+			purchases.once[product.key] = true
+		end
+	end
+	if product.daily then
+		purchases.dealDay = math.max(purchases.dealDay, today)
+	end
 end
 
 function StoreRules.product(key: unknown): RobuxStore.Product?
@@ -91,7 +140,8 @@ end
 
 --[[ What the STORE's shelves sell: every product but the revive, which is
      the DEFEAT screen's, and the Server Luck, the egg screen's. The starter
-     pack goes once bought. ]]
+     pack and a class bundle go once bought; the Daily Deal stays, and says
+     when it is back (`dealt`). ]]
 function StoreRules.shelf(purchases: Purchases?, restricted: boolean?): { RobuxStore.Product }
 	local out = {}
 	for _, product in RobuxStore.products do
@@ -101,7 +151,7 @@ function StoreRules.shelf(purchases: Purchases?, restricted: boolean?): { RobuxS
 		if not StoreRules.offered(product, restricted) then
 			continue
 		end
-		if product.once and purchases and purchases.starterBought then
+		if StoreRules.bought(purchases, product) then
 			continue
 		end
 		table.insert(out, product)
@@ -117,14 +167,16 @@ function StoreRules.offered(product: RobuxStore.Product, restricted: boolean?): 
 end
 
 --[[ Whether this player may be prompted for `key` now: a product or a pass
-     that exists and is live, the starter pack not yet bought, a pass not yet
-     owned. The revive has its own question (`reviveOffer`), and so has the
-     Season Pass (`Server/Data/Season`). ]]
+     that exists and is live, a once-a-player product not yet bought, the
+     Daily Deal not yet bought on `today`, a pass not yet owned. The revive
+     has its own question (`reviveOffer`), and so has the Season Pass
+     (`Server/Data/Season`). ]]
 function StoreRules.canPrompt(
 	key: unknown,
 	purchases: Purchases?,
 	owned: Owned,
-	restricted: boolean?
+	restricted: boolean?,
+	today: number?
 ): boolean
 	local product = StoreRules.product(key)
 	if product then
@@ -134,7 +186,8 @@ function StoreRules.canPrompt(
 		if not StoreRules.offered(product, restricted) then
 			return false
 		end
-		return not (product.once and purchases ~= nil and purchases.starterBought)
+		return not StoreRules.bought(purchases, product)
+			and not StoreRules.dealt(purchases, product, today)
 	end
 	local pass = StoreRules.pass(key)
 	return pass ~= nil and StoreRules.live(pass) and owned[pass.key] ~= true
@@ -285,6 +338,18 @@ function StoreRules.read(raw: unknown): Purchases
 	local day = data.vipDay
 	if type(day) == "number" and day == day and day > 0 then
 		out.vipDay = math.floor(day)
+	end
+	local deal = data.dealDay
+	if type(deal) == "number" and deal == deal and deal > 0 then
+		out.dealDay = math.floor(deal)
+	end
+	if type(data.once) == "table" then
+		-- only products that are sold once, so nothing else is ever kept
+		for _, product in RobuxStore.products do
+			if product.once and product.art ~= "starter" and data.once[product.key] == true then
+				out.once[product.key] = true
+			end
+		end
 	end
 	return out
 end

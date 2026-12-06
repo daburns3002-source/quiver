@@ -21,9 +21,29 @@
 	A revive bought when it can no longer be used (the run was restarted under
 	the prompt) is kept in the save and spent on the next DEFEAT for free.
 
-	**Never sold:** Mythics, boss items, Starfall, boss badges. No energy and no
-	timers. A product gives only gems, coins, eggs, a revive, the Server
-	Luck's time or a season's premium track (`tests/RobuxStore.spec` holds that).
+	**Never sold:** boss items, Starfall, boss badges. No energy and no
+	timers. A product gives only gems, coins, eggs, crates, a revive, the
+	Server Luck's time, a season's premium track or, in a class bundle
+	alone, a class's Mythic (`tests/RobuxStore.spec` holds that). Mythics
+	were never sold at all until the owner asked for the class bundles
+	(2026-12-06: "there should be a mythic weapon bundle for each class as
+	well that it a starter bundle for 99 robux", "a 1 time purchase").
+
+	**The deals** (owner, 2026-12-06: "come up with cheap robux bundles",
+	then "they need to scale with the farthest arena reached", then "Yes,
+	build them"): five products under the cheapest gem pack's 49 Robux.
+	Their gems are fixed; everything else follows the buyer's progress
+	(`Util/BundleRules`): `bestEggs` and `bestCrates` are of the furthest
+	area's egg and crate they have reached, as a free prize's are
+	(`Util/PrizeRules`), and `eggCoins` is coins counted in that egg's
+	price, so a bundle buys as many eggs in Frostpeak Pass as in the Mossy
+	Glade. The Daily Deal is sold once a UTC day (`daily`). Eggs and crates
+	are random, so those bundles are `paidRandom` and say their odds.
+
+	**The class bundles** (same day): one for each class at 99 Robux, each
+	bought once a player (`once`), giving that class's Mythic from the
+	furthest area's crate the buyer has reached (`mythic`), gems and coins.
+	The Mythic is fixed, not rolled, so they are not paid random items.
 
 	**The Season Pass** (owner, 2026-11-18: 299 Robux) opens the premium
 	track of the season running (`Config/Season`), saved for that season
@@ -50,14 +70,27 @@ export type Product = {
 	gems: number?,
 	coins: number?,
 	eggs: { Egg }?,
-	--[[ Once a player (the starter pack). ]]
+	--[[ Once a player (the starter pack, a class bundle). ]]
 	once: boolean?,
+	--[[ Once a UTC day (the Daily Deal). ]]
+	daily: boolean?,
+	--[[ Eggs of the best egg the buyer has reached, and crates of the best
+	     crate for the class they play (`Util/BundleRules`). ]]
+	bestEggs: number?,
+	bestCrates: number?,
+	--[[ Coins worth this many of that best egg, at its price. ]]
+	eggCoins: number?,
+	--[[ The class whose Mythic it gives: the one in the furthest area's
+	     crate the buyer has reached (`BundleRules.mythic`). ]]
+	mythic: string?,
 	--[[ The DEFEAT screen's revive: never on the STORE's shelves. ]]
 	revive: boolean?,
 	--[[ The season's premium track (`Config/Season`): never on the
 	     STORE's shelves either, bought from the SEASON tab. ]]
 	season: boolean?,
-	--[[ What the STORE draws on its tile: "gem", "starter" or "revive". ]]
+	--[[ What the STORE draws it as, and on which banner: "gem", "starter",
+	     "deal" (DEALS), "class" (CLASS BUNDLES), "revive", "luck" or
+	     "season". ]]
 	art: string,
 	--[[ Its own 2D icon (Codex), "" until uploaded; a gem pack is always the
 	     one diamond (CLAUDE.md rule 15). ]]
@@ -156,6 +189,109 @@ local products: { Product } = {
 		paidRandom = true,
 		art = "starter",
 		icon = "rbxassetid://127186255327342",
+	},
+	{
+		key = "DailyDeal",
+		id = 0,
+		name = "Daily Deal",
+		robux = 19,
+		description = "40 gems and coins for 2 of your best egg. Once a day.",
+		gems = 40,
+		eggCoins = 2,
+		daily = true,
+		art = "deal",
+		flag = "DAILY",
+	},
+	{
+		key = "CoinSack",
+		id = 0,
+		name = "Coin Sack",
+		robux = 25,
+		description = "Coins for 3 of your best egg.",
+		eggCoins = 3,
+		art = "deal",
+	},
+	{
+		key = "EggPack",
+		id = 0,
+		name = "Egg Pack",
+		robux = 29,
+		description = "4 of your best egg, hatched on the spot.",
+		bestEggs = 4,
+		paidRandom = true,
+		art = "deal",
+	},
+	{
+		key = "CratePack",
+		id = 0,
+		name = "Crate Pack",
+		robux = 29,
+		description = "4 of your best crate for the class you play, opened on the spot.",
+		bestCrates = 4,
+		paidRandom = true,
+		art = "deal",
+	},
+	{
+		key = "HunterBundle",
+		id = 0,
+		name = "Hunter's Bundle",
+		robux = 39,
+		description = "60 gems, 2 of your best egg, 2 of your best crate and coins for 1 more egg.",
+		gems = 60,
+		bestEggs = 2,
+		bestCrates = 2,
+		eggCoins = 1,
+		paidRandom = true,
+		art = "deal",
+		flag = "BEST DEAL",
+	},
+	{
+		key = "RangerBundle",
+		id = 0,
+		name = "Ranger Bundle",
+		robux = 99,
+		description = "The Ranger's Mythic bow from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
+		mythic = "Ranger",
+		gems = 150,
+		eggCoins = 3,
+		once = true,
+		art = "class",
+	},
+	{
+		key = "ArcanistBundle",
+		id = 0,
+		name = "Arcanist Bundle",
+		robux = 99,
+		description = "The Arcanist's Mythic staff from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
+		mythic = "Arcanist",
+		gems = 150,
+		eggCoins = 3,
+		once = true,
+		art = "class",
+	},
+	{
+		key = "WardenBundle",
+		id = 0,
+		name = "Warden Bundle",
+		robux = 99,
+		description = "The Warden's Mythic blade from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
+		mythic = "Warden",
+		gems = 150,
+		eggCoins = 3,
+		once = true,
+		art = "class",
+	},
+	{
+		key = "AssassinBundle",
+		id = 0,
+		name = "Assassin Bundle",
+		robux = 99,
+		description = "The Assassin's Mythic daggers from your furthest area, 150 gems and coins for 3 eggs. Once per player.",
+		mythic = "Assassin",
+		gems = 150,
+		eggCoins = 3,
+		once = true,
+		art = "class",
 	},
 	{
 		key = "Revive",

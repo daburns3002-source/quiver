@@ -41,8 +41,8 @@ type Spin = {
 type Active = {
 	kind: Kind,
 	prop: SpecialRoomProp.Prop,
-	--[[ A Waves level's: when the next wave comes whether or not anyone
-	     has used it. ]]
+	--[[ When the next wave comes whether or not anyone has used it: a
+	     Waves level's wheel, and the altar in any level. ]]
 	deadline: number?,
 	--[[ Who has spun the wheel. ]]
 	used: { [Player]: boolean },
@@ -199,7 +199,10 @@ function SpecialRooms.enter(
 	active = {
 		kind = kind,
 		prop = prop,
-		deadline = if waves and kind ~= "Vault" then now + SpecialConfig.waveWait else nil,
+		deadline = if kind == "Altar"
+			then now + SpecialConfig.altar.seconds
+			elseif waves and kind == "Wheel" then now + SpecialConfig.waveWait
+			else nil,
 		used = {},
 		done = false,
 		spin = nil,
@@ -434,11 +437,29 @@ function SpecialRooms.step(now: number)
 		if allDone(current) and not current.spin then
 			deadline = math.min(deadline, now + SpecialConfig.doneWait)
 			current.deadline = deadline
+			SpecialRoomProp.tick(current.prop, nil)
 		elseif current.prop.pad and not current.spin then
 			local left = math.max(0, math.ceil(deadline - now))
-			SpecialRoomProp.say(current.prop, `{SpecialConfig.signs[current.kind][2]} ({left})`)
+			if current.kind == "Altar" then
+				-- its own clock over the sign counts down
+				SpecialRoomProp.tick(current.prop, left)
+			else
+				SpecialRoomProp.say(current.prop, `{SpecialConfig.signs[current.kind][2]} ({left})`)
+			end
 		end
 	end
+end
+
+--[[ Whether the altar's time is up (`SpecialConfig.altar.seconds`): a Rooms
+     level then goes on to its next room without waiting at the door, as a
+     Waves level goes on to its next wave (`holding`). ]]
+function SpecialRooms.timeUp(now: number): boolean
+	local current = active
+	return current ~= nil
+		and current.kind == "Altar"
+		and current.deadline ~= nil
+		and now >= current.deadline
+		and not SpecialRooms.busy()
 end
 
 --[[ Whether the run must wait before the next room: a wheel is turning, or

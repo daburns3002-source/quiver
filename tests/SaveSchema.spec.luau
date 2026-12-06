@@ -816,6 +816,25 @@ return function(t: TestRunner.Helper)
 		t.isNil(SaveSchema.readPicks("nope").egg)
 	end)
 
+	--[[ Version 36: the Daily Deal's day and the once-a-player products
+	     bought (owner, 2026-12-06: the deals and the class bundles). ]]
+	t.test("version 36: nothing bought once or today; a stored copy keeps both", function()
+		local fresh = SaveSchema.migrate({ version = 35, purchases = { starterBought = true } })
+		t.equal(fresh.version, SaveSchema.VERSION)
+		t.equal(fresh.purchases.dealDay, 0)
+		t.isNil((next(fresh.purchases.once)))
+		t.isTrue(fresh.purchases.starterBought, "what was bought before stays bought")
+		local stored: any = {
+			version = 36,
+			purchases = { dealDay = 20430, once = { WardenBundle = true, Made = true } },
+		}
+		local kept = SaveSchema.migrate(stored)
+		t.equal(kept.purchases.dealDay, 20430)
+		t.isTrue(kept.purchases.once.WardenBundle == true)
+		t.isNil(kept.purchases.once.Made, "only a product that is sold once")
+		t.isTrue(SaveSchema.VERSION >= 36)
+	end)
+
 	t.test("an older save moves onto the shorter areas", function()
 		local p = SaveSchema.migrate({
 			version = 33,

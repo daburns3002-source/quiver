@@ -104,7 +104,9 @@ export type Spec = {
 	     not offered. ]]
 	boost: (() -> ())?,
 }
-export type Mode = { words: string, on: boolean, pick: () -> () }
+--[[ A tab: its word, whether it is the one shown, what pressing it does,
+     and a colour of its own for the strip under its word, if it has one. ]]
+export type Mode = { words: string, on: boolean, pick: () -> (), accent: Color3? }
 export type Controller = {
 	auto: boolean,
 	toggle: () -> (),
@@ -200,7 +202,8 @@ function HatchStand.chrome(s: StationScreen.Screen, title: string, modes: { Mode
 					if not Reveal.busy() then
 						mode.pick()
 					end
-				end
+				end,
+				mode.accent
 			)
 		end
 		top += 108

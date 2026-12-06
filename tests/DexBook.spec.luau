@@ -106,14 +106,25 @@ return function(t: TestRunner.Helper)
 	     every enemy with a card is in the book, and the book holds nothing
 	     that can never show one. A benched enemy has no card and is not in
 	     the book, which is the one allowed difference. ]]
-	t.test("the enemy book is exactly what can show a NEW ENEMY! card", function()
+	--[[ Less another's spawn (the Bramble Sow's Boarlet): it has its card,
+	     but an area's page is its own four (owner, 2026-12-05). ]]
+	t.test("the enemy book is what can show a NEW ENEMY! card, less spawns", function()
 		local inBook: { [string]: boolean } = {}
 		for _, entry in DexBook.entries("Enemies", nil) do
 			inBook[entry.key] = true
 		end
 		for key, enemy in NewEnemies.enemies do
 			local carded = not enemy.benched and enemy.picture ~= ""
-			t.equal(inBook[key] == true, carded, key)
+			t.equal(inBook[key] == true, carded and not enemy.spawn, key)
+		end
+	end)
+
+	t.test("every built area's page holds four enemies, twenty weapons and eight pets", function()
+		local want: { [string]: number } = { Enemies = 4, Weapons = 20, Pets = 8 }
+		for _, area in { "MossyGlade", "Thornwood", "WindsweptCliffs", "FrostpeakPass" } do
+			for book, count in want do
+				t.equal(#DexBook.inArea(DexBook.entries(book, nil), area), count, `{area} {book}`)
+			end
 		end
 	end)
 
@@ -153,14 +164,10 @@ return function(t: TestRunner.Helper)
 		local pet = DexBook.entries("Pets", profile)[1].key
 		profile.pets[pet] = 4
 		profile.tiers.pets[pet] = { C = 1, B = 1 }
-		local weapon: string? = nil
-		for _, entry in DexBook.entries("Weapons", profile) do
-			if entry.unlocked then
-				weapon = entry.key
-				break
-			end
-		end
-		profile.tiers.weapons[weapon :: string] = { S = 1 }
+		-- an area's weapon owned (the starters are on no page since 2026-12-05)
+		local weapon = DexBook.entries("Weapons", profile)[1].key
+		profile.weapons[weapon] = true
+		profile.tiers.weapons[weapon] = { S = 1 }
 		for _, entry in DexBook.entries("Pets", profile) do
 			if entry.key == pet then
 				t.equal(entry.tier, "B")

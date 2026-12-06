@@ -31,13 +31,13 @@ Owner: "come up with cheap robux bundles", "they need to scale with the farthest
 
 **On the screen**: DEALS is a red banner of cards (picture over turning rays, what it gives this player, a shine sweeping across); CLASS BUNDLES is a dark banner ringed in the Mythic rainbow, each card with the Mythic's 2D art in its rainbow tile, sparkling. The banners scroll inside the panel now.
 
-**Not on Roblox yet.** All nine have `id = 0`, so the STORE shows them with SOON on the button and nothing can be bought. To sell them: create each as a developer product (name, price and description from `Config/RobuxStore`, on sale, managed pricing off) and put its id in the config. Claude can do that over Open Cloud once `developer-product:write` is switched on in Studio's Assistant Settings, MCP Permissions (asked for 2026-12-06; `developer-product:read` is on). They have no dashboard icons yet.
+**On Roblox since 2026-12-06** (owner: "Use the dashboard"; created on the Creator Dashboard, on sale, managed pricing off, names, prices and descriptions as in `Config/RobuxStore`): Daily Deal 3740892206, Coin Sack 3740892540, Egg Pack 3740892813, Crate Pack 3740892891, Hunter's Bundle 3740892959, Ranger Bundle 3740893289, Arcanist Bundle 3740893353, Warden Bundle 3740893411, Assassin Bundle 3740893475. **They have no dashboard icons yet**, so Roblox's purchase prompt shows its blank picture. Not bought with real Robux by anyone yet.
 
 ## On the Creator Dashboard
 
 **Created 2026-11-14** (the Server Luck 2026-11-19) in "Archer Legends [TEST]" (universe 10772468005), all on sale, **managed pricing off** so these prices hold (turn it on per item to let Roblox tune them). Every icon is a 512 x 512 PNG in `assets/ui/robux/dashboard/`, centred with room for Roblox's circle crop. The ids are in `Config/RobuxStore`. A new item: create it there, then put its id in the config.
 
-If the game is ever published to another universe, these eleven (and the nine bundles, once made) must be made there too and the ids changed: an id belongs to one universe.
+If the game is ever published to another universe, these twenty must be made there too and the ids changed: an id belongs to one universe.
 
 ### Developer products (Monetization → Developer Products → Create)
 

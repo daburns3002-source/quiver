@@ -51,8 +51,9 @@ gave the Hunter's Bundle as 60 gems, 20,000 coins, 2 Frostpeak eggs and 2 area-6
 Ranger Bundle as 150 gems, 60,000 coins and the Aurora Bow (the same receipt sent twice: once),
 after which it left the shelf, and the Daily Deal as 40 gems and 40,000 coins.
 
-**Not done:** the nine products are not on Roblox (`id = 0`, the buttons say SOON):
-`developer-product:write` is not switched on for Claude. **Not seen:** a phone, a new player's
+The nine products were created on the Creator Dashboard the same day (owner: "Use the
+dashboard"; on sale, managed pricing off) and their ids are in `Config/RobuxStore`, so the buttons
+show their prices. They have no dashboard icons yet. **Not seen:** a phone, a new player's
 Mossy Glade amounts on screen (the specs hold them), a real Robux purchase.
 
 ---

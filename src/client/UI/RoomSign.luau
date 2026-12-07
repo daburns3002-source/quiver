@@ -154,12 +154,38 @@ end
 
 --[[ The top of the exit gate on screen, or the top centre of the screen
      when there is no gate. ]]
-local function doorPoint(): Vector2
-	local camera = workspace.CurrentCamera
-	local viewport = camera.ViewportSize
+--[[ The gate's lintel, looked for through the whole Workspace once a room
+     and not once a frame: the sign asks every frame of its 2.4 seconds, the
+     room's busiest, and the search walked every instance each time. A room
+     with no gate yet is asked again, a few times a second. ]]
+local lintelFound: BasePart? = nil
+local lintelAskedAt = -math.huge
+local LINTEL_ASK_EVERY = 0.25
+local function findLintel(): BasePart?
+	local known = lintelFound
+	if known and known:IsDescendantOf(workspace) then
+		return known
+	end
+	lintelFound = nil
+	local now = os.clock()
+	if now - lintelAskedAt < LINTEL_ASK_EVERY then
+		return nil
+	end
+	lintelAskedAt = now
 	local gate = workspace:FindFirstChild("ExitGate", true)
 	local lintel = gate and gate:FindFirstChild("Lintel")
 	if lintel and lintel:IsA("BasePart") then
+		lintelFound = lintel
+		return lintel
+	end
+	return nil
+end
+
+local function doorPoint(): Vector2
+	local camera = workspace.CurrentCamera
+	local viewport = camera.ViewportSize
+	local lintel = findLintel()
+	if lintel then
 		local top = lintel.Position + Vector3.new(0, lintel.Size.Y / 2, 0)
 		local at = camera:WorldToViewportPoint(top)
 		return Vector2.new(math.clamp(at.X, 0, viewport.X), math.max(at.Y, -40))

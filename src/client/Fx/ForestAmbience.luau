@@ -414,11 +414,25 @@ local function makeFlock(parent: Instance): Flock
 	}
 end
 
+--[[ Every part moved this frame goes in one `BulkMoveTo` at the end of the
+     step: a leaf, a bird's wing or a butterfly's set through `CFrame` one
+     at a time was the costliest thing this file did (an eighth of all the
+     client's script time in a Mossy Glade room). Nothing listens to these
+     parts moving, so the cheaper mode is safe. ]]
+local movedParts: { BasePart } = {}
+local movedTo: { CFrame } = {}
+local function move(part: BasePart, to: CFrame)
+	table.insert(movedParts, part)
+	table.insert(movedTo, to)
+end
+
 local function step(dt: number)
 	local parent = folder
 	if not parent then
 		return
 	end
+	table.clear(movedParts)
+	table.clear(movedTo)
 	local c = config()
 	clock += dt
 	--[[ Crowns still arriving: the shafts and the hanging life follow them,
@@ -466,15 +480,25 @@ local function step(dt: number)
 			--[[ Settles on the crown below it, or on the forest floor in a
 			     gap between trees; at a fixed height where there are no
 			     crowns. ]]
+			--[[ Above the tallest crown nothing can catch it, so the crowns
+			     are not asked. ]]
+			local canLand = true
 			if #crowns > 0 then
-				leaf.settle = (crownAt(leaf.position.X, leaf.position.Z) or 0) + 0.05
+				if leaf.position.Y > crownsTop + 0.05 then
+					canLand = false
+				else
+					leaf.settle = (crownAt(leaf.position.X, leaf.position.Z) or 0) + 0.05
+				end
 			end
-			if leaf.position.Y <= leaf.settle then
+			if canLand and leaf.position.Y <= leaf.settle then
 				leaf.landed = true
-				leaf.part.CFrame = CFrame.new(leaf.position.X, leaf.settle, leaf.position.Z)
-					* CFrame.Angles(0, math.random() * 6, 0)
+				move(
+					leaf.part,
+					CFrame.new(leaf.position.X, leaf.settle, leaf.position.Z)
+						* CFrame.Angles(0, math.random() * 6, 0)
+				)
 			else
-				leaf.part.CFrame = CFrame.new(leaf.position) * leaf.turn
+				move(leaf.part, CFrame.new(leaf.position) * leaf.turn)
 			end
 		else
 			leaf.rest += dt
@@ -497,14 +521,15 @@ local function step(dt: number)
 		current.t += dt
 		local along = math.min(1, current.t / current.duration)
 		local heading = CFrame.lookAt(current.from:Lerp(current.to, along), current.to)
-		for _, bird in current.birds do
-			local glide = if math.sin(clock * 0.7 + bird.phase) > 0.3 then 0.15 else 1
-			local flap = 0.6 * math.sin(clock * 9 + bird.phase) * glide
-			local body = heading * CFrame.new(bird.offset)
-			bird.left.CFrame = body * CFrame.Angles(0, 0, flap) * CFrame.new(-0.7, 0, 0)
-			bird.right.CFrame = body * CFrame.Angles(0, 0, -flap) * CFrame.new(0.7, 0, 0)
-		end
-		if along >= 1 then
+		if along < 1 then
+			for _, bird in current.birds do
+				local glide = if math.sin(clock * 0.7 + bird.phase) > 0.3 then 0.15 else 1
+				local flap = 0.6 * math.sin(clock * 9 + bird.phase) * glide
+				local body = heading * CFrame.new(bird.offset)
+				move(bird.left, body * CFrame.Angles(0, 0, flap) * CFrame.new(-0.7, 0, 0))
+				move(bird.right, body * CFrame.Angles(0, 0, -flap) * CFrame.new(0.7, 0, 0))
+			end
+		else
 			for _, bird in current.birds do
 				bird.left:Destroy()
 				bird.right:Destroy()
@@ -534,8 +559,11 @@ local function step(dt: number)
 			+ Vector3.new(math.cos(wander + 0.1) * 3, 0, math.sin((wander + 0.1) * 1.3) * 3)
 		local body = CFrame.lookAt(at, Vector3.new(ahead.X, at.Y, ahead.Z))
 		local flap = 1.1 * math.sin(clock * 16 + fly.phase)
-		fly.left.CFrame = body * CFrame.Angles(0, 0, flap) * CFrame.new(-0.28, 0, 0)
-		fly.right.CFrame = body * CFrame.Angles(0, 0, -flap) * CFrame.new(0.28, 0, 0)
+		move(fly.left, body * CFrame.Angles(0, 0, flap) * CFrame.new(-0.28, 0, 0))
+		move(fly.right, body * CFrame.Angles(0, 0, -flap) * CFrame.new(0.28, 0, 0))
+	end
+	if #movedParts > 0 then
+		Workspace:BulkMoveTo(movedParts, movedTo, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 

@@ -90,11 +90,41 @@ local function earned(player: Player, why: string?, sku: string?, amounts: Analy
 	end
 end
 
+--[[
+	A run's coins come one pickup at a time, twenty and more a minute, and
+	each used to send the whole profile (12 KB for a new player, more with
+	every pet and weapon owned) to a client that redrew its closed lobby
+	screens with it in the middle of a fight. The HUD's count is the `Coins`
+	attribute, which still changes at once; the profile follows in one
+	send, `RUN_PUSH_AFTER` seconds after the first coin of a burst.
+]]
+local RUN_PUSH_AFTER = 2
+local runPush: { [Player]: boolean } = {}
+local function changedInRun(player: Player, profile: SaveSchema.Profile)
+	PlayerData.touch(player)
+	player:SetAttribute("Coins", profile.coins)
+	if runPush[player] then
+		return
+	end
+	runPush[player] = true
+	task.delay(RUN_PUSH_AFTER, function()
+		runPush[player] = nil
+		local latest = if player.Parent then PlayerData.get(player) else nil
+		if latest then
+			profileChanged:FireClient(player, latest)
+		end
+	end)
+end
+
 function Wallet.addCoins(player: Player, amount: number, why: string?, sku: string?)
 	local profile = PlayerData.get(player)
 	if profile and amount > 0 then
 		profile.coins += math.floor(amount)
-		changed(player, profile)
+		if why == "Run" then
+			changedInRun(player, profile)
+		else
+			changed(player, profile)
+		end
 		earned(player, why, sku, { coins = amount })
 	end
 end

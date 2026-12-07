@@ -269,7 +269,7 @@ function Play.draw()
 				part.Transparency = 0
 				L.shown = true
 			end
-			table.insert(keep, 1, L)
+			table.insert(keep, L)
 			continue
 		elseif part and L.shown then
 			part.Transparency = 1
@@ -277,9 +277,7 @@ function Play.draw()
 		end
 		Kit.lite = lowest or Painter.countIn(pool) > crowded
 		local c = Canvas.new(Kit.S, share)
-		local ok, err = pcall(function()
-			drawOne(c, L)
-		end)
+		local ok, err = pcall(drawOne :: any, c, L)
 		if not ok then
 			-- one broken drawing never stops the rest; later shots fly today's look
 			broken[L.key] = true
@@ -287,9 +285,17 @@ function Play.draw()
 			continue
 		end
 		Painter.paintIn(pool, c.items, CFrame.new(0, L.y, 0), 0, 0, Kit.S, index * 0.04)
-		table.insert(keep, 1, L)
+		table.insert(keep, L)
 	end
 	Painter.finishIn(pool)
+	--[[ Kept newest first as they were drawn, then turned back to the order
+	     they were fired in, in one pass: putting each at the front moved
+	     every other one, which for a late run's 400 shots was 80,000 moves
+	     a frame. ]]
+	local count = #keep
+	for i = 1, count // 2 do
+		keep[i], keep[count + 1 - i] = keep[count + 1 - i], keep[i]
+	end
 	live = keep
 end
 

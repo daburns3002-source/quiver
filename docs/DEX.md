@@ -39,6 +39,13 @@ player presses GOT IT! on the NEW ENEMY! card: they have met the thing whether
 or not they read the card. An older profile's dex starts empty rather than
 guessing from the bosses it has beaten.
 
+Since 2026-12-06 that same record decides the NEW ENEMY! card (owner: "they
+need to appear the first time a new enemy is seen"): `Wallet.meetEnemy` answers
+whether this is the save's first meeting, and only then does the card come up
+and hold the run. It is once ever per player, not once per visit, so a level
+played again never stops for a card already read. Every card's two lines say
+how the enemy hits and what to do about it (`tests/NewEnemies.spec`).
+
 ## The screen
 
 `UI/DexScreen`, on the shared station harness (`UI/StationScreen`). Codex's

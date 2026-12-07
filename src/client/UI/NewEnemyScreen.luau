@@ -12,11 +12,11 @@
 	measured off it. The whole thing is laid out in the sheet's pixels and
 	scaled to the screen. The sheet drops in, and leaves upward.
 
-	Since 2026-11-14 that screen is off (`NewEnemies.card`; the kid playtest
-	counted four of them stopping the first ten minutes): a first meeting is
-	a NEW! name tag over the enemy for `NewEnemies.tagFor` seconds (`tag`),
-	and nothing holds. The screen is still here for `Preview` and for
-	turning the card back on.
+	From 2026-11-14 to 2026-12-06 the screen was off (`NewEnemies.card`; the
+	kid playtest counted four of them stopping the first ten minutes) and a
+	first meeting was a NEW! name tag over the enemy for
+	`NewEnemies.tagFor` seconds (`tag`), nothing held. The owner asked for
+	the cards back on 2026-12-06; the tag stays for turning them off again.
 
 	It never shows in the lobby (`InLobby`): one sent or queued there is
 	dropped, and the server's is answered (owner's checklist, 2026-11-26).

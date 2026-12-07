@@ -148,3 +148,19 @@ cut it short; what was given is kept either way.
 
 The level inside a run is another thing (`Config/Progression`): its LEVEL UP!
 is the card draft, which is its reward.
+
+## A skin unlocked anywhere sounds opened (2026-12-06)
+
+Owner: "anytime a skin is unlocked even if it's not a chest or egg, it should
+still play the sound as if it was opened". A weapon plays its chest's sounds
+and a pet its egg's: the opening sound, then `new_item` where the burst would
+be (`Config/Reveal` `soundBurst`), with `reveal_rare` or `mythic_reveal` on top
+for an Epic and up. `Util/UnlockSounds` is the pure half (which sounds, when;
+which keys are new between two profiles) and `Fx/UnlockSound` the client half:
+it watches `Remotes.ProfileChanged` and plays once for a profile that gains a
+weapon or pet with no reveal on screen. It stays quiet when a crate or egg
+reveal is running or about to (`Reveal.busy`, `VictoryChests.busy`, and the
+items a `RunSummary` or a `ClassLevelUp` gain names, which their own reveals
+show), and for the first seconds after joining. The golden weapon card of
+class level 10 calls it itself. No new audio: every sound was already in
+`Config/Sounds`. `tests/UnlockSounds.spec` pins the pure half.

@@ -390,13 +390,19 @@ end
 
 --[[ An enemy is met (`Run/RunSession.meetEnemy`): written down for the
      Dex, with its gems the first time (`Data/DexPay`). ]]
-function Wallet.meetEnemy(player: Player, kind: string)
+function Wallet.meetEnemy(player: Player, kind: string): boolean
 	local profile = PlayerData.get(player)
-	if profile and not profile.enemiesSeen[kind] then
-		profile.enemiesSeen[kind] = true
-		DexPay.pay(player, profile, "Enemies", kind)
-		changed(player, profile)
+	if not profile then
+		-- no save to ask: the caller's own once-a-visit record decides
+		return true
 	end
+	if profile.enemiesSeen[kind] then
+		return false
+	end
+	profile.enemiesSeen[kind] = true
+	DexPay.pay(player, profile, "Enemies", kind)
+	changed(player, profile)
+	return true
 end
 
 --[[ A level is won (`StageConfig.level`, "1-3"): saved, so the next one

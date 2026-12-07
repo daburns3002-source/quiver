@@ -284,6 +284,10 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 		end
 	end
 	local function nearby(): boolean
+		-- asked every frame by every station screen: in a run, answered at once
+		if Workspace:GetAttribute("InLobby") ~= true then
+			return false
+		end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if
@@ -327,12 +331,18 @@ function StationScreen.new(name: string, stationName: string, promptWords: strin
 	end
 	local function received(nextProfile: SaveSchema.Profile)
 		self.profile = nextProfile
-		for _, child in canvas:GetChildren() do
-			if child.Name == "Wallet" then
-				child:Destroy()
+		--[[ Only an open screen has a wallet to bring up to date: a closed
+		     one's canvas is empty until `draw`, which makes its own. Six
+		     screens rebuilt theirs on every profile, and a run sends one
+		     for its coins (`Data/Wallet`). ]]
+		if dim.Visible then
+			for _, child in canvas:GetChildren() do
+				if child.Name == "Wallet" then
+					child:Destroy()
+				end
 			end
+			self.wallet(canvas, nextProfile.coins, nextProfile.gems)
 		end
-		self.wallet(canvas, nextProfile.coins, nextProfile.gems)
 		dirty = true
 	end
 	self.connect(profileArrived.Event, received)

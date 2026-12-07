@@ -27,6 +27,21 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
+	t.test("no tile is laid over a drop or cover in its way", function()
+		local from = Vector3.new(15, 3, 14)
+		local target = Vector3.new(0, 1.8, -21.5)
+		-- the Ledge Path's east drop (`Config/Layouts`, CliffsLedge)
+		local holes = { { x = 12, z = -2, halfX = 6, halfZ = 10 } }
+		local all = WayPointer.tiles(from, target)
+		local kept = WayPointer.tiles(from, target, holes)
+		t.isTrue(#kept < #all, "the row crosses the drop: some tiles go")
+		t.isTrue(#kept > 0, "the tiles on the floor stay")
+		for i, spot in kept do
+			t.isFalse(WayPointer.over(holes, spot.X, spot.Z), "tile " .. i .. " lies over the drop")
+		end
+		t.equal(#WayPointer.tiles(from, target, {}), #all, "a room with no cover keeps the row")
+	end)
+
 	t.test("standing near the target, the row is put away", function()
 		local target = Vector3.new(0, 11, -27.6)
 		t.equal(

@@ -2267,6 +2267,11 @@ end
      the heading and the tops of the cards. The panel puts its own heading
      away and makes room (`layoutPanel`). nil gives the heading back. ]]
 function DraftScreen.setHeading(height: number?, ceiling: number?)
+	--[[ Asked every frame by the tutorial's prompts, and nearly always for
+	     "none" with none set: answered before the screen is measured. ]]
+	if stand == nil and not (height and height > 0) then
+		return
+	end
 	local created = gui
 	local top = if created then created.AbsolutePosition.Y else 0
 	local next = if height and height > 0

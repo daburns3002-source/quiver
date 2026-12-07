@@ -19,10 +19,26 @@ WayPointer.SPACING = 4
 WayPointer.FIRST = 5
 WayPointer.STOP_SHORT = 6
 
+--[[ A place on the floor no tile is laid: a room's cover or a drop (the
+     Windswept Cliffs' cloud gaps), by its centre and half its size on the
+     floor. The row ran straight over them (seen 2026-12-06: gold tiles
+     floating across a drop the player cannot cross). ]]
+export type Hole = { x: number, z: number, halfX: number, halfZ: number }
+
+function WayPointer.over(holes: { Hole }, x: number, z: number): boolean
+	for _, hole in holes do
+		if math.abs(x - hole.x) <= hole.halfX and math.abs(z - hole.z) <= hole.halfZ then
+			return true
+		end
+	end
+	return false
+end
+
 --[[ Where the floor tiles sit, flat (Y left to the caller), nearest the
      player first: as many of the row as fit before it would reach the
-     target, so a player close to it sees fewer, or none. ]]
-function WayPointer.tiles(from: Vector3, target: Vector3): { Vector3 }
+     target, so a player close to it sees fewer, or none. A tile that
+     would lie over one of `holes` is left out. ]]
+function WayPointer.tiles(from: Vector3, target: Vector3, holes: { Hole }?): { Vector3 }
 	local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
 	local out: { Vector3 } = {}
 	for i = 1, WayPointer.TILES do
@@ -30,7 +46,10 @@ function WayPointer.tiles(from: Vector3, target: Vector3): { Vector3 }
 		if flat.Magnitude <= along + WayPointer.STOP_SHORT then
 			break
 		end
-		table.insert(out, from + flat.Unit * along)
+		local at = from + flat.Unit * along
+		if not (holes and WayPointer.over(holes, at.X, at.Z)) then
+			table.insert(out, at)
+		end
 	end
 	return out
 end

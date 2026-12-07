@@ -607,6 +607,31 @@ network (Studio's server is local, `DataReceiveKbps` reads 0) and a phone's
 cold cache. Studio keeps content cached for the whole session, so only
 the first door of a session is cold there.
 
+## The whole-game playthrough (2026-12-06)
+
+A bot played all 44 levels of the six areas in Studio with
+`ScriptProfilerService` on the client (owner: "anywhere that the game can be
+compacted to run better without sacrificing quality"). At 60 fps the client's
+scripts took 1.1 to 1.3 ms a frame and the server about 1% of a core; memory
+and instance counts stayed flat over three hours (no leak). What it found, all
+fixed with nothing seen to change:
+
+- `UI/RoomSign` searched the whole Workspace for the exit gate every frame
+  (29 to 72 ms of each 8 s profiled). It keeps the gate's lintel now.
+- `Fx/ForestAmbience` set a CFrame per leaf, mote and bird (72 to 84 ms per
+  8 s): one `BulkMoveTo` a frame, and leaves over the crowns skip the landing
+  test.
+- A run's coin sent the whole profile (about 12 KB) on every pickup, about 21
+  times a minute, and a dozen client screens rebuilt on each. `Data/Wallet`
+  sets the `Coins` attribute at once and sends the profile once, 2 s after the
+  first pickup of a burst.
+- `UI/Cards/DraftScreen`'s heading, `UI/StationScreen`'s wallet pills and
+  nearby test, and `Fx/Shots/Play`'s kept list: small per-frame work that ran
+  with nothing on screen to show for it.
+
+Left alone: `Fx/SkyDrift` (100 ms per 8 s in the Windswept Cliffs; stepping it
+less often would show).
+
 ## Not covered yet
 
 - The Thornwood outer forest was being changed by another session during

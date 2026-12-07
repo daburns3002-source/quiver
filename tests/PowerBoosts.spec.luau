@@ -31,6 +31,9 @@ return function(t: TestRunner.Helper)
 		end
 		t.isTrue(near(PowerBoosts.classLevel(10).damage, 9 * ClassLevels.perLevel.damage))
 		t.equal(PowerBoosts.levelWords(2), "+3% ATK  +3% HP")
+		-- a run that reached two levels says both on its level-up card
+		t.equal(PowerBoosts.gainWords(2, 4), "+6% ATK  +6% HP")
+		t.equal(PowerBoosts.gainWords(3, 4), PowerBoosts.levelWords(4))
 	end)
 
 	t.test("every pet rarity adds health, and a rarer pet adds more", function()

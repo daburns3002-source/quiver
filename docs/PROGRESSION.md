@@ -127,3 +127,24 @@ network and render load — it needs a cap and a cull.
 Permanent multipliers inflate while drafted abilities stay fixed. Without care, late-game
 players one-shot everything and the run loop stops mattering. Area enemy stats must scale off
 *expected player power at that area*, not off flat values.
+
+## Class levels: the level-up card (2026-12-06)
+
+Owner: "every time that the player levels up they need a reward and
+notification that they leveled up". Every class level already gave something
+(`Config/ClassLevels`: a gift from 2 to 9, the golden weapon at 10, +3% attack
+and health each) and the end screen's plate said LEVEL UP!, small. Now a card
+comes up over the screen for it (`ClassLevelPlate.levelUp`, shown by
+`UI/LevelUpNotice`): LEVEL UP!, the class's badge with the new level, what it
+added, and what it gave as pictures and numbers. One card for a run that
+reached several levels. It closes on a press or after 6 seconds; the free
+crate's or egg's reveal and the golden weapon's card follow it.
+
+A run left for the lobby (MENU, BACK TO LOBBY) still pays its XP, and used to
+level the class without a word, its free crate or egg opened unseen. The
+server now sends that gain (`Remotes.ClassLevelUp`) and the lobby shows the
+same card and reveals. On a party's run server the trip back to the lobby can
+cut it short; what was given is kept either way.
+
+The level inside a run is another thing (`Config/Progression`): its LEVEL UP!
+is the card draft, which is its reward.

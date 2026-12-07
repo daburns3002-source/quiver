@@ -118,6 +118,17 @@ Remotes.PlayerStats = "PlayerStats"
 Remotes.RunSummary = "RunSummary"
 
 --[[
+	Server -> one client. The player's class levelled up with no end screen
+	to say so: they left a run for the lobby, and what they had cleared
+	still paid its XP (`Run/RoomController`). Carries the class's gain
+	(`ClassLevelRules.Gain`), as `RunSummary.classXp` does, and the client
+	shows the level-up card, the gifts' reveals and a golden weapon's card
+	(`UI/LevelUpNotice`). Owner, 2026-12-06: "every time that the player
+	levels up they need a reward and notification that they leveled up".
+]]
+Remotes.ClassLevelUp = "ClassLevelUp"
+
+--[[
 	Client → server. The end screen's button: start the next run. Carries
 	nothing; whether a run has ended and may restart is the server's to
 	decide, and a request at any other time is ignored.

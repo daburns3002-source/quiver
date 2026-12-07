@@ -140,6 +140,7 @@ export type State =
 
 local runStateChanged = Remotes.event(Remotes.RunStateChanged)
 local runSummary = Remotes.event(Remotes.RunSummary)
+local classLevelUp = Remotes.event(Remotes.ClassLevelUp)
 local endlessCheckpoint = Remotes.event(Remotes.EndlessCheckpoint)
 local idlePick = Remotes.event(Remotes.IdlePick)
 local shotsParried = Remotes.event(Remotes.ShotsParried)
@@ -1724,7 +1725,15 @@ local function toLobby()
 		Analytics.runEnded(session.player, "Left")
 		--[[ What was cleared before leaving still counts for the class's
 		     level (nothing if the run ended: it was paid with its summary). ]]
-		payClassXp(session, false)
+		local gain = payClassXp(session, false)
+		--[[ No end screen follows to show a level reached here, so the
+		     lobby says it (`UI/LevelUpNotice`; owner, 2026-12-06: "every
+		     time that the player levels up they need a reward and
+		     notification"). It levelled without a word before, its free
+		     crate or egg opened unseen. ]]
+		if gain and ClassLevelRules.notice(gain) then
+			classLevelUp:FireClient(session.player, gain)
+		end
 		RunSession.resetRun(session)
 		-- a weapon a Daily Run lent goes back
 		RunSession.dailyStart(session, nil)

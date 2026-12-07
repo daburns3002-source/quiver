@@ -80,7 +80,13 @@ end
 --[[ What one level, `level`, added over the one before it, as the class
      plate says it on a level up: "+3% ATK  +3% HP". ]]
 function PowerBoosts.levelWords(level: number): string
-	local now, before = PowerBoosts.classLevel(level), PowerBoosts.classLevel(level - 1)
+	return PowerBoosts.gainWords(level - 1, level)
+end
+
+--[[ The same for every level from `from` (not counted) up to `to`: a run
+     that reached two levels says "+6% ATK  +6% HP" on its level-up card. ]]
+function PowerBoosts.gainWords(from: number, to: number): string
+	local now, before = PowerBoosts.classLevel(to), PowerBoosts.classLevel(from)
 	local function pct(share: number): string
 		return `+{math.round(share * 100)}%`
 	end

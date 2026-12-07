@@ -241,7 +241,14 @@ local designs: { [string]: { BuiltPart } } = {}
      its imported model's (`EnemyDesigns.Imported`). nil for an archetype
      with no design. ]]
 function EnemyModel.designFor(config: EnemyConfig): { BuiltPart }?
-	local cached = designs[config.displayName]
+	--[[ By kind and box: an imported body is fitted to the box, and a kind
+	     comes in more than one (a level's mini boss, `Config/MiniBosses`;
+	     the Daily Run's GIANTS). Kept by name alone, whichever size was
+	     built first was every later one's body: the giant Brood Slime had
+	     a giant's hitbox and a Brood Slime's body (Studio, 2026-12-07). ]]
+	local box = config.hitboxSize
+	local key = string.format("%s|%.3f|%.3f|%.3f", config.displayName, box.X, box.Y, box.Z)
+	local cached = designs[key]
 	if cached then
 		return cached
 	end
@@ -250,13 +257,24 @@ function EnemyModel.designFor(config: EnemyConfig): { BuiltPart }?
 		return nil
 	end
 	local out: { BuiltPart } = table.clone(design) :: any
+	--[[ A hand-built design is measured in studs from the hitbox's centre,
+	     so a grown copy's parts and their places grow with it. ]]
+	local grown = config.bodyScale
+	if grown and grown ~= 1 then
+		for index, part in design do
+			local bigger = table.clone(part) :: any
+			bigger.size = part.size * grown
+			bigger.offset = part.offset * grown
+			out[index] = bigger
+		end
+	end
 	local imported = (EnemyDesigns.Imported :: any)[config.displayName] :: EnemyDesigns.ImportedDesign?
 	if imported then
 		for _, part in EnemyModel.importedDesign(imported, config.hitboxSize) do
 			table.insert(out, part)
 		end
 	end
-	designs[config.displayName] = out
+	designs[key] = out
 	return out
 end
 

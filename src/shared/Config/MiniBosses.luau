@@ -1,0 +1,63 @@
+--!strict
+--[[
+	Mini bosses: one in the middle of every area (owner, 2026-12-06, "All of
+	them", of five ways to make the game more fun: "something new in the
+	middle of each area"; the kid playtest guessed players drift away around
+	1-3 and 1-4 from sameness).
+
+	The last room of an area's middle level, the heart fight in the boss's
+	arena, is led by a mini boss. In areas 1 to 4 it is a giant of an enemy
+	the player already knows, the first of that kind in the room's fight:
+	bigger, much tougher, a little slower, hitting harder, and paying
+	several kills' XP when it falls. Its body is the enemy's own model
+	fitted to a bigger box (`EnemyModel.importedDesign`), as the Daily Run's
+	GIANTS are, so no new art. The Windswept Cliffs and Frostpeak Pass
+	already had an elite of their own there (the Storm Roc, the Glacier
+	Golem): those are marked as the mini boss and left as they are (`own`).
+
+	A gold MINI BOSS plate stands over it (`Fx/EnemyHealthBars`), the HUD
+	names the room, and a toast says so as the room opens. It is an
+	ordinary enemy otherwise: it flashes and is knocked back, it is no
+	`boss`, so the boss's free retry (`Util/BossRetry`) does not cover it.
+
+	`Util/MiniBossRules` reads this; `tests/MiniBoss.spec` holds it to the
+	levels as they are built.
+]]
+
+export type Spec = {
+	--[[ The enemy's `EnemyConfig.displayName`. ]]
+	kind: string,
+	--[[ Times its health. ]]
+	health: number?,
+	--[[ The area's own elite: marked, not grown. ]]
+	own: boolean?,
+}
+
+local levels: { [string]: Spec } = {
+	-- about a third of the area's boss each (6000 to 6800)
+	["1-3"] = { kind = "BroodSlime", health = 4 },
+	["2-3"] = { kind = "BrambleBoar", health = 7 },
+	["3-4"] = { kind = "DrownedZombie", health = 6 },
+	["4-5"] = { kind = "Shellback", health = 3 },
+	["5-5"] = { kind = "StormRoc", own = true },
+	["6-5"] = { kind = "GlacierGolem", own = true },
+}
+
+local MiniBosses = {
+	levels = levels,
+	--[[ A giant's body, speed, damage and XP, times the enemy's own. The
+	     Daily Run's GIANTS are 1.8 across (`Config/Daily.giant`). ]]
+	size = 1.6,
+	speed = 0.9,
+	damage = 1.2,
+	xp = 4,
+	--[[ The model attribute the clients read for the plate. ]]
+	ATTRIBUTE = "MiniBoss",
+	plate = "MINI BOSS",
+	-- beside the HUD's room counter, as Endless names its own
+	label = "Mini-Boss",
+	-- the toast as the room opens
+	line = "MINI BOSS!",
+}
+
+return table.freeze(MiniBosses)

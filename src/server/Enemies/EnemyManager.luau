@@ -35,6 +35,8 @@ local EnemyModel = require(script.Parent.EnemyModel)
 local HardRules = require(ReplicatedStorage.Shared.Util.HardRules)
 local IcePatches = require(script.Parent.Parent.Arena.IcePatches)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local MiniBossRules = require(ReplicatedStorage.Shared.Util.MiniBossRules)
+local MiniBosses = require(ReplicatedStorage.Shared.Config.MiniBosses)
 local ModelClip = require(ReplicatedStorage.Shared.Util.ModelClip)
 local Pathing = require(script.Parent.Pathing)
 local PetWake = require(ReplicatedStorage.Shared.Util.PetWake)
@@ -444,6 +446,18 @@ local function giant(config: EnemyConfig): EnemyConfig
 	grown.moveSpeed = config.moveSpeed * spec.speed
 	giants[config] = grown
 	return grown
+end
+
+--[[ A level's mini boss (`Config/MiniBosses`): the enemy grown, one copy
+     each, kept, as the giants are. ]]
+local miniBosses: { [EnemyConfig]: EnemyConfig } = {}
+local function miniBoss(config: EnemyConfig, spec: MiniBosses.Spec): EnemyConfig
+	local made = miniBosses[config]
+	if not made then
+		made = MiniBossRules.grown(config, spec)
+		miniBosses[config] = made
+	end
+	return made
 end
 
 --[[ Makes `model` its fight's elite on hard (`Util/HardRules.eliteSlot`):
@@ -1634,8 +1648,14 @@ function EnemyManager.setCurse(health: number, damage: number)
 end
 
 --[[ `elite` makes the first of them an elite whatever the difficulty: the
-     Treasure Vault's guard (`Run/SpecialRooms`). ]]
-function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: boolean?)
+     Treasure Vault's guard (`Run/SpecialRooms`). `mini` makes the first of
+     its kind the level's mini boss (`Config/MiniBosses`). ]]
+function EnemyManager.spawnWave(
+	count: number,
+	roster: { EnemyConfig },
+	elite: boolean?,
+	mini: MiniBosses.Spec?
+)
 	if #roster == 0 then
 		log.warn("room has no roster, nothing to spawn")
 		return
@@ -1669,6 +1689,10 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: b
 	local index = 0
 	--[[ On hard, one of a fight without a boss is its elite. ]]
 	local eliteAt = if elite then 1 else HardRules.eliteSlot(count, hasBoss, CurrentStage.hard())
+	--[[ The mini boss is the first of its kind, and never the elite too. ]]
+	local miniAt = if mini and not hasBoss
+		then MiniBossRules.slot(roster, count, mini.kind)
+		else nil
 
 	--[[ In triangles, as the footage shows. Members are spawned one at a
 	     time, so each later spot is checked against the bodies already
@@ -1676,7 +1700,11 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: b
 	while index < count do
 		local members: { EnemyConfig } = {}
 		for offset = 1, math.min(clusterSize, count - index) do
-			members[offset] = roster[(index + offset - 1) % #roster + 1]
+			local config = roster[(index + offset - 1) % #roster + 1]
+			if mini and index + offset == miniAt then
+				config = miniBoss(config, mini)
+			end
+			members[offset] = config
 		end
 
 		local widest = 0
@@ -1694,7 +1722,9 @@ function EnemyManager.spawnWave(count: number, roster: { EnemyConfig }, elite: b
 			local spot = spots[offset - 1]
 			local at = if spot then clusterSpot(config, spot) else nil
 			local model = EnemyManager.spawn(config, delay, at)
-			if model and index + offset == eliteAt then
+			if model and index + offset == miniAt then
+				model:SetAttribute(MiniBosses.ATTRIBUTE, true)
+			elseif model and index + offset == eliteAt then
 				makeElite(model)
 			end
 

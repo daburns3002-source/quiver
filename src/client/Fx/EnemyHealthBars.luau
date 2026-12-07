@@ -18,6 +18,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local HardRules = require(ReplicatedStorage.Shared.Util.HardRules)
+local MiniBosses = require(ReplicatedStorage.Shared.Config.MiniBosses)
 local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
 
 local EnemyHealthBars = {}
@@ -41,14 +42,15 @@ local bars: { [Model]: Bar } = {}
 local plates: { [Model]: BillboardGui } = {}
 local connection: RBXScriptConnection? = nil
 
---[[ The gold ELITE plate over an elite, above where its bar goes. ]]
-local function plate(root: BasePart): BillboardGui
+--[[ The gold ELITE plate over an elite, above where its bar goes; a
+     level's mini boss wears a wider one, MINI BOSS (`Config/MiniBosses`). ]]
+local function plate(root: BasePart, words: string, width: number): BillboardGui
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "ElitePlate"
 	gui.Adornee = root
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
-	gui.Size = UDim2.fromOffset(84, 26)
+	gui.Size = UDim2.fromOffset(width, 26)
 	gui.StudsOffset = Vector3.new(0, root.Size.Y / 2 + 2.4, 0)
 
 	local back = Instance.new("TextLabel")
@@ -57,7 +59,7 @@ local function plate(root: BasePart): BillboardGui
 	back.BackgroundColor3 = UiPalette.primary.top
 	back.BorderSizePixel = 0
 	back.Font = Enum.Font.FredokaOne
-	back.Text = "ELITE"
+	back.Text = words
 	back.TextColor3 = UiPalette.inkDark
 	back.TextScaled = true
 	back.Parent = gui
@@ -143,11 +145,12 @@ local function step()
 		if not child:IsA("Model") then
 			continue
 		end
-		if child:GetAttribute(HardRules.ELITE) == true then
+		local mini = child:GetAttribute(MiniBosses.ATTRIBUTE) == true
+		if mini or child:GetAttribute(HardRules.ELITE) == true then
 			local gui = plates[child]
 			local root = child.PrimaryPart
 			if not gui and root then
-				gui = plate(root)
+				gui = if mini then plate(root, MiniBosses.plate, 132) else plate(root, "ELITE", 84)
 				plates[child] = gui
 			end
 			if gui then

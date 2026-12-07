@@ -208,3 +208,37 @@ waiting:
   its card stays owed and comes up in the next room, wave or floor that kind
   stands in. Every card is still seen once ever (`enemyCards`); the dex and its
   gems are paid at the first meeting either way.
+
+## A mini boss in the middle of every area (2026-12-06)
+
+Owner: "All of them", to five ways to make the game more fun; this is
+"something new in the middle of each area". The kid playtest guessed players
+drift away around 1-3 and 1-4 from sameness. Areas 5 and 6 already had an elite
+of their own halfway (the Storm Roc at 5-5, the Glacier Golem at 6-5); areas 1
+to 4 had nothing.
+
+The last room of each area's middle level is led by a mini boss
+(`Config/MiniBosses`, `Util/MiniBossRules`, `tests/MiniBoss.spec`):
+
+| Level | Mini boss | Health |
+|---|---|---|
+| 1-3 | giant Brood Slime | x4 |
+| 2-3 | giant Bramble Boar | x7 |
+| 3-4 | giant Drowned Zombie | x6 |
+| 4-5 | giant Shellback | x3 |
+| 5-5 | Storm Roc (its own elite, unchanged) | |
+| 6-5 | Glacier Golem (its own elite, unchanged) | |
+
+A giant is the first of its kind in that room's fight, grown: 1.6x the body,
+the health above (about a third of the area's boss), 1.2x damage, 0.9x speed,
+4x XP. It is the enemy's own model at a bigger size, so no new art: an imported
+body is fitted to the bigger box, a hand-built one is scaled by
+`EnemyConfig.bodyScale` (`EnemyModel.designFor`, whose cache is now by kind and
+box; by name alone the giant got the small body). A gold MINI BOSS plate stands
+over it (`Fx/EnemyHealthBars`), the HUD names the room "Mini-Boss", and a
+"MINI BOSS!" toast comes as the room opens (not for the two areas' own elites,
+whose NEW ENEMY! card is their announcement).
+
+It is an ordinary enemy otherwise: knocked back, flashing on a hit, no `boss`,
+so the boss's free retry does not cover a fall to it. Hard mode has it too.
+Its numbers are first guesses: nobody has played a whole level into one yet.

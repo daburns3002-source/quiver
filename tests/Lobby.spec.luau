@@ -508,20 +508,92 @@ return function(t: TestRunner.Helper)
 		local west, east = LobbyConfig.leaderboard, LobbyConfig.endlessLeaderboard
 		t.near(west.at.X, -east.at.X, 1e-3, "the two do not mirror each other")
 		t.near(west.at.Y, east.at.Y, 1e-3, "the two are not level")
-		--[[ Both whole on a 16:9 screen from the arrival circle: the first
-		     camera is 12 studs behind the spawn with a 40 degree lens, and
-		     a leaned face stands about 5.7 studs north of its foot. ]]
+		--[[ Upright and square to the courtyard (owner, 2026-12-06: "they
+		     should not be at an angle like they are now"). ]]
+		t.equal(west.turn, 0, "a board is turned")
+		t.equal(east.turn, 0, "a board is turned")
+		t.isNil((west :: any).lean, "a board leans")
+		t.isNil((east :: any).lean, "a board leans")
+		--[[ Both whole on a 16:9 screen from the arrival circle: the lobby's
+		     first camera is 12 studs behind the spawn with a 70 degree lens
+		     (`Camera/TopDownCamera`). ]]
 		local edge = east.at.X + east.face.size.X / 2 + 2
-		local away = LobbyConfig.spawn.Y + 12 - (east.at.Y - 5.7)
+		local away = LobbyConfig.spawn.Y + 12 - east.at.Y
 		t.isTrue(
-			edge / away < math.tan(math.rad(20)) * 16 / 9,
+			edge / away < math.tan(math.rad(35)) * 16 / 9,
 			"a board runs off the side of the screen from where a player arrives"
 		)
-		-- and south of the fountain plaza's rim, struts and all
-		t.isTrue(
-			east.at.Y - 11 > LobbyConfig.middle.Y + LobbyConfig.plaza / 2,
-			"a board's struts stand in the plaza"
-		)
+	end)
+
+	--[[ Owner, 2026-12-06: "find another place for them and they should be
+	     solid so players can not walk through them". A solid board must be
+	     on nobody's way: off the plaza, off every carpet, off the straight
+	     lines a player walks from the arrival circle, out of the buildings
+	     and out of the Endless gate's mouth. ]]
+	t.test("a board stands on nobody's way", function()
+		local function apart(point: Vector2, from: Vector2, to: Vector2): number
+			local along = to - from
+			local k = math.clamp((point - from):Dot(along) / along:Dot(along), 0, 1)
+			return (point - (from + along * k)).Magnitude
+		end
+		local gate: Vector2? = nil
+		for _, portal in LobbyConfig.portals do
+			if portal.aside then
+				gate = portal.aside.at
+			end
+		end
+		assert(gate, "no gate stands aside")
+		local walk = LobbyConfig.courtyard.walkWidth / 2
+		for _, board in { LobbyConfig.leaderboard, LobbyConfig.endlessLeaderboard } do
+			-- post to post, and a stud beyond
+			local half = board.face.size.X / 2 + 3
+			for step = 0, 20 do
+				local point = board.at + Vector2.new(-half + 2 * half * step / 20, 0)
+				t.isTrue(
+					(point - LobbyConfig.middle).Magnitude > LobbyConfig.plaza / 2 + 2,
+					"a board stands in the plaza"
+				)
+				t.isTrue(
+					apart(point, LobbyConfig.spawn, LobbyConfig.middle) > walk + 2,
+					"a board stands on the walk up from the arrival circle"
+				)
+				t.isTrue(
+					apart(point, LobbyConfig.spawn, gate :: Vector2) > 2.5,
+					"a board stands between the arrival circle and the Endless gate"
+				)
+				t.isTrue(
+					apart(point, LobbyConfig.middle, gate :: Vector2) > 6,
+					"a board stands between the fountain and the Endless gate"
+				)
+				t.isTrue(
+					(point - (gate :: Vector2)).Magnitude > 16,
+					"a board stands in the Endless gate's mouth"
+				)
+				for _, station in LobbyConfig.stations do
+					local spec = LobbyConfig.buildings[station.piece]
+					if spec and station.at ~= LobbyConfig.middle then
+						t.isTrue(
+							apart(point, LobbyConfig.middle, station.at) > walk + 3,
+							`a board stands on the carpet to {station.piece}`
+						)
+						t.isTrue(
+							apart(point, LobbyConfig.spawn, station.at) > 2.5,
+							`a board stands between the arrival circle and {station.piece}`
+						)
+						-- outside the building itself, turned as it is turned
+						local yaw = LobbyConfig.facing(station.at)
+						local s, c = math.sin(yaw), math.cos(yaw)
+						local d = point - station.at
+						local size = spec.size * LobbyConfig.buildingScale
+						local x, z = d.X * c - d.Y * s, d.X * s + d.Y * c
+						t.isTrue(
+							math.abs(x) > size.X / 2 + 4 or math.abs(z) > size.Z / 2 + 4,
+							`a board stands against {station.piece}`
+						)
+					end
+				end
+			end
+		end
 	end)
 
 	--[[ Owner, 2026-11-27: the blocky tree goes in the lobby. A few of them

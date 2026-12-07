@@ -942,20 +942,36 @@ local Lobby = {
 	     the outer post is 31 degrees out and both are whole. They still
 	     clear the walk (`tests/Lobby.spec`), and their struts stop short of
 	     the plaza's rim. ]]
+	--[[ Upright, apart and solid (owner, 2026-12-06: "they should not be at
+	     an angle like they are now, also find another place for them and
+	     they should be solid so players can not walk through them"). The
+	     lean is gone: the lobby's camera is Roblox's own, a little above
+	     and behind the player, and from there a leaned board read as a
+	     slanted table across the view of the fountain and the portals.
+
+	     They stand left and right of that view, south-west and south-east
+	     of the fountain, facing south to the arrival circle and square to
+	     the courtyard. The middle line is the three places already tried
+	     (north of the fountain, south of the spawn, between the two). This
+	     is the one place either side of it that is whole on a 16:9 screen
+	     from the arrival circle and on nobody's way: north of the carpets
+	     to the Gear Station and the Dex Hall, behind those two buildings'
+	     backs, outside the plaza, a dozen studs short of the Endless gate, and
+	     between the straight lines a player walks from the arrival circle
+	     to the Weapon Shop or the eggs (inside it) and to the Endless gate
+	     (outside it). `tests/Lobby.spec` holds every one of those. ]]
 	leaderboard = {
-		at = plan(-12.5, 34),
+		at = plan(-39.5, 11),
 		turn = 0,
-		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
 	--[[ The HIGHEST ENDLESS FLOOR REACHED board (`Run/EndlessLeaderboard`) the other side
-	     of the path south from the spawn, so the two still flank a walk and
-	     a player sees both at once. Same build, same face, same turn. ]]
+	     of the fountain, the Endless gate's side, so a player sees both at
+	     once. Same build, same face, same turn. ]]
 	endlessLeaderboard = {
-		at = plan(12.5, 34),
+		at = plan(39.5, 11),
 		turn = 0,
-		lean = 40,
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 

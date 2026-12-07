@@ -1,6 +1,6 @@
 --!strict
 --[[
-	The FARTHEST ADVENTURERS board (owner, 2026-10-25: "add a leaderboard for
+	The FARTHEST ADVENTURER board (owner, 2026-10-25: "add a leaderboard for
 	farthest story completion"): each player's best `Util/StoryProgress`
 	score, kept in one OrderedDataStore (`Config/Leaderboard.storeName`, key
 	`tostring(userId)`, value the score), and the top ten drawn on a part in

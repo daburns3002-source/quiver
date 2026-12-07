@@ -502,8 +502,8 @@ return function(t: TestRunner.Helper)
 		end
 		table.sort(boards)
 		t.equal(table.concat(boards, ","), "endlessLeaderboard,leaderboard")
-		t.equal(Leaderboard.heading, "FARTHEST ADVENTURERS")
-		t.equal(Leaderboard.endlessHeading, "HIGHEST ENDLESS FLOOR")
+		t.equal(Leaderboard.heading, "FARTHEST ADVENTURER")
+		t.equal(Leaderboard.endlessHeading, "HIGHEST ENDLESS FLOOR REACHED")
 		-- one each side of the walk, level with each other
 		local west, east = LobbyConfig.leaderboard, LobbyConfig.endlessLeaderboard
 		t.near(west.at.X, -east.at.X, 1e-3, "the two do not mirror each other")

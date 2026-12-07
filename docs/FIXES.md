@@ -51,7 +51,9 @@ off the screen and the inner two ran off its edges.
   stay, unused; with no board attached they no longer spend a `GetSortedAsync` a minute each on a
   top nobody sees.
 - Each board has its name across the top: FARTHEST ADVENTURERS (the layout sheet's) and HIGHEST
-  ENDLESS FLOOR (`Config/Leaderboard.heading`, `.endlessHeading`, `BoardYou.heading`).
+  ENDLESS FLOOR (`Config/Leaderboard.heading`, `.endlessHeading`, `BoardYou.heading`). **Reworded
+  the same day** at the owner's word ("Use my wording", then "use floor"): FARTHEST ADVENTURER and
+  HIGHEST ENDLESS FLOOR REACHED. The rows still read `FLOOR 12`.
 - The story board is `FarthestStory_v3`; `_v2` is left exactly as it was. So nobody starts again,
   a player's best is raised as their profile loads to what their save's beaten levels are worth
   (`StoryProgress.fromBeaten`). The Endless board is raised to the save's `endlessBest` the same

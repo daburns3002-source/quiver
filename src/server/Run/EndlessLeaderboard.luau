@@ -1,11 +1,11 @@
 --!strict
 --[[
-	The HIGHEST ENDLESS FLOOR board: each player's best Endless floor
+	The HIGHEST ENDLESS FLOOR REACHED board: each player's best Endless floor
 	(`SaveSchema.endlessBest`), kept in one OrderedDataStore
 	(`Config/Leaderboard.endlessStoreName`, key `tostring(userId)`, value the
 	floor), and the top ten drawn on a part in the lobby.
 
-	Written the same way as the FARTHEST ADVENTURERS board
+	Written the same way as the FARTHEST ADVENTURER board
 	(`Run/StoryLeaderboard`, `docs/LEADERBOARD.md`), and for the same
 	reasons, so the two read alike:
 

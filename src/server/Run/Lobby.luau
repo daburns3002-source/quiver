@@ -1349,7 +1349,7 @@ function Lobby.build(parent: Instance)
 	end
 
 	--[[ A leaderboard: a stone board on two posts, the names on its dark face.
-	     Built twice — FARTHEST ADVENTURERS and HIGHEST ENDLESS FLOOR
+	     Built twice — FARTHEST ADVENTURER and HIGHEST ENDLESS FLOOR REACHED
 	     (`LobbyConfig.leaderboard`, `.endlessLeaderboard`), the lobby's only
 	     boards since 2026-12-06 — so the two are the same board, drawn on
 	     by different modules.
@@ -1779,7 +1779,7 @@ function Lobby.leaderboardFace(): Part?
 	return leaderboardFace
 end
 
---[[ The HIGHEST ENDLESS FLOOR board's face (`Run/EndlessLeaderboard`). ]]
+--[[ The HIGHEST ENDLESS FLOOR REACHED board's face (`Run/EndlessLeaderboard`). ]]
 function Lobby.endlessLeaderboardFace(): Part?
 	return endlessLeaderboardFace
 end

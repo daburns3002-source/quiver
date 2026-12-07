@@ -164,3 +164,26 @@ items a `RunSummary` or a `ClassLevelUp` gain names, which their own reveals
 show), and for the first seconds after joining. The golden weapon card of
 class level 10 calls it itself. No new audio: every sound was already in
 `Config/Sounds`. `tests/UnlockSounds.spec` pins the pure half.
+
+## A free retry at the boss (2026-12-06)
+
+Owner: "All of them", to five ways to make the game more fun; the first was a
+retry at the boss. Losing to a boss sent the party back to room 1 of the level
+(fifteen rooms for an area's last), which `docs/PLAYTEST-KID.md` names as a place
+a player closes the game.
+
+Once a level, a fall in a room that holds a boss is taken back (`Util/BossRetry`):
+DEFEAT's button says RETRY BOSS and its line "ONE FREE RETRY. YOUR CARDS ARE
+KEPT" (`Config/EndScreenTheme`, `Util/EndScreenRules`). Pressing it starts that
+room over, the boss whole again, with everyone's level and cards kept and full
+health behind the revive's shield (`RoomController.requestRestart` ->
+`retryBoss`, `RunSession.freeRevive`). In co-op the whole party comes back. The
+next fall there is an ordinary defeat: TRY AGAIN from room 1. It covers story
+levels, hard mode and the Daily Run; not the tutorial (which cannot be lost) and
+not Endless (its boss floors have their checkpoint).
+
+The Robux revive is not offered on a defeat the free retry covers, since it does
+the same thing; it is offered as before on the second fall, and stays unspent.
+Class XP for the rooms cleared is paid at the first defeat as always, and the
+win after a retry pays only what came after it. `tests/BossRetry.spec` holds the
+rule and the screen's words.

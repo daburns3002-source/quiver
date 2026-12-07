@@ -16,6 +16,36 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Co-op: a teammate had no name over their head on a phone, and nothing under them to tell them from you (2026-12-06)
+
+**Seen** by the owner playing with a friend: "there needs to be the name of your teammate ingame and
+a circle under their player model as well".
+
+**The name was there and cut off.** Every player wears a name tag in the game's font (`UI/NameTags`),
+and it stopped showing 100 studs from the camera (`RANGE`). A touch screen's camera sits 110 studs
+from its focus (`Balance.Camera.touch`; an upright phone's sat at 107 before that), so on a phone a
+name was drawn only while the player stood at the near end of the room and went out as they walked
+up it. A computer's camera sits about 70 away and always showed it. **Fix:** a tag shows from 400
+studs (`TeamMarks.NAME_RANGE`), and `tests/TeamMarks.spec` holds that to every screen's camera,
+computer, console, phone and tablet, a phone's pulled-back prompt framing included.
+
+**The circle was only yours.** `Fx/CombatMarkers` drew the blue ring under the local player alone.
+Each teammate in a co-op run (`Coop.partySize() > 1`) now wears one in gold, laid a step under yours
+so the two never fight where you stand together; the off-screen teammate arrow takes its gold from
+the same place (`TeamMarks.rings.mate`). Green was tried first and was lost on Mossy Glade's grass.
+
+**Measured (Studio, the phone simulator, an iPhone 13 held upright, 388 x 762):** the camera was 99.7
+studs from the player's head where a run starts and 104.7 mid-room, so the old range cut the name
+there. With the fix the tag reads `MaxDistance` 400 and the name is on screen mid-room at 104.9
+studs. With `TeamMarksSolo` (Studio only) the ring under the character is the teammate's gold,
+clear on the grass. In-Roblox suite 1629 of 1629; `tests/TeamMarks.spec` is 5 of them.
+
+**Not played:** a second player. Studio's Play has one, so the ring was seen under the stand-in and
+the path that rings another player was read and typed, not seen. On the tracker for the owner and a
+friend.
+
+---
+
 ## Four boards in the lobby, the two all-time ones with no name on them; FARTHEST ADVENTURERS put players in the wrong place (2026-12-06)
 
 **Seen:** the owner: "i need you to also fix the leaderboards. There should be farthest adventurer,

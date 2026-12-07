@@ -3,7 +3,7 @@
 	The marks Archero 2 puts on the floor and over heads to say who is who:
 
 	- a **blue ring** under the player, always;
-	- a **green ring** under each teammate in a co-op run (owner, 2026-12-06:
+	- a **gold ring** under each teammate in a co-op run (owner, 2026-12-06:
 	  "a circle under their player model as well"; `Util/TeamMarks`);
 	- a **segmented red ring** under the enemy the player is aiming at, and
 	  only that one, turning slowly;

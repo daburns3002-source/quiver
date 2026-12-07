@@ -5,9 +5,10 @@
 	player model as well").
 
 	Held here: a name tag shows from where every screen's camera sits (it
-	stopped at 100 studs, short of every touch screen's camera, so a phone
-	never drew one), a teammate wears a ring only in a co-op run, and that
-	ring is told from your own and from the enemy's.
+	stopped at 100 studs, short of every touch screen's camera, so on a
+	phone a name went out as its player walked up the room), a teammate
+	wears a ring only in a co-op run, and that ring is told from your own
+	and from the enemy's.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -73,12 +74,12 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
-	t.test("the old range hid the tag on every touch screen", function()
+	t.test("the old range fell short of every touch screen's camera", function()
 		for _, screen in SCREENS do
 			if screen.touch then
 				t.isTrue(
 					sits(screen, false) > OLD_RANGE,
-					`{screen.name} drew no name at {OLD_RANGE} studs`
+					`{screen.name}: its camera sits past {OLD_RANGE} studs`
 				)
 			end
 		end

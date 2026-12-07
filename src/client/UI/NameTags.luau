@@ -35,9 +35,9 @@
 
 	A tag shows from as far as any screen's camera sits (`TeamMarks.NAME_RANGE`).
 	It stopped at 100 studs until 2026-12-06, and a touch screen's camera sits
-	110 or more from the player, so no tag was ever drawn on a phone: a
-	teammate in a run had no name (owner: "there needs to be the name of your
-	teammate ingame").
+	110 from its focus, so on a phone a name went out as its player walked up
+	the room: a teammate in a run had none (owner: "there needs to be the name
+	of your teammate ingame").
 ]]
 
 local Players = game:GetService("Players")

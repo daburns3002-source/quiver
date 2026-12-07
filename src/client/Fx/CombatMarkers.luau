@@ -3,11 +3,13 @@
 	The marks Archero 2 puts on the floor and over heads to say who is who:
 
 	- a **blue ring** under the player, always;
+	- a **green ring** under each teammate in a co-op run (owner, 2026-12-06:
+	  "a circle under their player model as well"; `Util/TeamMarks`);
 	- a **segmented red ring** under the enemy the player is aiming at, and
 	  only that one, turning slowly;
 	- a red **"!"** that pops over an enemy while it winds up an attack.
 
-	All three are presentation. The target is the one `LocalFiring` would
+	All of them are presentation. The target is the one `LocalFiring` would
 	shoot, by the same rule the server uses; the warning follows a
 	`WindingUp` attribute the server sets for exactly as long as it is
 	winding up. Nothing here changes what happens — it shows it.
@@ -16,18 +18,19 @@
 ]]
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Coop = require(ReplicatedStorage.Shared.Util.Coop)
 local LocalFiring = require(script.Parent.Parent.Combat.LocalFiring)
+local TeamMarks = require(ReplicatedStorage.Shared.Util.TeamMarks)
 
 local CombatMarkers = {}
 
 local TARGET_RED = Color3.fromRGB(255, 58, 58)
 local TARGET_DISC = Color3.fromRGB(30, 10, 16)
-local PLAYER_BLUE = Color3.fromRGB(46, 150, 255)
-local PLAYER_DISC = Color3.fromRGB(16, 34, 74)
 
 --[[ The top of the floor's flagstones (Arena's dressing lays them 0.03
      above the true floor), and how far above that the marks float so they
@@ -60,6 +63,10 @@ local ringParts: { BasePart } = {}
 local ringFrames: { CFrame } = {}
 
 local playerRing: Model? = nil
+--[[ Whose colours `playerRing` wears, so it is rebuilt when they change. ]]
+local playerRingOf: TeamMarks.Ring? = nil
+--[[ The ring under each teammate in a co-op run. ]]
+local mateRings: { [Player]: Model } = {}
 
 local function markerPart(parent: Instance, colour: Color3, neon: boolean): Part
 	local part = Instance.new("Part")
@@ -143,12 +150,12 @@ local function placeRing(centre: Vector3, rotation: number)
 	Workspace:BulkMoveTo(ringParts, ringFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-local function buildPlayerRing(): Model
+local function buildPlayerRing(name: string, ring: TeamMarks.Ring): Model
 	local model = Instance.new("Model")
-	model.Name = "PlayerRing"
-	local outer = disc(model, 3.4, PLAYER_BLUE, 0.15)
+	model.Name = name
+	local outer = disc(model, 3.4, ring.edge, 0.15)
 	outer.Material = Enum.Material.Neon
-	disc(model, 2.7, PLAYER_DISC, 0.35)
+	disc(model, 2.7, ring.disc, 0.35)
 	model.Parent = folder
 	return model
 end
@@ -271,14 +278,57 @@ local function updatePlayer()
 		return
 	end
 
+	-- Studio's one-player Play: a teammate's ring, to be looked at
+	local ring =
+		TeamMarks.mine(RunService:IsStudio() and Workspace:GetAttribute(TeamMarks.SOLO) == true)
+	if playerRing and playerRingOf ~= ring then
+		playerRing:Destroy()
+		playerRing = nil
+	end
 	if not playerRing then
-		playerRing = buildPlayerRing()
+		playerRing = buildPlayerRing("PlayerRing", ring)
+		playerRingOf = ring
 	end
 
 	placeDiscs(
 		playerRing :: Model,
 		Vector3.new(root.Position.X, FLOOR_Y + LIFT * 0.5, root.Position.Z)
 	)
+end
+
+--[[ A ring under each teammate's feet in a co-op run, and none in the
+     lobby or alone (`TeamMarks.ringed`). One who is down or out keeps
+     theirs for as long as their character stands there. ]]
+local function updateMates()
+	local me = Players.LocalPlayer
+	local ringed = TeamMarks.ringed(Coop.partySize())
+	for _, player in Players:GetPlayers() do
+		if player == me then
+			continue
+		end
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local ring = mateRings[player]
+		if not ringed or not root or not root:IsA("BasePart") then
+			if ring then
+				ring:Destroy()
+				mateRings[player] = nil
+			end
+			continue
+		end
+		local worn = ring or buildPlayerRing("TeammateRing", TeamMarks.rings.mate)
+		mateRings[player] = worn
+		-- a step under your own ring, so the two never fight where you
+		-- stand together: theirs lies on the floor, yours over it
+		placeDiscs(worn, Vector3.new(root.Position.X, FLOOR_Y, root.Position.Z))
+	end
+	-- a teammate who left the game
+	for player, ring in mateRings do
+		if not player.Parent then
+			ring:Destroy()
+			mateRings[player] = nil
+		end
+	end
 end
 
 function CombatMarkers.start(parent: Instance)
@@ -293,6 +343,8 @@ function CombatMarkers.start(parent: Instance)
 	folder = created
 	targetRing = nil
 	playerRing = nil
+	playerRingOf = nil
+	table.clear(mateRings)
 
 	if connection then
 		connection:Disconnect()
@@ -300,6 +352,7 @@ function CombatMarkers.start(parent: Instance)
 
 	connection = RunService.RenderStepped:Connect(function(deltaTime: number)
 		updatePlayer()
+		updateMates()
 		updateTarget(deltaTime)
 		updateWarnings()
 	end)

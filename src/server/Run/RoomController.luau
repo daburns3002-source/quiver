@@ -78,6 +78,8 @@ local Lobby = require(script.Parent.Lobby)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MeleeSystem = require(script.Parent.Parent.Combat.MeleeSystem)
+local MiniBossRules = require(ReplicatedStorage.Shared.Util.MiniBossRules)
+local MiniBosses = require(ReplicatedStorage.Shared.Config.MiniBosses)
 local Passes = require(script.Parent.Parent.Data.Passes)
 local PetCombat = require(script.Parent.Parent.Combat.PetCombat)
 local Pickups = require(script.Parent.Pickups)
@@ -290,6 +292,10 @@ local function label(): string
 		return if kind == "Fight" then SpecialRooms.decorate(progress, current.name) else kind
 	end
 	local rooms = current.rooms or {}
+	-- the level's mini boss (`Config/MiniBosses`)
+	if MiniBossRules.at(current, progress, total()) then
+		return MiniBosses.label
+	end
 	-- a special room's own name, or a cursed fight's (`Run/SpecialRooms`)
 	return SpecialRooms.decorate(progress, Balance.Rooms[rooms[progress]].name)
 end
@@ -562,7 +568,17 @@ local function enterRoom(position: number)
 		end
 		local roster, count, elite = SpecialRooms.fight(position, room.enemyCount, room.roster)
 		SpecialRooms.fightStarting(roster)
-		EnemyManager.spawnWave(count, roster, elite)
+		--[[ The middle level's last room is led by the area's mini boss
+		     (`Config/MiniBosses`); a special room never takes that place. ]]
+		local mini = if special == nil then MiniBossRules.at(stage(), position, total()) else nil
+		EnemyManager.spawnWave(count, roster, elite, mini)
+		--[[ An area's own elite is met here for the first time, and its NEW
+		     ENEMY! card is its announcement: the toast would lie over it. ]]
+		if mini and not mini.own and MiniBossRules.slot(roster, count, mini.kind) then
+			for _, session in RunSession.all() do
+				Rewards.say(session.player, MiniBosses.line)
+			end
+		end
 		-- the Mossback Snail's shell is up once a room
 		PetCombat.newRoom()
 	end

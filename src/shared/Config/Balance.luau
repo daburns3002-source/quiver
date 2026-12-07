@@ -759,6 +759,11 @@ export type EnemyConfig = {
 	attackCooldown: number,
 	knockback: number,
 	hitboxSize: Vector3,
+	--[[ A grown copy's body against its design (`Util/MiniBossRules.grown`):
+	     a hand-built design's parts and offsets are in studs, so
+	     `EnemyModel.designFor` scales them by this; an imported body is
+	     fitted to the box and needs none. Nil is 1. ]]
+	bodyScale: number?,
 	color: Color3,
 	xpReward: number,
 	--[[

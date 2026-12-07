@@ -38,6 +38,58 @@ export type Gain = {
 	weapon: string?,
 }
 
+--[[ What a level-up tells the player (owner, 2026-12-06: "every time that
+     the player levels up they need a reward and notification that they
+     leveled up"): the class, the level it stands on, the level it stood on
+     before (for what the levels added), and what they gave, as it was
+     really given. Shown as one card however many levels a run reached
+     (`UI/ClassLevelPlate.levelUp`). ]]
+export type Notice = {
+	class: string,
+	level: number,
+	from: number,
+	coins: number,
+	gems: number,
+	eggs: number,
+	crates: number,
+	weapon: string?,
+}
+
+--[[ The notice for `gain`, nil when it reached no level. Eggs and crates
+     are counted from what the server opened (`prizes`): one there was none
+     of to give was paid in gems (`ClassLevels.insteadGems`), and the card
+     says gems for it. ]]
+function ClassLevelRules.notice(gain: Gain?): Notice?
+	if not gain or type(gain.reached) ~= "table" or #gain.reached == 0 then
+		return nil
+	end
+	local eggs, crates = gain.eggs, gain.crates
+	local prizes = gain.prizes
+	if prizes then
+		eggs, crates = 0, 0
+		for _, prize in prizes do
+			if type(prize) == "table" and type(prize.results) == "table" then
+				if prize.kind == "Egg" then
+					eggs += #prize.results
+				elseif prize.kind == "Crate" then
+					crates += #prize.results
+				end
+			end
+		end
+	end
+	local missed = math.max(0, gain.eggs - eggs) + math.max(0, gain.crates - crates)
+	return {
+		class = gain.class,
+		level = gain.reached[#gain.reached],
+		from = gain.reached[1] - 1,
+		coins = gain.coins,
+		gems = gain.gems + missed * ClassLevels.insteadGems,
+		eggs = eggs,
+		crates = crates,
+		weapon = gain.weapon,
+	}
+end
+
 --[[ Whether `class` is one that levels: every class a player can choose
      (`Util/ClassList`). ]]
 function ClassLevelRules.levels(class: unknown): boolean

@@ -119,6 +119,46 @@ return function(t: TestRunner.Helper)
 		t.equal(many.reached[2], 4)
 	end)
 
+	t.test("every level reached has a notice, with what it really gave", function()
+		local levels: ClassLevelRules.Levels = {}
+		local none = ClassLevelRules.add(levels, "Ranger", 10)
+		t.isNil(ClassLevelRules.notice(none), "XP that reaches no level says nothing")
+		t.isNil(ClassLevelRules.notice(nil))
+		-- every level from 2 to the top, one at a time: each has something to show
+		for level = 2, ClassLevels.cap do
+			local gain = ClassLevelRules.add(levels, "Ranger", ClassLevels.toNext[level - 1]) :: any
+			local notice = ClassLevelRules.notice(gain) :: any
+			t.notNil(notice, "level " .. level .. " has no notice")
+			t.equal(notice.level, level)
+			t.equal(notice.from, level - 1)
+			t.equal(notice.class, "Ranger")
+			local given = notice.coins + notice.gems + notice.eggs + notice.crates
+			t.isTrue(
+				given > 0 or notice.weapon ~= nil,
+				"level " .. level .. " shows no reward on its card"
+			)
+		end
+		-- two levels in one run: one notice, their gifts together
+		local two: ClassLevelRules.Levels = {}
+		local both =
+			ClassLevelRules.add(two, "Warden", ClassLevels.toNext[1] + ClassLevels.toNext[2]) :: any
+		local notice = ClassLevelRules.notice(both) :: any
+		t.equal(notice.level, 3)
+		t.equal(notice.from, 1)
+		t.equal(notice.coins, ClassLevels.gifts[2].coins)
+		t.equal(notice.crates, ClassLevels.gifts[3].crates)
+		-- a crate there was none of to open was paid in gems, and the card says gems
+		both.prizes = {}
+		local swapped = ClassLevelRules.notice(both) :: any
+		t.equal(swapped.crates, 0)
+		t.equal(swapped.gems, ClassLevels.insteadGems)
+		-- an opened one counts as what came out of it
+		both.prizes = { { kind = "Crate", key = 1, results = { { weapon = "TwigBow" } } } }
+		local opened = ClassLevelRules.notice(both) :: any
+		t.equal(opened.crates, 1)
+		t.equal(opened.gems, 0)
+	end)
+
 	t.test("each level from 2 to 9 has a gift, and a gain sums the ones it passed", function()
 		for level = 2, ClassLevels.cap - 1 do
 			local gift = ClassLevels.gifts[level]

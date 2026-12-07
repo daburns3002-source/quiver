@@ -264,6 +264,173 @@ function ClassLevelPlate.chip(holder: Frame, class: string, level: number)
 	words.ZIndex = holder.ZIndex + 1
 end
 
+--[[ How long the level-up card stays if it is not pressed away. ]]
+ClassLevelPlate.NOTICE_FOR = 6
+
+--[[ A class has levelled up: its card over `layer` (owner, 2026-12-06:
+     "every time that the player levels up they need a reward and
+     notification that they leveled up"): the class's name, LEVEL UP!, its
+     badge with the new level, what the level added for good, and what it gave, each
+     as its picture and a number (rule 15). One card for a run that reached
+     several levels, with their gifts together. A press closes it, and it
+     goes by itself after `NOTICE_FOR`; `closed` is then called. Returns the
+     card's layer, gone once it has closed. ]]
+function ClassLevelPlate.levelUp(
+	layer: ScreenGui,
+	notice: ClassLevelRules.Notice,
+	closed: (() -> ())?
+): GuiObject
+	local dim = Instance.new("TextButton")
+	dim.Name = "LevelUp"
+	dim.Text = ""
+	dim.AutoButtonColor = false
+	dim.BorderSizePixel = 0
+	dim.BackgroundColor3 = Color3.new(0, 0, 0)
+	dim.BackgroundTransparency = 0.4
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.ZIndex = 200
+	dim.Parent = layer
+	local card = Instance.new("Frame")
+	card.Name = "Card"
+	card.BackgroundTransparency = 1
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.5)
+	card.Size = UDim2.fromScale(0.9, 0.9)
+	card.ZIndex = 201
+	card.Parent = dim
+	-- larger than the golden weapon's card: this one is the news itself
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(500, 620)
+	limit.Parent = card
+	local shape = Instance.new("UIAspectRatioConstraint")
+	shape.AspectRatio = 420 / 520
+	shape.Parent = card
+	local sheet = Chunky.pointSheet(card, 420, 520)
+	Chunky.panel(sheet, 10, 10, 820, 1000)
+	Chunky.ribbon(sheet, string.upper(notice.class), 30, 10, 780, 110)
+	local title = Chunky.text(box(sheet, 60, 130, 720, 120, 205), "LEVEL UP!", Chunky.gold, 7)
+	title.Name = "LevelUp"
+	title.ZIndex = 205
+
+	local colour = tone(notice.class, notice.level)
+	local glow = Kit.image(box(sheet, 170, 150, 500, 500, 203), GearAssets.fx.glow)
+	glow.ScaleType = Enum.ScaleType.Stretch
+	glow.ImageColor3 = colour:Lerp(Chunky.white, 0.3)
+	glow.ZIndex = 203
+	local badge = Instance.new("Frame")
+	badge.Name = "Badge"
+	badge.BorderSizePixel = 0
+	badge.ZIndex = 204
+	Chunky.put(sheet, badge, 290, 270, 260, 260)
+	circle(badge)
+	Chunky.light(badge, colour)
+	Chunky.outline(badge, 8, Chunky.shade(colour))
+	local numberBox = Instance.new("Frame")
+	numberBox.BackgroundTransparency = 1
+	numberBox.Position, numberBox.Size = UDim2.fromScale(0.16, 0.16), UDim2.fromScale(0.68, 0.68)
+	numberBox.ZIndex = 205
+	numberBox.Parent = badge
+	local number = Chunky.textOn(numberBox, tostring(notice.level), colour, 6)
+	number.Name = "Number"
+	number.ZIndex = 205
+
+	local name = Chunky.text(
+		box(sheet, 60, 570, 720, 84, 205),
+		ClassLevelRules.words(notice.level),
+		Chunky.white,
+		6
+	)
+	name.Name = "Standing"
+	name.ZIndex = 205
+	local boost = Chunky.text(
+		box(sheet, 70, 664, 700, 60, 205),
+		PowerBoosts.gainWords(notice.from, notice.level),
+		Chunky.ink,
+		0
+	)
+	boost.Name = "Boost"
+	boost.ZIndex = 205
+
+	--[[ What the levels gave, side by side: the coin, the diamond, a crate,
+	     an egg, the golden weapon (its 2D picture, rule 14). ]]
+	local rewards: { { icon: string, words: string } } = {}
+	if notice.coins > 0 then
+		table.insert(rewards, { icon = ShopAssets.coin, words = Chunky.commas(notice.coins) })
+	end
+	if notice.gems > 0 then
+		table.insert(rewards, { icon = ShopAssets.gem, words = Chunky.commas(notice.gems) })
+	end
+	if notice.crates > 0 then
+		table.insert(rewards, {
+			icon = GearAssets.areaPictures.chests.MossyGlade,
+			words = "x" .. notice.crates,
+		})
+	end
+	if notice.eggs > 0 then
+		table.insert(rewards, {
+			icon = GearAssets.areaPictures.eggs.MossyGlade,
+			words = "x" .. notice.eggs,
+		})
+	end
+	if notice.weapon then
+		table.insert(rewards, { icon = ItemIcons.weapon(notice.weapon), words = "NEW!" })
+	end
+	local row = box(sheet, 70, 744, 700, 116, 205)
+	row.Name = "Rewards"
+	local across = 700 / math.max(1, #rewards)
+	-- a cell is a picture and its number; four or five shrink to fit
+	local scale = math.min(1, across / 250)
+	for index, reward in rewards do
+		local middle = 70 + across * (index - 0.5)
+		local picture = Kit.image(
+			box(sheet, middle - 120 * scale, 744 + 58 - 55 * scale, 110 * scale, 110 * scale, 206),
+			reward.icon
+		)
+		picture.Name = "Reward" .. index
+		picture.ZIndex = 206
+		local amount = Chunky.text(
+			box(sheet, middle, 744 + 58 - 38 * scale, 120 * scale, 76 * scale, 206),
+			reward.words,
+			Chunky.white,
+			5
+		)
+		amount.Name = "Amount" .. index
+		amount.TextXAlignment = Enum.TextXAlignment.Left
+		amount.ZIndex = 206
+	end
+	local hint =
+		Chunky.text(box(sheet, 70, 884, 700, 50, 205), "TAP TO CONTINUE", Chunky.inkSoft, 0)
+	hint.ZIndex = 205
+
+	SoundFx.play("level_up")
+	Chunky.pop(card)
+	task.delay(0.2, function()
+		if badge.Parent then
+			Chunky.burst(badge)
+		end
+	end)
+	local shownAt = os.clock()
+	local over = false
+	local function close()
+		if over then
+			return
+		end
+		over = true
+		dim:Destroy()
+		if closed then
+			closed()
+		end
+	end
+	dim.Activated:Connect(function()
+		-- not by the tap that was already on its way to the screen under it
+		if os.clock() - shownAt >= 0.6 then
+			close()
+		end
+	end)
+	task.delay(ClassLevelPlate.NOTICE_FOR, close)
+	return dim
+end
+
 --[[ A golden weapon has just been earned: its card over `layer`, with its
      2D picture (rule 14) in its Legendary frame, its name, what it does and
      where it is kept (it goes on by itself when it is the stronger weapon,

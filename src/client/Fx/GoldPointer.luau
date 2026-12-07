@@ -36,6 +36,8 @@ export type Options = {
 	     faces the camera. ]]
 	spin: boolean?,
 	lean: number?,
+	--[[ floor the tiles skip (a room's cover and drops), or none ]]
+	holes: { WayPointer.Hole }?,
 }
 
 export type Pointer = {
@@ -108,7 +110,9 @@ function GoldPointer.new(options: Options): Pointer
 		for i, part in arrow do
 			part.CFrame = CFrame.new(tip) * turn * CFrame.new(0, rise[i], 0)
 		end
-		local spots: { Vector3 } = if root then WayPointer.tiles(root.Position, target) else {}
+		local spots: { Vector3 } = if root
+			then WayPointer.tiles(root.Position, target, options.holes)
+			else {}
 		for i, tile in tiles do
 			local at = spots[i]
 			if root and at then

@@ -43,6 +43,28 @@ local LEAN = 40
 
 local player = Players.LocalPlayer
 
+--[[ The room's cover and drops, as the floor its tiles skip: the walls only
+     the player meets (`PlayerWalls`, one over every obstacle, `Arena/Arena`).
+     Read once as the pointer comes up; a room's cover never moves. ]]
+local function holes(): { WayPointer.Hole }
+	local out: { WayPointer.Hole } = {}
+	local arena = Workspace:FindFirstChild("Arena")
+	local walls = arena and arena:FindFirstChild("PlayerWalls")
+	if walls then
+		for _, wall in walls:GetChildren() do
+			if wall:IsA("BasePart") then
+				table.insert(out, {
+					x = wall.Position.X,
+					z = wall.Position.Z,
+					halfX = wall.Size.X / 2,
+					halfZ = wall.Size.Z / 2,
+				})
+			end
+		end
+	end
+	return out
+end
+
 function DoorPointer.start()
 	local door = Balance.Run.doorOffset
 	local tip = Vector3.new(door.X, TIP_HEIGHT, door.Y + IN_FROM_DOOR)
@@ -74,6 +96,7 @@ function DoorPointer.start()
 				tileY = TILE_Y,
 				spin = false,
 				lean = LEAN,
+				holes = holes(),
 			})
 		pointer = shown
 		shown:pose(tip, root, os.clock())

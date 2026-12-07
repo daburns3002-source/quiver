@@ -227,6 +227,13 @@
 	(`Util/StoreRules`). An older profile has bought neither. A version of
 	its own so that a server from before it never saves over them and sells
 	a class bundle twice.
+
+	Version 37 (2026-12-06, the NEW ENEMY! cards back on): `enemyCards`,
+	the enemies whose card a player has been shown. Apart from `enemiesSeen`
+	(the dex) because the cards were off for three weeks: a player who met
+	everything in that time has a full dex and never saw a card (owner:
+	"Yes show again"). An older profile has been shown none, so each card
+	comes up once more; the dex and its gems are untouched.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -263,7 +270,7 @@ local function shortenOne(record: { [string]: any }, prefix: string, was: number
 	record[`{prefix}-{now}`] = last
 end
 
-SaveSchema.VERSION = 36
+SaveSchema.VERSION = 37
 
 --[[ A stored `lastPicks`, cleaned: an egg key of at most 40 letters, and a
      crate place from 1 to `Config/Shop.crates`'s count. ]]
@@ -352,9 +359,12 @@ export type Profile = {
 	     than owned and had nowhere to be written down before.
 
 	     A run's own `seenEnemies` is per visit -- it decides whether to
-	     show the NEW ENEMY! card -- and this is the lasting copy: the card
-	     shows once ever, and the dex remembers. ]]
+	     show the NEW ENEMY! card -- and this is the lasting copy for the
+	     dex. The card's own once-ever record is `enemyCards`. ]]
 	enemiesSeen: { [string]: boolean },
+	--[[ The enemies whose NEW ENEMY! card has been shown (version 37): a
+	     card comes up once ever (`Data/Wallet.meetEnemy`). ]]
+	enemyCards: { [string]: boolean },
 	--[[ The tutorial has been won once (version 8): later joins may skip
 	     it (`UI/TutorialPrompts`' SKIP TUTORIAL). ]]
 	tutorialDone: boolean,
@@ -513,6 +523,7 @@ function SaveSchema.default(): Profile
 		endlessMilestones = {},
 		soulstones = 0,
 		enemiesSeen = {},
+		enemyCards = {},
 		tutorialDone = false,
 		rewards = {
 			loginDay = 0,
@@ -727,6 +738,9 @@ function SaveSchema.migrate(raw: unknown): Profile
 	     fills in; inventing entries would show creatures somebody has
 	     never seen. ]]
 	profile.enemiesSeen = flags(data.enemiesSeen)
+	--[[ 36 → 37: no card shown was ever written down, and for three weeks
+	     none was shown at all, so an older profile sees each once more. ]]
+	profile.enemyCards = flags(data.enemyCards)
 	--[[ 7 → 8: nobody's tutorial win was written down. Whoever has beaten
 	     1-1 came through it; anyone else plays it once more before they
 	     may skip. ]]

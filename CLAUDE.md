@@ -1124,7 +1124,7 @@ is seen")**; from 2026-11-14 it was off and a first meeting was a NEW! name tag 
 nothing held (owner, "Build top 5", after the kid playtest: four cards stopped the first ten minutes).
 Every description says how the enemy attacks and what to do, in words for all four classes (never
 "shoot" or "arrows"; `tests/NewEnemies.spec`). The first time a player ever meets a kind of non-boss
-enemy (the save's `enemiesSeen`, so once ever, not once a visit), its picture, name and description come up
+enemy (the save's `enemyCards`, version 37, so once ever, not once a visit; a record apart from the dex's `enemiesSeen`, so a player who met everything while the cards were off sees each once more: owner, "Yes show again"), its picture, name and description come up
 on its area's banner, and **the run holds until GOT IT!** (`RunSession.meetEnemy`
 as an enemy lands, `anyMeeting` in the server loop, `RunPaused.setMeeting`,
 `Remotes.NewEnemy` / `NewEnemySeen`). Each area's screen is the owner's

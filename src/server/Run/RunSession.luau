@@ -718,7 +718,7 @@ end
      to 2026-12-06), it is a name tag over the enemy and nothing holds.
      Kinds without a screen (bosses, summons, the old archetypes) pass.
 
-     Never met is the save's word (`Wallet.meetEnemy`, `enemiesSeen`): the
+     Card owed is the save's word (`Wallet.meetEnemy`, `enemyCards`): the
      session's own `seenEnemies` only stops a second asking in one visit.
      It was the only record once, so on a server of its own for every run
      a card would have come up again each run. Studio's profile is new

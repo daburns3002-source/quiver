@@ -13,7 +13,8 @@
 	  once the bleed-out has run down. Downed yourself, you cannot move or
 	  shoot (`RunPaused.setDowned`), and the screen says what to wait for.
 	- **The teammate arrow**: in a co-op run, a teammate off the screen is
-	  an arrow at its edge pointing at them, with how far away they are.
+	  an arrow at its edge pointing at them, with how far away they are, in
+	  the gold of the ring under their feet (`Util/TeamMarks`).
 
 	Every word in the Arcade font (CLAUDE.md rule 11).
 ]]
@@ -29,6 +30,7 @@ local Kit = require(script.Parent.Kit)
 local PortalScreen = require(script.Parent.PortalScreen)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local RunPaused = require(script.Parent.Parent.RunPaused)
+local TeamMarks = require(ReplicatedStorage.Shared.Util.TeamMarks)
 
 local CoopHud = {}
 
@@ -261,7 +263,14 @@ local function buildArrow(gui: ScreenGui, player: Player): Frame
 	holder.Size = UDim2.fromOffset(70, 70)
 	holder.Visible = false
 	holder.Parent = gui
-	local arrow = label(holder, "^", UDim2.fromScale(0.7, 0.7), UDim2.fromScale(0.5, 0.4), GOLD)
+	-- the colour of the ring under a teammate (`Fx/CombatMarkers`)
+	local arrow = label(
+		holder,
+		"^",
+		UDim2.fromScale(0.7, 0.7),
+		UDim2.fromScale(0.5, 0.4),
+		TeamMarks.rings.mate.edge
+	)
 	arrow.Name = "Arrow"
 	local distance = label(holder, "", UDim2.fromScale(1.4, 0.3), UDim2.fromScale(0.5, 0.95), WHITE)
 	distance.Name = "Distance"

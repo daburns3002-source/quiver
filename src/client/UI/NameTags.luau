@@ -32,6 +32,12 @@
 	track) stands over the name on a line of its own, in its own colours,
 	above the champion's when both are held, from the `SeasonTitle`
 	attribute the server sets (`Server/Data/Season`).
+
+	A tag shows from as far as any screen's camera sits (`TeamMarks.NAME_RANGE`).
+	It stopped at 100 studs until 2026-12-06, and a touch screen's camera sits
+	110 from its focus, so on a phone a name went out as its player walked up
+	the room: a teammate in a run had none (owner: "there needs to be the name
+	of your teammate ingame").
 ]]
 
 local Players = game:GetService("Players")
@@ -43,6 +49,7 @@ local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
 local PremiumRules = require(ReplicatedStorage.Shared.Util.PremiumRules)
 local RobuxStore = require(ReplicatedStorage.Shared.Config.RobuxStore)
 local Season = require(ReplicatedStorage.Shared.Config.Season)
+local TeamMarks = require(ReplicatedStorage.Shared.Util.TeamMarks)
 local Tournament = require(ReplicatedStorage.Shared.Config.Tournament)
 local TournamentRules = require(ReplicatedStorage.Shared.Util.TournamentRules)
 local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
@@ -51,7 +58,7 @@ local NameTags = {}
 
 --[[ Studs above the head, and how far away a tag still shows. ]]
 local LIFT = 2.6
-local RANGE = 100
+local RANGE = TeamMarks.NAME_RANGE
 local VIP = RobuxStore.passAttribute .. "VIP"
 --[[ The frame's words, in points, and its padding beside them. ]]
 local FRAME_TEXT = 19

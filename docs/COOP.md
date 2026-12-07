@@ -126,6 +126,22 @@ player's movement drag the other's view. The cost is losing your teammate off-sc
 is an **off-screen teammate arrow** at the edge of the HUD pointing at them, with their
 distance.
 
+### Who is who: the teammate's name and ring (built 2026-12-06)
+
+Owner: "there needs to be the name of your teammate ingame and a circle under their player model
+as well" (`Shared/Util/TeamMarks`).
+
+- **The name** is the tag every player wears over their head (`UI/NameTags`). It was already
+  there, and on a phone it went out as the player walked up the room: a tag stopped showing 100
+  studs from the camera, and a touch screen's camera sits 110 from its focus. A tag now shows
+  from 400 studs (`TeamMarks.NAME_RANGE`), further than any screen's camera sits.
+- **The ring** under your own character is blue (`Fx/CombatMarkers`). Each teammate in a co-op
+  run wears one too, in gold: the colour of the arrow that points at them off the screen, so the
+  two say the same thing. Nobody wears one in the lobby, where the party is 1.
+
+Presentation only. Studio's Play has one player: `TeamMarksSolo` on Workspace (Studio only) puts
+the teammate's ring under your own character so its look can be seen there.
+
 ### Pickups are shared-credit
 
 One pickup, everyone gets it. XP crystals and hearts already fly to their owner on a clear

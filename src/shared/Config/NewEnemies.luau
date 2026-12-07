@@ -5,9 +5,15 @@
 	description of each enemy. also the banner that they appear on should be
 	themed to the area they are discovered in"), drawn by `UI/NewEnemyScreen`.
 
-	The first time a player meets a kind of enemy (once per server visit
-	until there is a save), its screen comes up and the run holds until GOT
-	IT! is pressed (owner's pick, 2026-10-25): `RunSession.meetEnemy`.
+	The first time a player ever meets a kind of enemy (the save's
+	`enemiesSeen`; once a visit only when there is no save to ask), its
+	screen comes up and the run holds until GOT IT! is pressed (owner's
+	pick, 2026-10-25): `RunSession.meetEnemy`.
+
+	Every description says how the enemy attacks and how to be careful
+	(owner, 2026-12-06: "the cards should clearly tell the player how the
+	enemy attacks or how to be careful"), in words that fit all four
+	classes: never "shoot" or "arrows". `tests/NewEnemies.spec` holds that.
 
 	Each area's screen is the owner's approved Codex sheet, 1:1
 	(`assets/concepts/blocky/ui/new_enemy/sheet_<area>_a.png`), with its
@@ -66,9 +72,11 @@ local NewEnemies = {
 	     GOT IT! (the owner's pick of 2026-10-25). False (owner, 2026-11-14,
 	     after the kid playtest: four of these stopped the first ten minutes,
 	     two inside one fight; "Build top 5"): a NEW! name tag over the enemy
-	     for `tagFor` seconds and nothing held. The sheets stay for the
-	     screen's `Preview` and for turning this back on. ]]
-	card = false,
+	     for `tagFor` seconds and nothing held. On again since 2026-12-06
+	     (owner: "the new enemy cards are not popping up anymore as they did
+	     before ... they need to appear the first time a new enemy is
+	     seen"), and now once ever, not once a visit. ]]
+	card = true,
 	tagFor = 2.6,
 	--[[ The tag's size in points, its letters' sizes, and how high over the
 	     enemy's middle it floats, in studs. ]]
@@ -171,7 +179,7 @@ local NewEnemies = {
 		-- Mossy Glade
 		Charger = {
 			name = "MOSS SLIME",
-			description = "Hops straight at you. Keep moving, then shoot when it's close!",
+			description = "Hops straight at you and bumps you. Keep moving and strike between its hops!",
 			picture = "rbxassetid://89089795107429",
 			area = "MossyGlade",
 		},
@@ -183,13 +191,13 @@ local NewEnemies = {
 		},
 		BroodSlime = {
 			name = "BROOD SLIME",
-			description = "Slow and tough. When it falls, four Baby Slimes burst out!",
+			description = "Slow and tough, and it bumps hard. Four Baby Slimes burst out when it falls - back up!",
 			picture = "rbxassetid://98349663930658",
 			area = "MossyGlade",
 		},
 		BabySlime = {
 			name = "BABY SLIME",
-			description = "Small, quick and frail. Two arrows and it's gone!",
+			description = "Small, quick and frail. It hops right at you - hit it before it reaches you!",
 			picture = "rbxassetid://102882474449630",
 			area = "MossyGlade",
 		},
@@ -214,13 +222,13 @@ local NewEnemies = {
 		},
 		BrambleSow = {
 			name = "BRAMBLE SOW",
-			description = "Big and slow. When it falls, three Boarlets tumble out of its brambles!",
+			description = "Big and slow, it rams you up close. Three Boarlets rush out when it falls - keep away!",
 			picture = "rbxassetid://136498803142994",
 			area = "Thornwood",
 		},
 		Boarlet = {
 			name = "BOARLET",
-			description = "A quick little piglet from a Bramble Sow. Don't let it nip you!",
+			description = "A quick piglet that runs at you and nips. Keep moving and hit it first!",
 			picture = "rbxassetid://98945040362699",
 			area = "Thornwood",
 			spawn = true,
@@ -231,13 +239,13 @@ local NewEnemies = {
 		     bogheart content"). ]]
 		DrownedZombie = {
 			name = "DROWNED ZOMBIE",
-			description = "Slow but relentless. Gets back up once after it falls - unless it burns!",
+			description = "Walks you down and hits up close. It gets back up once - don't stand by the body!",
 			picture = "rbxassetid://94789496316745",
 			area = "DrownedVillage",
 		},
 		DitchEel = {
 			name = "DITCH EEL",
-			description = "Slides through the flooded ground, under walls, and surfaces to bite!",
+			description = "Slides under the flooded ground, even under walls, then surfaces to bite. Keep moving!",
 			picture = "rbxassetid://103799368773499",
 			area = "DrownedVillage",
 		},
@@ -256,7 +264,7 @@ local NewEnemies = {
 		-- Bogheart Caverns
 		SporePuff = {
 			name = "SPORE PUFF",
-			description = "Rushes right at you and bursts into poison spores. Kill it from range!",
+			description = "Rushes at you and bursts into poison spores. Drop it early and stay out of the cloud!",
 			picture = "rbxassetid://136475916127415",
 			area = "BogheartCaverns",
 		},
@@ -268,7 +276,7 @@ local NewEnemies = {
 		},
 		Shellback = {
 			name = "SHELLBACK",
-			description = "Slow, heavy and tough. A walking wall - shoot past it at the turrets!",
+			description = "Slow and tough, it crushes up close. Stay back and watch for the others behind it!",
 			picture = "rbxassetid://127886942453836",
 			area = "BogheartCaverns",
 		},
@@ -307,7 +315,7 @@ local NewEnemies = {
 		-- Frostpeak Pass
 		SnowSprite = {
 			name = "SNOW SPRITE",
-			description = "Drifts about throwing snowflakes that chill you. A chill slows your feet!",
+			description = "Drifts about throwing snowflakes. Each hit chills you and slows your feet - dodge them!",
 			picture = "rbxassetid://101446941383888",
 			area = "FrostpeakPass",
 		},
@@ -325,7 +333,7 @@ local NewEnemies = {
 		},
 		GlacierGolem = {
 			name = "GLACIER GOLEM",
-			description = "A giant of blue ice. Its stomp throws shards every way and freezes the floor!",
+			description = "Its stomp throws ice shards every way and freezes the floor. Stay far back!",
 			picture = "rbxassetid://75794516920429",
 			area = "FrostpeakPass",
 		},

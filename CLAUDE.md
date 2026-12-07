@@ -1118,11 +1118,13 @@ the boss's arrival (`EnemyManager.introHolding`, beside the card screen's
 pause) and the client stops input on `RunPaused.setIntro`, a flag apart from
 the draft's.
 **The NEW ENEMY! screen** (`UI/NewEnemyScreen`, `Config/NewEnemies`, owner
-2026-10-25). **Since 2026-11-14 the card is off (`NewEnemies.card = false`)**: a first meeting is a NEW!
-name tag over the enemy for `tagFor` (2.6 s) and nothing holds (owner, "Build top 5", after the kid
-playtest: four cards stopped the first ten minutes, two inside one fight). The sheets stay for the screen's
-`Preview` and the Dex; `card = true` brings back what follows: the first time a player meets a kind of non-boss enemy (once per
-server visit until there is a save), its picture, name and description come up
+2026-10-25). **The card is on again since 2026-12-06 (`NewEnemies.card = true`; owner: "the new enemy
+cards are not popping up anymore as they did before ... they need to appear the first time a new enemy
+is seen")**; from 2026-11-14 it was off and a first meeting was a NEW! name tag for `tagFor` (2.6 s),
+nothing held (owner, "Build top 5", after the kid playtest: four cards stopped the first ten minutes).
+Every description says how the enemy attacks and what to do, in words for all four classes (never
+"shoot" or "arrows"; `tests/NewEnemies.spec`). The first time a player ever meets a kind of non-boss
+enemy (the save's `enemiesSeen`, so once ever, not once a visit), its picture, name and description come up
 on its area's banner, and **the run holds until GOT IT!** (`RunSession.meetEnemy`
 as an enemy lands, `anyMeeting` in the server loop, `RunPaused.setMeeting`,
 `Remotes.NewEnemy` / `NewEnemySeen`). Each area's screen is the owner's

@@ -71,6 +71,20 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
+	t.test("a first meeting is a card, and every card says how to be careful", function()
+		t.isTrue(NewEnemies.card, "the NEW ENEMY! card is off")
+		for kind, enemy in ENEMIES do
+			local words = string.lower(enemy.description)
+			-- read by all four classes: two of them never shoot
+			t.isNil(string.find(words, "shoot", 1, true), `{kind} says shoot`)
+			t.isNil(string.find(words, "arrow", 1, true), `{kind} says arrows`)
+			-- two sentences at least: what it does, then what to do about it
+			local _, stops = string.gsub(enemy.description, "[%.!%-]", "")
+			t.isTrue(stops >= 2, `{kind} does not say what to do`)
+			t.isTrue(#enemy.description <= 90, `{kind} is too long to read at a glance`)
+		end
+	end)
+
 	t.test("no screen is for a boss", function()
 		for _, config: Balance.EnemyConfig in Balance.Enemies :: any do
 			if config.boss then

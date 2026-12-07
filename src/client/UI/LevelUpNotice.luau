@@ -28,6 +28,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 local ClassLevelPlate = require(script.Parent.ClassLevelPlate)
 local Reveal = require(script.Parent.Reveal)
+local UnlockSound = require(script.Parent.Parent.Fx.UnlockSound)
 
 local LevelUpNotice = {}
 
@@ -91,6 +92,8 @@ function LevelUpNotice.start()
 		if type(gain) ~= "table" then
 			return
 		end
+		-- its crates, eggs and golden weapon are shown here, with their own sounds
+		UnlockSound.cover(gain)
 		task.spawn(function()
 			task.wait(SETTLE)
 			local deadline = os.clock() + PATIENCE

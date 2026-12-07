@@ -26,6 +26,7 @@ local WeaponStats = require(ReplicatedStorage.Shared.Config.WeaponStats)
 local Chunky = require(script.Parent.Chunky)
 local Kit = require(script.Parent.Kit)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
+local UnlockSound = require(script.Parent.Parent.Fx.UnlockSound)
 
 local ClassLevelPlate = {}
 
@@ -492,7 +493,10 @@ function ClassLevelPlate.unlock(layer: ScreenGui, weapon: string, closed: (() ->
 	)
 	hint.ZIndex = 205
 
-	SoundFx.play("level_up")
+	--[[ Not from a chest, and it sounds as if it were (owner, 2026-12-06:
+	     "anytime a skin is unlocked even if it's not a chest or egg, it
+	     should still play the sound as if it was opened"). ]]
+	UnlockSound.play("weapon", weapon)
 	Chunky.pop(card)
 	task.delay(0.2, function()
 		if tile.Parent then

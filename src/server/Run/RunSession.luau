@@ -711,12 +711,18 @@ function RunSession.arrive(session: Session)
 	session.player:SetAttribute(RunSession.ARRIVED, true)
 end
 
---[[ A kind of enemy has landed (`EnemyManager`): everyone who has not met
-     it yet this visit is told (`Remotes.NewEnemy`). With
-     `NewEnemies.card` on, that is the NEW ENEMY! screen and the run holds
-     until they close it (owner, 2026-10-25: pause until GOT IT!); off
-     (2026-11-14), it is a name tag over the enemy and nothing holds. Kinds
-     without a screen (bosses, summons, the old archetypes) pass. ]]
+--[[ A kind of enemy has landed (`EnemyManager`): everyone who has never
+     met it is told (`Remotes.NewEnemy`). With `NewEnemies.card` on, that is
+     the NEW ENEMY! screen and the run holds until they close it (owner,
+     2026-10-25: pause until GOT IT!; on again 2026-12-06); off (2026-11-14
+     to 2026-12-06), it is a name tag over the enemy and nothing holds.
+     Kinds without a screen (bosses, summons, the old archetypes) pass.
+
+     Never met is the save's word (`Wallet.meetEnemy`, `enemiesSeen`): the
+     session's own `seenEnemies` only stops a second asking in one visit.
+     It was the only record once, so on a server of its own for every run
+     a card would have come up again each run. Studio's profile is new
+     every Play, so each card shows once a Play there. ]]
 function RunSession.meetEnemy(kind: string)
 	--[[ Never in the lobby (`InLobby`, `RoomController.broadcast`): an enemy
 	     landing there is a run's straggler, and its card or tag would show
@@ -727,17 +733,17 @@ function RunSession.meetEnemy(kind: string)
 	for _, session in sessions do
 		if not session.seenEnemies[kind] then
 			session.seenEnemies[kind] = true
-			if NewEnemies.card then
-				table.insert(session.meeting, kind)
+			--[[ The lasting record, for the dex and for "once ever": the
+			     profile is written here and not when the player presses
+			     GOT IT! -- they have met the thing whether or not they
+			     read the card, and closing the game on an open card should
+			     still fill in the dex (`Util/DexBook`, save version 7). ]]
+			if Wallet.meetEnemy(session.player, kind) then
+				if NewEnemies.card then
+					table.insert(session.meeting, kind)
+				end
+				newEnemy:FireClient(session.player, kind)
 			end
-			newEnemy:FireClient(session.player, kind)
-			--[[ `seenEnemies` is this visit's; the dex wants a lasting
-			     record, so the profile is written here and not when the
-			     player presses GOT IT! -- they have met the thing whether
-			     or not they read the card, and closing the game on an open
-			     card should still fill in the dex (`Util/DexBook`, save
-			     version 7). ]]
-			Wallet.meetEnemy(session.player, kind)
 		end
 	end
 end

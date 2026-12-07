@@ -906,7 +906,7 @@ local Lobby = {
 	},
 	mist = { rate = 5, lifetime = NumberRange.new(3, 5), size = 9 },
 
-	--[[ The FARTHEST ADVENTURERS board (`Run/StoryLeaderboard`), south of
+	--[[ The FARTHEST ADVENTURER board (`Run/StoryLeaderboard`), south of
 	     the spawn at (0, 54) and turned to read north (owner, 2026-11-01:
 	     "move the leaderboards to behind the player south of the spawn").
 	     A player arrives facing the fountain and the portals, so the boards
@@ -949,7 +949,7 @@ local Lobby = {
 		face = { centre = Vector3.new(0, 10, 0.9), size = Vector2.new(16.8, 11.4) },
 	},
 
-	--[[ The HIGHEST ENDLESS FLOOR board (`Run/EndlessLeaderboard`) the other side
+	--[[ The HIGHEST ENDLESS FLOOR REACHED board (`Run/EndlessLeaderboard`) the other side
 	     of the path south from the spawn, so the two still flank a walk and
 	     a player sees both at once. Same build, same face, same turn. ]]
 	endlessLeaderboard = {

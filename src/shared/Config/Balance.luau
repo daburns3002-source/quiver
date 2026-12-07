@@ -12359,7 +12359,7 @@ local Balance = {
 	     Glade 1-1. Level 2, Thornwood, is 4; the old Mossy Glade run 5 and
 	     Level 1 3 (neither behind a portal any more). ]]
 	stage = 7,
-	--[[ The story, in order, for the FARTHEST ADVENTURERS board
+	--[[ The story, in order, for the FARTHEST ADVENTURER board
 	     (`Util/StoryProgress`): Mossy Glade 1-1..1-10, then Thornwood (owner,
 	     2026-10-25: "go into mossy glade ... then ... go into thornwood";
 	     2026-10-26: the ten levels), then each later area's levels

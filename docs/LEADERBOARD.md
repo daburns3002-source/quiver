@@ -5,22 +5,25 @@ adventurer, and highest endless room reached. only 2 leaderboards"):
 
 | Board | Heading on it | Score | Store | Module |
 |---|---|---|---|---|
-| The story | FARTHEST ADVENTURERS | `Util/StoryProgress`: rooms along `Balance.campaign` | `FarthestStory_v3` | `Run/StoryLeaderboard` |
-| Endless | HIGHEST ENDLESS FLOOR | the deepest floor cleared | `EndlessBest_v1` | `Run/EndlessLeaderboard` (`docs/ENDLESS.md`) |
+| The story | FARTHEST ADVENTURER | `Util/StoryProgress`: rooms along `Balance.campaign` | `FarthestStory_v3` | `Run/StoryLeaderboard` |
+| Endless | HIGHEST ENDLESS FLOOR REACHED | the deepest floor cleared | `EndlessBest_v1` | `Run/EndlessLeaderboard` (`docs/ENDLESS.md`) |
 
 They stand one each side of the walk north of the arrival circle
 (`Config/Lobby.leaderboard`, `.endlessLeaderboard`, at plan (12.5, 34) either
 side), leaned back 40 degrees, placed so both faces are whole on a 16:9 screen
 through the lobby's first camera (`tests/Lobby.spec`). Each has its heading
 across the top (`Config/Leaderboard.heading`, `.endlessHeading`,
-`BoardYou.heading`), ten rows and the YOU row.
+`BoardYou.heading`), ten rows and the YOU row. The headings are the owner's own
+words (2026-12-06: "Use my wording", then "use floor"): the singular FARTHEST
+ADVENTURER, where the layout sheet and every doc before that day say FARTHEST
+ADVENTURERS, and HIGHEST ENDLESS FLOOR REACHED.
 
 The weekly Endless tournament and the Daily Run **had boards too** (THIS WEEK'S
 DELVERS, TODAY'S RUNNERS) until 2026-12-06. Both features still run, score,
 write their stores and pay; neither has a board in the lobby. Their sections
 below say what is left.
 
-# The FARTHEST ADVENTURERS leaderboard
+# The FARTHEST ADVENTURER leaderboard
 
 Owner, 2026-10-25: "add a leaderboard for farthest story completion". The board
 stands in the lobby (`assets/concepts/blocky/lobby/lobby_v3.png`): its name,
@@ -126,7 +129,7 @@ of `face` (sized by `Leaderboard.pixelsPerStud`, `Enum.Font.FredokaOne`), with
 its heading, `Leaderboard.rows` rows and the YOU row, and redraws it whenever
 the top changes. `areaNames` maps a stage index to its area's name, e.g.
 `{ [7] = "Mossy Glade 1-1", [20] = "Thornwood 2-1" }` (an area of several
-levels names the level too). The board's title, FARTHEST ADVENTURERS, is the
+levels names the level too). The board's title, FARTHEST ADVENTURER, is the
 SurfaceGui's first line since 2026-12-06 (`BoardYou.heading`): the stone frame
 never carried one, so the board stood with no name on it.
 
@@ -272,7 +275,7 @@ played, scored and paid as before and `DailyRun_v1` is still written;
 
 Owner, 2026-12-05 ("add the daily run with a twist too", then "Build as proposed"):
 each player's best Daily Run of the day (rooms cleared, then time), on a
-board past FARTHEST ADVENTURERS that mirrors THIS WEEK'S DELVERS. The same
+board past FARTHEST ADVENTURER that mirrors THIS WEEK'S DELVERS. The same
 build, store shape and write rules as the weekly board: `DailyRun_v1`,
 scoped by the day's date, the YOU row as `Daily`. No place prizes; the
 day's first clear pays its own. All of it is in `docs/DAILY.md`.

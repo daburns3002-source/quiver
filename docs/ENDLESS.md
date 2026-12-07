@@ -264,7 +264,7 @@ that the mode is worth opening.
 ## Leaderboard
 
 A board on `endlessBest`, following `Run/StoryLeaderboard`'s pattern and
-`docs/LEADERBOARD.md`: HIGHEST ENDLESS FLOOR, one of the lobby's two boards
+`docs/LEADERBOARD.md`: HIGHEST ENDLESS FLOOR REACHED, one of the lobby's two boards
 (its heading is on it since 2026-12-06; it was DEEPEST DELVERS in the docs
 and nameless in the game). A player's best is also raised to their save's
 `endlessBest` as they join, so a lost write mends itself.

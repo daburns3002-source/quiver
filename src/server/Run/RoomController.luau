@@ -302,7 +302,7 @@ end
      open: while it is, players walk at `Balance.Player.exitRush` times
      their speed, so the walk to the gate after a clear is quick. ]]
 --[[ How far through the story everyone in the run now is, for the
-     FARTHEST ADVENTURERS board (`Run/StoryLeaderboard`): the campaign's
+     FARTHEST ADVENTURER board (`Run/StoryLeaderboard`): the campaign's
      earlier stages and this one's rooms up to the one just cleared. A stage
      outside the campaign, the sandbox and a Studio jump record nothing. ]]
 local function recordStory()

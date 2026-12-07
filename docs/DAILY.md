@@ -61,7 +61,7 @@ The run says its twist on the toast 3 seconds after the first room is up.
 
 **Not in the lobby since 2026-12-06** (owner: "There should be farthest adventurer, and highest endless room reached. only 2 leaderboards"). The day's bests are still recorded and written as below, and the first clear still pays; only the board is gone. `DailyRun.attach` still draws it on any face it is given.
 
-The board stood past FARTHEST ADVENTURERS, mirroring THIS WEEK'S DELVERS (`Config/Lobby.dailyLeaderboard`). It had a heading, "RESETS IN 5H 12M", the top ten with rank, name, rooms and time, and the YOU row (`DailyYouRank`, `DailyYouBest`).
+The board stood past FARTHEST ADVENTURER, mirroring THIS WEEK'S DELVERS (`Config/Lobby.dailyLeaderboard`). It had a heading, "RESETS IN 5H 12M", the top ten with rank, name, rooms and time, and the YOU row (`DailyYouRank`, `DailyYouBest`).
 
 **The score** is the weekly tournament's shape. It is the rooms cleared times `Tournament.timeSpan`, plus how many tenths of a second the run was under that span. More rooms always win, and with the same rooms the faster run wins. The time is the server's, measured from the stage's start.
 

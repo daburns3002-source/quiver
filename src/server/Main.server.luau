@@ -335,9 +335,9 @@ end
 RoomController.start()
 -- a party's run server waits for its party (`Run/Party`)
 Party.init()
--- The FARTHEST ADVENTURERS board's store (`Run/StoryLeaderboard`).
+-- The FARTHEST ADVENTURER board's store (`Run/StoryLeaderboard`).
 StoryLeaderboard.start()
--- The HIGHEST ENDLESS FLOOR board's store (`Run/EndlessLeaderboard`).
+-- The HIGHEST ENDLESS FLOOR REACHED board's store (`Run/EndlessLeaderboard`).
 EndlessLeaderboard.start()
 -- The weekly tournament's scores and prizes (`Run/WeeklyTournament`).
 WeeklyTournament.start()

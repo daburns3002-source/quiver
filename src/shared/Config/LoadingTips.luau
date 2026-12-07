@@ -25,7 +25,7 @@ local LoadingTips = {
 	"Bosses pay gems, and more the first time you beat them.",
 	"Your weapon and your pets are your real power. Upgrade them!",
 	"Legendary weapons carry an extra effect, like the Ember Fang Bow's fire.",
-	"Clear more rooms to climb the FARTHEST ADVENTURERS board in the lobby.",
+	"Clear more rooms to climb the FARTHEST ADVENTURER board in the lobby.",
 	"Thornwood counts on the leaderboard once you've finished Mossy Glade.",
 }
 

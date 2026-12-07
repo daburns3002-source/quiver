@@ -1,13 +1,13 @@
 --!strict
 --[[
-	The FARTHEST ADVENTURERS board in the lobby (owner, 2026-10-25: "add a
+	The FARTHEST ADVENTURER board in the lobby (owner, 2026-10-25: "add a
 	leaderboard for farthest story completion"; the look is
 	`assets/concepts/blocky/lobby/lobby_v3.png`): the players who have come
 	furthest through `Balance.campaign`, scored by `Util/StoryProgress`,
 	kept by `Run/StoryLeaderboard`. The store is described in
 	`docs/LEADERBOARD.md`.
 
-	The HIGHEST ENDLESS FLOOR board beside it (`Run/EndlessLeaderboard`,
+	The HIGHEST ENDLESS FLOOR REACHED board beside it (`Run/EndlessLeaderboard`,
 	`docs/ENDLESS.md`) shares every budget and colour here and has its own
 	store and columns.
 
@@ -39,13 +39,15 @@ local Leaderboard = {
 	     AND give `storeName` its next number in the same commit. ]]
 	storyShape = "10,10,10,10,15,10,10,10,10,15,10,10,10,10,10,10,15,10,10,10,10,10,10,15,"
 		.. "10,10,10,10,10,10,10,10,10,15,10,10,10,10,10,10,10,10,10,15",
-	--[[ What each board is called, written across its top. The story
-	     board's is the layout sheet's own
-	     (`assets/concepts/blocky/lobby/lobby_v3.png`); the Endless board's
-	     says "floor" because every Endless screen does. ]]
-	heading = "FARTHEST ADVENTURERS",
-	endlessHeading = "HIGHEST ENDLESS FLOOR",
-	--[[ The HIGHEST ENDLESS FLOOR board (`Run/EndlessLeaderboard`,
+	--[[ What each board is called, written across its top: the owner's
+	     own words (2026-12-06, "farthest adventurer, and highest endless
+	     room reached", then "Use my wording" and "use floor"). So the story
+	     board's is the singular, not the layout sheet's FARTHEST
+	     ADVENTURERS, and the Endless board's says floor, as every Endless
+	     screen does. ]]
+	heading = "FARTHEST ADVENTURER",
+	endlessHeading = "HIGHEST ENDLESS FLOOR REACHED",
+	--[[ The HIGHEST ENDLESS FLOOR REACHED board (`Run/EndlessLeaderboard`,
 	     `docs/ENDLESS.md`): each player's best Endless floor. Its own store,
 	     not a column of the story's, because a floor means the same thing
 	     for ever while a story score moves whenever an area is inserted —

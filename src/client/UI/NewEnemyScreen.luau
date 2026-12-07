@@ -69,6 +69,11 @@ local leavingAt: number? = nil
 --[[ Kinds the server sent, so closing their screen answers it (a Studio
      preview's does not). ]]
 local fromServer: { [string]: boolean } = {}
+--[[ Kinds whose name tag waits for the card that is up to go: a room's
+     second new kind (`Util/EnemyCards`). ]]
+local tagsAfter: { string } = {}
+--[[ The NEW! name tag: forward-declared, GOT IT! sets the waiting ones. ]]
+local tag: (kind: string) -> ()
 
 -- eased in and out: a gentle overshoot as it lands, a small lift before it goes
 local function outBack(x: number): number
@@ -238,6 +243,7 @@ local function flush()
 	end
 	table.clear(queue)
 	table.clear(fromServer)
+	table.clear(tagsAfter)
 	leavingAt = nil
 	local p = parts
 	if p then
@@ -300,6 +306,11 @@ local function gotIt()
 	     had already landed (owner, 2026-10-26). ]]
 	if #queue == 1 then
 		RunPaused.setMeeting(false)
+		-- and the room's other new kinds get their name tags now
+		for _, waiting in tagsAfter do
+			tag(waiting)
+		end
+		table.clear(tagsAfter)
 	end
 end
 
@@ -340,7 +351,7 @@ end
 
 --[[ A first meeting without the card: NEW! and the kind's name over the
      first of its kind in the room, popped in, gone after `tagFor`. ]]
-local function tag(kind: string)
+function tag(kind: string)
 	local enemy = NewEnemies.enemies[kind]
 	local folder = Workspace:FindFirstChild("Enemies")
 	local model = if folder then folder:FindFirstChild(kind) else nil
@@ -423,18 +434,27 @@ function NewEnemyScreen.start()
 		end
 	end)
 
-	Remotes.event(Remotes.NewEnemy).OnClientEvent:Connect(function(kind: unknown)
+	Remotes.event(Remotes.NewEnemy).OnClientEvent:Connect(function(kind: unknown, tagOnly: unknown)
 		if type(kind) ~= "string" then
 			return
 		end
+		--[[ A card has already come up in this room: this kind gets its
+		     name tag and its card another room (`Util/EnemyCards`). ]]
+		local card = NewEnemies.card and tagOnly ~= true
 		if inLobby() then
-			if NewEnemies.card then
+			if card then
 				Remotes.event(Remotes.NewEnemySeen):FireServer(kind)
 			end
 			return
 		end
-		if NewEnemies.card then
+		if card then
 			enqueue(kind, true)
+		elseif #queue > 0 and not (leavingAt and #queue == 1) then
+			--[[ Under a card nobody would see it: after GOT IT!. The last
+			     card already sweeping away is no cover: the enemies land
+			     as GOT IT! lets the run go on, so their tags arrive then,
+			     and held back they showed only after the next card. ]]
+			table.insert(tagsAfter, kind)
 		else
 			tag(kind)
 		end

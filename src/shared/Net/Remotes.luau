@@ -508,6 +508,9 @@ Remotes.DebugSoulstones = "DebugSoulstones"
 ]]
 Remotes.EndlessPick = "EndlessPick"
 
+--[[ Server -> one client: a kind of enemy met for the first time, and
+     `true` when only its NEW! name tag is to show because a card has
+     already come up in this room (`Util/EnemyCards`). ]]
 Remotes.NewEnemy = "NewEnemy"
 
 --[[

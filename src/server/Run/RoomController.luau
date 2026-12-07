@@ -587,6 +587,7 @@ end
 local function startWave(wave: number)
 	-- co-op: whoever is down or out comes back into the next fight
 	RunSession.returnTheDowned()
+	RunSession.freshCards()
 	progress = wave
 	noteReach()
 	resumeAt = nil
@@ -647,6 +648,7 @@ end
 local function startFloor(floor: number)
 	-- co-op: whoever is down or out comes back into the next fight
 	RunSession.returnTheDowned()
+	RunSession.freshCards()
 	progress = floor
 	noteReach()
 	resumeAt = nil

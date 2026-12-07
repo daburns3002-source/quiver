@@ -28,6 +28,7 @@ local DailyRules = require(ReplicatedStorage.Shared.Util.DailyRules)
 local DailyTwist = require(ReplicatedStorage.Shared.Util.DailyTwist)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
+local EnemyCards = require(ReplicatedStorage.Shared.Util.EnemyCards)
 local FireRhythm = require(ReplicatedStorage.Shared.Combat.FireRhythm)
 local Hatchery = require(script.Parent.Parent.Data.Hatchery)
 local HeldWeaponChoice = require(ReplicatedStorage.Shared.Combat.HeldWeaponChoice)
@@ -198,6 +199,12 @@ export type Session = {
 	     2026-10-25). ]]
 	seenEnemies: { [string]: boolean },
 	meeting: { string },
+	--[[ One card a room (`Util/EnemyCards`): how many came up for this
+	     player in the room they are in, and the kinds met there that got
+	     only a name tag, their cards still owed. Both start again with
+	     each room (`freshCards`). ]]
+	roomCards: number,
+	cardLater: { [string]: boolean },
 	--[[ Until when a first-time tip holds the run for this player
 	     (`anyReadingTip`), nil when none is up. ]]
 	tipUntil: number?,
@@ -515,6 +522,8 @@ function RunSession.create(player: Player): Session
 			and not RunSession.arrivedByTeleport(player),
 		seenEnemies = {},
 		meeting = {},
+		roomCards = 0,
+		cardLater = {},
 		tipUntil = nil,
 		pickBy = nil,
 		menu = MenuHold.new(CombatTuning.menuHold),
@@ -731,20 +740,40 @@ function RunSession.meetEnemy(kind: string)
 		return
 	end
 	for _, session in sessions do
-		if not session.seenEnemies[kind] then
-			session.seenEnemies[kind] = true
+		if not session.seenEnemies[kind] and not session.cardLater[kind] then
+			--[[ One card a room (`Util/EnemyCards`, owner 2026-12-06): a
+			     second new kind in the same room gets a name tag, its card
+			     stays owed and is asked for again in the next room. ]]
+			local later = EnemyCards.way(NewEnemies.card, session.roomCards) == "later"
 			--[[ The lasting record, for the dex and for "once ever": the
 			     profile is written here and not when the player presses
 			     GOT IT! -- they have met the thing whether or not they
 			     read the card, and closing the game on an open card should
 			     still fill in the dex (`Util/DexBook`, save version 7). ]]
-			if Wallet.meetEnemy(session.player, kind) then
-				if NewEnemies.card then
-					table.insert(session.meeting, kind)
+			local owed = Wallet.meetEnemy(session.player, kind, not later)
+			if owed and later then
+				session.cardLater[kind] = true
+				newEnemy:FireClient(session.player, kind, true)
+			else
+				session.seenEnemies[kind] = true
+				if owed then
+					if NewEnemies.card then
+						session.roomCards += 1
+						table.insert(session.meeting, kind)
+					end
+					newEnemy:FireClient(session.player, kind)
 				end
-				newEnemy:FireClient(session.player, kind)
 			end
 		end
+	end
+end
+
+--[[ A new room, wave or floor: each may bring one card again, and a kind
+     that only got its name tag in the last is asked for afresh. ]]
+function RunSession.freshCards()
+	for _, session in sessions do
+		session.roomCards = 0
+		table.clear(session.cardLater)
 	end
 end
 
@@ -951,6 +980,7 @@ end
 --[[ The run has entered room `room` of the stage. ]]
 function RunSession.setRoom(room: number)
 	tutorialRoom = room
+	RunSession.freshCards()
 end
 
 --[[ The tutorial's room has been cleared and its crystals collected: a room
@@ -1491,6 +1521,8 @@ function RunSession.resetRun(session: Session)
 	session.paidReviveUsed = false
 	-- a screen left open when the run ended holds nothing now
 	table.clear(session.meeting)
+	session.roomCards = 0
+	table.clear(session.cardLater)
 	session.tipUntil = nil
 	MenuHold.close(session.menu, os.clock(), CombatTuning.menuHold, CombatTuning.menuRefill)
 	-- nor do crystals still flying in from it

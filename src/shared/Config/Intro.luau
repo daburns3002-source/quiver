@@ -56,6 +56,14 @@ local Intro = {
 	presentsColour = Color3.fromRGB(176, 132, 36),
 	--[[ The words start this much larger and settle to 1 as they fade in. ]]
 	presentsPop = 1.18,
+	--[[ The opening words can be skipped (owner, 2026-12-06: a faster
+	     start): a tap, a click, a key or a pad button before the cut jumps
+	     the clock and the music to `revealAt` (`IntroTimeline.skipTo`).
+	     These words say so, small and faint at the foot of the black
+	     screen, up with DYL.DEVS and gone with it. ]]
+	skipHint = "PRESS ANY BUTTON TO SKIP",
+	skipHintTouch = "TAP TO SKIP",
+	skipHintShown = 0.5,
 
 	--[[ The button's words (owner, 2026-11-12, of the new title: "begin
 	     adventure still instead of play"). Its look is the kit's green "go"

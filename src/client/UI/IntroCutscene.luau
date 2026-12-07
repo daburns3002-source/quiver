@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TeleportService = game:GetService("TeleportService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Intro = require(ReplicatedStorage.Shared.Config.Intro)
@@ -52,6 +53,8 @@ type Parts = {
 	presents: TextLabel,
 	presentsSub: TextLabel,
 	presentsScale: UIScale,
+	--[[ TAP TO SKIP, at the foot of the black screen. ]]
+	hint: TextLabel,
 	--[[ The picture and the button, built for the screen's shape and built
 	     again when that changes (a phone turned over, a window resized). ]]
 	scene: TitleScene.Scene,
@@ -67,6 +70,10 @@ local startedAt: number? = nil
 local pressedAt: number? = nil
 local held: number? = nil
 local connection: RBXScriptConnection? = nil
+--[[ The skip (`skipAhead`): its input, and a tap that came while the black
+     screen was still loading. ]]
+local skipConnection: RBXScriptConnection? = nil
+local skipAsked = false
 local onBegin: (() -> ())? = nil
 
 --[[ Whether this play skips the intro: in Studio, by the `SkipIntro`
@@ -184,6 +191,24 @@ local function build(playerGui: PlayerGui): Parts
 	subFit.MaxTextSize = 26
 	subFit.Parent = sub
 
+	-- the skip's words, inside the safe area, faint under the opening
+	local hint = Instance.new("TextLabel")
+	hint.Name = "SkipHint"
+	hint.BackgroundTransparency = 1
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.fromScale(0.5, 0.94)
+	hint.Size = UDim2.fromScale(0.8, 0.035)
+	hint.FontFace = FONT
+	hint.Text = if UserInputService.TouchEnabled then Intro.skipHintTouch else Intro.skipHint
+	hint.TextColor3 = Intro.presentsSubColour
+	hint.TextScaled = true
+	hint.TextTransparency = 1
+	hint.ZIndex = 10
+	hint.Parent = safe
+	local hintFit = Instance.new("UITextSizeConstraint")
+	hintFit.MaxTextSize = 22
+	hintFit.Parent = hint
+
 	--[[ The title picture, for the screen as it is now (`pose` builds it
 	     again if the screen changes shape), hidden until the cut. ]]
 	local view = viewport()
@@ -207,6 +232,7 @@ local function build(playerGui: PlayerGui): Parts
 		presents = presents,
 		presentsSub = sub,
 		presentsScale = presentsScale,
+		hint = hint,
 		scene = scene,
 		button = button,
 		flash = flash,
@@ -267,10 +293,55 @@ local function startClock(built: Parts)
 	if parts ~= built then
 		return
 	end
-	startedAt = os.clock()
+	-- a tap while it loaded: the clock and the music start at the cut
+	local from = if skipAsked then Intro.revealAt else 0
+	startedAt = os.clock() - from
 	if sound then
-		sound.TimePosition = 0
+		sound.TimePosition = from
 		sound:Play()
+	end
+end
+
+--[[ A tap, a click, a key or a pad button during the opening words: on to
+     the cut (`IntroTimeline.skipTo`), the music moved with the clock so
+     its hit still lands on the picture. A tap while the black screen is
+     still loading is kept for the moment the clock starts. After the cut
+     it does nothing: BEGIN ADVENTURE is not up for another
+     `buttonAt - revealAt`, so the tap that skips cannot press it. ]]
+local function skipAhead()
+	if not parts or pressedAt or held then
+		return
+	end
+	local started = startedAt
+	if not started then
+		skipAsked = true
+		return
+	end
+	local to = IntroTimeline.skipTo(Intro :: any, os.clock() - started)
+	if to then
+		startedAt = os.clock() - to
+		local sound = music
+		if sound then
+			sound.TimePosition = to
+		end
+	end
+end
+
+local SKIP_BUTTONS: { [Enum.KeyCode]: boolean } = {
+	[Enum.KeyCode.ButtonA] = true,
+	[Enum.KeyCode.ButtonB] = true,
+	[Enum.KeyCode.ButtonX] = true,
+	[Enum.KeyCode.ButtonY] = true,
+	[Enum.KeyCode.ButtonStart] = true,
+}
+
+local function skipInput(input: InputObject)
+	local kind = input.UserInputType
+	local pointer = kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch
+	-- a key, but never a letter typed into the chat
+	local key = kind == Enum.UserInputType.Keyboard and UserInputService:GetFocusedTextBox() == nil
+	if pointer or key or SKIP_BUTTONS[input.KeyCode] then
+		skipAhead()
 	end
 end
 
@@ -292,6 +363,7 @@ local function pose(t: number)
 	p.presents.TextTransparency = 1 - now.presents
 	p.presentsSub.TextTransparency = 1 - now.presents
 	p.presentsScale.Scale = now.presentsScale
+	p.hint.TextTransparency = 1 - now.presents * Intro.skipHintShown
 	p.black.BackgroundTransparency = fade
 
 	--[[ A screen that has changed shape (a phone turned over, a window
@@ -358,9 +430,11 @@ function IntroCutscene.start(begin: () -> ())
 	RunPaused.setTitle(true)
 	startedAt = nil
 	pressedAt = nil
+	skipAsked = false
 	connection = RunService.RenderStepped:Connect(function()
 		pose(held or clock())
 	end)
+	skipConnection = UserInputService.InputBegan:Connect(skipInput)
 	pose(0)
 	task.spawn(startClock, built)
 end
@@ -418,6 +492,11 @@ function IntroCutscene.stop()
 		connection:Disconnect()
 		connection = nil
 	end
+	if skipConnection then
+		skipConnection:Disconnect()
+		skipConnection = nil
+	end
+	skipAsked = false
 	if p then
 		if GuiService.SelectedObject == p.button.hit then
 			GuiService.SelectedObject = nil

@@ -73,6 +73,10 @@ export type Summary = {
 	chests: number?,
 	--[[ DEFEAT: every pet slot is full, so its line says to merge. ]]
 	petsFull: boolean?,
+	--[[ DEFEAT in a boss's room with the free retry unspent
+	     (`Util/BossRetry`): the button says RETRY BOSS and goes back to
+	     the boss with the build kept. ]]
+	bossRetry: boolean?,
 	--[[ An Endless run's floor, best and Soulstones (`EndScreenRules`). ]]
 	endless: EndScreenRules.Endless?,
 	--[[ The first clear's free egg (`Config/Economy.firstClearEgg`), rolled
@@ -1183,7 +1187,7 @@ function EndScreen.show(summary: Summary)
 	     Defeat's line is how to come back stronger. ]]
 	local subText = if won
 		then (if summary.canHatch and look.hatchText then look.hatchText else look.subText)
-		else EndScreenRules.defeatLine(summary.endless, summary.petsFull)
+		else EndScreenRules.defeatLine(summary.endless, summary.petsFull, summary.bossRetry)
 	local ribbon, sub = buildRibbon(content, look, layout, won, subText)
 	local levelStars = summary.stars
 	local hero = buildHero(
@@ -1201,7 +1205,7 @@ function EndScreen.show(summary: Summary)
 		look,
 		layout,
 		won,
-		EndScreenRules.buttonWords(won, summary.stage, summary.hard)
+		EndScreenRules.buttonWords(won, summary.stage, summary.hard, summary.bossRetry)
 	)
 	local button = buttonParts.button
 	local lobbyGroup, lobbyPress = buildLobbyButton(content, look, layout)

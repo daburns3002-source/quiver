@@ -102,9 +102,17 @@ end
 
 --[[ What the main button says. Victory's goes on to the next level, except
      where it is won into the lobby (`goesOn`): that one says so. ]]
-function EndScreenRules.buttonWords(won: boolean, stage: number, hard: boolean?): string
+function EndScreenRules.buttonWords(
+	won: boolean,
+	stage: number,
+	hard: boolean?,
+	bossRetry: boolean?
+): string
 	if not won then
-		return EndScreenTheme.defeat.buttonText
+		-- back to the boss, not to room 1 (`Util/BossRetry`)
+		return if bossRetry
+			then EndScreenTheme.defeat.retryText
+			else EndScreenTheme.defeat.buttonText
 	end
 	if not EndScreenRules.goesOn(stage, hard) then
 		return EndScreenTheme.victory.lobbyText
@@ -159,8 +167,16 @@ end
      or the floor whose boss pays the first Soulstones; a campaign run says
      how to come back stronger, which with every pet slot full is merging,
      not one more hatch. ]]
-function EndScreenRules.defeatLine(endless: Endless?, petsFull: boolean?): string
+function EndScreenRules.defeatLine(
+	endless: Endless?,
+	petsFull: boolean?,
+	bossRetry: boolean?
+): string
 	local look = EndScreenTheme.defeat
+	-- the boss's free retry comes first: it is what the button now does
+	if bossRetry then
+		return look.retryLine
+	end
 	if endless then
 		if endless.soulstones > 0 then
 			return `YOU KEPT {endless.soulstones} SOULSTONES`

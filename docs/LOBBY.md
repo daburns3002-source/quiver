@@ -145,7 +145,9 @@ arrives facing the portals has them behind and sees both at once on turning roun
 flank the path north of the fountain. `leaderboard.turn` turns a whole board; with none it reads
 south, as both did before. **Since 2026-12-06 there are two boards and no more** (FARTHEST
 ADVENTURERS and HIGHEST ENDLESS FLOOR REACHED, each with its name on it), in front of the arrival circle
-one each side of the walk, leaned back 40 degrees: `docs/LEADERBOARD.md` has where and why. The second import is
+one each side of the walk, leaned back 40 degrees; **since later that day they stand upright and
+solid, left and right of the fountain** (owner: "they should not be at an angle like they are now,
+also find another place for them and they should be solid"): `docs/LEADERBOARD.md` has where and why. The second import is
 `assets/models/lobby/lobby_kit_v3_roblox.glb`. Codex art: `lobby/npcs/` (model sheets and the
 cards), `lobby/codex_books.png`, and the 2D codex books with their 6-frame page turns in
 `ui/codex/` (for the dexes, not built yet). Still apart from the sheet: the fairy's wings import

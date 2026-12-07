@@ -8,10 +8,19 @@ adventurer, and highest endless room reached. only 2 leaderboards"):
 | The story | FARTHEST ADVENTURER | `Util/StoryProgress`: rooms along `Balance.campaign` | `FarthestStory_v3` | `Run/StoryLeaderboard` |
 | Endless | HIGHEST ENDLESS FLOOR REACHED | the deepest floor cleared | `EndlessBest_v1` | `Run/EndlessLeaderboard` (`docs/ENDLESS.md`) |
 
-They stand one each side of the walk north of the arrival circle
-(`Config/Lobby.leaderboard`, `.endlessLeaderboard`, at plan (12.5, 34) either
-side), leaned back 40 degrees, placed so both faces are whole on a 16:9 screen
-through the lobby's first camera (`tests/Lobby.spec`). Each has its heading
+They stand upright, left and right of the fountain as a player arrives
+(`Config/Lobby.leaderboard`, `.endlessLeaderboard`, at plan (39.5, 11) either
+side), facing south to the arrival circle and square to the courtyard (owner,
+2026-12-06: "they should not be at an angle like they are now, also find another
+place for them and they should be solid so players can not walk through them").
+For two days before that they stood between the arrival circle and the fountain,
+leaned back 40 degrees, where they read as slanted tables across the view of the
+fountain and the portals. The new place is whole on a 16:9 screen from the
+arrival circle and on nobody's way: off the plaza and every carpet, outside the
+buildings, short of the Endless gate, and between the straight lines a player
+walks from the arrival circle to the stations and the gate (`tests/Lobby.spec`
+holds each). The whole board stops a player now: posts, backing, crest and a
+stone plinth under the board (`Run/Lobby` `buildBoard`). Each has its heading
 across the top (`Config/Leaderboard.heading`, `.endlessHeading`,
 `BoardYou.heading`), ten rows and the YOU row. The headings are the owner's own
 words (2026-12-06: "Use my wording", then "use floor"): the singular FARTHEST

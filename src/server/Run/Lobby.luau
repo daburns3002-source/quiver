@@ -1358,33 +1358,20 @@ function Lobby.build(parent: Instance)
 	     It used to be built straight onto world axes, which only read the
 	     one way; both boards now stand south of the spawn and face north
 	     (owner, 2026-11-01: "move the leaderboards to behind the player
-	     south of the spawn"). In `base` the board always reads toward +Z. ]]
+	     south of the spawn"). In `base` the board always reads toward +Z.
+
+	     Upright and solid (owner, 2026-12-06: "they should not be at an
+	     angle like they are now ... they should be solid so players can not
+	     walk through them"): it stood leaned back 40 degrees on struts for
+	     two days, and only its posts stopped a player, who walked through
+	     the board itself. The backing and the crest stop one now, and a
+	     stone plinth fills the gap under the board between the posts, so
+	     what cannot be walked through is all there to see. ]]
 	local function buildBoard(name: string, board: typeof(LobbyConfig.leaderboard)): Part
 		local face = board.face
-		--[[ Leaned back about its foot like an easel (`lean`, degrees), so
-		     the camera looking down sees its face rather than its top edge;
-		     two struts behind hold it. ]]
-		local lean = math.rad(board.lean or 0)
-		local foot = CFrame.new(world(board.at, LAWN)) * CFrame.Angles(0, board.turn, 0)
-		local base = foot * CFrame.Angles(-lean, 0, 0)
+		local base = CFrame.new(world(board.at, LAWN)) * CFrame.Angles(0, board.turn, 0)
 		local model = Instance.new("Model")
 		model.Name = name
-		if lean > 0 then
-			local high = (face.centre.Y + face.size.Y / 2) * 0.55
-			for _, side in { -1, 1 } do
-				local x = side * (face.size.X / 2 + 1.3)
-				local held = (foot * CFrame.Angles(-lean, 0, 0) * CFrame.new(x, high, -0.9)).Position
-				local ground = (foot * CFrame.new(x, 0, -(high * math.sin(lean)) - high * 0.55)).Position
-				local strut = part(
-					"Strut",
-					Vector3.new(1.1, 1.1, (held - ground).Magnitude),
-					CFrame.lookAt((held + ground) / 2, held),
-					COLOURS.stone,
-					model
-				)
-				strut.CanCollide = true
-			end
-		end
 		for _, side in { -1, 1 } do
 			local post = part(
 				"Post",
@@ -1406,14 +1393,26 @@ function Lobby.build(parent: Instance)
 			base * CFrame.new(0, face.centre.Y, face.centre.Z - 0.6),
 			COLOURS.gold,
 			model
-		)
+		).CanCollide =
+			true
 		part(
 			"Crest",
 			Vector3.new(face.size.X + 3, 1.4, 1.2),
 			base * CFrame.new(0, face.centre.Y + face.size.Y / 2 + 1.4, face.centre.Z - 0.6),
 			COLOURS.stone,
 			model
-		)
+		).CanCollide =
+			true
+		-- the plinth: from the ground up to the board, post to post
+		local under = face.centre.Y - face.size.Y / 2 - 1
+		part(
+			"Plinth",
+			Vector3.new(face.size.X + 2, under, 1),
+			base * CFrame.new(0, under / 2, face.centre.Z - 0.6),
+			COLOURS.stoneShade,
+			model
+		).CanCollide =
+			true
 		-- stone behind, where the frame's gold would otherwise show as one slab
 		part(
 			"BackPanel",

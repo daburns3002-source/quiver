@@ -389,20 +389,28 @@ function Wallet.setLook(player: Player, look: string)
 end
 
 --[[ An enemy is met (`Run/RunSession.meetEnemy`): written down for the
-     Dex, with its gems the first time (`Data/DexPay`). ]]
+     Dex, with its gems the first time (`Data/DexPay`). Answers whether its
+     NEW ENEMY! card is still owed, which is a record of its own
+     (`enemyCards`): the dex filled while the cards were off. ]]
 function Wallet.meetEnemy(player: Player, kind: string): boolean
 	local profile = PlayerData.get(player)
 	if not profile then
 		-- no save to ask: the caller's own once-a-visit record decides
 		return true
 	end
-	if profile.enemiesSeen[kind] then
-		return false
+	local owed = not profile.enemyCards[kind]
+	local met = not profile.enemiesSeen[kind]
+	if met then
+		profile.enemiesSeen[kind] = true
+		DexPay.pay(player, profile, "Enemies", kind)
 	end
-	profile.enemiesSeen[kind] = true
-	DexPay.pay(player, profile, "Enemies", kind)
-	changed(player, profile)
-	return true
+	if owed then
+		profile.enemyCards[kind] = true
+	end
+	if met or owed then
+		changed(player, profile)
+	end
+	return owed
 end
 
 --[[ A level is won (`StageConfig.level`, "1-3"): saved, so the next one

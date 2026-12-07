@@ -6,7 +6,7 @@
 	themed to the area they are discovered in"), drawn by `UI/NewEnemyScreen`.
 
 	The first time a player ever meets a kind of enemy (the save's
-	`enemiesSeen`; once a visit only when there is no save to ask), its
+	`enemyCards`; once a visit only when there is no save to ask), its
 	screen comes up and the run holds until GOT IT! is pressed (owner's
 	pick, 2026-10-25): `RunSession.meetEnemy`.
 

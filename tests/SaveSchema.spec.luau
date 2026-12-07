@@ -835,6 +835,21 @@ return function(t: TestRunner.Helper)
 		t.isTrue(SaveSchema.VERSION >= 36)
 	end)
 
+	--[[ Version 37: the NEW ENEMY! cards shown, apart from the dex (owner,
+	     2026-12-06: "Yes show again"). ]]
+	t.test("version 37: an older save is owed every card; a stored copy keeps them", function()
+		local old = SaveSchema.migrate({ version = 36, enemiesSeen = { MossSlime = true } })
+		t.equal(old.version, SaveSchema.VERSION)
+		t.isTrue(old.enemiesSeen.MossSlime, "the dex keeps what was met")
+		t.isNil((next(old.enemyCards)), "a card was counted as shown")
+		t.isNil((next(SaveSchema.default().enemyCards)))
+		local kept =
+			SaveSchema.migrate({ version = 37, enemyCards = { MossSlime = true, Odd = 3 } })
+		t.isTrue(kept.enemyCards.MossSlime)
+		t.isNil(kept.enemyCards.Odd, "only a flag is kept")
+		t.isTrue(SaveSchema.VERSION >= 37)
+	end)
+
 	t.test("an older save moves onto the shorter areas", function()
 		local p = SaveSchema.migrate({
 			version = 33,

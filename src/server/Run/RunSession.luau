@@ -1661,6 +1661,20 @@ function RunSession.paidRevive(session: Session)
 	healthChanged:FireClient(session.player, session.health, session.maxHealth)
 end
 
+--[[ The boss's free retry (`Util/BossRetry`, through
+     `RoomController.requestRestart`): back up at full health behind the
+     revive's shield, as `paidRevive` is, with the paid revive left as it
+     was. Called once the boss's room has been entered again. ]]
+function RunSession.freeRevive(session: Session)
+	session.downed = false
+	session.out = false
+	session.reviveProgress = 0
+	session.alive = session.character ~= nil
+	publishDowned(session)
+	revive(session, session.maxHealth, "Revive")
+	healthChanged:FireClient(session.player, session.health, session.maxHealth)
+end
+
 --[[ Co-op, a revive bought by someone else: this player sits the room out,
      as one who bled out does, and is back for the next room
      (`returnTheDowned`). ]]

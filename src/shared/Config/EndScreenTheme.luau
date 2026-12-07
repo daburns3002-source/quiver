@@ -217,6 +217,11 @@ local EndScreenTheme = {
 		     2026-11-14). ]]
 		fullText = "MERGE PETS TO GET STRONGER",
 		buttonText = "TRY AGAIN",
+		--[[ A fall in a boss's room with the level's free retry unspent
+		     (`Util/BossRetry`): the button goes back to the boss, and the
+		     line says the build is kept. ]]
+		retryText = "RETRY BOSS",
+		retryLine = "ONE FREE RETRY. YOUR CARDS ARE KEPT",
 		--[[ Dark on the sunny button, where white words are lost. ]]
 		buttonWords = P.primary.text,
 		labels = { "ENEMIES DEFEATED", "TIME SURVIVED", "PROGRESS" },

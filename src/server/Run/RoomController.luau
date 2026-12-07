@@ -50,6 +50,7 @@ local AreaStrikes = require(script.Parent.Parent.Combat.AreaStrikes)
 local Arena = require(script.Parent.Parent.Arena.Arena)
 local AssassinUpgrades = require(script.Parent.Parent.Combat.AssassinUpgrades)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local BossRetry = require(ReplicatedStorage.Shared.Util.BossRetry)
 local Burning = require(script.Parent.Parent.Combat.Burning)
 local ClassLevelRules = require(ReplicatedStorage.Shared.Util.ClassLevelRules)
 local ClassLevels = require(ReplicatedStorage.Shared.Config.ClassLevels)
@@ -231,6 +232,10 @@ local endlessBestBefore: { [Player]: number } = {}
 local draftOwed = false
 --[[ The cleared floor was a boss floor, so a checkpoint beat is owed. ]]
 local checkpointOwed = false
+--[[ The boss's free retries taken in this level (`Util/BossRetry`), and
+     whether one is being set up now (it waits on bodies). ]]
+local bossRetries = 0
+local retrying = false
 --[[ A checkpoint's EXTRA CARD, owed once its screen has closed. ]]
 local extraDraftOwed = false
 --[[ Which pick each player has made at the checkpoint now open; a living
@@ -677,6 +682,7 @@ end
 local function startStage()
 	local current = stage()
 	clearCounted = 0
+	bossRetries = 0
 	workspace:SetAttribute("CombatEncounter", 0)
 	RunSession.holdOffers(false)
 	-- no Victory is up any more, so nothing is owed on one
@@ -968,6 +974,37 @@ local function payClassXp(session: RunSession.Session, won: boolean): ClassLevel
 	return gain
 end
 
+--[[ Whether the room, or wave, the run is in holds a boss. Never the
+     tutorial's or an Endless floor's (its boss floors have their own beat). ]]
+local function inBossRoom(): boolean
+	local current = stage()
+	if current.tutorial or current.mode == "Endless" then
+		return false
+	end
+	local roster: { Balance.EnemyConfig }
+	if current.mode == "Waves" then
+		roster = Waves.describe(progress, total(), current).roster
+	else
+		local room = Balance.Rooms[(current.rooms or {})[progress]]
+		roster = if room then room.roster else {}
+	end
+	for _, config in roster do
+		if config.boss then
+			return true
+		end
+	end
+	return false
+end
+
+--[[ Whether TRY AGAIN now goes back to the boss (`Util/BossRetry`). ]]
+local function bossRetryOwed(): boolean
+	return BossRetry.owed({
+		dead = state == "Dead",
+		bossRoom = not sandbox and inBossRoom(),
+		used = bossRetries,
+	})
+end
+
 --[[ What an Endless run's end screen says: the floor it died on, the best
      floor before this run and whether the floors it cleared beat it, and
      the Soulstones it banked. Nil in any other mode. ]]
@@ -1010,6 +1047,7 @@ local function sendSummary(
 	stars: { [Player]: any }?
 )
 	local finished = if won then progress else progress - 1
+	local bossRetry = not won and bossRetryOwed()
 	local progressPercent =
 		math.clamp(math.floor(finished / math.max(total(), 1) * 100 + 0.5), 0, 100)
 
@@ -1057,7 +1095,11 @@ local function sendSummary(
 			endless = endlessSummary(session.player),
 			--[[ DEFEAT's revive (`Config/RobuxStore`): "buy" for 15 Robux,
 			     "use" for one already held, nil for none. ]]
-			revive = if won then nil else Purchases.reviveOffer(session.player),
+			revive = if won or bossRetry then nil else Purchases.reviveOffer(session.player),
+			--[[ DEFEAT in a boss's room with the level's free retry
+			     unspent (`Util/BossRetry`): the button goes back to the
+			     boss with the build kept, so no revive is sold over it. ]]
+			bossRetry = if bossRetry then true else nil,
 			--[[ The starter pack's one offer is owed (`Purchases.offerStarter`):
 			     the client shows it if the player leaves Victory for the
 			     lobby. ]]
@@ -1803,6 +1845,74 @@ end
      is the player giving up, so nothing is credited: no `beatLevel`, no
      payout, and the stage is not marked beaten. Refused when there is no
      run to leave. ]]
+--[[ A death takes the body (`humanoid.Health = 0`) until Roblox brings a
+     new one; bring it now and wait for it to be bound. ]]
+local function bringBody(session: RunSession.Session)
+	local player = session.player
+	local humanoid = session.humanoid
+	if session.character ~= player.Character or not humanoid or humanoid.Health <= 0 then
+		local loaded = pcall(function()
+			player:LoadCharacterAsync()
+		end)
+		local deadline = os.clock() + 5
+		while
+			loaded
+			and player.Parent
+			and (session.character == nil or session.character ~= player.Character)
+			and os.clock() < deadline
+		do
+			task.wait()
+		end
+	end
+end
+
+--[[
+	The boss's free retry (`Util/BossRetry`; owner, 2026-12-06, on "a retry
+	at the boss": "All of them"): the party fell in a boss's room, and TRY
+	AGAIN puts everyone back at that room's door with their level and cards
+	kept and full health, the boss whole again. Once a level; the next fall
+	there is an ordinary defeat, back to room 1. The room starts over as it
+	does for the Robux revive (`revive`), which this leaves unspent.
+]]
+local function retryBoss(): boolean
+	retrying = true
+	bossRetries += 1
+	local waiting = 0
+	for _, session in RunSession.all() do
+		if not session.atTitle then
+			waiting += 1
+			task.spawn(function()
+				bringBody(session)
+				waiting -= 1
+			end)
+		end
+	end
+	while waiting > 0 do
+		task.wait()
+	end
+	retrying = false
+	-- somebody left for the lobby while the bodies came
+	if state ~= "Dead" then
+		log.warn("the boss retry could not be applied: the run moved on")
+		return false
+	end
+	reviveHeldUntil = 0
+	resumeAt = nil
+	if stage().mode == "Waves" then
+		buildArena(Balance.Rooms[stage().arena or 1])
+		startWave(progress)
+	else
+		enterRoom(progress)
+	end
+	for _, session in RunSession.all() do
+		if not session.atTitle and session.character then
+			RunSession.freeRevive(session)
+		end
+	end
+	log.info("boss retry: back into %s %d", unit():lower(), progress)
+	return true
+end
+
 function RoomController.requestLobby(): boolean
 	if state == "Lobby" or sandbox then
 		return false
@@ -1824,6 +1934,14 @@ function RoomController.requestRestart(): boolean
 	-- a teammate's revive prompt is open (co-op): the run waits on it
 	if state == "Dead" and os.clock() < reviveHeldUntil then
 		return false
+	end
+	--[[ Fallen to a boss with the level's free retry unspent: back to the
+	     boss, not to room 1 (`Util/BossRetry`). ]]
+	if retrying then
+		return false
+	end
+	if bossRetryOwed() then
+		return retryBoss()
 	end
 	-- a teammate's chests still shut are opened for them, not lost
 	task.spawn(VictoryChests.settle)
@@ -1959,23 +2077,7 @@ function RoomController.revive(player: Player): boolean
 	end
 	-- claimed before anything yields, so a second ask cannot slip in
 	session.paidReviveUsed = true
-	--[[ A death takes the body (`humanoid.Health = 0`) until Roblox brings
-	     a new one; bring it now and wait for it to be bound. ]]
-	local humanoid = session.humanoid
-	if session.character ~= player.Character or not humanoid or humanoid.Health <= 0 then
-		local loaded = pcall(function()
-			player:LoadCharacterAsync()
-		end)
-		local deadline = os.clock() + 5
-		while
-			loaded
-			and player.Parent
-			and (session.character == nil or session.character ~= player.Character)
-			and os.clock() < deadline
-		do
-			task.wait()
-		end
-	end
+	bringBody(session)
 	if state ~= "Dead" or not player.Parent or session.character == nil then
 		session.paidReviveUsed = false
 		log.warn("revive for %s could not be applied: the run moved on", player.Name)

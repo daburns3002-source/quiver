@@ -269,8 +269,8 @@ ClassLevelPlate.NOTICE_FOR = 6
 
 --[[ A class has levelled up: its card over `layer` (owner, 2026-12-06:
      "every time that the player levels up they need a reward and
-     notification that they leveled up"): LEVEL UP!, the class's badge with
-     its new level, what the level added for good, and what it gave, each
+     notification that they leveled up"): the class's name, LEVEL UP!, its
+     badge with the new level, what the level added for good, and what it gave, each
      as its picture and a number (rule 15). One card for a run that reached
      several levels, with their gifts together. A press closes it, and it
      goes by itself after `NOTICE_FOR`; `closed` is then called. Returns the
@@ -298,15 +298,19 @@ function ClassLevelPlate.levelUp(
 	card.Size = UDim2.fromScale(0.9, 0.9)
 	card.ZIndex = 201
 	card.Parent = dim
+	-- larger than the golden weapon's card: this one is the news itself
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(420, 520)
+	limit.MaxSize = Vector2.new(500, 620)
 	limit.Parent = card
 	local shape = Instance.new("UIAspectRatioConstraint")
 	shape.AspectRatio = 420 / 520
 	shape.Parent = card
 	local sheet = Chunky.pointSheet(card, 420, 520)
 	Chunky.panel(sheet, 10, 10, 820, 1000)
-	Chunky.ribbon(sheet, "LEVEL UP!", 30, 10, 780, 110)
+	Chunky.ribbon(sheet, string.upper(notice.class), 30, 10, 780, 110)
+	local title = Chunky.text(box(sheet, 60, 130, 720, 120, 205), "LEVEL UP!", Chunky.gold, 7)
+	title.Name = "LevelUp"
+	title.ZIndex = 205
 
 	local colour = tone(notice.class, notice.level)
 	local glow = Kit.image(box(sheet, 170, 150, 500, 500, 203), GearAssets.fx.glow)
@@ -330,10 +334,10 @@ function ClassLevelPlate.levelUp(
 	number.Name = "Number"
 	number.ZIndex = 205
 
-	local name = Chunky.textOn(
+	local name = Chunky.text(
 		box(sheet, 60, 570, 720, 84, 205),
-		string.upper(notice.class) .. "  " .. ClassLevelRules.words(notice.level),
-		Chunky.gold,
+		ClassLevelRules.words(notice.level),
+		Chunky.white,
 		6
 	)
 	name.Name = "Standing"
@@ -384,7 +388,7 @@ function ClassLevelPlate.levelUp(
 		)
 		picture.Name = "Reward" .. index
 		picture.ZIndex = 206
-		local amount = Chunky.textOn(
+		local amount = Chunky.text(
 			box(sheet, middle, 744 + 58 - 38 * scale, 120 * scale, 76 * scale, 206),
 			reward.words,
 			Chunky.white,

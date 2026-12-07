@@ -23,6 +23,21 @@ return function(t: TestRunner.Helper)
 		t.isTrue(IntroTimeline.pose(c, Intro.revealAt).revealed)
 	end)
 
+	t.test("a tap during the opening words skips to the cut, and only then", function()
+		t.equal(IntroTimeline.skipTo(c, 0), Intro.revealAt)
+		t.equal(IntroTimeline.skipTo(c, Intro.presentsOut), Intro.revealAt)
+		t.isNil(IntroTimeline.skipTo(c, Intro.revealAt))
+		t.isNil(IntroTimeline.skipTo(c, Intro.buttonAt + 10))
+		-- the skipped-to moment is the cut itself: picture, flash, no words
+		local landed = IntroTimeline.pose(c, IntroTimeline.skipTo(c, 1) :: number)
+		t.isTrue(landed.revealed)
+		t.near(landed.flash, 1, 1e-6)
+		t.equal(landed.presents, 0)
+		-- and the tap that skips cannot be the press that begins
+		t.isFalse(IntroTimeline.canPress(c, Intro.revealAt))
+		t.isTrue(Intro.skipHintShown > 0 and Intro.skipHintShown < 1)
+	end)
+
 	t.test("the screen is black and empty at the start", function()
 		local pose = IntroTimeline.pose(c, 0)
 		t.equal(pose.presents, 0)

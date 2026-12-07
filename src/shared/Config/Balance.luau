@@ -10324,8 +10324,11 @@ local Balance = {
 		     is open, until the player leaves through it (owner, 2026-10-25:
 		     "run faster towards door after the last enemy in the room is
 		     killed"). The server says when (`ExitOpen` on Workspace, set
-		     with the gate by `RoomController`); the client walks at it. ]]
-		exitRush = 1.5,
+		     with the gate by `RoomController`); the client walks at it.
+		     1.5 until 2026-12-06 (owner, "All of them", of less walking
+		     after a room is cleared); a dash must stay the faster thing
+		     (`tests/Dash.spec`). ]]
+		exitRush = 2,
 		baseDamage = 100,
 		--[[ Seconds between volleys while stationary. Slowed from 0.45 over
 		     playtests: at that pace standing still paid so well that moving

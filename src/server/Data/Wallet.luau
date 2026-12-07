@@ -391,8 +391,11 @@ end
 --[[ An enemy is met (`Run/RunSession.meetEnemy`): written down for the
      Dex, with its gems the first time (`Data/DexPay`). Answers whether its
      NEW ENEMY! card is still owed, which is a record of its own
-     (`enemyCards`): the dex filled while the cards were off. ]]
-function Wallet.meetEnemy(player: Player, kind: string): boolean
+     (`enemyCards`): the dex filled while the cards were off. `shown` is
+     whether the card comes up now: a room's second new kind is met for the
+     dex but its card waits for another room (`Util/EnemyCards`), so it
+     stays owed. ]]
+function Wallet.meetEnemy(player: Player, kind: string, shown: boolean): boolean
 	local profile = PlayerData.get(player)
 	if not profile then
 		-- no save to ask: the caller's own once-a-visit record decides
@@ -404,10 +407,11 @@ function Wallet.meetEnemy(player: Player, kind: string): boolean
 		profile.enemiesSeen[kind] = true
 		DexPay.pay(player, profile, "Enemies", kind)
 	end
-	if owed then
+	local marked = owed and shown
+	if marked then
 		profile.enemyCards[kind] = true
 	end
-	if met or owed then
+	if met or marked then
 		changed(player, profile)
 	end
 	return owed

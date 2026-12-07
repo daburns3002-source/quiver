@@ -69,6 +69,15 @@ function IntroTimeline.pose(c: Config, t: number, pressedAt: number?): Pose
 	}
 end
 
+--[[ A tap, click, key or pad button during the opening words skips them
+     (owner, 2026-12-06, "All of them", of a faster start): answers the
+     time the clock jumps to, the cut, or nil once the cut has come. The
+     music is moved to the same second, so its hit still lands on the
+     picture (`UI/IntroCutscene`). ]]
+function IntroTimeline.skipTo(c: Config, t: number): number?
+	return if t < c.revealAt then c.revealAt else nil
+end
+
 --[[ Whether a press at `t` counts: only once the button is up. ]]
 function IntroTimeline.canPress(c: Config, t: number): boolean
 	return t >= c.buttonAt

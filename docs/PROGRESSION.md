@@ -187,3 +187,24 @@ the same thing; it is offered as before on the second fall, and stays unspent.
 Class XP for the rooms cleared is paid at the first defeat as always, and the
 win after a retry pays only what came after it. `tests/BossRetry.spec` holds the
 rule and the screen's words.
+
+## Quicker pacing: skip, exit run, one card a room (2026-12-06)
+
+Owner: "All of them", to five ways to make the game more fun. Three of them cut
+waiting:
+
+- **The opening can be skipped.** A tap, a click, a key or a pad button during
+  DYL.DEVS PRESENTS jumps to the title (`IntroTimeline.skipTo`,
+  `UI/IntroCutscene`); the music is moved to the same second, so its hit still
+  lands on the picture. A tap while the black screen is still loading is kept
+  for when it starts. Small faint words at the foot say so (`Intro.skipHint`,
+  TAP TO SKIP on a touch screen). The tap that skips cannot press BEGIN
+  ADVENTURE: the button is not up for another 0.8 s.
+- **The run to an open gate is 2x the walk**, was 1.5x
+  (`Balance.Player.exitRush`). A dash is still the faster thing
+  (`tests/Dash.spec`).
+- **At most one NEW ENEMY! card comes up in a room** (`Util/EnemyCards`). A
+  second new kind in the same room gets the NEW! name tag as the card closes;
+  its card stays owed and comes up in the next room, wave or floor that kind
+  stands in. Every card is still seen once ever (`enemyCards`); the dex and its
+  gems are paid at the first meeting either way.

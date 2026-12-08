@@ -113,7 +113,7 @@ glade with his over-the-top slimy chest, a Slime Soldier brings a WANTED poster
 roars, the heroes (never in a frame with the king) run into the forest, black.
 Its calm music (`Config/Music.story`, `assets/audio/music/story_theme.py`) is
 scored to the frames' holds, the king's yawn mixed in: change a hold and
-re-render and re-upload it. SKIP >> cuts to black. It ends in **the tutorial** until the player has
+re-render and re-upload it. SKIP >> cuts to black. **Every area after Mossy Glade has a cutscene of its own** (`Config/AreaCutscenes/<Area>`, docs/STORY.md "Area cutscenes"; all five in since 2026-12-08), made and drawn the same way and played once after the boss before it falls: Thornwood uses the engine's overlays, each later one ports its Design's own overlay functions as `Look.worldFx` and `Look.screenFx`, fed by each group's `fx` table and the engine's `Pen`; add a new clip's effects there, not in `Util/StoryMotion`. It ends in **the tutorial** until the player has
 beaten Mossy Glade 1-1, and in the lobby after that (owner, 2026-10-26: "the tutorial should
 play until they have beaten the first level of mossy glade"; `Tutorial.untilBeaten`,
 `LevelUnlocks.tutorialOwed`, decided by the server from the saved profile at IntroBegin)

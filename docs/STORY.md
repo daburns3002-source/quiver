@@ -54,10 +54,31 @@ B, Escape) ends it. About 14 s a beat.
 - No place outside the beats says the story yet (the portal screen, the Dex).
 
 ## Area cutscenes (the next boss, after the last one falls)
-Each area after Mossy Glade has (or will have) a cutscene of its own with its
-boss, made as the King's opening was: Codex frames, a Claude Design clip,
-ported into `Config/AreaCutscenes/<Area>` and drawn by `Util/StoryMotion`
-through `UI/StoryCutscene.playArea`. Built so far: Thornwood, "The Twang".
+Each area after Mossy Glade has a cutscene of its own with its boss, made as
+the King's opening was: Codex frames, a Claude Design clip, ported into
+`Config/AreaCutscenes/<Area>` and drawn by `Util/StoryMotion` through
+`UI/StoryCutscene.playArea`. All five are in (2026-12-08):
+
+| Area | Cutscene | Boss | Frames | Length |
+|---|---|---|---|---|
+| Thornwood | The Twang | the Broodmother | 23 | 30.9 s |
+| Drowned Village | The Bell | Old Tollcrab | 24 | 29.9 s |
+| Bogheart Caverns | The Island | Grandmother Gulp | 22 | 28.9 s |
+| Windswept Cliffs | The Bridge | the Tempest Roc | 19 | 26.9 s |
+| Frostpeak Pass | The Sneeze | Rimeheart | 19 | 26.6 s |
+
+Thornwood's overlays are the engine's own. Each later clip has overlays of its
+own (bubbles and a bell's rings, glowcaps and bog water, rain and lightning,
+snow and an avalanche): its module ports the Design's functions as
+`Look.worldFx` (drawn with a group's camera) and `Look.screenFx` (across the
+screen), reading each group's `fx` table and drawing with the engine's `Pen`
+(`Config/StoryMotion`). The engine itself gained only what several share: a
+camera `sway`, a growing rumble (`rumbleTo`, `ramp`), a `breath` of zoom, a
+late kick, timed `flashes`, and a ring in a colour of its own.
+
+Not done on any of the five: a portrait pass of its own (a tall screen shows
+the landscape camera, cropped to the middle), and music of its own (each plays
+its boss's game sounds on the big moments, over whatever music is playing).
 
 **When one plays** (owner, 2026-12-07: "the new cutscenes that were made should
 play right after the defeat clips of the last boss to get the player excited to

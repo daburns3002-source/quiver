@@ -19,15 +19,7 @@ local Config = require(script.Parent.Parent.Config.StoryMotion)
 
 local StoryMotion = {}
 
-export type Rects = {
-	n: number,
-	x: { number },
-	y: { number },
-	w: { number },
-	h: { number },
-	colour: { Color3 },
-	alpha: { number },
-}
+export type Rects = Config.Rects
 
 export type Layer = {
 	group: number,
@@ -56,14 +48,7 @@ export type Scene = {
 	black: number,
 }
 
-type Timed = {
-	g: Config.Group,
-	gs: number,
-	ge: number,
-	dIn: number,
-	a: number,
-	b: number,
-}
+type Timed = Config.Timed
 
 --[[ When each frame starts, from the first frame (frame numbers 1 to n),
      and when the last ends. ]]
@@ -220,7 +205,7 @@ local function push(
 	r.x[n], r.y[n], r.w[n], r.h[n], r.colour[n], r.alpha[n] = x, y, w, h, colour, alpha
 end
 
-type Cam = { s: number, tx: number, ty: number }
+type Cam = Config.Cam
 local SCREEN_CAM: Cam = { s = 1, tx = 0, ty = 0 }
 
 local function sprite(
@@ -276,15 +261,29 @@ local function camera(layout: Config.Layout, timed: Timed, t: number, cues: Cues
 	local u = EASE[g.e](p)
 	local uc = EASE[g.ec or g.e](p)
 	local s = lerp(g.s[1], g.s[2], u)
+	if g.breath then
+		s += g.breath * math.sin(math.pi * u)
+	end
 	local cx = lerp(g.c[1][1], g.c[2][1], uc)
 	local cy = lerp(g.c[1][2], g.c[2][2], uc)
+	local sway = g.sway
+	if sway then
+		cx += sway[1] * math.sin((if sway[3] == 1 then t - timed.a else t) * sway[2])
+	end
 	for _, kick in g.kicks or NONE do
-		local t0 = cues.starts[kick[1]]
+		local t0 = cues.starts[kick[1]] + (kick[3] or 0)
 		if t >= t0 then
 			s += kick[2] * math.exp(-(t - t0) * 10)
 		end
 	end
 	local amp = g.rumble or 0
+	if g.rumbleTo then
+		amp = lerp(amp, g.rumbleTo, u)
+	end
+	local ramp = g.ramp
+	if ramp then
+		amp += lerp(ramp[1], ramp[2], c01((t - timed.gs) / (timed.ge - timed.gs)))
+	end
 	for _, shake in g.shakes or NONE do
 		local t0 = cues.starts[shake[1]]
 		if t >= t0 then
@@ -308,7 +307,8 @@ local function ring(
 	radius: number,
 	sy: number,
 	op: number,
-	cam: Cam
+	cam: Cam,
+	colour: Color3?
 )
 	local n = math.max(24, math.min(120, round(2 * math.pi * radius / 18)))
 	local b = round((8 + radius * 0.012) / 2) * 2
@@ -327,7 +327,7 @@ local function ring(
 			cam.ty + snapPx(y - b / 2, 4) * cam.s,
 			size,
 			size,
-			L.ringColour,
+			colour or L.ringColour,
 			op
 		)
 	end
@@ -416,6 +416,37 @@ local function glowEye(
 	)
 end
 
+--[[ How strongly an area's own overlay shows now: the most of the groups
+     whose `fx[key]` is set (true is 1). ]]
+local function fxWindow(list: { Timed }, t: number, key: string, fade: number): number
+	local e = 0
+	for _, timed in list do
+		local fx = timed.g.fx
+		local v = fx and fx[key]
+		if v then
+			local strength = if v == true then 1 else v :: number
+			e = math.max(e, env(t, timed.gs - 0.05, timed.ge + 0.05, fade) * strength)
+		end
+	end
+	return e
+end
+
+--[[ What an area's own overlays draw with (`Config.Pen`). ]]
+local PEN: Config.Pen = table.freeze({
+	sprite = sprite,
+	block = block,
+	ring = ring,
+	worldBlock = worldBlock,
+	hollow = hollow,
+	window = fxWindow,
+	env = env,
+	rnd = rnd,
+	c01 = c01,
+	lerp = lerp,
+	snapPx = snapPx,
+	screen = SCREEN_CAM,
+})
+
 --[[ The area cutscenes' overlays that move with a group's camera, under
      the King's ones (the order the Designs draw them in). ]]
 local function areaFx(
@@ -497,6 +528,9 @@ local function areaFx(
 				(1 - i / 8) * 0.9
 			)
 		end
+	end
+	if L.worldFx and g.fx then
+		L.worldFx(PEN, r, stage, timed, t, cues.starts, cam)
 	end
 end
 
@@ -666,6 +700,9 @@ end
 --[[ The overlays across the whole screen. ]]
 local function screenFx(r: Rects, layout: Config.Layout, list: { Timed }, t: number)
 	local stage = layout.stage
+	if L.screenFx then
+		L.screenFx(PEN, r, stage, list, t)
+	end
 	local ff = windowEnv(list, t, "ff", 0.3)
 	if ff > 0 then
 		local spec = layout.fireflies
@@ -852,6 +889,12 @@ function StoryMotion.draw(
 			local t0 = cues.starts[g.flash]
 			if t >= t0 then
 				scene.flash = math.max(scene.flash, c01(1 - (t - t0) / L.flashFor) * L.flashPeak)
+			end
+		end
+		for _, flash in g.flashes or NONE do
+			local a = t - cues.starts[flash[1]] - flash[2]
+			if a >= 0 then
+				scene.flash = math.max(scene.flash, c01(1 - a / flash[4]) * flash[3])
 			end
 		end
 		local nextTimed = list[i + 1]

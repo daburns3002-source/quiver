@@ -221,3 +221,39 @@ owner said "so far"):
 Not picked so far: every screenshot, every simulator-style picture, and `t01`, `t03`, `t04`, `t06`,
 `t10` (Phoenix Arrow), `t17` (Endless Mode), `t18`, `t19`, `t20` (Weapon Skins), `t23`
 (Earthbreaker). Roblox shows at most ten.
+
+## The community's icon and banner (2026-12-08)
+
+For the Roblox community the free chest asks players to join (`docs/ROBUX-STORE.md`, "The FREE
+CHEST"). Owner: "create me a thumbnail and banner for the group that fits in the roblox community".
+Both are in `assets/store/community/`; the owner uploads them when creating the community. Claude
+uploads nothing.
+
+| File | Size | What it shows |
+|---|---|---|
+| `community-icon.png` | 512 x 512 | The letters AB in the ARROWBORNE logo's own gold brick lettering on its dark stone plate, the logo's green arrow through them, on midnight blue with a cyan glow and + sparkles |
+| `community-banner.png` | 1920 x 480 | The ARROWBORNE logo in the middle of the lobby plaza, the Ranger and the Arcanist on its left, the Warden and the Assassin on its right, each with a round glow in its own colour; the look of the game-style thumbnails |
+
+How it got there:
+
+1. First try: both cut straight from the title picture (the logo over the World Tree). Owner:
+   "Change them", then picked "Bright drawn style".
+2. Both drawn by Codex in the game-style thumbnails' look, the icon as the four heroes over the logo.
+   Owner: "the square icon should just be a design and the letters AB like a logo". The banner stayed.
+3. The icon drawn as the AB monogram on two backdrops, midnight blue and sky blue. Owner: "Midnight
+   blue".
+
+`community.py` holds both prompts, the drawing call and the cuts (`draw`, then `cut`). Codex draws
+3:2 whatever it is asked, so the banner is a 4:1 strip of its picture, and the icon's square is
+taken wider than the picture is tall (Codex drew the arrow past the middle square) with the plain
+backdrop carried on above and below.
+
+**Differs from the game's logo:** on the banner the logo's plate is grey stone and its arrowhead
+silver; the title's plate is dark brown and its arrowhead green. The icon's monogram keeps the
+brown plate and the green arrowhead.
+
+**Not known:** the size Roblox wants for a community banner, or whether the page takes one. No
+official figure was found (unofficial pages say 1100 x 300 and 1200 x 300), so it is 4:1 with the
+logo in the middle; recut it from `BANNER_TOP` and the strip's shape if the upload page says
+otherwise. Checked whole and at 150 and 48 px (the icon), and the banner's logo close up; not every
+hand and weapon at full size.

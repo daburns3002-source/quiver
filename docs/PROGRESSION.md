@@ -223,7 +223,7 @@ The last room of each area's middle level is led by a mini boss
 | Level | Mini boss | Health |
 |---|---|---|
 | 1-3 | **Mossmaul** (its own model, 2026-12-08; in a Brood Slime's place) | 2400 |
-| 2-3 | giant Bramble Boar (Thornhusk's model is still in Design) | x7 |
+| 2-3 | **Thornhusk** (its own model; in a Bramble Boar's place) | 2240 |
 | 3-4 | **Rowback** (its own model; in a Drowned Zombie's place) | 2040 |
 | 4-5 | **Gloomwing** (its own model; in a Shellback's place) | 2700 |
 | 5-5 | Storm Roc (its own elite, unchanged) | |
@@ -246,8 +246,9 @@ Its numbers are first guesses: nobody has played a whole level into one yet.
 ### Models of their own (2026-12-08)
 
 Owner, 2026-12-07, asked whether the four giants should stay: "Own models".
-Three are in (docs/design-prompts/mini-bosses-2026-12.md has the prompts and
-how each was built); Thornwood's Thornhusk follows when its clips are done.
+All four are in (docs/design-prompts/mini-bosses-2026-12.md has the prompts
+and how each was built); Thornwood's Thornhusk came a PR after the others,
+when its clips had finished building.
 
 A level's `as` in `Config/MiniBosses` names a `Balance.Benched` archetype, and
 that archetype stands in the giant's slot as it is, not grown
@@ -259,6 +260,7 @@ borrowed sounds (`Config/EnemySounds`).
 | Mini boss | How it fights | Clips |
 |---|---|---|
 | Mossmaul | walks up and slams the ground where it stands: a ring 8 studs wide, 1.5 s of warning | `Slam` is started so its paws land as the ring goes off (`EnemyDesigns.Imported.strike`, 1.05 s into the clip) |
+| Thornhusk | strides up, lifts both arms and brings them down where it stands: a ring 10 studs wide, 1.6 s of warning | `Slam`, its arms landing 0.3 s in, after the 1.1 s `Attack wind-up` lifts them |
 | Rowback | snaps up close (0.6 s) and charges from afar (1 s), like the boars | `Charge` while it travels |
 | Gloomwing | the caverns' only flyer: swoops to a marked ring (1 s) and throws a fan of seven slow spores from where it lands (its own shot look, `Gloom`) | `Flap` while it swoops (`Imported.dive`) |
 
@@ -271,6 +273,6 @@ the first clip, because clips are fitted to a model by a turn about Y only
 (`Util/ModelClip.fit`).
 
 Checked in Studio (2026-12-08): each stands in its level's last room under the
-MINI BOSS plate with its body, lit eyes and all its clips; Mossmaul's `Slam`
-ends with its ring. Not judged by a person: how hard each is, and whether the
+MINI BOSS plate with its body, lit eyes and all its clips; Mossmaul's and
+Thornhusk's `Slam` end with their rings. Not judged by a person: how hard each is, and whether the
 borrowed sounds fit.

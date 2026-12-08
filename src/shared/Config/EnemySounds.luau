@@ -123,6 +123,7 @@ EnemySounds.attacks = {
 	--[[ the mini bosses with their own models (2026-12-08), borrowed:
 	     Mossmaul's slam, Rowback's bite, Gloomwing landing its swoop ]]
 	Mossmaul = "enemy_golem_stomp",
+	Thornhusk = "enemy_glacier_stomp",
 	Rowback = "enemy_charger_bite",
 	Gloomwing = "enemy_storm_roc_dive",
 } :: { [string]: string }

@@ -857,5 +857,13 @@
    "Move"
   ],
   "moving": []
+ },
+ "Thornhusk": {
+  "glb": "assets/models/enemies/minibosses/thornhusk_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
  }
 }

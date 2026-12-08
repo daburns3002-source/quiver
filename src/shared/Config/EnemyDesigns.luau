@@ -772,6 +772,7 @@ local toxicToad: Design = { shadow(4, 4, 3) }
      `as`): each a shadow under its imported model. Without a design here an
      archetype is built as a bare hitbox (`EnemyModel.designFor`). ]]
 local mossmaul: Design = { shadow(5, 7.4, 3.6) }
+local thornhusk: Design = { shadow(6.4, 4.4, 5.2) }
 local rowback: Design = { shadow(4, 10.2, 2.7) }
 local gloomwing: Design = { shadow(5, 4, 5) }
 
@@ -950,6 +951,7 @@ local EnemyDesigns = {
 	GrandmotherGulp = grandmotherGulp,
 	-- the mini bosses with their own models
 	Mossmaul = mossmaul,
+	Thornhusk = thornhusk,
 	Rowback = rowback,
 	Gloomwing = gloomwing,
 	-- Windswept Cliffs
@@ -978,6 +980,14 @@ local EnemyDesigns = {
 			eyes = "^M_joint_neck_eye$",
 			eyeColor = EYE_AMBER,
 			strike = { clip = "Slam", hit = 1.05 },
+		},
+		Thornhusk = {
+			model = "Thornhusk",
+			clips = "Thornhusk",
+			-- its eyes, and the seed caged in its chest
+			eyes = "^M_%a+_amber%a*glow$",
+			eyeColor = EYE_AMBER,
+			strike = { clip = "Slam", hit = 0.3 },
 		},
 		Rowback = {
 			model = "Rowback",

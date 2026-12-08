@@ -137005,5 +137005,1032 @@
     ]
    }
   ]
+ },
+ "OC#Thornhusk": {
+  "parts": [
+   {
+    "name": "M_Forearm_L_barkbrown",
+    "meshId": "rbxassetid://106482106972796",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.63,
+     1.47,
+     1.18
+    ],
+    "cframe": [
+     -1.575,
+     0.735,
+     -1.5,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_L_thornplum",
+    "meshId": "rbxassetid://133292847358638",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.746,
+     0.71,
+     1.501
+    ],
+    "cframe": [
+     -1.313,
+     0.685,
+     -1.8805,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_L_vineforestgreen",
+    "meshId": "rbxassetid://88549589476568",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.65,
+     1.3,
+     1.32
+    ],
+    "cframe": [
+     -1.525,
+     0.85,
+     -1.49,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_L_vinetopgreen",
+    "meshId": "rbxassetid://114522729463478",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.57,
+     0.85,
+     1.24
+    ],
+    "cframe": [
+     -1.525,
+     1.125,
+     -1.49,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_R_barkbrown",
+    "meshId": "rbxassetid://110827553850437",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.63,
+     1.47,
+     1.18
+    ],
+    "cframe": [
+     1.575,
+     0.735,
+     -1.5,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_R_thornplum",
+    "meshId": "rbxassetid://81906323389998",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.746,
+     0.71,
+     1.501
+    ],
+    "cframe": [
+     1.313,
+     0.685,
+     -1.8805,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_R_vineforestgreen",
+    "meshId": "rbxassetid://88303164527775",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.65,
+     1.3,
+     1.32
+    ],
+    "cframe": [
+     1.525,
+     0.85,
+     -1.49,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Forearm_R_vinetopgreen",
+    "meshId": "rbxassetid://96821800185229",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.57,
+     0.85,
+     1.24
+    ],
+    "cframe": [
+     1.525,
+     1.125,
+     -1.49,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Hips_barkbrown",
+    "meshId": "rbxassetid://111905440163537",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.04,
+     0.28,
+     0.035
+    ],
+    "cframe": [
+     -0.0,
+     1.1,
+     -0.3675,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Hips_thornplum",
+    "meshId": "rbxassetid://118318787238965",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.15,
+     0.15,
+     0.195
+    ],
+    "cframe": [
+     0.0,
+     1.1,
+     0.4975,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Leg_L_barkbrown",
+    "meshId": "rbxassetid://112075572275980",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.62,
+     0.54,
+     0.82
+    ],
+    "cframe": [
+     -0.49,
+     0.27,
+     -0.11,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Leg_L_vineforestgreen",
+    "meshId": "rbxassetid://96605308196880",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.58,
+     0.7,
+     0.64
+    ],
+    "cframe": [
+     -0.53,
+     0.55,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Leg_R_barkbrown",
+    "meshId": "rbxassetid://122591003261152",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.62,
+     0.54,
+     0.82
+    ],
+    "cframe": [
+     0.49,
+     0.27,
+     -0.11,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Leg_R_vineforestgreen",
+    "meshId": "rbxassetid://79245030014920",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.58,
+     0.7,
+     0.64
+    ],
+    "cframe": [
+     0.53,
+     0.55,
+     -0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Neck_amberglow",
+    "meshId": "rbxassetid://110254692710595",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.35,
+     0.09,
+     0.02
+    ],
+    "cframe": [
+     -0.0,
+     3.305,
+     -1.12,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Neck_hollowdark",
+    "meshId": "rbxassetid://108655465809236",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.38,
+     0.255,
+     0.03
+    ],
+    "cframe": [
+     -0.0,
+     3.1975,
+     -1.125,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Neck_maskcream",
+    "meshId": "rbxassetid://126710565808145",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.56,
+     0.42,
+     0.12
+    ],
+    "cframe": [
+     -0.0,
+     3.25,
+     -1.12,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Neck_thornplum",
+    "meshId": "rbxassetid://117816554781230",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.61,
+     0.117,
+     0.42
+    ],
+    "cframe": [
+     -0.0,
+     3.6085,
+     -0.815,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_SeedCore_amberseedglow",
+    "meshId": "rbxassetid://87419883275713",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.5,
+     0.5,
+     0.35
+    ],
+    "cframe": [
+     -0.0,
+     2.21,
+     -0.465,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Torso_barkbrown",
+    "meshId": "rbxassetid://102531586962005",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     3.78,
+     1.86,
+     1.46
+    ],
+    "cframe": [
+     0.0,
+     2.29,
+     -0.44,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Torso_thornplum",
+    "meshId": "rbxassetid://93745040247005",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     4.168,
+     1.914,
+     1.417
+    ],
+    "cframe": [
+     0.0,
+     2.927,
+     -0.0515,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Torso_vineforestgreen",
+    "meshId": "rbxassetid://136721067749303",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     3.7,
+     1.92,
+     1.37
+    ],
+    "cframe": [
+     -0.0,
+     2.42,
+     -0.435,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_Torso_vinetopgreen",
+    "meshId": "rbxassetid://136253608903028",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     3.8,
+     1.59,
+     1.33
+    ],
+    "cframe": [
+     -0.0,
+     2.645,
+     -0.445,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_UpperArm_L_barkbrown",
+    "meshId": "rbxassetid://111572100774193",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.31,
+     0.42,
+     0.26
+    ],
+    "cframe": [
+     -1.655,
+     2.0,
+     -1.04,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_UpperArm_L_vineforestgreen",
+    "meshId": "rbxassetid://110450799249596",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.77,
+     0.75,
+     0.89
+    ],
+    "cframe": [
+     -1.765,
+     1.875,
+     -0.905,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_UpperArm_R_barkbrown",
+    "meshId": "rbxassetid://99736515125271",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.31,
+     0.42,
+     0.26
+    ],
+    "cframe": [
+     1.655,
+     2.0,
+     -1.04,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "M_UpperArm_R_vineforestgreen",
+    "meshId": "rbxassetid://104477811691782",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.77,
+     0.75,
+     0.89
+    ],
+    "cframe": [
+     1.765,
+     1.875,
+     -0.905,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "head_cap",
+    "meshId": "rbxassetid://84937023456442",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.72,
+     0.05,
+     0.54
+    ],
+    "cframe": [
+     -0.0,
+     3.525,
+     -0.83,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "head",
+    "meshId": "rbxassetid://84693042400628",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.64,
+     0.5,
+     0.46
+    ],
+    "cframe": [
+     -0.0,
+     3.25,
+     -0.83,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "knee_band_L",
+    "meshId": "rbxassetid://83905383491859",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.54,
+     0.06,
+     0.58
+    ],
+    "cframe": [
+     -0.49,
+     0.63,
+     -0.01,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "knee_band_R",
+    "meshId": "rbxassetid://127151587663825",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     0.54,
+     0.06,
+     0.58
+    ],
+    "cframe": [
+     0.49,
+     0.63,
+     -0.01,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "pelvis_cap",
+    "meshId": "rbxassetid://112555386719149",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.8,
+     0.06,
+     0.83
+    ],
+    "cframe": [
+     0.0,
+     1.33,
+     0.025,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "name": "pelvis",
+    "meshId": "rbxassetid://133249532893549",
+    "textureId": "",
+    "color": [
+     0.63922,
+     0.63529,
+     0.64706
+    ],
+    "material": "Plastic",
+    "transparency": 0.0,
+    "size": [
+     1.72,
+     0.4,
+     0.75
+    ],
+    "cframe": [
+     0.0,
+     1.1,
+     0.025,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  ]
  }
 }

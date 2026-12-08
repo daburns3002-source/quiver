@@ -1,17 +1,19 @@
-"""Builds two of the game-style thumbnails from the game's own art, nothing drawn anew.
+"""Sets the game's real level-up cards on the drawn scene of thumbnail 11.
 
-The owner on the drawn ones (2026-12-08): "the bow on the upgrade thumbnail is
-backwards, also the skins thumbnail looks weird. include mythic skins and make it
-look not so ai". Codex had redrawn the Multishot icon with its bow the wrong way
-round and invented the Neon Circuit weapons' shapes. So these two are laid out here
-from the real pieces: the level-up cards (`assets/ui/glow_toy_cards/`: card body,
-banner, icon on its tile), the Mythic weapons' shop pictures (`assets/ui/shop/icons/`),
-the store captures behind them, and Fredoka One, the game's font.
+The owner on the first drawn one (2026-12-08): "the bow on the upgrade thumbnail is
+backwards": Codex had redrawn the Multishot card's icon with its bow facing away
+from its arrows. A version laid out wholly from the game's art fixed that but lost
+the hero ("i liked the style of the pictures before with the player models just
+execute them better"). So Codex draws the scene and the hero with the right side
+left empty (`BACKDROPS` in thumbs.py), and the cards are the real ones, placed here:
+card body, banner and icon tile from `assets/ui/glow_toy_cards/`, names and words
+from `Config/Abilities`, lettering in Fredoka One, the game's font.
 
+    python -I assets/store/game-style/thumbs.py draw 11
     python -I assets/store/game-style/compose.py <FredokaOne.ttf>
 
-writes t11-level-up-cards.jpg and t20-mythic-skins.jpg (1920 x 1080). The font file
-is not in the repo: pass the path to a Fredoka One .ttf (Google Fonts, OFL).
+writes t11-level-up-cards.jpg (1920 x 1080) from raw/11-level-up-cards.png. The font
+file is not in the repo: pass the path to a Fredoka One .ttf (Google Fonts, OFL).
 """
 
 import math
@@ -25,7 +27,6 @@ HERE = Path(__file__).resolve().parent
 STORE = HERE.parent
 UI = STORE.parent / "ui"
 CARDS = UI / "glow_toy_cards"
-WEAPONS = UI / "shop" / "icons"
 W, H = 1920, 1080
 
 NAVY = (16, 24, 58)
@@ -114,10 +115,21 @@ def fit(text: str, size: int, width: int) -> Image.Image:
     return label(text, size)
 
 
-def backdrop(capture: Path, blur: int, dark: float) -> Image.Image:
-    im = Image.open(capture).convert("RGB").resize((W, H), Image.LANCZOS)
-    im = im.filter(ImageFilter.GaussianBlur(blur))
-    return Image.blend(im, Image.new("RGB", (W, H), NAVY), dark).convert("RGBA")
+def cut(raw: Path) -> Image.Image:
+    """Codex's 3:2 picture to 16:9, as thumbs.py cuts the others: flattened 6%, then the
+    calmest rows dropped from the top or the bottom."""
+    im = Image.open(raw).convert("RGB")
+    tall = round(W * im.height / im.width * 0.94)
+    im = im.resize((W, tall), Image.LANCZOS)
+    spare, top = tall - H, 0
+    if spare > 0:
+        px = im.convert("L").resize((240, tall), Image.BILINEAR).load()
+        busy = [sum(abs(px[x + 1, y] - px[x, y]) for x in range(239)) for y in range(tall)]
+        total = [0]
+        for b in busy:
+            total.append(total[-1] + b)
+        top = max(range(spare + 1), key=lambda t: total[t + H] - total[t])
+    return im.crop((0, top, W, top + H)).convert("RGBA")
 
 
 def rays(colour: tuple, centre: tuple[int, int], count: int = 14, alpha: int = 120) -> Image.Image:
@@ -186,19 +198,22 @@ def card(rarity: str, key: str, name: str, text: str) -> Image.Image:
 
 
 def level_up() -> Image.Image:
-    im = backdrop(STORE / "thumb-2-fight.png", 14, 0.58)
-    panel = Image.new("RGBA", (W, H))
-    d = ImageDraw.Draw(panel)
-    d.rounded_rectangle((215, 150, 1705, 1052), 34, fill=(226, 160, 36, 255))
-    d.rounded_rectangle((233, 168, 1687, 1034), 22, fill=NAVY + (255,))
-    d.rounded_rectangle((243, 178, 1677, 1024), 16, outline=(74, 144, 255, 255), width=5)
-    im.alpha_composite(drop_shadow(panel, 18, 0.7))
-    im.alpha_composite(panel)
-    im.alpha_composite(rays((255, 60, 160), (960, 640), 12, 90).crop((248, 183, 1672, 1019)), (248, 183))
+    im = cut(HERE / "raw" / "11-level-up-cards.png")
+    # Dim and light only the empty side: the hero on the left keeps his own colours.
+    side = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(side).rectangle((900, 0, W, H), fill=255)
+    side = side.filter(ImageFilter.GaussianBlur(110))
+    dark = Image.new("RGBA", (W, H), NAVY + (0,))
+    dark.putalpha(side.point(lambda v: round(v * 0.4)))
+    im.alpha_composite(dark)
+    light = rays((255, 60, 160), (1260, 640), 12, 120)
+    light.putalpha(ImageChops.multiply(light.getchannel("A"), side))
+    im.alpha_composite(light)
+    sparkles(im, 11, 26, (700, 280, 1880, 1010))  # under the cards, so none sits on a word
     hands = [
-        ("legendary", "multishot", "MULTISHOT", "Fire extra arrows after each shot.", 505, 650, 0.74, 4),
-        ("mythic", "dualbows", "DUAL BOWS", "A second bow. Twice the attack speed.", 1415, 650, 0.74, -4),
-        ("mythic", "phoenixarrow", "PHOENIX ARROW", "Every 8th arrow is a phoenix that burns through everything.", 960, 640, 0.86, 0),
+        ("legendary", "multishot", "MULTISHOT", "Fire extra arrows after each shot.", 872, 665, 0.64, 4),
+        ("mythic", "dualbows", "DUAL BOWS", "A second bow. Twice the attack speed.", 1648, 665, 0.64, -4),
+        ("mythic", "phoenixarrow", "PHOENIX ARROW", "Every 8th arrow is a phoenix that burns through everything.", 1260, 650, 0.78, 0),
     ]
     for rarity, key, name, text, x, y, scale, turn in hands:
         one = card(rarity, key, name, text)
@@ -208,33 +223,7 @@ def level_up() -> Image.Image:
             centred(im, glow(430, (255, 70, 170), 150), x, y)
         centred(im, drop_shadow(one, 14, 0.6), x + 8, y + 16)
         centred(im, one, x, y)
-    sparkles(im, 11, 26, (270, 230, 1650, 1000))
-    centred(im, headline([("LEVEL UP!", GOLD)], 200), 960, 128)
-    return im
-
-
-SKINS = [
-    ("GladeSpiritBow", "GLADE SPIRIT BOW", 285, 690, 430),
-    ("NorthernLight", "NORTHERN LIGHT", 615, 650, 480),
-    ("NebulaBlade", "NEBULA BLADE", 960, 630, 600),
-    ("BorealisFang", "BOREALIS FANG", 1305, 650, 480),
-    ("PetalfallBlade", "PETALFALL BLADE", 1635, 690, 430),
-]
-
-
-def mythic_skins() -> Image.Image:
-    im = backdrop(STORE / "thumb-1-lobby.png", 7, 0.55)
-    im.alpha_composite(rays((255, 60, 160), (960, 640), 14, 150))
-    for key, name, x, y, size in SKINS:
-        weapon = Image.open(WEAPONS / f"{key}.png").convert("RGBA")
-        weapon = weapon.resize((size, size), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
-        centred(im, glow(round(size * 0.62), (255, 90, 190), 170), x, y)
-        centred(im, glow(round(size * 0.36), (255, 255, 255), 120), x, y)
-        centred(im, drop_shadow(weapon, 12, 0.55), x + 6, y + 14)
-        centred(im, weapon, x, y)
-        centred(im, fit(name, 36, 286), x, y + size * 0.5 + 30)
-    sparkles(im, 20, 34, (60, 300, 1860, 1010))
-    centred(im, headline([("MYTHIC ", PINK), ("SKINS!", GOLD)], 215), 960, 150)
+    centred(im, headline([("LEVEL UP!", GOLD)], 190), 1260, 125)
     return im
 
 
@@ -243,9 +232,8 @@ def main() -> None:
     if len(sys.argv) < 2 or not Path(sys.argv[1]).exists():
         raise SystemExit("usage: compose.py <path to a Fredoka One .ttf>")
     FONT = sys.argv[1]
-    for name, build in (("t11-level-up-cards", level_up), ("t20-mythic-skins", mythic_skins)):
-        build().convert("RGB").save(HERE / f"{name}.jpg", quality=90, subsampling=0)
-        print(f"{name}.jpg")
+    level_up().convert("RGB").save(HERE / "t11-level-up-cards.jpg", quality=90, subsampling=0)
+    print("t11-level-up-cards.jpg")
 
 
 if __name__ == "__main__":

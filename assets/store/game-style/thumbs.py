@@ -84,8 +84,6 @@ HEAD = (
 )
 
 # name: (what, [references, THE PLACE last])
-# 11 (the level-up cards) and 20 (the Mythic skins) are not drawn: compose.py lays them out
-# from the game's own art, after Codex redrew a card icon with its bow backwards.
 JOBS: dict[str, tuple[str, list[Path]]] = {
     "01-king-bloblin-chase": (
         "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
@@ -321,10 +319,65 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
     ),
 }
 
+SK = C / "weapons" / "skins"
+
+JOBS["20-mythic-skins"] = (
+    "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
+    "lines, the little voxel weapon shop with a red roof behind, voxel trees, painted blue sky "
+    "with big clouds. The four heroes stand in a row in bold poses, big, cut at the knees, each "
+    "showing off one of the game's MYTHIC weapons. The FIRST FOUR attached images are those "
+    "weapons, in this order, each a front view on a plain background. Copy each weapon EXACTLY, "
+    "block for block and colour for colour, at a believable size in the hand; do not simplify, "
+    "redesign, recolour or swap them, and add no other weapons. "
+    "1) The RANGER holds the SKYRENDER BOW upright in his front hand with an arrow on the string: "
+    "its limbs are golden-yellow feathered wings on a cream body with navy diamond studs. The "
+    "string runs on the Ranger's side of the bow and the limbs curve outward, away from him. "
+    "2) The ARCANIST raises the NORTHERN LIGHT staff: a pale ice-blue shaft with gold bands, "
+    "topped by a big round pearl orb that shimmers pink, green and violet round a white "
+    "four-point star. "
+    "3) The WARDEN holds the NEBULA BLADE point up: a broad blade that is a slab of deep purple "
+    "starry space with a wavy violet-pink streak down it, a pale lilac stepped edge, a small "
+    "ringed planet at the crossguard, a purple wrapped grip and a round purple gem pommel. "
+    "4) The ASSASSIN holds one BOREALIS FANG dagger in each hand, blades up: faceted crystal "
+    "blades shading mint green to pink to violet, gold snowflake crossguards with a blue gem, "
+    "white wrapped grips. "
+    "Every hand closes round its grip: no floating weapons, no extra fingers, no merged hands. "
+    "Each weapon has a soft round hot pink glow and a few plus-shaped sparkles, and hot pink "
+    "pixel-stepped rays fan out behind the group. Words: 'MYTHIC SKINS!' across the top (MYTHIC "
+    "hot pink, SKINS! gold). No other words.",
+    [
+        SK / "windswept" / "skyrender_bow.png", SK / "frostpeak" / "northern_light.png",
+        SK / "sets" / "voidglass" / "nebula_blade.png", SK / "frostpeak" / "borealis_fang.png",
+        HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"],
+    ],
+)
+
+# Drawn, but not a finished thumbnail: compose.py cuts it and sets the game's real level-up
+# cards on its empty right side (Codex redrew a card icon with its bow backwards, 2026-12-08).
+BACKDROPS: dict[str, tuple[str, list[Path]]] = {
+    "11-level-up-cards": (
+        "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
+        "flowers, voxel trees beyond, painted blue sky. On the LEFT third of the picture only, "
+        "big and cut at the knees, stands the RANGER hero, turned three-quarters to the right so "
+        "we see his face, looking up to the upper right with an amazed open-mouthed grin, his "
+        "free hand reaching up towards the upper right, his bow lowered in the other hand. The "
+        "RIGHT two thirds of the picture hold ONLY the arena (grass, walls, trees, sky), a little "
+        "darker and softly out of focus, with a soft round hot pink glow hanging in the air where "
+        "he is looking and a few plus-shaped sparkles. Nothing else is there: no characters, no "
+        "cards, no panels, no objects, because the game's upgrade cards are added there "
+        "afterwards. Words: NONE. This picture has no lettering at all.",
+        [HERO["ranger"], PLACE["glade"]],
+    ),
+}
+
 base.HERE = HERE
 base.RAW = HERE / "raw"
 base.HEAD = HEAD
 base.JOBS = JOBS
 
 if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "draw":
+        base.JOBS = {**JOBS, **BACKDROPS}
     base.main()

@@ -14,6 +14,7 @@
 ]]
 
 local StoryMotion = require(script.Parent.Parent.StoryMotion)
+local StoryReframe = require(script.Parent.Parent.Parent.Util.StoryReframe)
 local StoryTimeline = require(script.Parent.Parent.Parent.Util.StoryTimeline)
 
 local LEAF_A = { "...oo.", "..olko", ".olldo", "oldddo", "odoo..", "o....." }
@@ -192,6 +193,27 @@ local LANDSCAPE: { StoryMotion.Group } = {
 	{ f = { 23 }, s = { 1.3, 1.0 }, c = { { 640, 330 }, { 640, 360 } }, e = "drift", webs = true },
 }
 
+--[[ The tall screen's own camera, by group: a tall screen shows a strip
+     of each frame about 405 px wide, so a shot's subject is centred, a
+     wide shot is panned across, and the pushes are gentler. ]]
+local PORTRAIT: { [number]: { [string]: any } } = {
+	[1] = { s = { 1.0, 1.06 }, c = { { 400, 380 }, { 800, 360 } } },
+	[2] = { s = { 1.0, 1.0 }, c = { { 330, 360 }, { 900, 360 } } },
+	[3] = { s = { 1.0, 1.1 }, c = { { 765, 340 }, { 765, 330 } } },
+	[4] = { s = { 1.0, 1.06 }, c = { { 330, 380 }, { 800, 360 } } },
+	[5] = { s = { 1.0, 1.06 }, c = { { 700, 340 }, { 700, 340 } } },
+	[6] = { s = { 1.3, 1.3 }, c = { { 300, 350 }, { 980, 350 } } },
+	[8] = { s = { 1.05, 1.1 }, c = { { 720, 380 }, { 680, 400 } } },
+	[9] = { s = { 1.0, 1.06 } },
+	[10] = { s = { 1.0, 1.1 } },
+	[11] = { s = { 1.0, 1.0 }, c = { { 360, 360 }, { 860, 360 } } },
+	[12] = { s = { 1.0, 1.0 }, c = { { 360, 320 }, { 900, 320 } }, ec = "drift" },
+	[13] = { s = { 1.0, 1.04 }, c = { { 330, 360 }, { 950, 340 } } },
+	[14] = { s = { 1.0, 1.06 } },
+	[15] = { s = { 1.12, 1.0 }, c = { { 670, 380 }, { 670, 380 } } },
+	[16] = { s = { 1.0, 1.0 }, c = { { 400, 360 }, { 920, 350 } }, ec = "drift" },
+}
+
 --[[ The web strands that zip shut on the last shot ({x0, y0, x1, y1}). ]]
 local WEBS = {
 	{ 0, 90, 170, 200 },
@@ -206,7 +228,7 @@ local WEBS = {
 	{ 860, 720, 800, 640 },
 }
 
---[[ The portrait stage, until its own Design pass: the landscape groups,
+--[[ The tall screen: the landscape groups under `PORTRAIT`'s camera,
      with the screen-wide overlays placed for a tall screen. ]]
 local function portraitWebs(): { { number } }
 	local out = {}
@@ -232,7 +254,7 @@ local look: StoryMotion.Look = {
 	portrait = {
 		stage = Vector2.new(720, 1280),
 		base = 1280 / 720,
-		groups = LANDSCAPE,
+		groups = StoryReframe(LANDSCAPE, PORTRAIT),
 		fireflies = { count = 16, x = 40, w = 640, h = 1160 },
 		fallX = { 60, 600 },
 		speed = { x = 380, span = 460, y = 380, h = 520, fade = 100, back = true },

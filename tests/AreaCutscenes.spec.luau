@@ -5,7 +5,9 @@
 	King's is (`tests/StoryMotion.spec`).
 
 	Each one's groups cover every frame once, in order, on both stages; the
-	camera never shows past a frame's edge; it fades in and out of black;
+	camera never shows past a frame's edge; a tall screen has the same
+	shots under a camera of its own (a subject centred, a wide shot panned,
+	no faster than the King's phone version); it fades in and out of black;
 	every overlay block sits on whole pixels and there are not too many;
 	the later areas' own overlays and camera moves (`Look.worldFx`,
 	`Look.screenFx`, sway, timed flashes, a late kick) show at their moments;
@@ -127,6 +129,87 @@ return function(t: TestRunner.Helper)
 					end
 				end
 			end
+		end
+	end)
+
+	t.test("a tall screen has the same shots with a camera of its own", function()
+		for area, cutscene in AreaCutscenes do
+			local wide, tall = cutscene.look.landscape, cutscene.look.portrait
+			t.equal(#tall.groups, #wide.groups, `{area}: as many groups`)
+			local reframed = 0
+			for i, group in tall.groups do
+				local from = wide.groups[i]
+				t.isTrue(group.f == from.f, `{area} group {i}: the same frames`)
+				t.isTrue(group.fx == from.fx, `{area} group {i}: the same overlays`)
+				t.equal(group.e, from.e, `{area} group {i}: the same ease`)
+				t.isTrue(group.s[1] >= 1 and group.s[2] >= 1, `{area} group {i} fills the screen`)
+				if group.c ~= from.c then
+					reframed += 1
+				end
+			end
+			t.isTrue(
+				reframed * 2 > #tall.groups,
+				`{area}: most shots are framed again ({reframed} of {#tall.groups})`
+			)
+		end
+	end)
+
+	t.test("a tall screen's camera is never pinned to a frame's side", function()
+		for area, cutscene in AreaCutscenes do
+			local look = cutscene.look
+			local tall = look.portrait
+			for i, group in tall.groups do
+				for k = 1, 2 do
+					local half = tall.stage.X / (2 * tall.base * group.s[k])
+					local x = group.c[k][1]
+					t.isTrue(
+						x >= half and x <= look.image.X - half,
+						`{area} group {i}: centre {x} is {half} px from a side`
+					)
+				end
+			end
+		end
+	end)
+
+	t.test("a tall screen's pans are no faster than the King's own", function()
+		--[[ The opening's phone version sweeps a frame at up to 800 px of
+		     screen a second (its "Pan" shot); faster than that a face is
+		     gone before it is seen. ]]
+		for area, cutscene in AreaCutscenes do
+			local tall = cutscene.look.portrait
+			local holds = {}
+			for _, shot in cutscene.story.shots do
+				for _, frame in shot.frames do
+					table.insert(holds, frame.hold)
+				end
+			end
+			for i, group in tall.groups do
+				local seconds = 0
+				for _, n in group.f do
+					seconds += holds[n]
+				end
+				local px = math.abs(group.c[2][1] - group.c[1][1])
+					* tall.base
+					* math.max(group.s[1], group.s[2])
+				t.isTrue(
+					px / seconds <= 800,
+					`{area} group {i} pans {math.round(px / seconds)} px a second`
+				)
+			end
+		end
+	end)
+
+	t.test("on a tall screen the heroes' last stand is panned, mage to knight", function()
+		local last: { [string]: number } = {
+			Thornwood = 16,
+			DrownedVillage = 16,
+			BogheartCaverns = 16,
+			WindsweptCliffs = 15,
+		}
+		for area, i in last do
+			local group = AreaCutscenes[area].look.portrait.groups[i]
+			t.isTrue(group.c[1][1] <= 450, `{area}: it starts on the mage`)
+			t.isTrue(group.c[2][1] >= 800, `{area}: it ends on the knight`)
 		end
 	end)
 

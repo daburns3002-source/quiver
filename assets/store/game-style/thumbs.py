@@ -320,6 +320,9 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
 }
 
 # The owner's pick of three (2026-12-08: "First one back"): the classes with the Neon Circuit set.
+# The set's picture is this first try plus ONE Codex edit ("no make it better"): the Ranger now
+# draws an arrow on the Mythic Skyrender Bow and the Warden holds the Mythic Nebula Blade upright.
+# The edit's prompt is kept in raw/edit/, the first try in raw/first/. To change a weapon, edit.
 # A drawn MYTHIC SKINS! and a layout of real weapon pictures were both turned down for it.
 JOBS["20-weapon-skins"] = (
     "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "

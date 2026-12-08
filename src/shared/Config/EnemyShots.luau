@@ -251,6 +251,36 @@ local looks: { [string]: Look } = {
 			rise = 1.2,
 		},
 	},
+	--[[ Gloomwing's wing dust (the Bogheart mini boss): a violet block
+	     tumbling on its line with cyan motes falling off it, bursting in a
+	     small cyan ring. ]]
+	Gloom = {
+		shape = "Block",
+		scale = Vector3.new(0.9, 0.9, 0.9),
+		colour = rgb(150, 96, 220),
+		material = "Neon",
+		spin = Vector3.new(220, 300, 140),
+		bob = { amount = 0.16, rate = 4 },
+		sparkle = {
+			colour = rgb(110, 240, 255),
+			size = 0.2,
+			speed = 0.5,
+			lifetime = 0.5,
+			rate = 1.2,
+			rise = -6,
+		},
+		trail = 0.4,
+		trailColour = rgb(110, 240, 255),
+		impact = {
+			colour = rgb(110, 240, 255),
+			ring = 2.8,
+			rings = 1,
+			chips = 6,
+			chip = Vector3.one * 0.18,
+			neon = true,
+			rise = 1,
+		},
+	},
 	--[[ The Gust Shaman's gust (Windswept Cliffs): a pale-blue knot of
 	     wind, a wide flat block spinning on its line with two streaks
 	     turning round it, shedding white puffs, a long pale tail; it bursts

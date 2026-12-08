@@ -120,6 +120,11 @@ EnemySounds.attacks = {
 	DitchEel = "enemy_boarlet_bite",
 	BellRinger = "fx_bell_chime",
 	ToxicToad = "enemy_spore_puff_bite",
+	--[[ the mini bosses with their own models (2026-12-08), borrowed:
+	     Mossmaul's slam, Rowback's bite, Gloomwing landing its swoop ]]
+	Mossmaul = "enemy_golem_stomp",
+	Rowback = "enemy_charger_bite",
+	Gloomwing = "enemy_storm_roc_dive",
 } :: { [string]: string }
 
 --[[ A volley leaving (`ShotAt`), timed to the shots: the Burr Thistle's
@@ -137,6 +142,8 @@ EnemySounds.shots = {
 	-- Frostpeak Pass: a snowflake, the Glacier Golem's eight shards
 	SnowSprite = "enemy_sprite_shot",
 	GlacierGolem = "enemy_glacier_shards",
+	-- Gloomwing's fan of spores as it lands
+	Gloomwing = "enemy_glowcap_spores",
 } :: { [string]: string }
 
 --[[ Arriving (Targetable true) and diving (false). ]]

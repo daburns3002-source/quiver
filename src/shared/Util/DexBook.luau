@@ -168,8 +168,15 @@ function DexBook.entries(book: string, profile: SaveSchema.Profile?): { Entry }
 		for key, enemy in NewEnemies.enemies do
 			--[[ An area's own four (owner, 2026-12-05: "4 new enemies, 20 new
 			     weapons, and 8 new pets for each area"): not a benched one,
-			     nor a spawn of another (the Bramble Sow's Boarlet). ]]
-			if enemy.picture and enemy.picture ~= "" and not enemy.benched and not enemy.spawn then
+			     nor a spawn of another (the Bramble Sow's Boarlet), nor a
+			     mini boss with its own model. ]]
+			if
+				enemy.picture
+				and enemy.picture ~= ""
+				and not enemy.benched
+				and not enemy.spawn
+				and not enemy.miniBoss
+			then
 				table.insert(ranked, {
 					rank = AREAS[enemy.area] or LAST_AREA,
 					entry = {

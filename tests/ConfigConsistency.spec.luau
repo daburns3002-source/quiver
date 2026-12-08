@@ -18,6 +18,7 @@ local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.Lobby)
+local MiniBosses = require(ReplicatedStorage.Shared.Config.MiniBosses)
 local NewEnemies = require(ReplicatedStorage.Shared.Config.NewEnemies)
 local PetCombat = require(ReplicatedStorage.Shared.Config.PetCombat)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
@@ -92,6 +93,13 @@ local function meetable(): { [string]: string }
 					note(enemy, from)
 				end
 			end
+		end
+		--[[ A level's mini boss with a body of its own (`Config/MiniBosses`
+		     `as`): a benched archetype, met in that level's last room. ]]
+		local mini = if stage.level then MiniBosses.levels[stage.level] else nil
+		local as = if mini and mini.as then (Balance.Benched :: any)[mini.as] else nil
+		if as then
+			note(as, from .. " (mini boss)")
 		end
 	end
 	return seen

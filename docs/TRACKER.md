@@ -5,7 +5,7 @@ this in the same PR as the work it describes (CLAUDE.md): add a row when
 something starts or gets blocked, strike it when it lands. How each kind of
 thing gets made is in [PIPELINES.md](PIPELINES.md).
 
-Last brought up to date: 2026-12-06.
+Last brought up to date: 2026-12-08.
 
 **The owner's tickable checklist** (2026-11-26; "give me a checklist ... that i can check off"): https://claude.ai/artifact/WTdpxewhuSmYyYkuHh2bZt. It lists everything left to finish, decide, test or look at, and the ticks are saved. Claude reads them with ArtifactData (collection `checks`, one document per ticked item id) and adds or changes items in `sections`.
 
@@ -95,6 +95,11 @@ Nothing moves on these until you answer, so they keep their full detail.
 Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
+
+### The mini bosses' own models (2026-12-08)
+
+- **Mossmaul (1-3), Rowback (3-4), Gloomwing (4-5)** (docs/PROGRESSION.md, "Models of their own"): play each level's last room. Judge how hard each is (their numbers are the giants' they replaced, never played by a person), whether the borrowed sounds fit, the card pictures (3D renders of the models, where every other enemy's is a 2D drawing), and Gloomwing leaned back so its wings show from above.
+- **Thornhusk (2-3) is not in yet**: its model is locked in Design, its five clips were still building. Level 2-3 keeps its giant Bramble Boar until then.
 
 ### In Frostpeak Pass (area 6, 2026-11-28: #707 and the opening PR)
 

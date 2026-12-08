@@ -1,0 +1,6 @@
+{
+ "_note": "Open Cloud Model uploads of the areas 1 to 4 mini bosses' Claude Design models (2026-12-08), each merged per joint by tools/merge_joints.py, read back by tools/studio/dump_assets.luau (lines kept in assets/models/miniboss_dumps/).",
+ "Mossmaul": 114328386660034,
+ "Rowback": 90065030075907,
+ "Gloomwing": 130169924279373
+}

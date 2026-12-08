@@ -10308,6 +10308,129 @@ local BOGHEART_LEVEL_BASE = DROWNED_LEVEL_BASE + #drownedLevelRooms
 local WINDSWEPT_LEVEL_BASE = BOGHEART_LEVEL_BASE + #bogheartLevelRooms
 local FROSTPEAK_LEVEL_BASE = WINDSWEPT_LEVEL_BASE + #windsweptLevelRooms
 
+--[[
+	The mini bosses of areas 1 to 4 (owner, 2026-12-07: "Own models"; Claude
+	Design, docs/design-prompts/mini-bosses-2026-12.md). Each stands where
+	the giant of a known enemy stood (`Config/MiniBosses` `as`), about as
+	tough as that giant was: a third of its area's boss. They are in no
+	roster (`Benched` below): the room brings the enemy it replaces.
+]]
+
+--[[ The Mossmaul, Mossy Glade's (1-3): an old badger that plods after the
+     player, rears up and slams both paws down. The ring is drawn long
+     before it lands, so a first mini boss can be read. ]]
+local mossmaul: EnemyConfig = {
+	displayName = "Mossmaul",
+	turnRate = 150,
+	health = 2400,
+	moveSpeed = 4,
+	attackRange = 5,
+	attackDamage = 67,
+	attackCooldown = 3.2,
+	knockback = 0.8,
+	hitboxSize = Vector3.new(5, 3.6, 7.4),
+	color = Color3.fromRGB(84, 120, 62),
+	xpReward = 80,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 8,
+			--[[ Its Slam lands 1.05 s into the clip (`EnemyDesigns`
+			     `strike`): the wind-up before it is the rest. ]]
+			telegraph = 1.5,
+			tell = "Flash" :: EnemyTell,
+			distance = 0,
+			speed = 0,
+			damageScale = 1,
+			spot = 8,
+			inPlace = true,
+		},
+	},
+}
+
+--[[ The Rowback, the Drowned Village's (3-4): an alligator under a wrecked
+     rowing boat. It snaps up close and charges most of the room's length
+     from afar, jaws open (its Charge clip). ]]
+local rowback: EnemyConfig = {
+	displayName = "Rowback",
+	turnRate = 160,
+	health = 2040,
+	moveSpeed = 3.8,
+	attackRange = 6,
+	attackDamage = 72,
+	attackCooldown = 2.6,
+	knockback = 1,
+	hitboxSize = Vector3.new(4, 2.7, 10.2),
+	color = Color3.fromRGB(70, 110, 96),
+	xpReward = 72,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 9,
+			telegraph = 0.6,
+			tell = "Flash" :: EnemyTell,
+			distance = 7,
+			speed = 26,
+			damageScale = 0.8,
+		},
+		{
+			minRange = 9,
+			maxRange = 24,
+			telegraph = 1,
+			tell = "Flash" :: EnemyTell,
+			distance = 18,
+			speed = 24,
+			damageScale = 1.25,
+		},
+	},
+}
+
+--[[ The Gloomwing, Bogheart Caverns' (4-5): a giant cave moth, the
+     caverns' only flyer. It swoops at a marked ring and beats a fan of
+     slow spores out from where it lands. Its model was drawn upright and a
+     stud deep, a line from the game's camera, so its GLB is leaned back 55
+     degrees (tools/glb_tilt.py) and its box is as deep as that makes it. ]]
+local gloomwing: EnemyConfig = {
+	displayName = "Gloomwing",
+	turnRate = 110,
+	health = 2700,
+	moveSpeed = 4.4,
+	attackRange = 9,
+	attackDamage = 84,
+	attackCooldown = 3.4,
+	knockback = 1,
+	hitboxSize = Vector3.new(8, 5, 4.8),
+	color = Color3.fromRGB(120, 90, 150),
+	xpReward = 104,
+	flies = true,
+	--[[ Thrown only as a swoop lands (`EnemyLunge.volley`). ]]
+	shot = {
+		look = "Gloom",
+		count = 7,
+		spread = math.rad(100),
+		speed = 10,
+		lifetime = 26 / 10,
+		telegraph = 0.2,
+		tell = "Flash",
+		locksAim = false,
+	},
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 24,
+			telegraph = 1,
+			tell = "Flash" :: EnemyTell,
+			distance = 28,
+			speed = 30,
+			damageScale = 1,
+			spot = 5,
+			volley = true,
+		},
+	},
+}
+
 local function roomsAfter(base: number, count: number): { number }
 	local list = {}
 	for n = 1, count do
@@ -11248,9 +11371,16 @@ local Balance = {
 		`Remotes.DebugSpawnEnemy` reaches them in Studio so one can be
 		fought before its area exists. Moving one in is cutting a line and
 		adding it to a roster.
+
+		The mini bosses of areas 1 to 4 are here for good: no roster names
+		one, the first of the enemy it replaces is spawned as it
+		(`Config/MiniBosses` `as`, 2026-12-08).
 	]]
 	Benched = {
 		Lancer = _lineSniper,
+		Mossmaul = mossmaul,
+		Rowback = rowback,
+		Gloomwing = gloomwing,
 	} :: { [string]: EnemyConfig },
 
 	--[[

@@ -88,3 +88,37 @@ Show front, side and 3/4 view on a plain background.
 Clips once it is approved: `Idle` (hovers, wings beating slowly), `Move`
 (flies forward), `Attack wind-up` (pulls its wings back), `Flap` (beats its
 wings hard forward once), `Death` (flutters down and lies still).
+
+## Built (2026-12-08)
+
+Owner: "Signed in", then "redo these i changed the effort to fable high",
+"Fix those two", "Lock, add clips", and "Yes, download".
+
+| Model | Design project | State |
+|---|---|---|
+| Mossmaul | `14e6552f-a957-4021-b676-37df543f1fd2` | in the game (1-3) |
+| Thornhusk | `1f2465c8-aaf8-4215-83eb-830f903bf696` | model locked; its clips build stalled three times and was restarted |
+| Rowback | `83b2f427-95f1-4593-9150-6186010933ee` | in the game (3-4) |
+| Gloomwing | `02ca00e0-78c9-48ca-a731-d9b45deb084c` | in the game (4-5), leaned back |
+
+(`https://claude.ai/design/p/<id>`.) All four were built with Fable 5.2 at
+High, one chat each, and each took one fix round before its clips.
+
+**Out of Design without a download.** The desktop app's browser pane drops
+downloads, so each GLB was exported from a local copy of its page: the
+project's files read through Design's own `GetFile` call, sent to a small
+local server by a form post, served back from `127.0.0.1`, and the stage's
+`_exportGlb()` called there (docs/PIPELINES.md, "A Design GLB without a
+download"). The GLBs are in `assets/models/enemies/minibosses/`.
+
+**Into the game** by docs/PIPELINES.md's enemy route with no Studio import:
+`tools/merge_joints.py` (Mossmaul 24 parts, Rowback 57, Gloomwing 27), an
+Open Cloud Model upload each (`assets/models/miniboss_model_assets.json`),
+read back (`assets/models/miniboss_dumps/`), then the two generators.
+Gloomwing's GLB was leaned back first (`tools/glb_tilt.py gloomwing.glb
+gloomwing.glb 55`).
+
+**Card pictures** (`assets/ui/new_enemy/art/{mossmaul,rowback,gloomwing}.png`)
+are the models themselves, rendered from the same local page on a clear
+ground and cut to 512 px. They are 3D renders, not Codex's 2D drawings like
+the other enemies' cards.

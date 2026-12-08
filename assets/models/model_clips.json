@@ -833,5 +833,29 @@
   "moving": [
    "Attack"
   ]
+ },
+ "Mossmaul": {
+  "glb": "assets/models/enemies/minibosses/mossmaul_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Rowback": {
+  "glb": "assets/models/enemies/minibosses/rowback_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
+ },
+ "Gloomwing": {
+  "glb": "assets/models/enemies/minibosses/gloomwing_merged.glb",
+  "loops": [
+   "Idle",
+   "Move"
+  ],
+  "moving": []
  }
 }

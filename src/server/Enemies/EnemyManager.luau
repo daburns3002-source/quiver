@@ -269,6 +269,11 @@ type Enemy = {
 	clips: ModelClip.Model?,
 	clip: string?,
 	lastPosition: Vector3?,
+	--[[ Its design's own strike and swoop clips (`EnemyDesigns` `strike`,
+	     `dive`), and when the strike showing now ends. ]]
+	strike: { clip: string, hit: number }?,
+	diveClip: string?,
+	strikeUntil: number?,
 	--[[ A spinning turret's (`EnemyShot.spin`) aim: radians round from +Z,
 	     turned on by `spin` with every volley. ]]
 	spinAim: number?,
@@ -1359,6 +1364,18 @@ local function animate(enemy: Enemy, deltaTime: number, now: number)
 	local emerge = data.clips.Emerge
 	local rise = data.clips.Rise
 	local downUntil = enemy.downUntil
+	--[[ A strike of its own (the Mossmaul's Slam) starts inside the
+	     wind-up, so that its hit falls as the lunge lands, and plays out. ]]
+	local strike = enemy.strike
+	local strikeClip = if strike then data.clips[strike.clip] else nil
+	if strike and strikeClip and enemy.lungeIndex and not enemy.lungeMoving then
+		local startsAt = enemy.lungeGoesAt - strike.hit
+		if now >= startsAt then
+			enemy.strikeUntil = startsAt + strikeClip.length
+		end
+	end
+	local striking = strike ~= nil and enemy.strikeUntil ~= nil and now < enemy.strikeUntil
+	local travel = if data.clips.Charge then "Charge" else enemy.diveClip
 	local clip = if downUntil
 		then (if rise and now >= downUntil - rise.length then "Rise" else "Death")
 		elseif enemy.submerged then "Move"
@@ -1367,8 +1384,9 @@ local function animate(enemy: Enemy, deltaTime: number, now: number)
 			and enemy.lastSurfacedAt > 0
 			and now - enemy.lastSurfacedAt < emerge.length
 		then "Emerge"
+		elseif striking and strike then strike.clip
 		elseif enemy.volleyAt or (enemy.lungeIndex and not enemy.lungeMoving) then "Attack wind-up"
-		elseif enemy.lungeIndex and data.clips.Charge then "Charge"
+		elseif enemy.lungeIndex and travel and data.clips[travel] then travel
 		elseif moved > enemy.config.moveSpeed * deltaTime * 0.25 then "Move"
 		else "Idle"
 	play(enemy, clip)
@@ -1504,6 +1522,8 @@ function EnemyManager.spawn(
 		model:SetAttribute("ModelClips", own.clips)
 		CollectionService:AddTag(model, "ModelClips")
 		enemies[model].clips = ownClips
+		enemies[model].strike = own.strike
+		enemies[model].diveClip = own.dive
 	end
 
 	if config.boss then

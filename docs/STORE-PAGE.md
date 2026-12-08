@@ -130,7 +130,7 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | # | Words on it | What it shows | Was |
 |---|---|---|---|
 | 10 | PHOENIX ARROW! | The Ranger's Mythic upgrade burning through boars and lurkers in Thornwood | Multishot (drawn as a fan, which Multishot is not) |
-| 11 | LEVEL UP!, MULTISHOT, PHOENIX ARROW, DUAL BOWS | The Ranger reaching up to three cards with the game's Multishot, Phoenix Arrow and Dual Bows icons. **The first of four tries, the owner's pick** (below) | three made-up cards, PICK 1! |
+| 11 | LEVEL UP!, MULTISHOT, PHOENIX ARROW, ARROW STORM | The Ranger reaching up to three cards with the game's Multishot, Phoenix Arrow and Arrow Storm icons (two Legendaries round a Mythic). **The first of four tries, the owner's pick, with one card swapped** (below) | three made-up cards, PICK 1! |
 | 13 | NOOB, PRO | Twig Bow against the Neon Circuit set's Livewire Bow, with Glimmerhorn | a made-up golden bow |
 | 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
 | 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
@@ -156,6 +156,14 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
    (`.../weapons/skins/`), each also described in words, with the side of the bow its string is on
    spelled out. On it the Northern Light's orb came out as an eight-sided gem ring round the star where
    the model has a round pearl.
+
+5. Owner, on the first try put back: "use a different card besides dual bows, use another legendary".
+   The right card became the Legendary **Arrow Storm** in the gold frame by a Codex **edit** of the
+   picture, not a redraw: the first try attached first, the game's Arrow Storm icon second, and the
+   prompt naming the one card to change and everything to keep (the prompt is kept beside the uncut
+   picture in `raw/edit/`). Checked against the first try: same hero, cards, lettering and backdrop,
+   the picture a touch larger in its frame; the Multishot bow still right; the new icon matches the
+   game's.
 
 Lessons for the next one: show the owner the first try before "improving" it; fix the one fault named
 and nothing else; keep every earlier picture (`raw/` held this one); a redraw can break what the last

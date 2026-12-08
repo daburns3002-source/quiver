@@ -363,6 +363,10 @@ def frame(rarity: str) -> Path:
 # The owner's pick of three tries (2026-12-08: "the first card thumbnail was good"): this wording.
 # A later one that asked for the frames' tall shape came back with the Multishot icon's bow
 # facing away from its arrows.
+# The picture in the set is that first try with ONE change made as a Codex edit of it (the first
+# try as the first -i, the Arrow Storm icon as the second): the right card, once the Mythic Dual
+# Bows, is the Legendary Arrow Storm (owner: "use a different card besides dual bows, use another
+# legendary"). Drawing this scene afresh gives a different picture: to change a card, edit.
 JOBS["11-level-up-cards"] = (
     "THE PLACE is the Mossy Glade arena, dimmed and out of focus behind. This shows the game's "
     "level-up choice. In the middle three of the game's real upgrade cards float side by side, "
@@ -371,11 +375,11 @@ JOBS["11-level-up-cards"] = (
     "hanging from the bottom edge. Left card, the gold LEGENDARY frame, ribbon 'MULTISHOT', "
     "icon the first attached icon (arrows). Middle card, the MYTHIC frame, bigger, tilted "
     "towards us and glowing with a sweep of light across it, ribbon 'PHOENIX ARROW', icon the "
-    "second attached icon (the fire phoenix). Right card, the MYTHIC frame, ribbon 'DUAL "
-    "BOWS', icon the third attached icon (two bows). No other writing on the cards. In front "
+    "second attached icon (the fire phoenix). Right card, the gold LEGENDARY frame, ribbon "
+    "'ARROW STORM', icon the third attached icon (arrows raining from a cloud). No other writing on the cards. In front "
     "of them, seen from behind and small, the RANGER hero reaches up towards the middle card. "
     "Words: 'LEVEL UP!' at the top, and the three ribbon names.",
-    [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("dualbows"), HERO["ranger"], PLACE["glade"]],
+    [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("arrowstorm"), HERO["ranger"], PLACE["glade"]],
 )
 
 base.HERE = HERE

@@ -13347,13 +13347,26 @@ local Balance = {
 			shaftColor = Color3.fromRGB(255, 250, 230),
 			shaftTransparency = 0.88,
 			--[[ Clouds drifting downwind under the plateau's edge
-			     (`Fx/SkyDrift`): this many at once, at the cloud sea's
-			     height (the outer's puffs top out about -6), this fast
-			     (studs a second) and this wide, across this much sky (x and
-			     z either side of the room's centre; the screen shows about
-			     66 studs either side at that depth). ]]
+			     (`Fx/SkyDrift`): this many at once, this fast (studs a
+			     second) and this wide, across this much sky (x and z either
+			     side of the room's centre; the screen shows about 66 studs
+			     either side at that depth).
+			     Their height clears the cloud sea: a cloud's underside
+			     hangs 1.4 below its centre and the sea's banks top out at
+			     -5, so no cloud sinks into one (until 2026-12-07 they
+			     drifted at -9 to -4.5, inside the banks 43% of the time,
+			     and through the slate of a spire or the cliff 33% of it;
+			     owner, on a phone: "there is still major clipping on the
+			     arena and outer arena"). Each keeps `driftGap` studs of air
+			     to its sides, lives in a stretch of clear air at least
+			     `driftRun` studs long (`Util/SkyLanes`), and fades in and
+			     out over `driftFade` studs at its ends.
+			     `tests/SkyLanes.spec` holds all of it. ]]
 			driftClouds = 8,
-			driftHeight = { -9, -4.5 },
+			driftHeight = { -3.4, -3.3 },
+			driftGap = 1,
+			driftRun = 16,
+			driftFade = 4,
 			driftSpeed = { 2.5, 4.5 },
 			driftSize = { 7, 11 },
 			driftSpan = { 95, 75 },
@@ -13362,7 +13375,9 @@ local Balance = {
 			--[[ Pale wind streaks blowing across the strips past the walls:
 			     at most this many at once, one every this many seconds,
 			     each this long, sliding this far downwind in this long, this
-			     high over the floor. ]]
+			     high over the floor. One starts only where its whole run
+			     meets no spire, flag or floating rock (`Util/SkyLanes`;
+			     37% of them used to pass through one). ]]
 			windStreaks = 4,
 			streakEvery = { 0.5, 1.2 },
 			streakLength = { 5, 9 },

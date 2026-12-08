@@ -130,4 +130,46 @@ return function(t: TestRunner.Helper)
 			end
 		end
 	end)
+
+	--[[ Two stones of one height sharing a strip of floor flicker, and one
+	     in a bridge's gap stands inside its deck: the Windswept Cliffs'
+	     slate tiles did both in every room (61 pairs and two bridges;
+	     owner, 2026-12-07, on a phone: "there is still major clipping on
+	     the arena"). ]]
+	t.test("no path stone lies over the next or under a bridge", function()
+		local seen = 0
+		--[[ A turned piece's reach across and along the path. ]]
+		local function reach(p: KitLayout.Placement): (number, number)
+			local c, s = math.abs(math.cos(p.yaw)), math.abs(math.sin(p.yaw))
+			return (p.size.X * c + p.size.Z * s) / 2, (p.size.X * s + p.size.Z * c) / 2
+		end
+		local function apart(a: KitLayout.Placement, b: KitLayout.Placement): boolean
+			local ax, az = reach(a)
+			local bx, bz = reach(b)
+			return math.abs(a.base.X - b.base.X) >= ax + bx - 1e-6
+				or math.abs(a.base.Z - b.base.Z) >= az + bz - 1e-6
+		end
+		for _, entry in kitRooms() do
+			local layout = layoutFor(entry.room, entry.model)
+			local stones: { KitLayout.Placement } = {}
+			local bridges: { KitLayout.Placement } = {}
+			for _, p in layout.pieces do
+				if p.piece == "SteppingStone" then
+					table.insert(stones, p)
+				elseif p.piece == "Bridge" then
+					table.insert(bridges, p)
+				end
+			end
+			for i, stone in stones do
+				seen += 1
+				for j = i + 1, #stones do
+					t.isTrue(apart(stone, stones[j]), `{entry.room.name}: two path stones overlap`)
+				end
+				for _, bridge in bridges do
+					t.isTrue(apart(stone, bridge), `{entry.room.name}: a path stone under a bridge`)
+				end
+			end
+		end
+		t.isTrue(seen > 0, "no room has path stones")
+	end)
 end

@@ -382,6 +382,15 @@ local function cover(
 	end
 end
 
+--[[ How much of its size a path stone `stone` keeps so that, turned up to
+     `turn` radians, it stops `STONE_GAP` short of the next one
+     `spacing` studs up the path: 1 where it already does. ]]
+local STONE_GAP = 0.1
+function KitLayout.stoneFit(stone: Vector3, spacing: number, turn: number): number
+	local reach = stone.Z * math.cos(turn) + stone.X * math.sin(turn)
+	return math.min(1, (spacing - STONE_GAP) / reach)
+end
+
 --[[ A seed from the arena's name, so a room is the same every time. ]]
 function KitLayout.seed(name: string): number
 	local seed = 7
@@ -469,6 +478,17 @@ function KitLayout.build(
 	local stone = if stonePiece
 		then stonePiece.size * kit.scale * Vector3.new(0.9, 0.45, 0.9)
 		else Vector3.new(kit.pathSpacing * 0.8, 0.06, kit.pathSpacing * 0.8)
+	--[[ No stone ever lies over the next: at its furthest turn it reaches
+	     `STONE_GAP` short of it, and is made smaller if it would not.
+	     The Cliffs' slate tiles are 3.645 studs at a spacing of 3.6, and
+	     two tiles of one height sharing a strip of floor flicker (owner,
+	     2026-12-07, on a phone: "there is still major clipping on the
+	     arena"). ]]
+	local turn = kit.pathTurn or 0.25
+	if stonePiece then
+		local fit = KitLayout.stoneFit(stone, kit.pathSpacing, turn)
+		stone = Vector3.new(stone.X * fit, stone.Y, stone.Z * fit)
+	end
 	local phase = rng:NextNumber() * math.pi * 2
 	local z = room.spawn.Z - kit.pathSpacing
 	local path: { Vector3 } = {}
@@ -480,7 +500,7 @@ function KitLayout.build(
 				table.insert(pieces, {
 					piece = "SteppingStone",
 					base = at,
-					yaw = (rng:NextNumber() - 0.5) * 0.5,
+					yaw = (rng:NextNumber() - 0.5) * 2 * turn,
 					size = stone,
 					cover = false,
 				})
@@ -561,6 +581,18 @@ function KitLayout.build(
 				local stones = KitLayout.piece(kit, "StreamStones")
 				if bridge and math.abs(mid) < 3 then
 					local own = bridge.size * kit.scale
+					--[[ The path's stones stop at the bridge: one laid
+					     in the gap stood inside its deck. ]]
+					for index = #pieces, 1, -1 do
+						local other = pieces[index]
+						if
+							other.piece == "SteppingStone"
+							and math.abs(other.base.X - mid) < (gap + other.size.X) / 2
+							and math.abs(other.base.Z - bandZ) < (span + 3 + other.size.Z) / 2
+						then
+							table.remove(pieces, index)
+						end
+					end
 					table.insert(pieces, {
 						piece = "Bridge",
 						base = Vector3.new(mid, 0, bandZ),

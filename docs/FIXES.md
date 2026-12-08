@@ -16,6 +16,50 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Windswept Cliffs: clouds and wind blew through the spires and the cliff; the path's slate tiles lay over each other (2026-12-07)
+
+**Seen** by the owner on a real phone, in every room of area 5: "there is still major clipping on the
+arena and outer arena". Asked what it looks like, all three: pieces stuck in each other, pieces sliding
+through each other as they walk, and flicker.
+
+**The moving sky went through the scenery.** `Fx/SkyDrift` (the outer arena's second pass, 2026-12-05)
+sent eight block clouds straight across the sky at the cloud sea's height and wind streaks across the
+strips past the walls, neither looking at what stood in the way. Measured against the outer arena's own
+blocks (`windswept_cliffs_outer_arena_roblox.glb`, 4,286 of them): 367 of 400 cloud crossings passed
+through the slate of a spire, a floating rock, the next plateau or the room's own cliff; a cloud was
+inside slate 33% of the time and inside the cloud sea's banks 43% of it, so of eight clouds two or three
+were always in something; and 740 of 2,000 streak runs (37%) went through a spire, a flag line or a
+floating rock. **Fix:** `Shared/Util/SkyLanes` reads the scenery's pieces (`Config/WindsweptForest`) and
+the room as boxes. A cloud now lives in one stretch of clear air (at least `driftRun` 16 studs for its
+centre, `driftGap` 1 stud to spare all round), fades in over `driftFade` 4 studs at the upwind end and
+out before the downwind one, then takes a fresh stretch; they drift at -3.4 to -3.3, where a cloud's
+underside clears the banks' tops (-5) and its heap stays under the room's floor (they were at -9 to
+-4.5). A streak starts only where its whole run is clear. 92% of depths across the sky still have a
+stretch to drift along, 40 studs long on average.
+
+**The path's slate tiles overlapped at one height.** A path stone is its kit piece at 0.9 of its size:
+3.645 studs for the Cliffs' floor tile, at a spacing of 3.6, each turned up to a quarter radian. Every
+tile lay over the next (61 pairs across the six rooms' layouts), two faces in one plane, which is what
+flickers; and in the bridge rooms one tile lay in the gap the bridge stands in, inside its deck.
+**Fix:** `KitLayout.stoneFit` makes a stone no bigger than fits short of the next at its furthest turn
+(0.1 studs to spare), the Cliffs' tiles lie square to the room as the sheet's do (`ArenaKits`
+`pathTurn = 0`; 3.5 studs now), and the stones stop at a bridge. No other kit's stones change size or
+place (every kit room compared before and after).
+
+**Looked for and not found:** flush faces inside the outer arena's model and the ten kit pieces
+(`clipping-tools/zfight.py`: none but the wind streak's own two layers, 0.02 studs apart in game, and
+the floor tile's moss, the same); kit pieces inside the outer arena's blocks (none in any of the six
+rooms).
+
+**Held by** `tests/SkyLanes.spec` (every stretch a cloud is given, and every streak start that passes,
+checked against every piece along its whole length; the clouds over the sea and under the floor; enough
+clear air left) and `tests/KitLayout.spec` ("no path stone lies over the next or under a bridge", every
+kit room).
+
+STUDIO_NOTE
+
+---
+
 ## Co-op: a teammate had no name over their head on a phone, and nothing under them to tell them from you (2026-12-06)
 
 **Seen** by the owner playing with a friend: "there needs to be the name of your teammate ingame and

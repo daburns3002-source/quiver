@@ -148,7 +148,7 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
    weird. include mythic skins and make it look not so ai".
 2. Both laid out from the game's art with PIL, no heroes (PR #796). Owner: "i liked the style of the
    pictures before with the player models just execute them better".
-3. A drawn Ranger with the real cards set on top, and 20 drawn again with Mythics (never merged). Owner:
+3. A drawn Ranger with the real cards set on top, and 20 drawn again with Mythics (PR #797). Owner:
    "no make them how they were before, the first card thumbnail was good".
 4. **So 11 is the first try again, as it was drawn** (its bow is right: string on the left, arrows
    flying right, as the game's icon). **20 is the drawn MYTHIC SKINS!** of round 3: the same picture as

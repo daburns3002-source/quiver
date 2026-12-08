@@ -16,6 +16,11 @@
 	area (`Run/Party`), over the loading screen. The profile's
 	`cutscenesSeen` keeps it from playing again.
 
+	Thornwood's overlays are the engine's own (`Config/StoryMotion`); each
+	later area brings its own with its `Look` (`worldFx`, `screenFx`):
+	bubbles and a bell's rings, glowcaps and bog water, rain and lightning,
+	snow and an avalanche.
+
 	Keyed by `Config/Economy` area key. An area missing here has none yet.
 ]]
 
@@ -45,6 +50,10 @@ export type Cutscene = {
 
 local AreaCutscenes: { [string]: Cutscene } = {
 	Thornwood = require(script.Thornwood) :: Cutscene,
+	DrownedVillage = require(script.DrownedVillage) :: Cutscene,
+	BogheartCaverns = require(script.BogheartCaverns) :: Cutscene,
+	WindsweptCliffs = require(script.WindsweptCliffs) :: Cutscene,
+	FrostpeakPass = require(script.FrostpeakPass) :: Cutscene,
 }
 
 return table.freeze(AreaCutscenes)

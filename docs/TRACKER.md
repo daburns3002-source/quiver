@@ -96,6 +96,10 @@ Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
 
+### The four new area cutscenes (2026-12-08)
+
+- **The Bell (Drowned Village), The Island (Bogheart Caverns), The Bridge (Windswept Cliffs), The Sneeze (Frostpeak Pass)** (docs/STORY.md, "Area cutscenes"): each plays once, right after the boss before it falls (or the first time you enter its area if you were already past that boss), with SKIP. Ported from your four Claude Design clips: the same pictures, camera moves, lengths and pixel overlays. Seen in Studio 2026-12-08: all 168 picture halves load, each cutscene plays through and ends on time, one or two moments of each looked at (bubbles in the flooded street, the bulge before Tollcrab, the glowing island, the Roc's screech, Rimeheart's roar), and entering the Drowned Village by its portal starts The Bell. **Not seen:** any of them start to finish by a person, on a phone (a tall screen shows the landscape camera cropped to the middle, as Thornwood's does), or after a real boss win for these four. **Not heard:** the boss sounds picked for the big moments (the bell's ring, Gulp's inhale, the Roc's scream and thunder, Rimeheart's pound and roar) were chosen by name, not by ear. Judge the timing of those sounds and whether any overlay sits wrong.
+
 ### The mini bosses' own models (2026-12-08)
 
 - **Mossmaul (1-3), Thornhusk (2-3), Rowback (3-4), Gloomwing (4-5)** (docs/PROGRESSION.md, "Models of their own"): play each level's last room. Judge how hard each is (their numbers are the giants' they replaced, never played by a person), whether the borrowed sounds fit, the card pictures (3D renders of the models, where every other enemy's is a 2D drawing), and Gloomwing leaned back so its wings show from above.

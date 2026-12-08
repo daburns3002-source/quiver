@@ -33,7 +33,16 @@
 	  strength), `darken` a black veil from and to, `shift` cut-outs of the
 	  picture that wobble, `glow` eyes lit at frames (`glowStyle`), `twang`
 	  lines either side of a plucked strand, `pulse` a bright spark along a
-	  strand at a height, `webs` strands zipping shut across the screen.
+	  strand at a height, `webs` strands zipping shut across the screen;
+	- the later areas' camera: a kick may come `kicks[3]` seconds after its
+	  frame, `sway` side to side {px, radians a second, 1 to count from the
+	  group's start}, a rumble growing to `rumbleTo` with the move, a
+	  tremble `ramp` {from, to} across the group, one slow `breath` of zoom,
+	  and `flashes` {frame, seconds after, peak, seconds};
+	- `fx`: what an area's own overlays need, by name. Each later area
+	  draws its own (bubbles, rain, snow, sparks) with `Look.worldFx` (moves
+	  with the group's camera) and `Look.screenFx` (across the screen),
+	  ported from its Design's functions and handed the engine's `Pen`.
 
 	The King's cutscene is `StoryMotion` itself (a `Look`); each area's has
 	its own `Look` in `Config/AreaCutscenes`.
@@ -71,7 +80,122 @@ export type Group = {
 	twang: { number }?,
 	pulse: number?,
 	webs: boolean?,
+	sway: { number }?,
+	rumbleTo: number?,
+	ramp: { number }?,
+	breath: number?,
+	flashes: { { number } }?,
+	fx: { [string]: any }?,
 }
+
+--[[ The blocks drawn over a group or the screen: stage pixels, whole. ]]
+export type Rects = {
+	n: number,
+	x: { number },
+	y: { number },
+	w: { number },
+	h: { number },
+	colour: { Color3 },
+	alpha: { number },
+}
+
+export type Cam = { s: number, tx: number, ty: number }
+
+--[[ A group with its times: its first frame's start, its last frame's
+     end, and from when to when it is on screen. ]]
+export type Timed = {
+	g: Group,
+	gs: number,
+	ge: number,
+	dIn: number,
+	a: number,
+	b: number,
+}
+
+--[[ What `Util/StoryMotion` hands an area's own overlays to draw with:
+     the Designs' helpers, the same numbers. `sprite` draws a pixel sprite
+     of the look at `p` px a pixel; `block` a block on the stage; `ring`
+     a ring of blocks; `worldBlock` and `hollow` a block and an outline
+     in frame pixels, moved with `cam`; `window` how strongly the groups
+     whose `fx[key]` is set show now (true is 1). `screen` is the camera
+     that moves nothing. ]]
+export type Pen = {
+	sprite: (
+		r: Rects,
+		stage: Vector2,
+		name: string,
+		p: number,
+		x: number,
+		y: number,
+		scale: number,
+		op: number,
+		cam: Cam
+	) -> (),
+	block: (
+		r: Rects,
+		stage: Vector2,
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+		colour: Color3,
+		op: number
+	) -> (),
+	ring: (
+		r: Rects,
+		stage: Vector2,
+		cx: number,
+		cy: number,
+		radius: number,
+		sy: number,
+		op: number,
+		cam: Cam,
+		colour: Color3?
+	) -> (),
+	worldBlock: (
+		r: Rects,
+		stage: Vector2,
+		cam: Cam,
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+		colour: Color3,
+		op: number
+	) -> (),
+	hollow: (
+		r: Rects,
+		stage: Vector2,
+		cam: Cam,
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+		th: number,
+		colour: Color3,
+		op: number
+	) -> (),
+	window: (list: { Timed }, t: number, key: string, fade: number) -> number,
+	env: (t: number, a: number, b: number, f: number) -> number,
+	rnd: (i: number) -> number,
+	c01: (v: number) -> number,
+	lerp: (a: number, b: number, u: number) -> number,
+	snapPx: (v: number, g: number) -> number,
+	screen: Cam,
+}
+
+--[[ An area's overlays on one group (`starts`: when each frame starts)
+     and across the screen. ]]
+export type WorldFx = (
+	pen: Pen,
+	r: Rects,
+	stage: Vector2,
+	timed: Timed,
+	t: number,
+	starts: { number },
+	cam: Cam
+) -> ()
+export type ScreenFx = (pen: Pen, r: Rects, stage: Vector2, list: { Timed }, t: number) -> ()
 
 --[[ Boxes cut from frame `frame` (stage pixels {x, y, w, h}) that slide
      `amp` px along `axis` ("x" or "y"), `freq` radians a second. ]]
@@ -126,6 +250,9 @@ export type Look = {
 	pulseColour: Color3?,
 	pulseHead: Color3?,
 	webColour: Color3?,
+	--[[ The area's own overlays (`Group.fx`). ]]
+	worldFx: WorldFx?,
+	screenFx: ScreenFx?,
 }
 
 local LANDSCAPE: { Group } = {

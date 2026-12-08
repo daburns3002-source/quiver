@@ -16,6 +16,7 @@
 ]]
 
 local StoryMotion = require(script.Parent.Parent.StoryMotion)
+local StoryReframe = require(script.Parent.Parent.Parent.Util.StoryReframe)
 local StoryTimeline = require(script.Parent.Parent.Parent.Util.StoryTimeline)
 
 local POOL_OUT = Color3.fromRGB(191, 255, 122)
@@ -173,6 +174,28 @@ local LANDSCAPE: { StoryMotion.Group } = {
 		rumble = 1,
 		fx = { lant = { pts = { { 90, 170 }, { 1115, 168 } } } },
 	},
+}
+
+--[[ The tall screen's own camera, by group: a tall screen shows a strip
+     of each frame about 405 px wide, so a shot's subject is centred, a
+     wide shot is panned across, and the pushes are gentler. ]]
+local PORTRAIT: { [number]: { [string]: any } } = {
+	[1] = { s = { 1.0, 1.08 }, c = { { 420, 360 }, { 940, 330 } } },
+	[2] = { s = { 1.05, 1.1 }, c = { { 420, 420 }, { 790, 300 } } },
+	[3] = { s = { 1.0, 1.06 }, c = { { 500, 360 }, { 900, 380 } } },
+	[4] = { s = { 1.0, 1.1 }, c = { { 700, 380 }, { 820, 420 } } },
+	[5] = { s = { 1.05, 1.12 }, c = { { 740, 380 }, { 900, 430 } }, ec = "drift" },
+	[6] = { s = { 1.0, 1.1 }, c = { { 480, 340 }, { 860, 420 } } },
+	[7] = { s = { 1.0, 1.06 }, c = { { 760, 380 }, { 770, 400 } } },
+	[8] = { s = { 1.0, 1.0 }, c = { { 400, 380 }, { 880, 360 } } },
+	[9] = { s = { 1.04, 1.04 }, c = { { 420, 380 }, { 920, 380 } } },
+	[10] = { s = { 1.0, 1.12 }, c = { { 640, 400 }, { 640, 440 } } },
+	[11] = { s = { 1.04, 1.1 }, c = { { 560, 400 }, { 700, 400 } }, ec = "drift" },
+	[12] = { s = { 1.0, 1.04 }, c = { { 340, 400 }, { 920, 400 } } },
+	[13] = { s = { 1.0, 1.12 }, c = { { 640, 380 }, { 650, 430 } } },
+	[14] = { s = { 1.0, 1.04 }, c = { { 650, 380 }, { 670, 340 } } },
+	[15] = { s = { 1.2, 1.0 }, c = { { 640, 300 }, { 660, 380 } } },
+	[16] = { s = { 1.06, 1.0 }, c = { { 380, 380 }, { 880, 380 } }, ec = "drift" },
 }
 
 --[[ A stepped, filled ellipse of 8 px rows. ]]
@@ -382,12 +405,12 @@ local look: StoryMotion.Look = {
 		speed = { x = 480, span = 900, y = 170, h = 400, fade = 120, back = true },
 		zoomFrom = Vector2.new(640, 300),
 	},
-	--[[ The portrait stage, until its own Design pass: the landscape
-	     groups, the mist spread across a tall screen. ]]
+	--[[ The tall screen: the landscape groups under `PORTRAIT`'s
+	     camera, the mist spread across a tall screen. ]]
 	portrait = {
 		stage = Vector2.new(720, 1280),
 		base = 1280 / 720,
-		groups = LANDSCAPE,
+		groups = StoryReframe(LANDSCAPE, PORTRAIT),
 		fireflies = { count = 0, x = 0, w = 0, h = 0 },
 		fallX = { 0, 0 },
 		speed = { x = 380, span = 460, y = 380, h = 520, fade = 100, back = true },

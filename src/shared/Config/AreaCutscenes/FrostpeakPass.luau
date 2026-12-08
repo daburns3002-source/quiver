@@ -17,6 +17,7 @@
 ]]
 
 local StoryMotion = require(script.Parent.Parent.StoryMotion)
+local StoryReframe = require(script.Parent.Parent.Parent.Util.StoryReframe)
 local StoryTimeline = require(script.Parent.Parent.Parent.Util.StoryTimeline)
 
 local WHITE = Color3.fromRGB(255, 255, 255)
@@ -150,6 +151,25 @@ local LANDSCAPE: { StoryMotion.Group } = {
 		e = "drift",
 		fx = { roar = { 668, 152 }, fall = 1 },
 	},
+}
+
+--[[ The tall screen's own camera, by group: a tall screen shows a strip
+     of each frame about 405 px wide, so a shot's subject is centred, a
+     wide shot is panned across, and the pushes are gentler. ]]
+local PORTRAIT: { [number]: { [string]: any } } = {
+	[1] = { s = { 1.0, 1.0 }, c = { { 300, 380 }, { 860, 360 } } },
+	[2] = { s = { 1.0, 1.1 }, c = { { 650, 370 }, { 660, 390 } } },
+	[3] = { s = { 1.0, 1.04 }, c = { { 620, 360 }, { 760, 340 } } },
+	[4] = { s = { 1.3, 1.3 }, c = { { 330, 440 }, { 820, 280 } } },
+	[5] = { s = { 1.0, 1.06 }, c = { { 480, 380 }, { 780, 360 } } },
+	[6] = { s = { 1.0, 1.04 }, c = { { 580, 370 }, { 860, 370 } }, ec = "drift" },
+	[7] = { s = { 1.0, 1.06 }, c = { { 680, 360 }, { 670, 320 } } },
+	[8] = { s = { 1.0, 1.06 } },
+	[9] = { s = { 1.0, 1.08 }, c = { { 640, 340 }, { 760, 380 } } },
+	[10] = { c = { { 340, 360 }, { 940, 360 } } },
+	[11] = { s = { 1.0, 1.04 }, c = { { 320, 360 }, { 960, 360 } } },
+	[12] = { s = { 1.0, 1.06 }, c = { { 480, 380 }, { 1000, 360 } }, ec = "glide" },
+	[13] = { s = { 1.2, 1.0 }, c = { { 650, 280 }, { 650, 360 } } },
 }
 
 --[[ `n` sprites thrown from a point at `t0`, between two angles and two
@@ -435,12 +455,12 @@ local look: StoryMotion.Look = {
 		speed = { x = 480, span = 900, y = 170, h = 400, fade = 120, back = true },
 		zoomFrom = Vector2.new(640, 300),
 	},
-	--[[ The portrait stage, until its own Design pass: the landscape
-	     groups, the snow spread across a tall screen. ]]
+	--[[ The tall screen: the landscape groups under `PORTRAIT`'s
+	     camera, the snow spread across a tall screen. ]]
 	portrait = {
 		stage = Vector2.new(720, 1280),
 		base = 1280 / 720,
-		groups = LANDSCAPE,
+		groups = StoryReframe(LANDSCAPE, PORTRAIT),
 		fireflies = { count = 0, x = 0, w = 0, h = 0 },
 		fallX = { 0, 0 },
 		speed = { x = 380, span = 460, y = 380, h = 520, fade = 100, back = true },

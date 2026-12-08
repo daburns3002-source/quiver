@@ -367,6 +367,49 @@ JOBS["11-level-up-cards"] = (
     [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("arrowstorm"), HERO["ranger"], PLACE["glade"]],
 )
 
+# Two more the owner asked for (2026-12-08: "Do one with trails as well and another with secrets").
+T = base.C / "ui" / "trails"
+
+JOBS["26-trails"] = (
+    "THE PLACE is the Bogheart Caverns arena: a dim cavern room with a floor of dark teal-blue "
+    "stone tiles and glowing cyan mushrooms at its edges; keep the floor open, dark and "
+    "uncluttered so the trails read. Three heroes sprint across it from left to right in three "
+    "lanes, one behind another, seen from the side and a little above, each leaning hard into "
+    "the run, each big. Behind each hero a long glowing TRAIL streams along the floor from "
+    "their heels and curves away to the left edge of the picture, like a comet tail low to the "
+    "ground: a ribbon of small flat voxel tiles with small cubes floating off it, lighting the "
+    "floor around it in its own colour. Copy each trail from the RIGHT-HAND panel of its "
+    "attached sheet. In front, biggest: the ASSASSIN with the Mythic STARFALL trail (third "
+    "attached image, right panel): a glowing deep night-blue ribbon with an electric-blue core, "
+    "full of bright white and pale-gold PLUS-shaped stars (perfect crosses, not round), a few "
+    "bright stars trailing off it. In the middle: the RANGER with the ROYAL GOO trail (first "
+    "attached image, right panel): a thick see-through lime-green jelly ribbon a cube tall, "
+    "tiny gold crowns hovering over it, small goo cubes beside it. Behind: the ARCANIST with "
+    "the TIDE BELL trail (second attached image, right panel): glowing aqua water between two "
+    "rails of gold cubes, gold sparkles and aqua droplets rising off it. The three trails do "
+    "not cross. Words: 'TRAILS!' across the top. No other words.",
+    [T / "glade_raw.png", T / "drowned_raw.png", T / "mythic_raw.png", HERO["assassin"], HERO["ranger"], HERO["arcanist"], PLACE["caverns"]],
+)
+
+# The set's picture is this first try plus ONE Codex edit: the first try copied the Moss Slime too
+# closely (gold moss and mushrooms, no crown, too big), so the edit redrew only the slime as the
+# game's Golden Bloblin (`EnemyDesigns.GoldenBloblin`: a little plain gold slime in a crown, a red
+# gem, glowing eyes). The edit's prompt is kept in raw/edit/, the first try in raw/first/.
+JOBS["27-secrets"] = (
+    "THE PLACE is the Mossy Glade arena. The RANGER, big on the left, cut at the knees, runs "
+    "to the right with a wide excited grin, one hand reaching out, his bow in the other, "
+    "chasing the GOLDEN BLOBLIN: the small cube slime of the first attached picture, the same "
+    "shape and face, but made of shiny solid gold blocks (light gold on top, deep gold in the "
+    "shade), glowing, hopping away to the right and looking back with a cheeky grin, while "
+    "blue diamond gems (the second attached picture, copy it exactly) and gold sparkles burst "
+    "out behind it. Further back on the open floor stands a grey voxel boulder split by "
+    "glowing gold cracks, light leaking out of them. At the right edge, against the hedge "
+    "wall, a small wooden chest with gold bands sits half hidden under leafy plants, a warm "
+    "glow coming from under its lid. One big gold question mark floats over the boulder and "
+    "one over the chest. Words: 'SECRETS!' across the top. No other words.",
+    [enemy("moss_slime"), base.U / "shop" / "icons" / "Gem.png", HERO["ranger"], PLACE["glade"]],
+)
+
 base.HERE = HERE
 base.RAW = HERE / "raw"
 base.HEAD = HEAD

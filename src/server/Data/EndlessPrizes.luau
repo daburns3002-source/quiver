@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local PrizeRules = require(ReplicatedStorage.Shared.Util.PrizeRules)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -33,6 +34,7 @@ local RewardPickRules = require(ReplicatedStorage.Shared.Util.RewardPickRules)
 local ShopRules = require(ReplicatedStorage.Shared.Util.ShopRules)
 
 local Hatchery = require(script.Parent.Hatchery)
+local Luck = require(script.Parent.Luck)
 local PlayerData = require(script.Parent.PlayerData)
 local Rewards = require(script.Parent.Rewards)
 local RunSession = require(script.Parent.Parent.Run.RunSession)
@@ -76,7 +78,12 @@ function EndlessPrizes.crates(player: Player, index: number, n: number, least: s
 		elseif Pity.forced(since) and #mythics > 0 then
 			entry = mythics[random:NextInteger(1, #mythics)]
 		else
-			entry = ShopRules.roll(pool, random:NextNumber(), random:NextNumber())
+			-- a lucky open of the player's own, if they have one (`Data/Luck`)
+			local luck = LuckRules.crate(Luck.opens(player))
+			entry = ShopRules.roll(pool, random:NextNumber(), random:NextNumber(), luck)
+			if luck > 1 then
+				Luck.spend(player)
+			end
 		end
 		if entry then
 			profile.pity.crates[tostring(index)] = Pity.after(since, entry.rarity == "Mythic")

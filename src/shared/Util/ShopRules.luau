@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ClassList = require(script.Parent.ClassList)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local LaunchLocks = require(script.Parent.LaunchLocks)
+local LiveBoosts = require(script.Parent.LiveBoosts)
 local MergeRules = require(script.Parent.MergeRules)
 local Purse = require(script.Parent.Purse)
 local Sandbox = require(ReplicatedStorage.Shared.Config.Sandbox)
@@ -173,9 +174,13 @@ end
      holds (owner, 2026-10-28: "make the odds of pulling a mythic 1%"); a
      rarity the chest lacks gives its share to the other rarities, in
      proportion. For a chest with every
-     rarity that is exactly `crateOdds` over its total. ]]
+     rarity that is exactly `crateOdds` over its total.
+
+     Under `luck` (a player's own lucky open, `Util/LuckRules`; 1 without)
+     the Legendary and Mythic shares are that many times larger and the
+     others pay for it, as an egg's are (`Util/LiveBoosts.odds`). ]]
 local FIXED = { Mythic = true }
-local function shares(pool: { Entry }): { [string]: number }
+local function shares(pool: { Entry }, luck: number?): { [string]: number }
 	local full, present, fixed = 0, 0, 0
 	local has: { [string]: boolean } = {}
 	for _, odds in Shop.crateOdds do
@@ -206,19 +211,22 @@ local function shares(pool: { Entry }): { [string]: number }
 			out[rarity] = odds / present * rest
 		end
 	end
+	if luck and luck > 1 then
+		return LiveBoosts.odds(out, luck)
+	end
 	return out
 end
 
 --[[ Picks from a crate's pool: a rarity by its share (`shares`), then a
      weapon of it. `r1` and `r2` are uniform in [0, 1), from the server's
-     `Random`. ]]
-function ShopRules.roll(pool: { Entry }, r1: number, r2: number): Entry?
+     `Random`; `luck` is a lucky open's (`shares`). ]]
+function ShopRules.roll(pool: { Entry }, r1: number, r2: number, luck: number?): Entry?
 	local byRarity: { [string]: { Entry } } = {}
 	for _, entry in pool do
 		byRarity[entry.rarity] = byRarity[entry.rarity] or {}
 		table.insert(byRarity[entry.rarity], entry)
 	end
-	local share = shares(pool)
+	local share = shares(pool, luck)
 	local rarities = {}
 	local total = 0
 	for rarity in byRarity do
@@ -246,8 +254,9 @@ function ShopRules.roll(pool: { Entry }, r1: number, r2: number): Entry?
 end
 
 --[[ A weapon's chance (0..1) from crate `index`, as `roll` picks it: its
-     rarity's share, split evenly by the weapons of that rarity. ]]
-function ShopRules.chance(index: number, entry: Entry, class: string?): number
+     rarity's share, split evenly by the weapons of that rarity; under
+     `luck` for a lucky open. ]]
+function ShopRules.chance(index: number, entry: Entry, class: string?, luck: number?): number
 	local pool = ShopRules.cratePool(index, class)
 	local same = 0
 	for _, other in pool do
@@ -258,7 +267,7 @@ function ShopRules.chance(index: number, entry: Entry, class: string?): number
 	if same == 0 then
 		return 0
 	end
-	return (shares(pool)[entry.rarity] or 0) / same
+	return (shares(pool, luck)[entry.rarity] or 0) / same
 end
 
 --[[ Whether a player who has beaten `bossesBeaten` may open crate `index`

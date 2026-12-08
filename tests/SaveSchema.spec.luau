@@ -850,6 +850,37 @@ return function(t: TestRunner.Helper)
 		t.isTrue(SaveSchema.VERSION >= 37)
 	end)
 
+	--[[ Version 39: the FREE CHEST and the lucky opens it gives (owner,
+	     2026-12-07). ]]
+	t.test("version 39: the chest unopened and no lucky opens; a stored copy keeps both", function()
+		local fresh = SaveSchema.default()
+		t.isFalse(fresh.freeChest.favourite)
+		t.isFalse(fresh.freeChest.claimed)
+		t.equal(fresh.luckOpens, 0)
+		local old = SaveSchema.migrate({ version = 38, coins = 9 })
+		t.equal(old.version, SaveSchema.VERSION)
+		t.equal(old.coins, 9)
+		t.isFalse(old.freeChest.claimed, "an older save has not opened it")
+		t.equal(old.luckOpens, 0)
+		local stored: any = {
+			version = 39,
+			freeChest = { favourite = true, claimed = true, odd = 1 },
+			luckOpens = 7,
+		}
+		local kept = SaveSchema.migrate(stored)
+		t.isTrue(kept.freeChest.favourite and kept.freeChest.claimed)
+		t.equal(kept.luckOpens, 7)
+		local again = SaveSchema.migrate(kept)
+		t.isTrue(again.freeChest.claimed, "a saved copy reads back the same")
+		t.equal(again.luckOpens, 7)
+		-- junk is no flag and no count
+		local junk: any = { version = 39, freeChest = { claimed = "yes" }, luckOpens = -3.5 }
+		local cleaned = SaveSchema.migrate(junk)
+		t.isFalse(cleaned.freeChest.claimed)
+		t.equal(cleaned.luckOpens, 0)
+		t.isTrue(SaveSchema.VERSION >= 39)
+	end)
+
 	t.test("an older save moves onto the shorter areas", function()
 		local p = SaveSchema.migrate({
 			version = 33,

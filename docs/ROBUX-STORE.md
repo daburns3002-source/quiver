@@ -4,6 +4,34 @@ What the game sells for Robux (owner, 2026-11-13: "Yes, build them"). Prices are
 
 **Never sold:** boss items, Starfall, boss badges, and Mythics anywhere but a class bundle (owner, 2026-12-06: "there should be a mythic weapon bundle for each class"; until then no Mythic was sold at all). No energy and no timers.
 
+## The FREE CHEST (2026-12-07)
+
+Owner: "make sure that i have a free chest that gives double luck for the next 10 eggs and chests and 5000 coins and 100 gems for liking, favoriting, and joining the community". It costs nothing and is on the STORE because that is where a player looks for what they can get: the first banner on the strip, until it is opened. Once a player.
+
+**It is switched off until the community exists.** `Config/FreeChest.communityId` is 0, and while it is 0 the chest is not in the game at all (no banner, and both remotes do nothing). The owner's account owns no Roblox community yet (checked 2026-12-07). To switch it on: create the community on Roblox, keep it open for anyone to join (one that asks for approval leaves a player waiting, with the chest shut), and put its id (the number in its page's address) in `communityId`.
+
+**What Roblox lets a game know**, which decides how each step works:
+
+| Step | On the chest | Checked? |
+|---|---|---|
+| Like the game | Words only: LIKE THE GAME | **No.** Roblox shows no game who liked it, and has no prompt for it. The chest asks and cannot tell |
+| Favorite | A button that opens Roblox's favourite prompt; green FAVORITED when accepted | The client says the prompt was accepted (`Remotes.FreeChestFavourite`). The server cannot see a favourite, so a cheat could say so untruthfully, for this one chest |
+| Join the community | A button that opens Roblox's join prompt; green JOINED when in | **Yes, by the server**, when OPEN is pressed (`GroupService:GetGroupsAsync`, a fresh question each time; `Player:IsInGroupAsync` keeps its first answer for the whole visit and would miss a join made from the chest) |
+
+OPEN goes to the server, which answers with what came or with why not (FAVORITE THE GAME FIRST, JOIN THE COMMUNITY FIRST, TRY AGAIN IN A MOMENT). The chest is marked opened before anything is given.
+
+**What it gives** (`Config/FreeChest`): 5,000 coins, 100 gems, and 10 lucky opens.
+
+**Lucky opens** (`Util/LuckRules`, `Data/Luck`, the save's `luckOpens`). While a player has some, each egg hatched or chest opened by chance, bought or free, is rolled at double luck and uses one:
+
+- An egg: the Legendary and Mythic chances are doubled, on top of any boost running (a 2x weekend makes it 3x), and the other rarities give up the difference.
+- A chest: the same doubling of its Legendary and Mythic shares. Chests have no other luck, so this is the only time the Mythic's 1% is not 1%.
+- One that is not left to chance uses none: the hundredth's sure Mythic, a prize's guaranteed rarity.
+
+The odds on the Hatchery, the Blacksmith's chests and the ODDS panels are the next open's, so they show the doubled chances while any are left, with "2x LUCK: 7 LEFT" at the card's head.
+
+Roblox's Community Standards (read 2026-12-07) say nothing against a reward for a like, a favourite or a join. If that changes, or Roblox objects, set `communityId` to 0 and the chest is gone.
+
 ## Deals and class bundles (2026-12-06)
 
 Owner: "come up with cheap robux bundles", "they need to scale with the farthest arena reached", "Yes, build them", "a mythic weapon bundle for each class as well that it a starter bundle for 99 robux", "a 1 time purchase", "make the bundles look special". The rules are `src/shared/Util/BundleRules.luau` (pinned by `tests/BundleRules.spec.luau`).

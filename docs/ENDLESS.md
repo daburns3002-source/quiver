@@ -261,6 +261,34 @@ Its own lobby portal, in the row with the areas, **unlocked by beating 1-10**. E
 cards learned and no gear is a death at floor 6; clearing the first area's boss is the proof
 that the mode is worth opening.
 
+### The Endless guide (2026-12-07)
+
+Owner: "make sure that there is a tutorial telling the player what endless is after they beat
+area 1. showing them how to get there, how the mode works, and about the shop as well."
+
+The next time a player stands in the lobby with King Bloblin beaten, a card comes up, once ever:
+ENDLESS IS OPEN!, three pages with NEXT and then LET'S GO!.
+
+| Page | Says |
+|---|---|
+| THE RIFT GATE | the gate glows east of the fountain; follow the gold path and press PLAY |
+| HOW IT WORKS | floors never end and get harder; a card every 3 floors; a boss every 10, then a gift and push deeper, or BANK & LEAVE |
+| SOULSTONES | every boss floor pays them and they are kept on a fall; spent on eggs, crates and gear sets in the SOUL SHOP on the gate's screen |
+
+When it closes a gold arrow bobs over the gate with ENDLESS under it and gold tiles run from the
+player toward it, until they come within 16 studs, leave the lobby, or two minutes pass.
+
+- `Config/EndlessGuide`: the pages and the path's numbers. `{draft}` and `{boss}` in a page are
+  filled from `Balance.Endless`, so the card cannot disagree with the mode.
+- `Util/EndlessGuideRules`: who is owed it, the pages as read, when the path goes (pure,
+  `tests/EndlessGuide.spec`).
+- It is a first-time tip (`Config/Tips` key `EndlessGuide`), so the save's `tipsSeen` shows it
+  once and no schema changed. `UI/FirstTips` asks for it before anything else the profile says is
+  new, waits for the lobby to be free (no story beat, cutscene, loading screen, reveal or open
+  station), and opens `UI/EndlessGuide` in place of a tip plate; `Fx/EndlessPointer` draws the path.
+- A player who had beaten the King before this shipped sees it on their next lobby visit.
+  Studio's `UnlockAll` profile counts it as read.
+
 ## Leaderboard
 
 A board on `endlessBest`, following `Run/StoryLeaderboard`'s pattern and

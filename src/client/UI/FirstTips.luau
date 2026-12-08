@@ -12,6 +12,12 @@
 	item) is asked here in the lobby, and a first area past Mossy Glade in a
 	run.
 
+	One tip is not a plate: the Endless guide (`Config/EndlessGuide`), asked
+	in the lobby once King Bloblin has fallen and before anything else the
+	profile says is new. When its turn comes `UI/EndlessGuide`'s three-page
+	card opens instead, no other tip shows while it is up, and the gold
+	path to the gate starts as it closes (`Fx/EndlessPointer`).
+
 	Whether one may show is `Util/TipRules.due`, the one rule: never seen in
 	the save, not shown yet this visit. Once a tip is on screen the server
 	is told (`Remotes.TipSeen`) and keeps it, so it never shows again.
@@ -69,6 +75,10 @@ local Tips = require(ReplicatedStorage.Shared.Config.Tips)
 local UiPalette = require(ReplicatedStorage.Shared.Config.UiPalette)
 
 local Chunky = require(script.Parent.Chunky)
+local EndlessGuide = require(script.Parent.EndlessGuide)
+local EndlessGuideConfig = require(ReplicatedStorage.Shared.Config.EndlessGuide)
+local EndlessGuideRules = require(ReplicatedStorage.Shared.Util.EndlessGuideRules)
+local EndlessPointer = require(script.Parent.Parent.Fx.EndlessPointer)
 local MusicFx = require(script.Parent.Parent.Fx.MusicFx)
 local PadFocus = require(script.Parent.PadFocus)
 local Reveal = require(script.Parent.Reveal)
@@ -126,6 +136,8 @@ type Waiting = {
 }
 local queue: { Waiting } = {}
 local current: GuiObject? = nil
+--[[ The Endless guide's card is up (`UI/EndlessGuide`): no tip shows. ]]
+local guideUp = false
 local currentSpot: Spot? = nil
 --[[ Where the tip showing stands round the arena in a run, nil elsewhere:
      one above or below it rides on its end wall as the camera follows. ]]
@@ -449,7 +461,7 @@ local function pump()
 			table.remove(queue, i)
 		end
 	end
-	if seen == nil or gui == nil or current ~= nil then
+	if seen == nil or gui == nil or current ~= nil or guideUp then
 		return
 	end
 	--[[ The first one waiting that may come up now: the quiet since the
@@ -491,7 +503,17 @@ local function pump()
 		return
 	end
 	shown[waiting.key] = true
-	draw(waiting.key, waiting.spot)
+	if waiting.key == EndlessGuideConfig.tip then
+		-- its own card, and the way to the gate once it has been read
+		guideUp = true
+		EndlessGuide.open(function()
+			guideUp = false
+			lastGone = os.clock()
+			EndlessPointer.begin()
+		end)
+	else
+		draw(waiting.key, waiting.spot)
+	end
 	Remotes.event(Remotes.TipSeen):FireServer(waiting.key)
 end
 
@@ -571,6 +593,10 @@ local function look()
 		local profile = latest
 		if not profile then
 			return
+		end
+		-- first, so nothing else the profile says is new comes before it
+		if EndlessGuideRules.owed(profile.bossesBeaten) then
+			ask(EndlessGuideConfig.tip, true)
 		end
 		if next(profile.pets) ~= nil then
 			ask("FirstPet", true)

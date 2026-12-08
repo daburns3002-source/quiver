@@ -134,6 +134,13 @@ Tips.tips = {
 	EndlessCheckpoint = {
 		text = "Take a gift and *push deeper*, or [BANK & LEAVE] with your Soulstones.",
 	},
+	--[[ The Endless guide, once King Bloblin has fallen: not a plate but a
+	     three-page card (`Config/EndlessGuide`, `UI/EndlessGuide`), kept
+	     here so the one rule and the save's `tipsSeen` show it once ever.
+	     These words are its short form and are not drawn. ]]
+	EndlessGuide = {
+		text = "Endless is open! *Follow the gold path* to the gate east of the fountain.",
+	},
 } :: { [string]: Tip }
 
 return Tips

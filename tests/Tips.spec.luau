@@ -37,6 +37,7 @@ local ASKED = {
 	"NewArea",
 	"Defeat",
 	"EndlessCheckpoint",
+	"EndlessGuide",
 }
 
 return function(t: TestRunner.Helper)

@@ -20,6 +20,7 @@ local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local ClassLevels = require(ReplicatedStorage.Shared.Config.ClassLevels)
 local ClassList = require(script.Parent.ClassList)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local EndlessGuide = require(ReplicatedStorage.Shared.Config.EndlessGuide)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local SaveSchema = require(script.Parent.SaveSchema)
 local Trails = require(ReplicatedStorage.Shared.Config.Trails)
@@ -73,6 +74,10 @@ function StudioUnlock.apply(profile: SaveSchema.Profile)
 		end
 	end
 	profile.tutorialDone = true
+	--[[ The Endless guide is a card that waits for a press, owed by the
+	     first boss this has just marked beaten: a playtest profile has read
+	     it, or it would come up on every Play. ]]
+	profile.tipsSeen[EndlessGuide.tip] = true
 end
 
 return StudioUnlock

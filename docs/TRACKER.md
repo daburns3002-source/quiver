@@ -24,7 +24,7 @@ before this one.
 
 ## Waiting on the owner - a decision
 
-- **25 drawn thumbnails (2026-12-08), yours to pick and upload:** `assets/store/egg-style/` (`contact-sheet.jpg` shows them all), in the Steal an Egg look you asked for, drawn by Codex from the game's own sheets. Roblox shows at most ten on an experience. Say which to redo or what to add (`docs/STORE-PAGE.md`).
+- **25 drawn thumbnails (2026-12-08), yours to pick and upload:** `assets/store/egg-style/` (`contact-sheet.jpg` shows them all), in the Steal an Egg look you asked for, drawn by Codex from the game's own sheets. Roblox shows at most ten on an experience. Say which to redo or what to add (`docs/STORE-PAGE.md`). **Second set, same day, after "make it more in the style of my game ... but still eye catching":** the same 25 in `assets/store/game-style/` (its own `contact-sheet.jpg`), set in the real arenas and the lobby with voxel models and the lobby signs' gold lettering; no rainbow words or YOU! labels. Pick from either set.
 - **The rename to Arrowborne (2026-11-04), the part only you can do:** on the Creator Dashboard, the experience and place name and description, the group if it carries the old name, and the icon and thumbnails.
 
 Nothing moves on these until you answer, so they keep their full detail.

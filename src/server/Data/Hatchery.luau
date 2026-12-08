@@ -29,6 +29,8 @@ local Sandbox = require(ReplicatedStorage.Shared.Config.Sandbox)
 
 local Analytics = require(script.Parent.Analytics)
 local Boosts = require(script.Parent.Boosts)
+local Luck = require(script.Parent.Luck)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local Passes = require(script.Parent.Passes)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local PlayerData = require(script.Parent.PlayerData)
@@ -77,7 +79,11 @@ type Result = { pet: string, new: boolean }
 --[[ Rolls `n` of an egg's pool for a player and keeps every pet, the
      pity counted; what hatched goes straight into any empty slot open to
      them, rarest first (`EggRules.fill`; until 2026-11-14 only a player's
-     very first pet did). A slot the player filled is never changed. ]]
+     very first pet did). A slot the player filled is never changed.
+
+     `pool` is the egg's at the luck running. While the player has lucky
+     opens of their own (`Data/Luck`, `Util/LuckRules`) each egg left to
+     chance is rolled from the luckier pool instead and uses one. ]]
 local function rollEggs(
 	player: Player,
 	profile: any,
@@ -88,12 +94,21 @@ local function rollEggs(
 	local results: { Result } = {}
 	local hatched: { string } = {}
 	local mythics = Pity.mythics(pool)
+	local lucky: { EggRules.Entry }? = nil
 	for _ = 1, n do
 		-- the 100th egg since the last Mythic hatches one (`Util/Pity`)
 		local since = Pity.since(profile.pity.eggs, key)
-		local entry = if Pity.forced(since) and #mythics > 0
-			then mythics[random:NextInteger(1, #mythics)]
-			else EggRules.roll(pool, random:NextNumber())
+		local entry: EggRules.Entry?
+		if Pity.forced(since) and #mythics > 0 then
+			entry = mythics[random:NextInteger(1, #mythics)]
+		elseif Luck.opens(player) > 0 then
+			local luckier = lucky or EggRules.pool(key, LuckRules.egg(Boosts.luck(), 1))
+			lucky = luckier
+			entry = EggRules.roll(luckier, random:NextNumber())
+			Luck.spend(player)
+		else
+			entry = EggRules.roll(pool, random:NextNumber())
+		end
 		if entry then
 			profile.pity.eggs[key] = Pity.after(since, entry.rarity == "Mythic")
 			local new = Wallet.grantPet(player, entry.pet)

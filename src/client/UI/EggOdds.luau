@@ -22,6 +22,7 @@ local EggRules = require(ReplicatedStorage.Shared.Util.EggRules)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local OddsText = require(ReplicatedStorage.Shared.Util.OddsText)
 local RunHudRules = require(ReplicatedStorage.Shared.Util.RunHudRules)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -173,7 +174,9 @@ end
      (to show a Mythic they hold); nil keeps every Mythic a silhouette. ]]
 function EggOdds.open(eggKey: string, pets: { [string]: number }?)
 	local rows: { Row } = {}
-	for _, entry in EggRules.pool(eggKey, LiveState.luck()) do
+	-- at the luck the player's next egg is rolled at (`Util/LuckRules`)
+	local opens = LuckRules.read(Players.LocalPlayer:GetAttribute(LuckRules.ATTRIBUTE))
+	for _, entry in EggRules.pool(eggKey, LuckRules.egg(LiveState.luck(), opens)) do
 		local held = pets ~= nil and (pets[entry.pet] or 0) > 0
 		local row: Row = {
 			picture = ItemIcons.pet(entry.pet),
@@ -203,13 +206,15 @@ function EggOdds.openCrate(index: number, class: string?, weapons: { [string]: b
 		return
 	end
 	local rows: { Row } = {}
+	local opens = LuckRules.read(Players.LocalPlayer:GetAttribute(LuckRules.ATTRIBUTE))
+	local luck = LuckRules.crate(opens)
 	for _, entry in ShopRules.cratePool(index, class) do
 		local held = weapons ~= nil and weapons[entry.weapon] == true
 		local row: Row = {
 			picture = ItemIcons.weapon(entry.weapon),
 			name = entry.label,
 			rarity = entry.rarity,
-			chance = ShopRules.chance(index, entry, class),
+			chance = ShopRules.chance(index, entry, class, luck),
 			hidden = entry.rarity == "Mythic" and not held,
 		}
 		table.insert(rows, row)

@@ -246,6 +246,15 @@ Remotes.CodeAnswer = "CodeAnswer"
 --[[ Client → server: Roblox's favourite prompt has been shown
      (`UI/FavouritePrompt`), saved so it never shows again. ]]
 Remotes.FavouriteAsked = "FavouriteAsked"
+--[[ The FREE CHEST (`Config/FreeChest`, `Data/FreeChest`). Client → server:
+     `FreeChestFavourite`, Roblox's favourite prompt was accepted (the
+     client's word: the server cannot see a favourite), and
+     `FreeChestClaim`, "open it", which the server answers with
+     `FreeChestAnswer(ok, why)` once it has looked for the player in the
+     community itself: `why` is "Favourite", "Join" or "Wait" when not. ]]
+Remotes.FreeChestFavourite = "FreeChestFavourite"
+Remotes.FreeChestClaim = "FreeChestClaim"
+Remotes.FreeChestAnswer = "FreeChestAnswer"
 --[[ Server → every client: a Legendary or Mythic was rolled (`Data/Shoutouts`):
      who, "Pet" or "Weapon", the item's key, its rarity, and whether it came
      from another server. ]]

@@ -6,6 +6,10 @@
 	again. **No reward is attached**, and nothing on screen asks for it:
 	Roblox's prompt is the whole of it. Pure, so `tests/FavouriteRules.spec`
 	pins it.
+
+	The FREE CHEST (`Config/FreeChest`, 2026-12-07) is where a favourite is
+	rewarded, from its own button; a favourite accepted in this prompt
+	counts for it too (`UI/FreeChestSteps`).
 ]]
 
 local FavouriteRules = {}

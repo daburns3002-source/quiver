@@ -3194,3 +3194,38 @@ so the waits above are the least they can be. The lobby's hold is 12 s at most a
 those a slow picture still comes in after its screen. Not held for: the 251 preview models (other players'
 pets and weapons at Gear are not shown), thumbnails of other players, and Endless's later arenas, which
 are built at the floor that changes area.
+
+## A free chest for liking, favouriting and joining the community (2026-12-07)
+
+**Asked** — the owner: "make sure that i have a free chest that gives double luck for the next 10 eggs and
+chests and 5000 coins and 100 gems for liking, favoriting, and joining the community as well".
+
+**What was there** — Roblox's favourite prompt once ever after a boss win, with no reward (2026-11-18), a
+like goal that opens codes (`Data/LikeGoal`), and nothing for a community: the owner's account owns none.
+
+**Built** — the FREE CHEST, first banner on the STORE until it is opened, once a player (`Config/FreeChest`,
+`Util/FreeChestRules`, `Data/FreeChest`, `UI/FreeChestSteps`, `UI/RobuxStore`; `docs/ROBUX-STORE.md` has
+the table of what Roblox lets a game check). It gives 5,000 coins, 100 gems and 10 lucky opens. A lucky
+open (`Util/LuckRules`, `Data/Luck`, save version 39) doubles the Legendary and Mythic chances of the next
+egg or chest left to chance, bought or free, and the odds on screen are the next open's.
+
+**Switched off as shipped** — `communityId = 0`, so the chest is not in the game. It goes on when the owner
+has a community and its id is put there.
+
+**Seen in Studio Play** (2026-12-07, with a community the test account is in put in the config for the one
+Play, then taken out): the banner over DEALS with LIKE THE GAME, FAVORITE, JOINED and a grey OPEN; OPEN
+before a favourite answers FAVORITE THE GAME FIRST; the favourite step turns to FAVORITED; OPEN then gives
++5,000 coins, +100 gems and 10 lucky opens, shows FREE CHEST!, and the banner goes; three more presses
+give nothing; 3 eggs, 3 chests, 3 eggs, 3 chests and 1 egg take the count 10, 7, 4, 1, 0, 0; the Hatchery
+at 7 left reads "2x LUCK: 7 LEFT" with the Mythic at 2.000% and each Legendary at 3.500%, and the
+Blacksmith the same words with its Mythic at 2.041% (twice its 1.020%). In-Roblox suite 1673/1673.
+
+**Held by** — `tests/FreeChestRules.spec` (off with no community, once, a favourite and a member and
+nothing less), `tests/LuckRules.spec` (the count, the doubling of every egg's and every chest's lucky
+share with the odds still adding up, a roll that is a Mythic only when lucky), `tests/StoreLayout.spec`
+(the banner on the strip at both shapes), `tests/SaveSchema.spec` (version 39).
+
+**Not checked** — Roblox's two prompts themselves: the favourite step was made by sending what the prompt
+sends when accepted, and JOINED was read from a community the account was already in, so neither prompt
+was opened. A phone. A player who is not in the community (the server's refusal is held by the spec, not
+seen). The reveal after a lucky open still prints each prize's ordinary chance.

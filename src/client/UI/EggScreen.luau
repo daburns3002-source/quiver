@@ -15,6 +15,7 @@ local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Kit = require(script.Parent.Kit)
 local LiveBoosts = require(ReplicatedStorage.Shared.Util.LiveBoosts)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -31,6 +32,19 @@ local restored = false
 --[[ The luck the odds were last drawn at: a boost starting or ending
      redraws them (docs/LIVE-EVENTS.md). ]]
 local drawnLuck = 1
+--[[ The player's own lucky opens when the odds were drawn (`Util/LuckRules`,
+     the FREE CHEST's): each makes the next egg luckier. ]]
+local drawnOpens = 0
+
+local function luckyOpens(): number
+	return LuckRules.read(Players.LocalPlayer:GetAttribute(LuckRules.ATTRIBUTE))
+end
+
+--[[ The luck the next egg is rolled at: the boosts running, and the
+     player's own while they have a lucky open. ]]
+local function luckNow(): number
+	return LuckRules.egg(LiveState.luck(), luckyOpens())
+end
 --[[ The Server Luck, offered on the odds card unless PolicyService
      restricts paid random items for this player (or has not answered). ]]
 local function luckOffer(): (() -> ())?
@@ -129,7 +143,8 @@ function EggScreen.start()
 			end
 		end
 		local egg = Eggs.list[selected]
-		drawnLuck = LiveState.luck()
+		drawnLuck = luckNow()
+		drawnOpens = luckyOpens()
 		local pool = EggRules.pool(egg.key, drawnLuck)
 		local unlocked = EggRules.open(egg, if p then p.bossesBeaten else {})
 		local tiles = {}
@@ -172,7 +187,10 @@ function EggScreen.start()
 			verb = "HATCH",
 			noun = "PETS",
 			heading = "HATCHERY",
-			luck = if drawnLuck > 1 then LiveBoosts.times(drawnLuck) .. " LUCK!" else nil,
+			luck = if drawnOpens > 0
+				then `{LiveBoosts.times(drawnLuck)} LUCK: {drawnOpens} LEFT`
+				elseif drawnLuck > 1 then LiveBoosts.times(drawnLuck) .. " LUCK!"
+				else nil,
 			boost = luckOffer(),
 		}, control, press, affordable)
 	end
@@ -180,7 +198,8 @@ function EggScreen.start()
 	task.spawn(function()
 		while s.gui.Parent do
 			task.wait(1)
-			if s.isOpen() and not Reveal.busy() and LiveState.luck() ~= drawnLuck then
+			local moved = luckNow() ~= drawnLuck or luckyOpens() ~= drawnOpens
+			if s.isOpen() and not Reveal.busy() and moved then
 				s.open()
 			end
 		end

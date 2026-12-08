@@ -35,6 +35,8 @@ local Analytics = require(script.Parent.Analytics)
 local EndlessPrizes = require(script.Parent.EndlessPrizes)
 local Hatchery = require(script.Parent.Hatchery)
 local Lobby = require(script.Parent.Parent.Run.Lobby)
+local Luck = require(script.Parent.Luck)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local PlayerData = require(script.Parent.PlayerData)
 local Rewards = require(script.Parent.Rewards)
@@ -116,9 +118,17 @@ local function openCrate(player: Player, index: unknown, count: unknown, class: 
 	for _ = 1, n do
 		-- the 100th crate since the last Mythic is one (`Util/Pity`)
 		local since = Pity.since(if profile then profile.pity.crates else nil, tostring(index))
-		local entry = if Pity.forced(since) and #mythics > 0
-			then mythics[random:NextInteger(1, #mythics)]
-			else ShopRules.roll(pool, random:NextNumber(), random:NextNumber())
+		local entry: ShopRules.Entry?
+		if Pity.forced(since) and #mythics > 0 then
+			entry = mythics[random:NextInteger(1, #mythics)]
+		else
+			-- a lucky open of the player's own, if they have one (`Data/Luck`)
+			local luck = LuckRules.crate(Luck.opens(player))
+			entry = ShopRules.roll(pool, random:NextNumber(), random:NextNumber(), luck)
+			if luck > 1 then
+				Luck.spend(player)
+			end
+		end
 		if entry then
 			if profile then
 				profile.pity.crates[tostring(index)] = Pity.after(since, entry.rarity == "Mythic")

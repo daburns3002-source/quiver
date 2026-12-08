@@ -192,3 +192,32 @@ by a row-jump scan of the top of every uncut picture, and by eye on the sheet).
 of them at half size; no picture was read whole at full size. Some headlines sit close to the top edge
 (05's outline touches it). Drawn, not captured: the Endless tower on 17 is not a thing in the game, and
 a model can differ in detail from the one in game.
+
+## Two more, and the owner's picks so far (2026-12-08)
+
+The owner was sent numbered sheets of all 72 thumbnails ever made (screenshots 1-6, simulator
+style 7-31, the game look 32-56, earlier versions 57-72; the sheets, their key and the script are
+in `assets/store/game-style/raw/pick/` on the PC, not in git) and answered with the numbers to
+keep "so far", and: "Do one with trails as well and another with secrets".
+
+| # | Headline | What it shows |
+|---|---|---|
+| 26 | TRAILS! | The Assassin, the Ranger and the Arcanist sprinting across Bogheart Caverns, each with a trail from the trails' own Codex sheets: Mythic Starfall, Royal Goo, Tide Bell |
+| 27 | SECRETS! | The Ranger chasing the Golden Bloblin as it bursts into gems in Mossy Glade, the cracked rock and the hidden chest behind, a gold question mark over each |
+
+27 is its first try plus one Codex edit: the first try copied the Moss Slime too closely (gold moss
+and mushrooms on its head, no crown, too big), so the edit redrew only the slime as the game's
+Golden Bloblin, a little plain gold slime in a crown. The first try is in `raw/first/`.
+
+**Kept so far** (23, all in `assets/store/game-style/`; nothing else has been deleted, since the
+owner said "so far"):
+
+- From the set as it stands: `t02`, `t05`, `t07`, `t08`, `t09`, `t11` (Arrow Storm), `t12`, `t13`,
+  `t14`, `t15`, `t16`, `t21`, `t22`, `t24`, `t25`.
+- Earlier versions, brought back into the folder from git for it: `t10-multishot-horde`,
+  `t13-noob-vs-pro-first`, `t15-surrounded`, `t17-endless-tower`, `t20-rimeheart-chest-nap`,
+  `t22-deep-freeze`, `t23-warden-slam`, `t11-level-up-dual-bows`.
+
+Not picked so far: every screenshot, every simulator-style picture, and `t01`, `t03`, `t04`, `t06`,
+`t10` (Phoenix Arrow), `t17` (Endless Mode), `t18`, `t19`, `t20` (Weapon Skins), `t23`
+(Earthbreaker). Roblox shows at most ten.

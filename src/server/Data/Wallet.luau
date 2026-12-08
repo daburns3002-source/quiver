@@ -689,6 +689,28 @@ function Wallet.cutsceneOwed(player: Player, area: unknown): boolean
 	return profile ~= nil and CutsceneRules.owed(area, profile.cutscenesSeen)
 end
 
+--[[ The area whose cutscene a win over `area`'s boss owes `player`, if any
+     (`CutsceneRules.after`). ]]
+function Wallet.cutsceneAfter(player: Player, area: unknown): string?
+	local profile = PlayerData.get(player)
+	return if profile then CutsceneRules.after(area, profile.cutscenesSeen) else nil
+end
+
+--[[ The client says `area`'s cutscene has played after the boss before it
+     (`Remotes.CutsceneSeen`): kept only if that boss is beaten
+     (`CutsceneRules.mayMark`), so it cannot mark one it never earned. ]]
+function Wallet.sawCutsceneAfterBoss(player: Player, area: unknown)
+	local profile = PlayerData.get(player)
+	if
+		not profile
+		or not CutsceneRules.mayMark(area, profile.bossesBeaten, profile.cutscenesSeen)
+	then
+		return
+	end
+	profile.cutscenesSeen[area :: string] = true
+	changed(player, profile)
+end
+
 --[[ `area`'s cutscene has played for `player` (watched or skipped, at its
      loading screen, `Run/Party`): kept, so it never plays again. ]]
 function Wallet.sawCutscene(player: Player, area: unknown)

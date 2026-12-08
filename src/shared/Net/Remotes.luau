@@ -304,6 +304,14 @@ Remotes.ScreenOpened = "ScreenOpened"
 Remotes.StorySeen = "StorySeen"
 
 --[[
+	Client → server. An area's cutscene (`Config/AreaCutscenes`) has played
+	after the boss before it, watched or skipped: its area key. The server
+	writes it down (`Wallet.sawCutsceneAfterBoss`) only when that boss is
+	beaten and the cutscene is still owed.
+]]
+Remotes.CutsceneSeen = "CutsceneSeen"
+
+--[[
 	Client → server. A first-time tip (`Config/Tips`) has been on screen:
 	its key. The server keeps it (`Wallet.sawTip`) only for a tip, once, so
 	it never shows again (`Util/TipRules`).

@@ -20,6 +20,7 @@ local CutsceneRules = require(ReplicatedStorage.Shared.Util.CutsceneRules)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local SaveSchema = require(ReplicatedStorage.Shared.Util.SaveSchema)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local StoryBeats = require(ReplicatedStorage.Shared.Config.StoryBeats)
 local StoryMotion = require(ReplicatedStorage.Shared.Util.StoryMotion)
 local StoryTimeline = require(ReplicatedStorage.Shared.Util.StoryTimeline)
 local TestRunner = require(script.Parent.TestRunner)
@@ -232,6 +233,35 @@ return function(t: TestRunner.Helper)
 				end
 			end
 		end
+	end)
+
+	t.test("a win over a boss owes the next area's cutscene, once", function()
+		-- the King's fall owes Thornwood's; seen, it owes nothing
+		t.equal(CutsceneRules.after("MossyGlade", {}), "Thornwood")
+		t.equal(CutsceneRules.after("MossyGlade", nil), "Thornwood")
+		t.isNil(CutsceneRules.after("MossyGlade", { Thornwood = true }))
+		-- the last boss has no area after it, and a made-up area none
+		t.isNil(CutsceneRules.after("FrostpeakPass", {}))
+		t.isNil(CutsceneRules.after("Nowhere", {}))
+		t.isNil(CutsceneRules.after(nil, {}))
+		-- an area whose next has no cutscene yet owes none
+		for at, area in StoryBeats.order do
+			local nextArea = StoryBeats.order[at + 1]
+			if nextArea and not AreaCutscenes[nextArea] then
+				t.isNil(CutsceneRules.after(area, {}), `{area} has none to follow it yet`)
+			end
+		end
+	end)
+
+	t.test("a client may mark one seen only after the boss before it", function()
+		t.equal(CutsceneRules.before("Thornwood"), "MossyGlade")
+		t.isNil(CutsceneRules.before("MossyGlade"))
+		t.isTrue(CutsceneRules.mayMark("Thornwood", { MossyGlade = true }, {}))
+		t.isFalse(CutsceneRules.mayMark("Thornwood", {}, {}))
+		t.isFalse(CutsceneRules.mayMark("Thornwood", nil, nil))
+		t.isFalse(CutsceneRules.mayMark("Thornwood", { MossyGlade = true }, { Thornwood = true }))
+		t.isFalse(CutsceneRules.mayMark("MossyGlade", { MossyGlade = true }, {}))
+		t.isFalse(CutsceneRules.mayMark(7, { MossyGlade = true }, {}))
 	end)
 
 	t.test("it plays once per player, and only for an area that has one", function()

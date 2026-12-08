@@ -8,9 +8,13 @@
 	Each is made as the King's was (`Config/Story`, `Config/StoryMotion`):
 	Codex frames from an approved storyboard, animated in Claude Design, and
 	ported number for number into a `Look` that `Util/StoryMotion` draws and
-	`UI/StoryCutscene` plays. One plays once per player, the first time they
-	load into a level of its area (`Run/Party`), over the loading screen,
-	with SKIP; the profile's `cutscenesSeen` keeps it from playing again.
+	`UI/StoryCutscene` plays. One plays once per player, with SKIP: right
+	after the boss before it falls, as they leave Victory (owner,
+	2026-12-07: "to get the player excited to fight the next boss";
+	`UI/StoryBeat`, `Util/CutsceneRules.after`), or, for a player who was
+	past that boss already, the first time they load into a level of its
+	area (`Run/Party`), over the loading screen. The profile's
+	`cutscenesSeen` keeps it from playing again.
 
 	Keyed by `Config/Economy` area key. An area missing here has none yet.
 ]]

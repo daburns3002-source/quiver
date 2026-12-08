@@ -877,6 +877,12 @@ Inbound.on(Remotes.StorySeen, function(player, area)
 	Wallet.sawStory(player, area)
 end)
 
+--[[ An area's cutscene watched or skipped after the boss before it
+     (`Config/AreaCutscenes`); kept only for a boss this player has beaten. ]]
+Inbound.on(Remotes.CutsceneSeen, function(player, area)
+	Wallet.sawCutsceneAfterBoss(player, area)
+end)
+
 --[[ The title or the story on this player's screen, for the onboarding
      funnel (`Data/Analytics`): only from a player still on the title, and
      only a step a client can see (`Analytics.clientStep`). ]]

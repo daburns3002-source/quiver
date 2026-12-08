@@ -49,6 +49,11 @@ function MiniBossRules.grown(
 	if spec.own then
 		return config
 	end
+	--[[ A mini boss with a body of its own: its own archetype, as it is. ]]
+	local as = if spec.as then (Balance.Benched :: any)[spec.as] :: Balance.EnemyConfig? else nil
+	if as then
+		return as
+	end
 	local grown = table.clone(config)
 	grown.hitboxSize = config.hitboxSize * MiniBosses.size
 	grown.bodyScale = (config.bodyScale or 1) * MiniBosses.size

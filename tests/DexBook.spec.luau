@@ -115,7 +115,7 @@ return function(t: TestRunner.Helper)
 		end
 		for key, enemy in NewEnemies.enemies do
 			local carded = not enemy.benched and enemy.picture ~= ""
-			t.equal(inBook[key] == true, carded and not enemy.spawn, key)
+			t.equal(inBook[key] == true, carded and not enemy.spawn and not enemy.miniBoss, key)
 		end
 	end)
 

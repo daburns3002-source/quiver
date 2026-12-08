@@ -110,6 +110,16 @@ export type ImportedDesign = {
 	     `Balance.EnemyConfig.flies`): it is fitted into what is left above
 	     that, so its shadow is on the floor and its body in the air. ]]
 	lift: number?,
+	--[[ Degrees the model is turned about Y before it is fitted, for a
+	     Design model drawn facing along X (the Rowback). ]]
+	turn: number?,
+	--[[ Its own strike clip, for a lunge it lands where it stands (the
+	     Mossmaul's Slam): started so that the clip's `hit` second falls as
+	     the ring lands, the wind-up before it being `Attack wind-up`. ]]
+	strike: { clip: string, hit: number }?,
+	--[[ The clip it shows while a lunge travels, where it has no `Charge`
+	     (the Gloomwing's Flap as it swoops). ]]
+	dive: string?,
 }
 
 --[[ Set on every part `EnemyModel` builds, so the client can find a body to
@@ -758,6 +768,13 @@ local ditchEel: Design = { shadow(3.4, 3.4, 4.2) }
 local bellRinger: Design = { shadow(3, 2.6, 4) }
 local toxicToad: Design = { shadow(4, 4, 3) }
 
+--[[ The mini bosses with their own models (2026-12-08, `Config/MiniBosses`
+     `as`): each a shadow under its imported model. Without a design here an
+     archetype is built as a bare hitbox (`EnemyModel.designFor`). ]]
+local mossmaul: Design = { shadow(5, 7.4, 3.6) }
+local rowback: Design = { shadow(4, 10.2, 2.7) }
+local gloomwing: Design = { shadow(5, 4, 5) }
+
 local hollowFisherman: Design = {
 	shadow(3.2, 2.8, 3.6),
 	{
@@ -931,6 +948,10 @@ local EnemyDesigns = {
 	Shellback = shellback,
 	ToxicToad = toxicToad,
 	GrandmotherGulp = grandmotherGulp,
+	-- the mini bosses with their own models
+	Mossmaul = mossmaul,
+	Rowback = rowback,
+	Gloomwing = gloomwing,
 	-- Windswept Cliffs
 	Harpy = harpy,
 	GustShaman = gustShaman,
@@ -948,6 +969,31 @@ local EnemyDesigns = {
 	Imported = {
 		--[[ The Drowned Village and Bogheart (Claude Design, 2026-12-06),
 		     Act 2's lime eyes. ]]
+		--[[ The mini bosses of areas 1 to 4 (Claude Design, 2026-12-08),
+		     each merged per joint, its eyes one part: amber in the Wilds,
+		     lime in the Lowlands. ]]
+		Mossmaul = {
+			model = "Mossmaul",
+			clips = "Mossmaul",
+			eyes = "^M_joint_neck_eye$",
+			eyeColor = EYE_AMBER,
+			strike = { clip = "Slam", hit = 1.05 },
+		},
+		Rowback = {
+			model = "Rowback",
+			clips = "Rowback",
+			eyes = "^M_upper_jaw_glow$",
+			eyeColor = EYE_LIME,
+			turn = -90,
+		},
+		Gloomwing = {
+			model = "Gloomwing",
+			clips = "Gloomwing",
+			eyes = "^M_body_eyeglow$",
+			eyeColor = EYE_LIME,
+			lift = 1.4,
+			dive = "Flap",
+		},
 		DrownedZombie = {
 			model = "DrownedZombie",
 			clips = "DrownedZombie",

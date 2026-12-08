@@ -8,8 +8,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
+local EnemyDesigns = require(ReplicatedStorage.Shared.Config.EnemyDesigns)
 local MiniBossRules = require(ReplicatedStorage.Shared.Util.MiniBossRules)
 local MiniBosses = require(ReplicatedStorage.Shared.Config.MiniBosses)
+local NewEnemies = require(ReplicatedStorage.Shared.Config.NewEnemies)
 local TestRunner = require(script.Parent.TestRunner)
 
 local function stageOf(level: string): Balance.StageConfig?
@@ -114,6 +116,30 @@ return function(t: TestRunner.Helper)
 				local grown = MiniBossRules.grown(config, spec)
 				if spec.own then
 					t.equal(grown, config)
+					continue
+				end
+				if spec.as then
+					--[[ A model of its own: a benched archetype as it is, in
+					     the slot of the enemy it stands in for, with a body
+					     and a NEW ENEMY! card the dex leaves out. ]]
+					local as = (Balance.Benched :: any)[spec.as] :: Balance.EnemyConfig?
+					t.notNil(as, level .. ": " .. spec.as .. " is no benched archetype")
+					t.equal(grown, as)
+					t.equal(grown.displayName, spec.as)
+					t.notNil((EnemyDesigns.Imported :: any)[spec.as], spec.as .. " has no body")
+					-- with no design of its own, an archetype is a bare hitbox
+					t.notNil((EnemyDesigns :: any)[spec.as], spec.as .. " has no design")
+					local card = NewEnemies.enemies[spec.as]
+					t.notNil(card, spec.as .. " has no NEW ENEMY! card")
+					t.isTrue(
+						card ~= nil and card.miniBoss == true,
+						spec.as .. " would join the dex"
+					)
+					t.isTrue(grown.health >= config.health * 3, spec.as .. " is hardly tougher")
+					t.isTrue(grown.health < 4000, spec.as .. " is as tough as a boss")
+					t.isTrue(grown.attackDamage > config.attackDamage)
+					t.isTrue(grown.xpReward > config.xpReward)
+					t.isNil(grown.boss)
 					continue
 				end
 				t.isTrue(grown ~= config, "a giant is a copy, the enemy's own config untouched")

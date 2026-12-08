@@ -63,6 +63,10 @@ export type Enemy = {
 	     2026-12-05: "there should be 4 new enemies ... for each area"): its
 	     NEW ENEMY! screen still shows, the dex leaves it out. ]]
 	spawn: boolean?,
+	--[[ A mini boss with a model of its own (`Config/MiniBosses` `as`): it
+	     stands once in one level, so like a spawn it has its card and the
+	     dex's page of four leaves it out. ]]
+	miniBoss: boolean?,
 }
 
 local WHITE = Color3.fromRGB(248, 248, 240)
@@ -286,6 +290,30 @@ local NewEnemies = {
 			description = "Spits poison where you stand. Don't stay in the puddles!",
 			picture = "rbxassetid://101801158411008",
 			area = "BogheartCaverns",
+		},
+		--[[ The mini bosses with their own models (2026-12-08,
+		     `Config/MiniBosses`): pictures rendered from their Design
+		     models. ]]
+		Mossmaul = {
+			name = "MOSSMAUL",
+			description = "A mini boss! It rears up and slams the ground. Get out of the ring!",
+			picture = "rbxassetid://123269816179524",
+			area = "MossyGlade",
+			miniBoss = true,
+		},
+		Rowback = {
+			name = "ROWBACK",
+			description = "A mini boss! It snaps up close and charges from afar. Step aside!",
+			picture = "rbxassetid://129126318622561",
+			area = "DrownedVillage",
+			miniBoss = true,
+		},
+		Gloomwing = {
+			name = "GLOOMWING",
+			description = "A mini boss! It swoops to its ring and bursts spores. Stay off the ring!",
+			picture = "rbxassetid://122953329696117",
+			area = "BogheartCaverns",
+			miniBoss = true,
 		},
 		-- Windswept Cliffs
 		Harpy = {

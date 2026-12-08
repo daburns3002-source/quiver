@@ -169,13 +169,15 @@ function EnemyModel.importedDesign(
 	for _, row in rows do
 		largest = math.max(largest, row.size[1], row.size[2], row.size[3])
 	end
+	--[[ A model drawn facing along X is turned to face as the others do. ]]
+	local turn = CFrame.Angles(0, math.rad(imported.turn or 0), 0)
 	local low = Vector3.new(math.huge, math.huge, math.huge)
 	local high = -low
 	for _, row in rows do
 		if math.max(row.size[1], row.size[2], row.size[3]) < largest * TUCKED_SHARE then
 			continue
 		end
-		local cf = rowCFrame(row.cframe)
+		local cf = turn * rowCFrame(row.cframe)
 		local half = Vector3.new(row.size[1], row.size[2], row.size[3]) / 2
 		for x = -1, 1, 2 do
 			for y = -1, 1, 2 do
@@ -198,7 +200,7 @@ function EnemyModel.importedDesign(
 
 	local out: { BuiltPart } = {}
 	for _, row in rows do
-		local cf = rowCFrame(row.cframe)
+		local cf = turn * rowCFrame(row.cframe)
 		local size = Vector3.new(row.size[1], row.size[2], row.size[3]) * scale
 		local rx, ry, rz = cf:ToEulerAnglesXYZ()
 		local eye = string.match(row.name, imported.eyes) ~= nil

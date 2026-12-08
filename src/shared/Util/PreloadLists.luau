@@ -107,6 +107,9 @@ PreloadLists.elsewhere = table.freeze({
 	Story = "UI/StoryCutscene",
 	-- a beat's pictures behind the Victory that owes it
 	StoryBeats = "UI/StoryBeat",
+	-- an area cutscene's frames, behind the Victory or the loading screen
+	-- that owes it (`StoryCutscene.preload`)
+	AreaCutscenes = "UI/StoryCutscene",
 	-- sounds, loaded as sounds at start
 	Sounds = "Fx/SoundFx",
 	Music = "Fx/MusicFx",

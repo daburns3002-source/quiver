@@ -908,6 +908,12 @@ local function storyOwed(player: Player, beatBoss: boolean): string?
 	return nil
 end
 
+--[[ The area whose cutscene a win over this stage's boss owes this player:
+     the next area's, to get them ready for its boss (`CutsceneRules.after`). ]]
+local function cutsceneOwed(player: Player, beatBoss: boolean): string?
+	return if beatBoss then Wallet.cutsceneAfter(player, CurrentStage.config().area) else nil
+end
+
 --[[ A fight or an encounter is cleared: one more room, wave or floor each
      player's class is owed XP for (`Config/ClassLevels`). Not the
      tutorial's, whose class is the tutorial's own pick. Each place counts
@@ -1102,6 +1108,10 @@ local function sendSummary(
 			     its boss fell in this run and the beat has not been watched.
 			     The client plays it as the player leaves Victory. ]]
 			story = storyOwed(session.player, won and session.stageItem ~= nil),
+			--[[ The next area's cutscene, owed by this win over the boss
+			     before it (`Config/AreaCutscenes`): it plays after the beat,
+			     as the player leaves Victory. ]]
+			cutscene = cutsceneOwed(session.player, won and session.stageItem ~= nil),
 			--[[ The end screen's nudge: Victory says so when the coins buy
 			     an egg. ]]
 			canHatch = Hatchery.canHatch(session.player),

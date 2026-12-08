@@ -18,6 +18,10 @@
 	title until `finish` runs once the black has held, which asks it to start
 	(`Remotes.IntroBegin`, through the callback). SKIP cuts to black.
 	Presentation only.
+
+	It also plays each area's cutscene (`Config/AreaCutscenes`, made the same
+	way; `StoryCutscene.playArea`), over that area's loading screen
+	(`UI/AreaLoading`), with the area's own frames, motion and sounds.
 ]]
 
 local GuiService = game:GetService("GuiService")
@@ -26,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
+local AreaCutscenes = require(ReplicatedStorage.Shared.Config.AreaCutscenes)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Music = require(ReplicatedStorage.Shared.Config.Music)
 local Options = require(script.Parent.Parent.Options)
@@ -50,7 +55,42 @@ local INK = Color3.fromRGB(20, 14, 6)
 local FACE = Color3.fromRGB(46, 40, 34)
 local FACE_HOVER = Color3.fromRGB(78, 70, 60)
 
-local c = Story :: any
+--[[ A cutscene to play: what it shows (`story`, the shape of `Config/Story`),
+     how it moves (`look`), its music (none: the game's own plays on), and
+     where its screen sits (the King's under the title, an area's over its
+     loading screen). `key` names its frames' loading. ]]
+type Play = {
+	key: string,
+	story: AreaCutscenes.Story,
+	look: StoryMotionConfig.Look,
+	music: Music.Track?,
+	displayOrder: number,
+}
+
+local KING: Play = {
+	key = "King",
+	story = Story :: any,
+	look = StoryMotionConfig,
+	music = if Music.story.id ~= "" then Music.story else nil,
+	-- under the title (110), which fades away over it, over everything else
+	displayOrder = 109,
+}
+
+--[[ Over `UI/AreaLoading` (900). ]]
+local AREA_ORDER = 901
+
+local function areaPlay(cutscene: AreaCutscenes.Cutscene): Play
+	return {
+		key = cutscene.area,
+		story = cutscene.story,
+		look = cutscene.look,
+		music = nil,
+		displayOrder = AREA_ORDER,
+	}
+end
+
+--[[ The cutscene playing (or last played). ]]
+local cur: Play = KING
 
 --[[ Pixel blocks drawn by `StoryMotion`, reused frame to frame: `shown` of
      them are up. ]]
@@ -64,6 +104,9 @@ type Parts = {
 	     (by frame number) under its overlay blocks. ]]
 	groups: { Frame },
 	frames: { [number]: Frame },
+	--[[ Each group's wobbling cut-outs (`Group.shift`): a clipping box per
+	     cut, holding the whole frame's two halves. ]]
+	cuts: { [number]: { Frame } },
 	groupFx: { Pool },
 	screenFx: Pool,
 	flash: Frame,
@@ -87,8 +130,18 @@ local scene = StoryMotion.newScene()
      downloaded and decoded — which is a firmer answer than asking a label
      whether it has drawn yet. One that is not in never draws: the frame
      before it stays up (`StoryMotion.draw`). ]]
-local preloaded = false
-local framesIn: { [string]: boolean } = {}
+local preloaded: { [string]: boolean } = {}
+local framesInFor: { [string]: { [string]: boolean } } = {}
+
+--[[ Which frames of `play` are down. ]]
+local function downOf(play: Play): { [string]: boolean }
+	local known = framesInFor[play.key]
+	if not known then
+		known = {}
+		framesInFor[play.key] = known
+	end
+	return known
+end
 --[[ The warm set's name in `Preload`, and the frames currently held in video
      memory. The window slides with the cutscene
      (`DeviceTiers.warmStoryFrames`). ]]
@@ -125,7 +178,7 @@ local function pictureNames(): { string }
 		return known
 	end
 	local seen, out = {}, {}
-	for _, shot in Story.shots do
+	for _, shot in cur.story.shots do
 		for _, frame in shot.frames do
 			if not seen[frame.picture] then
 				seen[frame.picture] = true
@@ -148,7 +201,7 @@ local function cues(): StoryMotion.Cues
 		return known
 	end
 	local holds = {}
-	for _, shot in Story.shots do
+	for _, shot in cur.story.shots do
 		for _, frame in shot.frames do
 			table.insert(holds, frame.hold)
 		end
@@ -158,28 +211,40 @@ local function cues(): StoryMotion.Cues
 	return made
 end
 
+--[[ Makes `play` the cutscene on screen, forgetting the last one's frame
+     order and cues. ]]
+local function use(play: Play)
+	if cur == play and frameOrder then
+		return
+	end
+	cur = play
+	frameOrder = nil
+	indexOf = {}
+	cuesKnown = nil
+end
+
 --[[ A frame's two halves. Both stages draw the same landscape frames (the
      portrait one crops and pans across them), so only they are loaded. ]]
-local function halfIds(name: string): { string }
-	local wide = Story.pictures[name]
+local function halfIds(play: Play, name: string): { string }
+	local wide = play.story.pictures[name]
 	return if wide then { wide.left, wide.right } else {}
 end
 
---[[ The frames of the first `Story.leadShots` shots, then all the rest, both
+--[[ The frames of the first `leadShots` shots, then all the rest, both
      in the order they are shown. The split is the point of this: the first
      list is what the black screen waits for, the second is what loads behind
      the cutscene while it plays. ]]
-local function leadAndRest(): ({ string }, { string })
+local function leadAndRest(play: Play): ({ string }, { string })
 	local lead: { string } = {}
 	local rest: { string } = {}
 	local seen: { [string]: boolean } = {}
-	for index, shot in Story.shots do
+	for index, shot in play.story.shots do
 		for _, frame in shot.frames do
 			if seen[frame.picture] then
 				continue
 			end
 			seen[frame.picture] = true
-			table.insert(if index <= Story.leadShots then lead else rest, frame.picture)
+			table.insert(if index <= play.story.leadShots then lead else rest, frame.picture)
 		end
 	end
 	return lead, rest
@@ -198,13 +263,15 @@ end
 
      Fetching is all that correctness needs — a fetched frame draws without
      the network. Warming, which also costs video memory, is separate and
-     bounded (`warmFor`). ]]
-function StoryCutscene.preload()
-	if preloaded then
+     bounded (`warmFor`). An area's cutscene (`area`) loads the same way,
+     from its loading screen. ]]
+local function preloadPlay(play: Play)
+	if preloaded[play.key] then
 		return
 	end
-	preloaded = true
-	local lead, rest = leadAndRest()
+	preloaded[play.key] = true
+	local framesIn = downOf(play)
+	local lead, rest = leadAndRest(play)
 
 	--[[ A frame at a time, not one batch of eighty: each `fetch` returns when
 	     that frame's two halves are in, so `framesIn` fills in shot order and
@@ -213,7 +280,7 @@ function StoryCutscene.preload()
 	     behaviour this replaces. ]]
 	local function take(names: { string })
 		for _, name in names do
-			local ids = halfIds(name)
+			local ids = halfIds(play, name)
 			if #ids > 0 then
 				Preload.fetch(ids)
 			end
@@ -224,15 +291,20 @@ function StoryCutscene.preload()
 	task.spawn(function()
 		local began = os.clock()
 		take(lead)
-		log.info("%d lead frames in %.2f s", #lead, os.clock() - began)
+		log.info("%s: %d lead frames in %.2f s", play.key, #lead, os.clock() - began)
 		take(rest)
-		log.info("all %d frames in %.2f s", #lead + #rest, os.clock() - began)
+		log.info("%s: all %d frames in %.2f s", play.key, #lead + #rest, os.clock() - began)
 	end)
+end
+
+function StoryCutscene.preload(area: AreaCutscenes.Cutscene?)
+	preloadPlay(if area then areaPlay(area) else KING)
 end
 
 --[[ Whether every frame of the lead is down. ]]
 local function leadIn(): boolean
-	local lead = leadAndRest()
+	local lead = leadAndRest(cur)
+	local framesIn = downOf(cur)
 	for _, name in lead do
 		if not framesIn[name] then
 			return false
@@ -264,16 +336,17 @@ local function warmFor(at: number)
 	for index = at, math.min(at + window - 1, #order) do
 		wanted[order[index]] = true
 	end
+	local framesIn = downOf(cur)
 	for name in wanted do
 		if not warmHeld[name] and framesIn[name] then
 			warmHeld[name] = true
-			Preload.warm(WARM, halfIds(name))
+			Preload.warm(WARM, halfIds(cur, name))
 		end
 	end
 	for name in warmHeld do
 		if not wanted[name] then
 			warmHeld[name] = nil
-			Preload.cool(WARM, halfIds(name))
+			Preload.cool(WARM, halfIds(cur, name))
 		end
 	end
 end
@@ -281,7 +354,7 @@ end
 --[[ Whether frame number `n` (in show order) is down. ]]
 local function ready(n: number): boolean
 	local name = pictureNames()[n]
-	return name ~= nil and framesIn[name] == true
+	return name ~= nil and downOf(cur)[name] == true
 end
 
 --[[ A frame's two halves side by side, `Left` and `Right`, each showing only
@@ -293,7 +366,7 @@ local function halvesOf(parent: Frame, name: string, ids: { string }, z: number)
 	holder.Visible = false
 	holder.ZIndex = z
 	holder.Parent = parent
-	local source = Story.picture
+	local source = cur.story.picture
 	local middle = source.width / 2
 	for index, side in { "Left", "Right" } do
 		local image = Instance.new("ImageLabel")
@@ -337,7 +410,7 @@ local function buildSkip(safe: ScreenGui): (Frame, TextButton, Frame)
 	words.Position = UDim2.fromScale(0.5, 0.5)
 	words.Size = UDim2.fromScale(0.8, 0.56)
 	words.FontFace = FONT
-	words.Text = Story.skip .. " >>"
+	words.Text = cur.story.skip .. " >>"
 	words.TextColor3 = Color3.new(1, 1, 1)
 	words.TextScaled = true
 	words.ZIndex = 3
@@ -363,15 +436,15 @@ local function build(playerGui: PlayerGui): Parts
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	-- layers stack by their parents' order (groups, then overlays, flash, fade)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	-- under the title (110), which fades away over it, over everything else
-	gui.DisplayOrder = 109
+	-- the King's under the title (110), an area's over its loading screen
+	gui.DisplayOrder = cur.displayOrder
 	gui.Parent = playerGui
 
 	local safe = Instance.new("ScreenGui")
 	safe.Name = "StorySkip"
 	safe.ResetOnSpawn = false
 	safe.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-	safe.DisplayOrder = 109
+	safe.DisplayOrder = cur.displayOrder
 	safe.Parent = playerGui
 
 	local black = rect(gui, "Black", Color3.new(0, 0, 0), 1)
@@ -387,8 +460,8 @@ local function build(playerGui: PlayerGui): Parts
 	     dissolve in; within it the group's frames in order, then its overlay
 	     blocks. Both stages share them (their groups are the same frames). ]]
 	local names = pictureNames()
-	local groups, frames, groupFx = {}, {}, {}
-	for i, group in StoryMotionConfig.landscape.groups do
+	local groups, frames, cuts, groupFx = {}, {}, {}, {}
+	for i, group in cur.look.landscape.groups do
 		local layer = Instance.new("Frame")
 		layer.Name = "Group" .. i
 		layer.BackgroundTransparency = 1
@@ -399,13 +472,26 @@ local function build(playerGui: PlayerGui): Parts
 		groups[i] = layer
 		for j, n in group.f do
 			local name = names[n]
-			local wide = if name then Story.pictures[name] else nil
-			frames[n] = halvesOf(
-				layer,
-				name or tostring(n),
-				if wide then { wide.left, wide.right } else {},
-				j
-			)
+			frames[n] =
+				halvesOf(layer, name or tostring(n), if name then halfIds(cur, name) else {}, j)
+		end
+		local shift = group.shift
+		if shift then
+			-- over the group's frames, under its overlay blocks
+			local name = names[shift.frame]
+			local list = {}
+			for k in shift.boxes do
+				local clip = Instance.new("Frame")
+				clip.Name = "Cut" .. k
+				clip.BackgroundTransparency = 1
+				clip.ClipsDescendants = true
+				clip.Visible = false
+				clip.ZIndex = 40
+				clip.Parent = layer
+				halvesOf(clip, "Frame", if name then halfIds(cur, name) else {}, 1).Visible = true
+				list[k] = clip
+			end
+			cuts[i] = list
 		end
 		local fx = Instance.new("Frame")
 		fx.Name = "Fx"
@@ -421,7 +507,7 @@ local function build(playerGui: PlayerGui): Parts
 	screenFx.Size = UDim2.fromScale(1, 1)
 	screenFx.ZIndex = 1000
 	screenFx.Parent = window
-	local flash = rect(window, "Flash", StoryMotionConfig.flashColour, 1001)
+	local flash = rect(window, "Flash", cur.look.flashColour, 1001)
 	flash.Size = UDim2.fromScale(1, 1)
 	flash.BackgroundTransparency = 1
 	local fade = rect(window, "Fade", Color3.new(0, 0, 0), 1002)
@@ -440,6 +526,7 @@ local function build(playerGui: PlayerGui): Parts
 		window = window,
 		groups = groups,
 		frames = frames,
+		cuts = cuts,
 		groupFx = groupFx,
 		screenFx = pool(screenFx),
 		flash = flash,
@@ -463,10 +550,11 @@ local function playSounds(t: number)
 	if skippedAt then
 		return
 	end
-	local starts = StoryTimeline.starts(c)
-	for i, cue in Story.sounds do
+	local story = cur.story
+	local starts = StoryTimeline.starts(story)
+	for i, cue in story.sounds do
 		if not played[i] then
-			for s, shot in Story.shots do
+			for s, shot in story.shots do
 				if shot.name == cue.shot and t >= starts[s] + cue.at then
 					played[i] = true
 					SoundFx.play(cue.sound)
@@ -511,7 +599,7 @@ local function pose(t: number)
 	if not p then
 		return
 	end
-	local now = StoryTimeline.pose(c, t, skippedAt)
+	local now = StoryTimeline.pose(cur.story, t, skippedAt)
 	local name = now.picture
 	if name then
 		--[[ Keep this frame and the next few warm, and drop the ones already
@@ -525,9 +613,7 @@ local function pose(t: number)
 
 	--[[ The stage for the screen's shape, as large as fits. ]]
 	local screen = p.gui.AbsoluteSize
-	local layout = if screen.Y > screen.X
-		then StoryMotionConfig.portrait
-		else StoryMotionConfig.landscape
+	local layout = if screen.Y > screen.X then cur.look.portrait else cur.look.landscape
 	local stage = layout.stage
 	local k = math.min(screen.X / stage.X, screen.Y / stage.Y)
 	p.window.Size = UDim2.fromOffset(math.floor(stage.X * k + 0.5), math.floor(stage.Y * k + 0.5))
@@ -536,8 +622,8 @@ local function pose(t: number)
 	local shownGroups: { [number]: boolean } = {}
 	local shownFrames: { [number]: boolean } = {}
 	if name then
-		StoryMotion.draw(scene, layout, cues(), t - Story.lead, ready)
-		local image = StoryMotionConfig.image
+		StoryMotion.draw(scene, layout, cues(), t - cur.story.lead, ready, cur.look)
+		local image = cur.look.image
 		for li = 1, scene.count do
 			local layer = scene.layers[li]
 			shownGroups[layer.group] = true
@@ -560,6 +646,38 @@ local function pose(t: number)
 					right.Position = UDim2.fromOffset(split, 0)
 					right.Size = UDim2.fromOffset(w - split, h)
 					right.ImageTransparency = alpha
+				end
+			end
+			--[[ The wobbling cut-outs: each box clips the whole frame, slid
+			     a few pixels, lined up with the frame under it when still. ]]
+			local clips = p.cuts[layer.group]
+			if clips then
+				for ci, clip in clips do
+					local cut = layer.cut[ci]
+					if ci > layer.cuts or not cut then
+						clip.Visible = false
+						continue
+					end
+					local cx0, cy0 = math.floor(cut.x * k + 0.5), math.floor(cut.y * k + 0.5)
+					clip.Position = UDim2.fromOffset(cx0, cy0)
+					clip.Size = UDim2.fromOffset(
+						math.floor((cut.x + cut.w) * k + 0.5) - cx0,
+						math.floor((cut.y + cut.h) * k + 0.5) - cy0
+					)
+					clip.Visible = true
+					local inner = clip:FindFirstChild("Frame") :: Frame
+					inner.Position = UDim2.fromOffset(
+						math.floor((cut.x + cut.ox) * k + 0.5) - cx0,
+						math.floor((cut.y + cut.oy) * k + 0.5) - cy0
+					)
+					inner.Size = UDim2.fromOffset(w, h)
+					local left = inner:FindFirstChild("Left") :: ImageLabel
+					local right = inner:FindFirstChild("Right") :: ImageLabel
+					left.Size = UDim2.fromOffset(split, h)
+					left.ImageTransparency = 1 - layer.opacity
+					right.Position = UDim2.fromOffset(split, 0)
+					right.Size = UDim2.fromOffset(w - split, h)
+					right.ImageTransparency = 1 - layer.opacity
 				end
 			end
 			drawRects(p.groupFx[layer.group], layer.rects, k, layer.opacity)
@@ -588,7 +706,7 @@ local function pose(t: number)
 		end
 	end
 
-	local skippable = t >= Story.skipAt and not skippedAt and name ~= nil
+	local skippable = t >= cur.story.skipAt and not skippedAt and name ~= nil
 	p.skipGroup.Visible = skippable
 	local hover = p.skip.GuiState == Enum.GuiState.Hover
 		or p.skip.GuiState == Enum.GuiState.Press
@@ -641,7 +759,7 @@ end
      costs the same black screen at worst and leaves the remaining twenty
      seconds of running time to fetch the other thirty frames. ]]
 local function startClock(built: Parts)
-	local deadline = os.clock() + Story.loadWait
+	local deadline = os.clock() + cur.story.loadWait
 	while os.clock() < deadline and parts == built do
 		if (music == nil or (music :: Sound).IsLoaded) and leadIn() then
 			break
@@ -663,7 +781,7 @@ end
 
 local function skip()
 	local t = clock()
-	if skippedAt or held or not startedAt or t < Story.skipAt then
+	if skippedAt or held or not startedAt or t < cur.story.skipAt then
 		return
 	end
 	skippedAt = t
@@ -674,10 +792,12 @@ end
 
 --[[ Plays the story from its first frame. `done` runs once, after the black
      has held (or SKIP's has): it asks the server to start the run. ]]
-function StoryCutscene.start(done: () -> ())
+local function begin(play: Play, done: () -> ())
 	if parts then
 		return
 	end
+	use(play)
+	preloadPlay(play)
 	onDone = done
 	RunPaused.setStory(true)
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
@@ -687,10 +807,11 @@ function StoryCutscene.start(done: () -> ())
 	startedAt = nil
 	skippedAt = nil
 	played = {}
-	if Music.story.id ~= "" then
+	local track = play.music
+	if track then
 		local sound = Instance.new("Sound")
 		sound.Name = "Music_Story"
-		sound.SoundId = Music.story.id
+		sound.SoundId = track.id
 		sound.Volume = Music.volume * Options.music()
 		sound.Parent = SoundService
 		music = sound
@@ -718,6 +839,21 @@ function StoryCutscene.start(done: () -> ())
 	end)
 	pose(0)
 	task.spawn(startClock, built)
+end
+
+function StoryCutscene.start(done: () -> ())
+	begin(KING, done)
+end
+
+--[[ Plays `cutscene` (an area's, `Config/AreaCutscenes`) over its loading
+     screen. `done` runs once, after its black has held or SKIP's has. ]]
+function StoryCutscene.playArea(cutscene: AreaCutscenes.Cutscene, done: () -> ())
+	begin(areaPlay(cutscene), done)
+end
+
+--[[ Whether a cutscene is on screen. ]]
+function StoryCutscene.playing(): boolean
+	return parts ~= nil
 end
 
 --[[ Studio captures: freeze the cutscene at `t` seconds (nil runs it on). ]]

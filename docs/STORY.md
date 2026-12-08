@@ -52,3 +52,26 @@ B, Escape) ends it. About 14 s a beat.
 
 - Acts 3 to 5 are not built; the Tempest Roc's poster ends the story for now.
 - No place outside the beats says the story yet (the portal screen, the Dex).
+
+## Area cutscenes (the next boss, after the last one falls)
+Each area after Mossy Glade has (or will have) a cutscene of its own with its
+boss, made as the King's opening was: Codex frames, a Claude Design clip,
+ported into `Config/AreaCutscenes/<Area>` and drawn by `Util/StoryMotion`
+through `UI/StoryCutscene.playArea`. Built so far: Thornwood, "The Twang".
+
+**When one plays** (owner, 2026-12-07: "the new cutscenes that were made should
+play right after the defeat clips of the last boss to get the player excited to
+fight the next boss"): a win over an area's boss owes the **next** area's
+cutscene. As the player leaves Victory, that boss's beat plays, then the
+cutscene under the beat's closing black, then what they pressed. A boss beaten
+again with the beat already watched plays the cutscene alone. A player who was
+past that boss before the cutscene existed sees it the first time they load
+into a level of its area, over the loading screen. Once per player either way,
+watched or skipped (`cutscenesSeen`, `SaveSchema` version 38).
+
+- `Util/CutsceneRules` — `after` (what a boss win owes), `mayMark` (what a
+  client may say it watched), `owed`; pure, `tests/AreaCutscenes.spec`.
+- `Run/RoomController` — the summary's `cutscene`; `UI/StoryBeat` plays it and
+  fires `Remotes.CutsceneSeen`; `Wallet.sawCutsceneAfterBoss` writes it down
+  only when the boss before it is beaten.
+- `Run/Party` + `UI/AreaLoading` — the loading-screen fallback.

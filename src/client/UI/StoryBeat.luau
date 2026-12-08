@@ -11,6 +11,15 @@
 	black at its end. A tap (click, A, Return, Space) moves on once a still
 	has been up `tapAfter`; SKIP (or a gamepad's B) ends it. Watched or
 	skipped, the server is told (`Remotes.StorySeen`), so it plays once.
+
+	**Then the next boss's cutscene** (owner, 2026-12-07: "the new
+	cutscenes that were made should play right after the defeat clips of
+	the last boss to get the player excited to fight the next boss"): a win
+	over a boss also owes the next area's cutscene (`Config/AreaCutscenes`,
+	the summary's `cutscene`). It plays under the beat's closing black,
+	before what the player pressed, and with no beat owed it plays over a
+	black of its own. Watched or skipped, the server is told
+	(`Remotes.CutsceneSeen`).
 	Presentation only.
 ]]
 
@@ -20,6 +29,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local AreaCutscenes = require(ReplicatedStorage.Shared.Config.AreaCutscenes)
+local CutsceneRules = require(ReplicatedStorage.Shared.Util.CutsceneRules)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StoryBeatRules = require(ReplicatedStorage.Shared.Util.StoryBeatRules)
 local StoryBeats = require(ReplicatedStorage.Shared.Config.StoryBeats)
@@ -29,6 +40,7 @@ local Kit = require(script.Parent.Kit)
 local PadFocus = require(script.Parent.PadFocus)
 local Preload = require(script.Parent.Parent.Preload)
 local SoundFx = require(script.Parent.Parent.Fx.SoundFx)
+local StoryCutscene = require(script.Parent.StoryCutscene)
 
 local StoryBeat = {}
 
@@ -52,8 +64,12 @@ type Parts = {
 	tap: TextButton,
 }
 
---[[ The beat the last summary owed, nil when none. ]]
+--[[ The beat the last summary owed, nil when none, and the cutscene that
+     follows it. ]]
 local owed: string? = nil
+local owedCutscene: AreaCutscenes.Cutscene? = nil
+--[[ Whether a cutscene with no beat before it is playing (`after`). ]]
+local alone = false
 local parts: Parts? = nil
 local connections: { RBXScriptConnection } = {}
 --[[ Studio captures: the beat's clock frozen at this many seconds. ]]
@@ -64,9 +80,37 @@ local function idsOf(still: StoryBeats.Still): { string }
 	return if wide then { wide.left, wide.right } else {}
 end
 
---[[ The beat `area` owes is up next (nil for none), and its pictures load
-     now, behind Victory. ]]
-function StoryBeat.owe(area: string?)
+--[[ Plays `cutscene` and then runs `done`: the server is told as it ends,
+     watched or skipped. One that cannot start is passed over. ]]
+local function playCutscene(cutscene: AreaCutscenes.Cutscene, done: () -> ())
+	local over = false
+	local function finish()
+		if over then
+			return
+		end
+		over = true
+		Remotes.event(Remotes.CutsceneSeen):FireServer(cutscene.area)
+		done()
+	end
+	if StoryCutscene.playing() then
+		done()
+		return
+	end
+	local ok = pcall(StoryCutscene.playArea, cutscene, finish)
+	if not ok then
+		StoryCutscene.stop()
+		over = true
+		done()
+	end
+end
+
+--[[ The beat `area` owes is up next (nil for none), then `cutsceneArea`'s
+     cutscene (nil for none); their pictures load now, behind Victory. ]]
+function StoryBeat.owe(area: string?, cutsceneArea: string?)
+	owedCutscene = CutsceneRules.of(cutsceneArea)
+	if owedCutscene then
+		task.spawn(StoryCutscene.preload, owedCutscene)
+	end
 	owed = if area and StoryBeats.beats[area] then area else nil
 	if owed then
 		local images: { string } = {}
@@ -312,7 +356,7 @@ end
 
 --[[ Plays `area`'s beat now; `done` runs once, as the black at its end
      comes down (watched, tapped through or skipped). ]]
-function StoryBeat.play(area: string, done: () -> ())
+function StoryBeat.play(area: string, done: () -> (), cutscene: AreaCutscenes.Cutscene?)
 	local beat = StoryBeats.beats[area]
 	if not beat or parts then
 		done()
@@ -344,13 +388,16 @@ function StoryBeat.play(area: string, done: () -> ())
 	local layerAt = { 0, 0 }
 	local ending: number? = nil
 	local finished = false
+	local seenSent = false
 
 	local function finish()
 		if finished then
 			return
 		end
 		finished = true
-		Remotes.event(Remotes.StorySeen):FireServer(area)
+		if not seenSent then
+			Remotes.event(Remotes.StorySeen):FireServer(area)
+		end
 		task.spawn(done)
 	end
 
@@ -418,6 +465,8 @@ function StoryBeat.play(area: string, done: () -> ())
 	)
 
 	local finishedAt: number? = nil
+	--[[ The cutscene after the beat is playing. ]]
+	local between = false
 	table.insert(
 		connections,
 		RunService.RenderStepped:Connect(function()
@@ -479,9 +528,24 @@ function StoryBeat.play(area: string, done: () -> ())
 						image.ImageTransparency = math.max(image.ImageTransparency, k)
 					end
 				end
-				if k >= 1 and not finishedAt then
-					finishedAt = t
-					finish()
+				--[[ The beat is told as watched at its black; the next
+				     area's cutscene plays over that black before what the
+				     player pressed, and the black lifts after that. ]]
+				if k >= 1 and not finishedAt and not between then
+					local following = cutscene
+					if following then
+						between = true
+						Remotes.event(Remotes.StorySeen):FireServer(area)
+						seenSent = true
+						playCutscene(following, function()
+							between = false
+							finishedAt = now()
+							finish()
+						end)
+					else
+						finishedAt = t
+						finish()
+					end
 				end
 				-- the black lifts once the lobby (or the next run) is under it
 				if finishedAt then
@@ -497,19 +561,53 @@ function StoryBeat.play(area: string, done: () -> ())
 	)
 end
 
---[[ Does `action` once the owed beat (if any) has played; with none owed,
-     at once. A second press while a beat plays is dropped. ]]
+--[[ A black over Victory for a cutscene with no beat before it: up until
+     what the player pressed has had its moment to land, as a beat's is. ]]
+local function playAlone(cutscene: AreaCutscenes.Cutscene, action: () -> ())
+	alone = true
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "StoryBeatBlack"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.DisplayOrder = 135
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local black = rect(gui, "Black", Color3.new(0, 0, 0), 1)
+	black.Size = UDim2.fromScale(1, 1)
+	black.Active = true
+	playCutscene(cutscene, function()
+		task.spawn(action)
+		task.spawn(function()
+			task.wait(0.6)
+			local from = os.clock()
+			while os.clock() - from < 0.4 do
+				black.BackgroundTransparency = (os.clock() - from) / 0.4
+				task.wait()
+			end
+			gui:Destroy()
+			alone = false
+		end)
+	end)
+end
+
+--[[ Does `action` once the owed beat (if any) and the owed cutscene (if
+     any) have played; with none owed, at once. A second press while one
+     plays is dropped. ]]
 function StoryBeat.after(action: () -> ())
-	if playing() then
+	if playing() or alone then
 		return
 	end
 	local area = owed
+	local cutscene = owedCutscene
 	owed = nil
-	if not area then
+	owedCutscene = nil
+	if area then
+		StoryBeat.play(area, action, cutscene)
+	elseif cutscene then
+		playAlone(cutscene, action)
+	else
 		action()
-		return
 	end
-	StoryBeat.play(area, action)
 end
 
 --[[ Studio captures: freeze the playing beat at `t` seconds (nil runs on). ]]

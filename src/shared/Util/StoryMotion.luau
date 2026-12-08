@@ -9,6 +9,10 @@
 	opacities and its pixel overlays, then the overlays across the whole
 	screen, the flash and the black. Everything is in stage pixels; overlay
 	blocks are already on whole pixels.
+
+	It draws the King's cutscene (`Config/StoryMotion`) unless it is handed
+	another `Look`: each area's cutscene (`Config/AreaCutscenes`), ported
+	the same way from its own Claude Design project.
 ]]
 
 local Config = require(script.Parent.Parent.Config.StoryMotion)
@@ -36,7 +40,13 @@ export type Layer = {
 	frames: { number },
 	alphas: { number },
 	rects: Rects,
+	--[[ The group's wobbling cut-outs (`Group.shift`), on the stage: each
+	     box's place and size, and where the whole frame sits inside it. ]]
+	cuts: number,
+	cut: { Cut },
 }
+
+export type Cut = { x: number, y: number, w: number, h: number, ox: number, oy: number }
 
 export type Scene = {
 	count: number,
@@ -59,9 +69,14 @@ type Timed = {
      and when the last ends. ]]
 export type Cues = { starts: { number }, black: number }
 
-local IMAGE = Config.image
 local NONE: { { number } } = {}
 local DEFAULT_DISSOLVE = 0.14
+local BLACK = Color3.new(0, 0, 0)
+local WHITE = Color3.new(1, 1, 1)
+
+--[[ The look `StoryMotion.draw` is drawing (set at its start, so the
+     helpers below need not pass it along). ]]
+local L: Config.Look = Config
 
 local function c01(v: number): number
 	return if v < 0 then 0 elseif v > 1 then 1 else v
@@ -105,31 +120,44 @@ local EASE: { [string]: (number) -> number } = {
 --[[ Each sprite as runs of one colour along a row (fewer blocks to draw,
      the same picture). ]]
 type Run = { col: number, row: number, len: number, colour: Color3, dim: number }
-local RUNS: { [string]: { cols: number, rows: number, runs: { Run } } } = {}
-for name, rows in Config.sprites do
-	local runs = {}
-	for r, row in rows do
-		local c = 1
-		while c <= #row do
-			local ch = row:sub(c, c)
-			local len = 1
-			while c + len <= #row and row:sub(c + len, c + len) == ch do
-				len += 1
-			end
-			if ch ~= "." then
-				table.insert(runs, {
-					col = c - 1,
-					row = r - 1,
-					len = len,
-					colour = Config.palette[ch],
-					dim = Config.dim[ch] or 1,
-				})
-			end
-			c += len
-		end
+type Sheet = { cols: number, rows: number, runs: { Run } }
+local sheetsFor: { [Config.Look]: { [string]: Sheet } } = {}
+
+local function sheets(look: Config.Look): { [string]: Sheet }
+	local known = sheetsFor[look]
+	if known then
+		return known
 	end
-	RUNS[name] = { cols = #rows[1], rows = #rows, runs = runs }
+	local out = {}
+	for name, rows in look.sprites do
+		local runs = {}
+		for r, row in rows do
+			local c = 1
+			while c <= #row do
+				local ch = row:sub(c, c)
+				local len = 1
+				while c + len <= #row and row:sub(c + len, c + len) == ch do
+					len += 1
+				end
+				if ch ~= "." then
+					table.insert(runs, {
+						col = c - 1,
+						row = r - 1,
+						len = len,
+						colour = look.palette[ch],
+						dim = look.dim[ch] or 1,
+					})
+				end
+				c += len
+			end
+		end
+		out[name] = { cols = #rows[1], rows = #rows, runs = runs }
+	end
+	sheetsFor[look] = out
+	return out
 end
+
+local RUNS = sheets(Config)
 local LEAVES = { "leafA", "leafC", "leafB" }
 
 local function newRects(): Rects
@@ -267,8 +295,8 @@ local function camera(layout: Config.Layout, timed: Timed, t: number, cues: Cues
 	local shx = snapPx(amp * noise(t, 1.7), 2)
 	local shy = snapPx(amp * noise(t, 5.1) * 0.7, 2)
 	local stage = layout.stage
-	local tx = math.min(0, math.max(stage.X - IMAGE.X * s, stage.X / 2 - cx * s + shx))
-	local ty = math.min(0, math.max(stage.Y - IMAGE.Y * s, stage.Y / 2 - cy * s + shy))
+	local tx = math.min(0, math.max(stage.X - L.image.X * s, stage.X / 2 - cx * s + shx))
+	local ty = math.min(0, math.max(stage.Y - L.image.Y * s, stage.Y / 2 - cy * s + shy))
 	return { s = s, tx = tx, ty = ty }
 end
 
@@ -289,7 +317,7 @@ local function ring(
 		local th = (j / n) * math.pi * 2
 		local x = cx + math.cos(th) * radius
 		local y = cy + math.sin(th) * radius * sy
-		if x < -20 or x > IMAGE.X + 20 or y < -20 or y > IMAGE.Y + 20 then
+		if x < -20 or x > L.image.X + 20 or y < -20 or y > L.image.Y + 20 then
 			continue
 		end
 		block(
@@ -299,9 +327,204 @@ local function ring(
 			cam.ty + snapPx(y - b / 2, 4) * cam.s,
 			size,
 			size,
-			Config.ringColour,
+			L.ringColour,
 			op
 		)
+	end
+end
+
+--[[ A block placed in frame pixels (on a 4 px grid), moved and scaled
+     with the camera. ]]
+local function worldBlock(
+	r: Rects,
+	stage: Vector2,
+	cam: Cam,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	colour: Color3,
+	op: number
+)
+	block(
+		r,
+		stage,
+		cam.tx + snapPx(x, 4) * cam.s,
+		cam.ty + snapPx(y, 4) * cam.s,
+		math.max(1, round(w * cam.s)),
+		math.max(1, round(h * cam.s)),
+		colour,
+		op
+	)
+end
+
+--[[ A square outline `th` thick. ]]
+local function hollow(
+	r: Rects,
+	stage: Vector2,
+	cam: Cam,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	th: number,
+	colour: Color3,
+	op: number
+)
+	worldBlock(r, stage, cam, x, y, w, th, colour, op)
+	worldBlock(r, stage, cam, x, y + h - th, w, th, colour, op)
+	worldBlock(r, stage, cam, x, y + th, th, h - 2 * th, colour, op)
+	worldBlock(r, stage, cam, x + w - th, y + th, th, h - 2 * th, colour, op)
+end
+
+--[[ Two glowing outlines round an eye `size` across. ]]
+local function glowEye(
+	r: Rects,
+	stage: Vector2,
+	cam: Cam,
+	x: number,
+	y: number,
+	size: number,
+	op: number
+)
+	local colour = L.glowColour or Color3.fromRGB(255, 42, 58)
+	local h = size / 2
+	local th = if size > 30 then 8 else 4
+	hollow(
+		r,
+		stage,
+		cam,
+		x - h - th,
+		y - h - th,
+		size + 2 * th,
+		size + 2 * th,
+		th,
+		colour,
+		op * 0.85
+	)
+	hollow(
+		r,
+		stage,
+		cam,
+		x - h - 2 * th,
+		y - h - 2 * th,
+		size + 4 * th,
+		size + 4 * th,
+		th,
+		colour,
+		op * 0.4
+	)
+end
+
+--[[ The area cutscenes' overlays that move with a group's camera, under
+     the King's ones (the order the Designs draw them in). ]]
+local function areaFx(
+	r: Rects,
+	layout: Config.Layout,
+	timed: Timed,
+	t: number,
+	cues: Cues,
+	cam: Cam
+)
+	local g = timed.g
+	local stage = layout.stage
+	local darken = g.darken
+	if darken then
+		local u = c01((t - timed.a) / (timed.b - timed.a))
+		block(r, stage, 0, 0, stage.X, stage.Y, BLACK, lerp(darken[1], darken[2], u))
+	end
+	local glow = g.glow
+	if glow then
+		for _, spot in glow do
+			local t0 = cues.starts[spot[1]]
+			if t < t0 then
+				continue
+			end
+			local a = t - t0
+			local p = if g.glowStyle == "glare"
+				then 0.6 + 0.4 * math.sin(a * 9) * (0.5 + 0.5 * math.exp(-a))
+				else 0.55 + 0.45 * math.sin(a * 14) * math.exp(-a * 1.2) + 0.2 * math.sin(
+					t * 6
+				)
+			glowEye(r, stage, cam, spot[2], spot[3], spot[4], c01(p))
+		end
+	end
+	local twang = g.twang
+	if twang then
+		local a = t - cues.starts[twang[1]]
+		local k = math.exp(-a * 1.8)
+		if a >= 0 and k >= 0.04 then
+			local on = math.floor(a * 24) % 2 == 0
+			local colour = L.lineColour or WHITE
+			for _, side in { -1, 1 } do
+				for i = 0, 2 do
+					local x = twang[2] + side * (190 + i * 40 + (if on then 0 else 8))
+					local op = k * (1 - i * 0.25)
+					for row = 0, 6 do
+						local d = math.abs(row - 3)
+						worldBlock(
+							r,
+							stage,
+							cam,
+							x - side * d * d * 2,
+							twang[3] + row * 12 + (if on then 0 else 6),
+							8,
+							12,
+							colour,
+							op
+						)
+					end
+				end
+			end
+		end
+	end
+	local pulse = g.pulse
+	if pulse then
+		local u = c01((t - timed.gs) / (timed.ge - timed.gs))
+		local x = lerp(0, L.image.X, u ^ 0.9)
+		local head = L.pulseHead or WHITE
+		local tail = L.pulseColour or WHITE
+		for i = 0, 7 do
+			worldBlock(
+				r,
+				stage,
+				cam,
+				x - i * 24,
+				pulse - (if i == 0 then 4 else 0),
+				16,
+				if i == 0 then 16 else 8,
+				if i < 2 then head else tail,
+				(1 - i / 8) * 0.9
+			)
+		end
+	end
+end
+
+--[[ Where the group's wobbling cut-outs sit now (`Group.shift`): each box
+     where the camera puts it, the frame inside it slid along the axis. ]]
+local function cuts(layer: Layer, g: Config.Group, t: number, cam: Cam)
+	layer.cuts = 0
+	local shift = g.shift
+	if not shift then
+		return
+	end
+	for k, box in shift.boxes do
+		local d = round(math.sin(t * shift.freq + (k - 1) * 1.7) * shift.amp)
+		local dx = if shift.axis == "x" then d else 0
+		local dy = if shift.axis == "y" then d else 0
+		local n = layer.cuts + 1
+		layer.cuts = n
+		local cut = layer.cut[n]
+		if not cut then
+			cut = { x = 0, y = 0, w = 0, h = 0, ox = 0, oy = 0 }
+			layer.cut[n] = cut
+		end
+		cut.x = cam.tx + box[1] * cam.s
+		cut.y = cam.ty + box[2] * cam.s
+		cut.w = box[3] * cam.s
+		cut.h = box[4] * cam.s
+		cut.ox = (dx - box[1]) * cam.s
+		cut.oy = (dy - box[2]) * cam.s
 	end
 end
 
@@ -316,6 +539,7 @@ local function groupFx(
 )
 	local g = timed.g
 	local stage = layout.stage
+	areaFx(r, layout, timed, t, cues, cam)
 	local steam = g.steam
 	if steam then
 		local e = env(t, timed.gs - 0.1, timed.ge, 0.25)
@@ -343,7 +567,11 @@ local function groupFx(
 	end
 	local roar = g.roar
 	if roar then
-		local bursts = { { cues.starts[g.f[1]], 26, 1 }, { cues.starts[g.f[2]], 14, 0.7 } }
+		-- a second, smaller burst on the group's second frame, if it has one
+		local bursts = { { cues.starts[g.f[1]], 26, 1 } }
+		if g.f[2] then
+			table.insert(bursts, { cues.starts[g.f[2]], 14, 0.7 })
+		end
 		for bi, burst in bursts do
 			local a = t - burst[1]
 			if a < 0 or a > 1.6 then
@@ -356,7 +584,7 @@ local function groupFx(
 				sprite(
 					r,
 					stage,
-					"drop",
+					L.roarSprite or "drop",
 					6,
 					roar[1] + math.cos(th) * v * a,
 					roar[2] + math.sin(th) * v * a + 450 * a * a,
@@ -405,7 +633,7 @@ local function groupFx(
 		end
 	end
 	if g.sparkle then
-		for i, at in Config.sparks do
+		for i, at in L.sparks do
 			local w = math.max(0, math.sin(t * 5 + (i - 1) * 1.9))
 			sprite(
 				r,
@@ -449,6 +677,65 @@ local function screenFx(r: Rects, layout: Config.Layout, list: { Timed }, t: num
 				- ((t * 8 + i * 30) % 60)
 			local twinkle = (0.5 + 0.5 * math.sin(t * 3 + i * 4.7)) ^ 2
 			sprite(r, stage, "fly", 4, x, y, 1, ff * (0.25 + twinkle * 0.75), SCREEN_CAM)
+		end
+	end
+	local motes = windowEnv(list, t, "motes", 0.3)
+	local moteSpan = layout.motes
+	if motes > 0 and moteSpan then
+		for i = 0, 21 do
+			local u = (t * (0.04 + rnd(i + 500) * 0.05) + rnd(i + 510)) % 1
+			sprite(
+				r,
+				stage,
+				"mote",
+				4,
+				moteSpan[1] + rnd(i + 520) * moteSpan[2] + math.sin(t * 0.8 + i) * 30,
+				-20 + u * (stage.Y + 40),
+				1,
+				motes * 0.8,
+				SCREEN_CAM
+			)
+		end
+	end
+	local vig = windowEnv(list, t, "vig", 0.4)
+	if vig > 0 then
+		local th = 28
+		for i = 0, 4 do
+			local o = i * th
+			local op = vig * (5 - i) * 0.1
+			block(r, stage, o, o, stage.X - 2 * o, th, BLACK, op)
+			block(r, stage, o, stage.Y - o - th, stage.X - 2 * o, th, BLACK, op)
+			block(r, stage, o, o + th, th, stage.Y - 2 * o - 2 * th, BLACK, op)
+			block(r, stage, stage.X - o - th, o + th, th, stage.Y - 2 * o - 2 * th, BLACK, op)
+		end
+	end
+	local strands = layout.webs
+	if strands then
+		local colour = L.webColour or WHITE
+		for _, timed in list do
+			if not timed.g.webs or t < timed.a or t >= timed.b then
+				continue
+			end
+			for i, s in strands do
+				local u = c01((t - timed.gs - 0.1 - (i - 1) * 0.12) / 0.5)
+				if u <= 0 then
+					continue
+				end
+				local n = round(math.sqrt((s[3] - s[1]) ^ 2 + (s[4] - s[2]) ^ 2) / 4)
+				for k = 0, math.floor(n * u) do
+					local q = k / n
+					block(
+						r,
+						stage,
+						snapPx(lerp(s[1], s[3], q), 4),
+						snapPx(lerp(s[2], s[4], q), 4),
+						4,
+						4,
+						colour,
+						0.95
+					)
+				end
+			end
 		end
 	end
 	local wind = windowEnv(list, t, "wind", 0.15)
@@ -496,7 +783,10 @@ local function screenFx(r: Rects, layout: Config.Layout, list: { Timed }, t: num
 		local spec = layout.speed
 		for i = 0, 13 do
 			local len = 80 + rnd(i + 300) * 160
-			local x = spec.x + ((t * 1600 + rnd(i + 310) * spec.span) % spec.span)
+			local run = (t * 1600 + rnd(i + 310) * spec.span) % spec.span
+			local x = spec.x + (if spec.back then spec.span - run else run)
+			-- each line fades in from where it starts
+			local from = if spec.back then spec.x + spec.span - x else x - spec.x
 			local y = snapPx(spec.y + rnd(i + 320) * spec.h, 4)
 			block(
 				r,
@@ -506,7 +796,7 @@ local function screenFx(r: Rects, layout: Config.Layout, list: { Timed }, t: num
 				snapPx(len, 4),
 				if i % 3 == 0 then 6 else 4,
 				Color3.new(1, 1, 1),
-				speed * 0.6 * c01((x - spec.x) / spec.fade)
+				speed * 0.6 * c01(from / spec.fade)
 			)
 		end
 	end
@@ -540,14 +830,18 @@ end
 
 --[[ Fills `scene` for `t` seconds after the first frame. `ready(n)` says
      whether frame `n` can draw: one that cannot is left out, and the frame
-     before it stays up instead (in its own group, or the group before). ]]
+     before it stays up instead (in its own group, or the group before).
+     `look` is the cutscene `layout` belongs to (the King's when nil). ]]
 function StoryMotion.draw(
 	scene: Scene,
 	layout: Config.Layout,
 	cues: Cues,
 	t: number,
-	ready: (number) -> boolean
+	ready: (number) -> boolean,
+	look: Config.Look?
 )
+	L = look or Config
+	RUNS = sheets(L)
 	local list = timing(layout, cues)
 	scene.count = 0
 	scene.screen.n = 0
@@ -557,8 +851,7 @@ function StoryMotion.draw(
 		if g.flash then
 			local t0 = cues.starts[g.flash]
 			if t >= t0 then
-				scene.flash =
-					math.max(scene.flash, c01(1 - (t - t0) / Config.flashFor) * Config.flashPeak)
+				scene.flash = math.max(scene.flash, c01(1 - (t - t0) / L.flashFor) * L.flashPeak)
 			end
 		end
 		local nextTimed = list[i + 1]
@@ -579,6 +872,8 @@ function StoryMotion.draw(
 				frames = {},
 				alphas = {},
 				rects = newRects(),
+				cuts = 0,
+				cut = {},
 			}
 			scene.layers[index] = layer
 		end
@@ -609,12 +904,14 @@ function StoryMotion.draw(
 		end
 		layer.rects.n = 0
 		groupFx(layer.rects, layout, timed, t, cues, cam)
+		if g.shift and ready(g.shift.frame) then
+			cuts(layer, g, t, cam)
+		else
+			layer.cuts = 0
+		end
 	end
 	screenFx(scene.screen, layout, list, t)
-	scene.black = math.max(
-		c01(1 - t / Config.fadeIn),
-		c01((t - (cues.black - Config.fadeOut)) / Config.fadeOut)
-	)
+	scene.black = math.max(c01(1 - t / L.fadeIn), c01((t - (cues.black - L.fadeOut)) / L.fadeOut))
 end
 
 return StoryMotion

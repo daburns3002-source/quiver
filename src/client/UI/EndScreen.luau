@@ -96,6 +96,8 @@ export type Summary = {
 	stars: VictoryChests.Stars?,
 	--[[ The area whose story beat this win owes (`UI/StoryBeat`). ]]
 	story: string?,
+	--[[ The area whose cutscene this win owes, after the beat (`UI/StoryBeat`). ]]
+	cutscene: string?,
 	--[[ What the run paid the class's own level (`Config/ClassLevels`),
 	     nil when it paid nothing (the tutorial, nothing cleared). ]]
 	classXp: ClassLevelRules.Gain?,

@@ -397,7 +397,8 @@ NameTags.start()
 CoopHud.start()
 HealthBar.start()
 DashBar.start()
---[[ Leaving Victory plays the story beat the win owes first (`UI/StoryBeat`). ]]
+--[[ Leaving Victory plays the story beat the win owes first, and then the
+     next area's cutscene (`UI/StoryBeat`). ]]
 EndScreen.start(function()
 	-- NEXT LEVEL and TRY AGAIN are never answered with an offer
 	StoryBeat.after(function()
@@ -705,7 +706,7 @@ Remotes.event(Remotes.RunStateChanged).OnClientEvent
 Remotes.event(Remotes.RunSummary).OnClientEvent:Connect(function(summary)
 	-- what the end screen reveals itself needs no unlock sound from the profile
 	UnlockSound.cover(summary)
-	StoryBeat.owe(summary.story)
+	StoryBeat.owe(summary.story, summary.cutscene)
 	RobuxOffer.owe(summary.starter)
 	EndScreen.show(summary)
 	--[[ DEFEAT's revive, once the screen has landed (`Config/RobuxStore`). ]]

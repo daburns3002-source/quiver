@@ -104,6 +104,8 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 
 ### In the Windswept Cliffs (area 5, 2026-11-28: #689, #699, #700, #701 and the levels PR)
 
+- **Clipping on a phone (2026-12-07, yours to look at on your phone after the next publish):** every mesh in the game is now drawn as it was built at every graphics quality (phones were drawing a rougher copy whose blocks poked into each other), the Cliffs' clouds and wind streaks no longer pass through the spires and the cliff, and the path's tiles no longer overlap. Seen clean in Studio's phone view at the lowest quality; not seen on a real phone. If any of it is still there, say which piece (`docs/FIXES.md`, top entry).
+
 - **The whole area** (`docs/WINDSWEPT-CLIFFS.md`): the portal opens once Bogheart's boss is beaten. Play 5-1 for the room's look against its sheet (slate floor, boulders, prayer flags, the plank bridge over the cloud drop), a push over an edge (12% health), the eight pets (Windswept Egg) and the twenty weapons (`WINDSWEPT CLIFFS` crate); 5-6 on for the Wind Tunnel's gusts; 5-15 for the Tempest Roc. A bot won all fifteen in Studio; nobody has looked at them. Left for later: the pets' own attack pieces, its trails.
 
 ### In the lobby

@@ -16,11 +16,38 @@ start from the cause recorded here rather than from the code.
 
 ---
 
-## Windswept Cliffs: clouds and wind blew through the spires and the cliff; the path's slate tiles lay over each other (2026-12-07)
+## Phones drew every mesh as a rougher, shifted copy; and in the Windswept Cliffs clouds and wind blew through the spires, the path's tiles lay over each other (2026-12-07)
 
 **Seen** by the owner on a real phone, in every room of area 5: "there is still major clipping on the
 arena and outer arena". Asked what it looks like, all three: pieces stuck in each other, pieces sliding
 through each other as they walk, and flicker.
+
+**Phones drew a rougher copy of every mesh (the whole game, not only area 5).** Every mesh was made
+`RenderFidelity.Automatic` (`Server/Util/MeshTemplates`, the one loader behind every arena, kit, enemy,
+pet, weapon, lobby and effect model). At the top graphics quality (21, a desktop) Automatic draws the
+mesh as uploaded. Below it, which is every phone, the engine draws its own reduced copy: seen in Studio's
+phone view of 5-1 at quality 1, 6 and 12, the voxel slabs of the floor tiles, the bridge's planks and
+ropes and the spires' blocks sit shifted against each other and poke into their neighbours, differently
+at each level; at 21 they are clean. That is "stuck in each other" on a phone, most likely the sliding
+too (the copy is picked by distance), and why a desktop never showed it. Proved with two copies of one tile side by side, one made
+Automatic and one Precise: only the Automatic one changes with the quality level. **Fix:** the loader
+and the bolt template (`Fx/ProjectileRenderer`) make every mesh `RenderFidelity.Precise`, which draws
+the uploaded mesh at every quality and distance; `tools/check.sh` ("mesh detail") fails the build on an
+Automatic or Performance in `src`. After it, 5-1 at quality 1 and 21 show the same tiles, bridge and
+blocks (grabbed at both), and 247 of the 248 meshes in the room are Precise (the other is the player's
+own avatar head). Cost, read from the engine's own counters in that room: about 100,000 to 107,000
+triangles after against about 93,500 before (the two readings had different enemies on screen), 71 to
+102 draw calls. The in-Roblox suite passes with it (1,686 of 1,686).
+
+Two things that mislead here. Setting `RenderFidelity` on a mesh that already exists changes nothing in
+Play, and neither does forcing `MeshPartDetailLevel`: only a mesh *made* Precise draws clean. That is why
+the 2026-12-05 entry below ("drawn at Automatic and Precise fidelity ... looked the same") ruled this
+cause out wrongly. And the editor's quality level is not the phone's: check at `settings().Rendering
+.QualityLevel` 1 to 12 in the phone simulator.
+
+**Not changed:** 973 meshes saved in the place itself under `ServerStorage` are still Automatic
+(`HatcheryPetIcons` 928, `WeaponChestIcons` 25, `CommonChestEmblems` 11, and eight old import leftovers).
+They are the pictures' sources, not what a room draws, and they live in the place, not in this repo.
 
 **The moving sky went through the scenery.** `Fx/SkyDrift` (the outer arena's second pass, 2026-12-05)
 sent eight block clouds straight across the sky at the cloud sea's height and wind streaks across the
@@ -56,7 +83,18 @@ checked against every piece along its whole length; the clouds over the sea and 
 clear air left) and `tests/KitLayout.spec` ("no path stone lies over the next or under a bridge", every
 kit room).
 
-STUDIO_NOTE
+**In Studio Play (phone simulator, 5-1, this branch):** a recorder ran for 30 s: 25,155 samples of a
+drifting cloud's blocks and 4,576 of a wind streak, none inside a piece of scenery or the room; the
+clouds stayed between -4.79 and -0.71. The room's path was 10 tiles of 3.5 by 3.5 studs, 3.6 apart, none
+under the bridge.
+
+**Left alone:** the outer arena's own mesh has a few blocks set a little into each other as it was built
+(a wind curl 0.18 studs into a spire, the cliff 0.39 into a spire's foot); changing them means a new
+upload. A wind streak lies up to 0.26 studs under a wall block and a grass tuft up to 0.10 into one.
+What still moves against the room as you walk is depth, not clipping: the camera travels 16 studs along
+a room, so a spire top 19 studs down slides about 3.7 studs across the view.
+
+**Not seen:** a real phone. Everything above is Studio's phone simulator on a desktop's graphics card.
 
 ---
 

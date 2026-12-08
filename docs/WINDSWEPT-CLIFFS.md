@@ -233,6 +233,7 @@ has.
 | Arena (kit, three layouts, edges, outer cliffs in chunks) | #701 | merged 2026-11-28 |
 | Levels, Wind Tunnel, portal, economy, crate, story | this PR | 2026-11-28 |
 | Outer arena, second pass (voxel cloud banks shaded blue-grey, the sheet's spire clusters, the outside floor dropped under the cloud; drifting block clouds, wind streaks and a bigger flock in `Fx/SkyDrift`) | this PR | 2026-12-05 |
+| Clipping pass (every mesh made Precise so a phone draws it as built; clouds and wind streaks keep to clear air, `Shared/Util/SkyLanes`; the path's tiles square, apart and clear of the bridge; `docs/FIXES.md`) | this PR | 2026-12-07, not yet seen on a real phone |
 
 **Checked in Studio (2026-11-28)**, the four branches together: a bot run
 of 5-1..5-15, one after the other, the player kept alive, two of the eight

@@ -44,5 +44,11 @@ echo "== preloads"
 bad=$(grep -rnE "PreloadAsync\(|\.PreloadAsync," src | grep -vE "^src/client/(Preload|Fx/SoundFx)\.luau:|^src/first/Loading\.client\.luau:" || true)
 if [ -n "$bad" ]; then echo "$bad"; echo "Fetch through Client/Preload (fetch, fetchAsync, await, fetchInstances)."; exit 1; fi
 echo "through Preload"
+echo "== mesh detail"
+# Automatic draws a rougher, shifted copy of a mesh below the top graphics quality,
+# which is every phone (measured 2026-12-07, docs/FIXES.md): blocks poke into each other.
+bad=$(grep -rnE "RenderFidelity\.(Automatic|Performance)" src || true)
+if [ -n "$bad" ]; then echo "$bad"; echo "Meshes are made RenderFidelity.Precise (Util/MeshTemplates)."; exit 1; fi
+echo "all Precise"
 echo "== rojo build"; rojo build -o "${TMPDIR:-/tmp}/check.rbxl" | tail -1
 echo "All gates pass."

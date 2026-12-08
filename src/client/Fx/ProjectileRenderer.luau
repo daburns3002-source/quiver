@@ -1043,7 +1043,9 @@ local function loadBolt()
 		local ok, result = pcall(function()
 			return AssetService:CreateMeshPartAsync(Content.fromUri(bolt.meshId), {
 				CollisionFidelity = Enum.CollisionFidelity.Box,
-				RenderFidelity = Enum.RenderFidelity.Automatic,
+				--[[ Its true shape at every graphics quality
+				     (`Util/MeshTemplates`). ]]
+				RenderFidelity = Enum.RenderFidelity.Precise,
 			})
 		end)
 		if ok then

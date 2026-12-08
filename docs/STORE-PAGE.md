@@ -44,3 +44,55 @@ the pet's own colour with pixel + stars. There are no words on them.
   real reveal plays (nothing was hatched or granted).
 - Roblox keeps its own menu buttons at the viewport's top left in Play. The 3D scenes are cut from
   below them, and the class screen's corner is refilled from its own header.
+
+## Drawn thumbnails, simulator style, 1920 x 1080 (2026-12-08)
+
+Owner: "i need 25 thumbnails made in the style of steal an egg", then "codex", "in this session". They
+are in `assets/store/egg-style/` (`t01-...jpg` to `t25-...jpg`; `contact-sheet.jpg` shows all 25). Unlike
+the captures above these are **drawn art, not the game's own frames**: one Codex picture each (rule 9)
+in the bright simulator-thumbnail look that game's page uses (one big moment, the hero tagged YOU! with
+a red arrow, red "!!", a rainbow name, a plain bright backdrop). Every hero, boss, pet, egg, chest,
+enemy and card icon is this game's own, drawn from its sheet (attached to the prompt); nothing of the
+other game's was given to Codex or copied. The owner picks and uploads; Roblox shows at most ten
+thumbnails on an experience, so 25 is a pool to pick and rotate from. Claude uploads nothing.
+
+| # | Words on it | What it shows |
+|---|---|---|
+| 01 | KING BLOBLIN, YOU! | King Bloblin chasing the Ranger across a meadow |
+| 02 | MYTHIC EGG | The Ranger carrying a giant Mossy Glade egg, Moss Slimes after him |
+| 03 | SHHH!, YOU!, ZZZ | The Assassin tiptoeing past the sleeping Broodmother |
+| 04 | BLOCK!, YOU! | The Warden's shield stopping Old Tollcrab's claw in the flooded village |
+| 05 | DON'T GET EATEN, YOU! | Grandmother Gulp's tongue shooting at the Arcanist |
+| 06 | DON'T FALL!, YOU! | The Ranger on a plank bridge over the clouds, the Tempest Roc diving |
+| 07 | RIMEHEART, YOU! | Rimeheart roaring over the Warden |
+| 08 | MYTHIC!, YOU! | The Aurora Drake bursting from a Frostpeak egg beside the Arcanist |
+| 09 | PICK YOUR CLASS! | Ranger, Arcanist, Warden and Assassin in a row |
+| 10 | MULTISHOT!, YOU! | The Ranger's fan of arrows into a crowd of Moss Slimes |
+| 11 | PICK 1! | Three upgrade cards (Blaze, Deep Freeze, Chain Lightning) over the Ranger |
+| 12 | COLLECT PETS! | The Ranger leading Mosslet, Glade Fox, Slime Prince and Glimmerhorn |
+| 13 | NOOB, PRO | The Ranger with a small bow and a slime, against the Ranger with a golden bow and Glimmerhorn |
+| 14 | LEGENDARY!, YOU! | A golden bow rising from the Mossy Glade chest |
+| 15 | SURVIVE!, YOU! | The Ranger ringed by slimes, boars and Spore Puffs |
+| 16 | PLAY WITH FRIENDS! | Ranger and Warden back to back under King Bloblin |
+| 17 | ENDLESS MODE, YOU! | The Assassin at the foot of a tower of floors |
+| 18 | SIX WORLDS! | The Ranger before six portals, one per area |
+| 19 | MYTHIC PET! | The Zephyr Whale in the sky over the Ranger holding a Windswept Cliffs egg |
+| 20 | GRAB THE LOOT!, YOU!, ZZZ | The Assassin reaching for the Frostpeak chest beside sleeping Rimeheart |
+| 21 | DODGE!, YOU! | The Assassin dashing out of a warning circle as a Bramble Boar lands |
+| 22 | FREEZE!, YOU! | The Arcanist's frost orb and three Yetis in ice cubes |
+| 23 | SLAM!, YOU! | The Warden's slam throwing boars and slimes into the air |
+| 24 | WHICH EGG? | The six eggs in a row, the Frostpeak one cracking |
+| 25 | BEAT EVERY BOSS!, YOU! | King Bloblin, Old Tollcrab and the Tempest Roc over the Ranger |
+
+**To redo or add one:** `assets/store/egg-style/thumbs.py` holds the shared style prompt (`HEAD`) and
+each picture's scene and references (`JOBS`). `python -I assets/store/egg-style/thumbs.py draw 07`
+draws what has no picture in `raw/` yet (delete `raw/07-....png` to redraw), `cut` makes the JPGs and
+`sheet` the contact sheet. Codex draws 3:2 (1536 x 1024) and fills it to the edges whatever margin it is
+asked for, so `cut` flattens each picture by 6% and drops the calmest rows (plain sky or ground) from
+the top or the bottom rather than cutting the middle band, which had cut words in half. `raw/` (the
+uncut pictures, prompts and logs) is not in git; the hero sheets (`assets/concepts/blocky/players/`)
+are not either and are read from the main checkout.
+
+**Not checked:** each picture was looked at on the contact sheet only (384 px wide), where every word
+reads right; none was read at full size for a small drawing slip. They are an artist's picture of the
+game: a model in them can differ in detail from the one in game.

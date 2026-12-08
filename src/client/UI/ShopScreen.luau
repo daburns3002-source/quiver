@@ -19,6 +19,7 @@ local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local Kit = require(script.Parent.Kit)
 local LiveBoosts = require(ReplicatedStorage.Shared.Util.LiveBoosts)
 local LiveState = require(ReplicatedStorage.Shared.Util.LiveState)
+local LuckRules = require(ReplicatedStorage.Shared.Util.LuckRules)
 local MergeRules = require(ReplicatedStorage.Shared.Util.MergeRules)
 local Pity = require(ReplicatedStorage.Shared.Util.Pity)
 local Purse = require(ReplicatedStorage.Shared.Util.Purse)
@@ -525,6 +526,10 @@ function ShopScreen.start()
 		local crate = Shop.crates[selected]
 		local holds = Shop.chests[chest]
 		local pool = table.clone(ShopRules.cratePool(selected, holds.class))
+		--[[ The player's own lucky opens (`Util/LuckRules`, the FREE
+		     CHEST's): the odds below are the next chest's. ]]
+		local opens = LuckRules.read(Players.LocalPlayer:GetAttribute(LuckRules.ATTRIBUTE))
+		local luck = LuckRules.crate(opens)
 		table.sort(pool, function(a, b)
 			local ra, rb = Rarities.byName[a.rarity].tier, Rarities.byName[b.rarity].tier
 			if ra ~= rb then
@@ -550,7 +555,7 @@ function ShopScreen.start()
 				rarity = entry.rarity,
 				-- always the 2D weapon art, never a render (owner's standing rule)
 				icon = picture(entry.weapon),
-				chance = ShopRules.chance(selected, entry, holds.class),
+				chance = ShopRules.chance(selected, entry, holds.class, luck),
 				owned = owned,
 				tier = if p and owned
 					then MergeRules.best(p.tiers.weapons[entry.weapon]) or "C"
@@ -580,6 +585,7 @@ function ShopScreen.start()
 			noun = "WEAPONS",
 			heading = "BLACKSMITH",
 			modes = modes,
+			luck = LuckRules.words(opens),
 		}, control, press, affordable)
 	end
 	s.connect(Remotes.event(Remotes.ShopCrateOpened).OnClientEvent, function(index, results)

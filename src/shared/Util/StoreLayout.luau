@@ -7,7 +7,9 @@
 	the top and what can be bought under it, each over its own green button:
 	DEALS with a card a bundle, the STARTER PACK with what it gives, CLASS
 	BUNDLES with a card a class, GEMS with a column a pack, PASSES with a
-	column a pass. There are no tabs to look behind.
+	column a pass. There are no tabs to look behind. Over them all, until it
+	is opened, stands the FREE CHEST (`Config/FreeChest`; owner, 2026-12-07):
+	its picture, its three steps side by side, what it gives and its button.
 
 	Since the deals and the class bundles (same day) the banners are taller
 	than a screen, so they stand on a strip that scrolls inside the panel:
@@ -27,6 +29,8 @@ export type Rect = { x: number, y: number, w: number, h: number }
 
 --[[ What is on the shelf, to lay out. ]]
 export type Shelf = {
+	--[[ The FREE CHEST, until it is opened. ]]
+	free: boolean?,
 	starter: boolean,
 	deals: number,
 	classes: number,
@@ -34,6 +38,16 @@ export type Shelf = {
 	passes: number,
 }
 
+--[[ The FREE CHEST: `steps` are LIKE, FAVORITE and JOIN, left to right. ]]
+export type Free = {
+	box: Rect,
+	picture: Rect,
+	title: Rect,
+	line: Rect,
+	steps: { Rect },
+	gives: Rect,
+	claim: Rect,
+}
 export type Deal = { box: Rect, picture: Rect, flag: Rect, name: Rect, gives: Rect, buy: Rect }
 export type Deals = {
 	box: Rect,
@@ -76,6 +90,7 @@ export type Layout = {
 	     banners inside it (never less than the window's). ]]
 	view: Rect,
 	content: number,
+	free: Free?,
 	deals: Deals?,
 	starter: Starter?,
 	classes: Classes?,
@@ -120,6 +135,7 @@ local function blank(w: number, header: number): Layout
 		header = header,
 		view = rect(0, header, w, 0),
 		content = 0,
+		free = nil,
 		deals = nil,
 		starter = nil,
 		classes = nil,
@@ -133,6 +149,25 @@ local function wide(on: Shelf): Layout
 	local inner = W - 2 * pad
 	local x, y = pad, 16
 	local out = blank(W, header)
+	if on.free then
+		-- its three steps across the middle, its button where the starter's is
+		local left, room, between = x + 250, 790, 14
+		local sw = (room - 2 * between) / 3
+		local steps: { Rect } = {}
+		for i = 1, 3 do
+			table.insert(steps, rect(left + (i - 1) * (sw + between), y + 82, sw, 66))
+		end
+		out.free = {
+			box = rect(x, y, inner, 236),
+			picture = rect(x + 24, y + 18, 200, 200),
+			title = rect(x + 250, y + 12, 400, 60),
+			line = rect(x + 666, y + 22, 700, 40),
+			steps = steps,
+			gives = rect(x + 250, y + 160, 790, 60),
+			claim = rect(x + 1070, y + 92, 346, 124),
+		}
+		y += 236 + gap
+	end
 	if on.deals > 0 then
 		-- three to a row; a short last row's cards fill it
 		local per, between, cardH, rowGap = 3, 14, 232, 12
@@ -245,6 +280,25 @@ local function tall(on: Shelf): Layout
 	local inner = W - 2 * pad
 	local x, y = pad, 16
 	local out = blank(W, header)
+	if on.free then
+		-- its steps in a row under what it gives, its button across the foot
+		local left, room, between = x + 16, inner - 32, 10
+		local sw = (room - 2 * between) / 3
+		local steps: { Rect } = {}
+		for i = 1, 3 do
+			table.insert(steps, rect(left + (i - 1) * (sw + between), y + 180, sw, 72))
+		end
+		out.free = {
+			box = rect(x, y, inner, 372),
+			picture = rect(x + 16, y + 14, 156, 156),
+			title = rect(x + 186, y + 12, 510, 56),
+			line = rect(x + 186, y + 70, 510, 32),
+			steps = steps,
+			gives = rect(x + 186, y + 110, 510, 58),
+			claim = rect(x + 16, y + 264, inner - 32, 92),
+		}
+		y += 372 + gap
+	end
 	if on.deals > 0 then
 		-- one to a row: its picture, what it gives, and its button at the right
 		local cardH, rowGap = 140, 10

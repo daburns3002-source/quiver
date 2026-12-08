@@ -240,6 +240,14 @@
 	skipped), by `Config/Economy` area key. None had played, so an older
 	profile has seen none and sees each after the boss before it falls for the first time, or
 	the next time it loads into a level of that area.
+
+	Version 39 (2026-12-07, the FREE CHEST -- `Config/FreeChest`):
+	`freeChest`, whether Roblox's favourite prompt was accepted for it and
+	whether it was opened (`Util/FreeChestRules`), and `luckOpens`, the eggs
+	and chests still to be rolled at double luck (`Util/LuckRules`). An
+	older profile has done neither and holds none. A version of its own so
+	that a server from before it never saves over them and opens the chest
+	twice.
 ]]
 
 local ClassLevelRules = require(script.Parent.ClassLevelRules)
@@ -248,9 +256,11 @@ local Classes = require(script.Parent.Parent.Config.Classes)
 local DailyRules = require(script.Parent.DailyRules)
 local EggRules = require(script.Parent.EggRules)
 local Eggs = require(script.Parent.Parent.Config.Eggs)
+local FreeChestRules = require(script.Parent.FreeChestRules)
 local GiftRules = require(script.Parent.GiftRules)
 local InviteRules = require(script.Parent.InviteRules)
 local LaunchLocks = require(script.Parent.LaunchLocks)
+local LuckRules = require(script.Parent.LuckRules)
 local MergeRules = require(script.Parent.MergeRules)
 local NotifyRules = require(script.Parent.NotifyRules)
 local PlaytimeRules = require(script.Parent.PlaytimeRules)
@@ -276,7 +286,7 @@ local function shortenOne(record: { [string]: any }, prefix: string, was: number
 	record[`{prefix}-{now}`] = last
 end
 
-SaveSchema.VERSION = 38
+SaveSchema.VERSION = 39
 
 --[[ A stored `lastPicks`, cleaned: an egg key of at most 40 letters, and a
      crate place from 1 to `Config/Shop.crates`'s count. ]]
@@ -454,6 +464,10 @@ export type Profile = {
 	codesUsed: { [string]: boolean },
 	--[[ Roblox's favourite prompt has been shown (version 30, once ever). ]]
 	favouriteAsked: boolean,
+	--[[ The FREE CHEST (version 39, `Util/FreeChestRules`), and the eggs
+	     and chests still to be rolled at double luck (`Util/LuckRules`). ]]
+	freeChest: FreeChestRules.State,
+	luckOpens: number,
 	--[[ The secrets found, by `Config/Secrets` key (version 32), and the
 	     reward day each daily one last paid. ]]
 	secrets: { [string]: boolean },
@@ -575,6 +589,8 @@ function SaveSchema.default(): Profile
 		rewardPicks = {},
 		codesUsed = {},
 		favouriteAsked = false,
+		freeChest = FreeChestRules.empty(),
+		luckOpens = 0,
 		secrets = {},
 		secretDays = {},
 		daily = DailyRules.new(),
@@ -890,6 +906,10 @@ function SaveSchema.migrate(raw: unknown): Profile
 	     stored copy keeps its yes flags. ]]
 	profile.codesUsed = flags(data.codesUsed)
 	profile.favouriteAsked = data.favouriteAsked == true
+	--[[ 38 -> 39: the chest was not opened and no open is lucky; a stored
+	     copy keeps its yes flags and a whole count. ]]
+	profile.freeChest = FreeChestRules.read(data.freeChest)
+	profile.luckOpens = LuckRules.read(data.luckOpens)
 	--[[ 31 -> 32: no secret was found; a stored copy keeps its yes flags
 	     and its days. ]]
 	profile.secrets = flags(data.secrets)

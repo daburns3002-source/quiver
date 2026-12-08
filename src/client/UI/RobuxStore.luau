@@ -29,6 +29,14 @@
 	in the same rainbow; one bought leaves the shelf. The banners are
 	taller than a screen now, so they scroll inside the panel.
 
+	**The FREE CHEST** (owner, 2026-12-07: "a free chest ... for liking,
+	favoriting, and joining the community"; `Config/FreeChest`) stands over
+	them all until it is opened: its three steps side by side (LIKE THE
+	GAME, which no game can check and is only asked for; FAVORITE and JOIN
+	COMMUNITY, which open Roblox's own prompts, `UI/FreeChestSteps`, and
+	turn green when done), what it gives, and OPEN. The server decides
+	whether it opens (`Data/FreeChest`) and says why not.
+
 	It decides nothing. BUY sends `Remotes.StoreBuy`; the server opens
 	Roblox's prompt and grants on Roblox's receipt (`Server/Data/Purchases`,
 	`Server/Data/Passes`). When a grant lands (`Remotes.StoreGranted`) or a
@@ -41,6 +49,8 @@ local Workspace = game:GetService("Workspace")
 
 local BundleRules = require(ReplicatedStorage.Shared.Util.BundleRules)
 local ClassSelect = require(ReplicatedStorage.Shared.Config.ClassSelect)
+local FreeChest = require(ReplicatedStorage.Shared.Config.FreeChest)
+local FreeChestRules = require(ReplicatedStorage.Shared.Util.FreeChestRules)
 local GearAssets = require(ReplicatedStorage.Shared.Config.GearAssets)
 local ItemIcons = require(ReplicatedStorage.Shared.Util.ItemIcons)
 local PrizeRules = require(ReplicatedStorage.Shared.Util.PrizeRules)
@@ -57,6 +67,7 @@ local StoreRules = require(ReplicatedStorage.Shared.Util.StoreRules)
 local Chunky = require(script.Parent.Chunky)
 local EggOdds = require(script.Parent.EggOdds)
 local FirstTips = require(script.Parent.FirstTips)
+local FreeChestSteps = require(script.Parent.FreeChestSteps)
 local Kit = require(script.Parent.Kit)
 
 local RobuxStore = {}
@@ -524,6 +535,113 @@ local function raysBehind(sheet: Chunky.Sheet, r: StoreLayout.Rect, colour: Colo
 	end)
 end
 
+--[[ A step of the FREE CHEST that is no button: an ask, or one done. ]]
+local function plate(
+	sheet: Chunky.Sheet,
+	name: string,
+	text: string,
+	r: StoreLayout.Rect,
+	colour: Color3
+)
+	local pill = Instance.new("Frame")
+	pill.Name = name
+	pill.BorderSizePixel = 0
+	pill.BackgroundColor3 = colour
+	pill.ZIndex = 8
+	put(sheet, pill, r)
+	Chunky.light(pill, colour)
+	Chunky.round(pill, 16)
+	Chunky.outline(pill, 4, Chunky.face(colour).edge)
+	local label = Chunky.textOn(pill, text, colour, 3)
+	label.Position, label.Size = UDim2.fromScale(0.06, 0.18), UDim2.fromScale(0.88, 0.64)
+	label.ZIndex = 9
+end
+
+--[[ What the FREE CHEST gives, as pictures beside numbers. ]]
+local function freeChips(): { Chip }
+	local luck = StoreRules.product("ServerLuck")
+	local lucky = if luck and luck.icon and luck.icon ~= "" then luck.icon else eggPicture(nil)
+	return {
+		{ icon = ShopAssets.coin, words = Chunky.commas(FreeChest.coins) },
+		{ icon = ShopAssets.gem, words = Chunky.commas(FreeChest.gems) },
+		{ icon = lucky, words = `{FreeChest.luck}x LUCK` },
+	}
+end
+
+--[[ The FREE CHEST: its three steps, what it gives, and OPEN. A like has
+     no prompt and cannot be seen, so its step is words; the other two are
+     buttons until they are done. ]]
+local function drawFree(sheet: Chunky.Sheet, L: StoreLayout.Free)
+	local p = profile
+	local state = if p then p.freeChest else nil
+	local favourite = state ~= nil and state.favourite
+	local member = FreeChestSteps.member()
+	local teal = Chunky.green:Lerp(Chunky.blue, 0.5)
+	local strip = banner(sheet, "FreeChest", L.box, teal, L.picture)
+	local ring = strip:FindFirstChildOfClass("UIStroke")
+	if ring then
+		ring.Color = Chunky.gold
+	end
+	local picture = Kit.image(sheet.canvas, cratePicture(1))
+	put(sheet, picture, L.picture)
+	picture.ZIndex = 6
+	say(sheet, "FREE CHEST", L.title, 5).TextXAlignment = Enum.TextXAlignment.Left
+	say(
+		sheet,
+		`{FreeChest.luck}x LUCK ON YOUR NEXT {FreeChest.luckOpens} EGGS AND CHESTS`,
+		L.line,
+		3
+	).TextXAlignment =
+		Enum.TextXAlignment.Left
+	local like, fav, join = L.steps[1], L.steps[2], L.steps[3]
+	plate(sheet, "StepLike", "LIKE THE GAME", like, Chunky.gold)
+	if favourite then
+		plate(sheet, "StepFavorite", "FAVORITED", fav, Chunky.green)
+	else
+		Chunky.button(sheet, "FAVORITE", Chunky.blue, fav.x, fav.y, fav.w, fav.h, function()
+			FreeChestSteps.favourite()
+		end).Name =
+			"StepFavorite"
+	end
+	if member then
+		plate(sheet, "StepJoin", "JOINED", join, Chunky.green)
+	else
+		Chunky.button(
+			sheet,
+			"JOIN COMMUNITY",
+			Chunky.blue,
+			join.x,
+			join.y,
+			join.w,
+			join.h,
+			function()
+				FreeChestSteps.join()
+			end
+		).Name =
+			"StepJoin"
+	end
+	gives(sheet, freeChips(), L.gives)
+	local ready = FreeChestRules.ready(state, member)
+	local at = L.claim
+	local open = Chunky.button(
+		sheet,
+		"OPEN",
+		if ready then Chunky.green else Chunky.grey,
+		at.x,
+		at.y,
+		at.w,
+		at.h,
+		function()
+			-- the server looks for the player in the community itself, and says why not
+			Remotes.event(Remotes.FreeChestClaim):FireServer()
+		end
+	)
+	open.Name = "OpenFree"
+	if ready then
+		Chunky.gleam(open, 0)
+	end
+end
+
 --[[ DEALS: the cheap bundles, each a card with what it gives this player. ]]
 local function drawDeals(sheet: Chunky.Sheet, deals: { Offer }, L: StoreLayout.Deals)
 	banner(sheet, "Deals", L.box, Chunky.red, nil)
@@ -717,7 +835,9 @@ local function draw(): Frame?
 	local upright = view.Y > view.X
 	drawnUpright = upright
 	local on = shelf()
+	local p = profile
 	local L = StoreLayout.place(upright, {
+		free = p ~= nil and FreeChestRules.shown(p.freeChest),
 		starter = on.starter ~= nil,
 		deals = #on.deals,
 		classes = #on.classes,
@@ -777,6 +897,9 @@ local function draw(): Frame?
 		panelFoot = nil,
 		header = nil,
 	}
+	if L.free then
+		drawFree(banners, L.free)
+	end
 	if L.deals then
 		drawDeals(banners, on.deals, L.deals)
 	end
@@ -812,6 +935,8 @@ function RobuxStore.open(_which: string?)
 		end
 	end
 	isOpen = true
+	-- whether the player is in the community already (the FREE CHEST's step)
+	FreeChestSteps.look()
 	local box = draw()
 	if box then
 		Chunky.pop(box)
@@ -872,6 +997,20 @@ function RobuxStore.toast(title: string, chips: { Chip })
 	end)
 end
 
+--[[ The server's answer to OPEN on the FREE CHEST: what came, or why not. ]]
+local function onFreeChest(ok: unknown, why: unknown)
+	if ok == true then
+		RobuxStore.toast("FREE CHEST!", freeChips())
+	elseif why == "Favourite" then
+		RobuxStore.toast("FAVORITE THE GAME FIRST", {})
+	elseif why == "Join" then
+		FreeChestSteps.notMember()
+		RobuxStore.toast("JOIN THE COMMUNITY FIRST", {})
+	else
+		RobuxStore.toast("TRY AGAIN IN A MOMENT", {})
+	end
+end
+
 local function onGranted(key: unknown, gems: unknown)
 	local amount = if type(gems) == "number" then gems else 0
 	if key == "VIPDaily" then
@@ -921,6 +1060,13 @@ function RobuxStore.start()
 		end
 	end)
 	Remotes.event(Remotes.StoreGranted).OnClientEvent:Connect(onGranted)
+	Remotes.event(Remotes.FreeChestAnswer).OnClientEvent:Connect(onFreeChest)
+	-- a step of the FREE CHEST found done is drawn done
+	FreeChestSteps.start(function()
+		if isOpen then
+			draw()
+		end
+	end)
 	-- PolicyService's answer can change what is on the shelf (`Server/Data/Policy`)
 	player:GetAttributeChangedSignal(RobuxConfig.paidRandomAttribute):Connect(function()
 		if isOpen then

@@ -30,13 +30,14 @@ return function(t: TestRunner.Helper)
 			for _, starter in { true, false } do
 				for _, shelf in
 					{
-						{ deals = 5, classes = 4, packs = 5 },
-						{ deals = 2, classes = 3, packs = 3 },
-						{ deals = 4, classes = 1, packs = 5 },
-						{ deals = 0, classes = 0, packs = 0 },
+						{ deals = 5, classes = 4, packs = 5, free = true },
+						{ deals = 2, classes = 3, packs = 3, free = false },
+						{ deals = 4, classes = 1, packs = 5, free = true },
+						{ deals = 0, classes = 0, packs = 0, free = true },
 					}
 				do
 					local L = StoreLayout.place(upright, {
+						free = shelf.free,
 						starter = starter,
 						deals = shelf.deals,
 						classes = shelf.classes,
@@ -81,6 +82,20 @@ return function(t: TestRunner.Helper)
 						end
 					end
 
+					t.equal(L.free ~= nil, shelf.free)
+					local f = L.free
+					if f then
+						t.equal(#f.steps, 3, "LIKE, FAVORITE and JOIN")
+						local pieces: { Rect } = { f.picture, f.title, f.line, f.gives, f.claim }
+						local buttons: { Rect } = { f.claim }
+						for _, step in f.steps do
+							table.insert(pieces, step)
+							table.insert(buttons, step)
+						end
+						banner("free chest", f.box, pieces, buttons, 190)
+						-- over everything else on the strip
+						t.equal(f.box.y, 16, `{label}: the free chest is first`)
+					end
 					t.equal(L.deals ~= nil, shelf.deals > 0)
 					local d = L.deals
 					if d then
@@ -205,6 +220,12 @@ return function(t: TestRunner.Helper)
 			)
 			t.equal(few.content, few.view.h)
 			t.isTrue(few.h < StoreLayout.place(upright, everything).h, "a shorter panel")
+			-- the free chest is one banner more, until it is opened
+			local withFree = StoreLayout.place(
+				upright,
+				{ free = true, starter = false, deals = 5, classes = 4, packs = 5, passes = 3 }
+			)
+			t.isTrue(withFree.content > without.content, "a longer strip with the free chest")
 		end
 	end)
 end

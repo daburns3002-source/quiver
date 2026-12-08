@@ -130,7 +130,7 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | # | Words on it | What it shows | Was |
 |---|---|---|---|
 | 10 | PHOENIX ARROW! | The Ranger's Mythic upgrade burning through boars and lurkers in Thornwood | Multishot (drawn as a fan, which Multishot is not) |
-| 11 | LEVEL UP!, the three card names and their card words | The Ranger looking up at Multishot, Phoenix Arrow and Dual Bows. **The scene is drawn, the cards are the game's real ones** (below) | three made-up cards, PICK 1! |
+| 11 | LEVEL UP!, MULTISHOT, PHOENIX ARROW, DUAL BOWS | The Ranger reaching up to three cards with the game's Multishot, Phoenix Arrow and Dual Bows icons. **The first of four tries, the owner's pick** (below) | three made-up cards, PICK 1! |
 | 13 | NOOB, PRO | Twig Bow against the Neon Circuit set's Livewire Bow, with Glimmerhorn | a made-up golden bow |
 | 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
 | 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
@@ -139,25 +139,27 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | 22 | BLACK HOLE! | The Arcanist's Mythic upgrade dragging Harpies and Cliff Goats in on the cliffs | Freeze |
 | 23 | EARTHBREAKER! | The Warden's Mythic upgrade cracking the Drowned Village's path under zombies and Shellbacks | Slam |
 
-**11's cards are the real ones; 20 was drawn three times.** The owner on the first drawn pair: "the bow on
-the upgrade thumbnail is backwards, also the skins thumbnail looks weird. include mythic skins and make
-it look not so ai": Codex had redrawn the Multishot card's icon with the bow facing away from its arrows
-(the game's icon is right) and made up the Neon Circuit weapons in the heroes' hands. A second pair laid
-out wholly from the game's art (PR #796) fixed both but had no heroes, and the owner: "i liked the style
-of the pictures before with the player models just execute them better". So:
+**11 and 20 went round four times; what stands is the owner's pick.** In order:
 
-- **11** is two layers. Codex draws the glade and the Ranger with the right side left empty (`BACKDROPS`
-  in `thumbs.py`, drawn by `draw 11`, never cut on its own), and `compose.py` cuts it and sets on it the
-  real card bodies, banners and icon tiles of `assets/ui/glow_toy_cards/`, each card's name and words
-  from `Config/Abilities`, and the headline, in Fredoka One.
-  `python -I assets/store/game-style/compose.py <FredokaOne.ttf>` rebuilds it; the font file is not in
-  the repo (Google Fonts, OFL).
-- **20** is drawn again, with Mythics, from each weapon's large front view (`.../weapons/skins/`) rather
-  than its 256 px shop picture, each weapon also described in words, and told which side of the bow the
-  string is on. Seen at 1280 px: the bow, blade and daggers match their sheets; the Northern Light's orb
-  came out as an eight-sided gem ring round the star where the model has a round pearl.
+1. Drawn (PR #795). 11's first try had badge-shaped cards with the three icons copied faithfully. Claude
+   redrew it to get the frames' tall shape before showing it, and that second try came back with the
+   Multishot icon's bow facing away from its arrows. 20 was WEAPON SKINS!, the classes with the Neon
+   Circuit set. Owner: "the bow on the upgrade thumbnail is backwards, also the skins thumbnail looks
+   weird. include mythic skins and make it look not so ai".
+2. Both laid out from the game's art with PIL, no heroes (PR #796). Owner: "i liked the style of the
+   pictures before with the player models just execute them better".
+3. A drawn Ranger with the real cards set on top, and 20 drawn again with Mythics (PR #797). Owner:
+   "no make them how they were before, the first card thumbnail was good".
+4. **So 11 is the first try again, as it was drawn** (its bow is right: string on the left, arrows
+   flying right, as the game's icon). **20 is the drawn MYTHIC SKINS!** of round 3: the same picture as
+   WEAPON SKINS! with Mythic weapons, drawn from each weapon's large front view
+   (`.../weapons/skins/`), each also described in words, with the side of the bow its string is on
+   spelled out. On it the Northern Light's orb came out as an eight-sided gem ring round the star where
+   the model has a round pearl.
 
-A drawn picture cannot be trusted with a card icon: set real ones on it as 11 does.
+Lessons for the next one: show the owner the first try before "improving" it; fix the one fault named
+and nothing else; keep every earlier picture (`raw/` held this one); a redraw can break what the last
+one got right, so look at icons and bows zoomed in each time.
 
 `assets/store/game-style/thumbs.py` holds this set's style prompt and scenes and runs the first set's
 drawing and cutting code (same `draw`, `cut`, `sheet` commands). The place reference goes last in each

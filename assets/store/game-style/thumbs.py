@@ -352,23 +352,31 @@ JOBS["20-mythic-skins"] = (
     ],
 )
 
-# Drawn, but not a finished thumbnail: compose.py cuts it and sets the game's real level-up
-# cards on its empty right side (Codex redrew a card icon with its bow backwards, 2026-12-08).
-BACKDROPS: dict[str, tuple[str, list[Path]]] = {
-    "11-level-up-cards": (
-        "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
-        "flowers, voxel trees beyond, painted blue sky. On the LEFT third of the picture only, "
-        "big and cut at the knees, stands the RANGER hero, turned three-quarters to the right so "
-        "we see his face, looking up to the upper right with an amazed open-mouthed grin, his "
-        "free hand reaching up towards the upper right, his bow lowered in the other hand. The "
-        "RIGHT two thirds of the picture hold ONLY the arena (grass, walls, trees, sky), a little "
-        "darker and softly out of focus, with a soft round hot pink glow hanging in the air where "
-        "he is looking and a few plus-shaped sparkles. Nothing else is there: no characters, no "
-        "cards, no panels, no objects, because the game's upgrade cards are added there "
-        "afterwards. Words: NONE. This picture has no lettering at all.",
-        [HERO["ranger"], PLACE["glade"]],
-    ),
-}
+F = base.U / "glow_toy_cards" / "cards"
+
+
+def frame(rarity: str) -> Path:
+    """The level-up card of one rarity, blank."""
+    return F / f"{rarity}.png"
+
+
+# The owner's pick of three tries (2026-12-08: "the first card thumbnail was good"): this wording.
+# A later one that asked for the frames' tall shape came back with the Multishot icon's bow
+# facing away from its arrows.
+JOBS["11-level-up-cards"] = (
+    "THE PLACE is the Mossy Glade arena, dimmed and out of focus behind. This shows the game's "
+    "level-up choice. In the middle three of the game's real upgrade cards float side by side, "
+    "each drawn EXACTLY in the attached card frames: a tall banner card with a spiked crown "
+    "top, a name ribbon across it, one square framed icon below the ribbon and crystals "
+    "hanging from the bottom edge. Left card, the gold LEGENDARY frame, ribbon 'MULTISHOT', "
+    "icon the first attached icon (arrows). Middle card, the MYTHIC frame, bigger, tilted "
+    "towards us and glowing with a sweep of light across it, ribbon 'PHOENIX ARROW', icon the "
+    "second attached icon (the fire phoenix). Right card, the MYTHIC frame, ribbon 'DUAL "
+    "BOWS', icon the third attached icon (two bows). No other writing on the cards. In front "
+    "of them, seen from behind and small, the RANGER hero reaches up towards the middle card. "
+    "Words: 'LEVEL UP!' at the top, and the three ribbon names.",
+    [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("dualbows"), HERO["ranger"], PLACE["glade"]],
+)
 
 base.HERE = HERE
 base.RAW = HERE / "raw"
@@ -376,8 +384,4 @@ base.HEAD = HEAD
 base.JOBS = JOBS
 
 if __name__ == "__main__":
-    import sys
-
-    if len(sys.argv) > 1 and sys.argv[1] == "draw":
-        base.JOBS = {**JOBS, **BACKDROPS}
     base.main()

@@ -76,9 +76,19 @@ screen), reading each group's `fx` table and drawing with the engine's `Pen`
 camera `sway`, a growing rumble (`rumbleTo`, `ramp`), a `breath` of zoom, a
 late kick, timed `flashes`, and a ring in a colour of its own.
 
-Not done on any of the five: a portrait pass of its own (a tall screen shows
-the landscape camera, cropped to the middle), and music of its own (each plays
-its boss's game sounds on the big moments, over whatever music is playing).
+**On a tall screen** (the game is locked to portrait, so this is what every
+phone shows) each has a camera of its own, since 2026-12-08: the module's
+`PORTRAIT` table, laid over its landscape groups by `Util/StoryReframe`. A tall
+screen shows a strip of each frame about 405 px wide, so a shot's subject is
+centred, a wide shot (the three heroes side by side, a village, a bridge) is
+panned across, and the pushes are gentler. Claude Design made a phone version
+only of the King's opening; these five were framed by hand from the frames, by
+that version's rules, and no pan is faster than its fastest (800 px of screen a
+second, which `tests/AreaCutscenes.spec` holds them to). The frames, timings,
+sounds and overlays are the landscape ones.
+
+Not done on any of the five: music of its own (each plays its boss's game
+sounds on the big moments, over whatever music is playing).
 
 **When one plays** (owner, 2026-12-07: "the new cutscenes that were made should
 play right after the defeat clips of the last boss to get the player excited to

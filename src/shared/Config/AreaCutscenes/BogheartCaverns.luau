@@ -16,6 +16,7 @@
 ]]
 
 local StoryMotion = require(script.Parent.Parent.StoryMotion)
+local StoryReframe = require(script.Parent.Parent.Parent.Util.StoryReframe)
 local StoryTimeline = require(script.Parent.Parent.Parent.Util.StoryTimeline)
 
 local CRACK = Color3.fromRGB(156, 255, 58)
@@ -214,6 +215,27 @@ local LANDSCAPE: { StoryMotion.Group } = {
 		dIn = 0.04,
 		rumble = 1,
 	},
+}
+
+--[[ The tall screen's own camera, by group: a tall screen shows a strip
+     of each frame about 405 px wide, so a shot's subject is centred, a
+     wide shot is panned across, and the pushes are gentler. ]]
+local PORTRAIT: { [number]: { [string]: any } } = {
+	[1] = { s = { 1.0, 1.06 }, c = { { 380, 380 }, { 820, 420 } } },
+	[2] = { c = { { 520, 300 }, { 520, 420 } } },
+	[3] = { s = { 1.0, 1.0 }, c = { { 360, 340 }, { 900, 330 } } },
+	[4] = { s = { 1.0, 1.0 }, c = { { 400, 360 }, { 860, 400 } } },
+	[5] = { s = { 1.04, 1.08 } },
+	[6] = { s = { 1.0, 1.06 }, c = { { 360, 360 }, { 860, 380 } } },
+	[7] = { s = { 1.1, 1.0 }, c = { { 330, 420 }, { 700, 360 } } },
+	[8] = { s = { 1.0, 1.04 }, c = { { 280, 360 }, { 900, 360 } }, ec = "glide" },
+	[9] = { s = { 1.0, 1.0 }, c = { { 480, 380 }, { 780, 380 } } },
+	[10] = { s = { 1.0, 1.12 }, c = { { 620, 340 }, { 760, 480 } } },
+	[11] = { s = { 1.0, 1.0 }, c = { { 480, 340 }, { 800, 360 } }, ec = "drift" },
+	[12] = { s = { 1.0, 1.06 }, c = { { 480, 330 }, { 800, 320 } }, ec = "drift" },
+	[13] = { c = { { 520, 440 }, { 760, 300 } } },
+	[14] = { c = { { 300, 280 }, { 900, 460 } } },
+	[16] = { s = { 1.08, 1.0 }, c = { { 340, 360 }, { 860, 360 } }, ec = "drift" },
 }
 
 local function worldFx(
@@ -445,12 +467,12 @@ local look: StoryMotion.Look = {
 		speed = { x = 480, span = 900, y = 170, h = 400, fade = 120, back = true },
 		zoomFrom = Vector2.new(640, 300),
 	},
-	--[[ The portrait stage, until its own Design pass: the landscape
-	     groups, the screen-wide overlays spread across a tall screen. ]]
+	--[[ The tall screen: the landscape groups under `PORTRAIT`'s
+	     camera, the screen-wide overlays spread across a tall screen. ]]
 	portrait = {
 		stage = Vector2.new(720, 1280),
 		base = 1280 / 720,
-		groups = LANDSCAPE,
+		groups = StoryReframe(LANDSCAPE, PORTRAIT),
 		fireflies = { count = 0, x = 0, w = 0, h = 0 },
 		fallX = { 0, 0 },
 		speed = { x = 380, span = 460, y = 380, h = 520, fade = 100, back = true },

@@ -162,6 +162,20 @@ return function(t: TestRunner.Helper)
 		end
 	)
 
+	--[[ No level has a plain giant since the Thornhusk (2026-12-08), so the
+	     rule is checked on a spec of its own. ]]
+	t.test("a level without a model of its own would still grow a giant", function()
+		local config = (Balance.Enemies :: any).BrambleBoar :: Balance.EnemyConfig
+		local grown = MiniBossRules.grown(config, { kind = "BrambleBoar", health = 7 })
+		t.isTrue(grown ~= config, "a giant is a copy, the enemy's own config untouched")
+		t.equal(grown.displayName, config.displayName)
+		t.near(grown.health, config.health * 7, 1e-6)
+		t.near(grown.bodyScale :: number, grown.hitboxSize.Y / config.hitboxSize.Y, 1e-6)
+		t.isTrue(grown.moveSpeed < config.moveSpeed)
+		t.isTrue(grown.attackDamage > config.attackDamage)
+		t.isTrue(grown.xpReward > config.xpReward)
+	end)
+
 	t.test(
 		"only a campaign level has one: never the tutorial, Endless or a room mid-level",
 		function()

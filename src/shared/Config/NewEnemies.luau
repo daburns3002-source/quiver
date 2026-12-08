@@ -301,6 +301,13 @@ local NewEnemies = {
 			area = "MossyGlade",
 			miniBoss = true,
 		},
+		Thornhusk = {
+			name = "THORNHUSK",
+			description = "A mini boss! It lifts both arms and smashes a wide ring. Run out of it!",
+			picture = "rbxassetid://107530310957046",
+			area = "Thornwood",
+			miniBoss = true,
+		},
 		Rowback = {
 			name = "ROWBACK",
 			description = "A mini boss! It snaps up close and charges from afar. Step aside!",

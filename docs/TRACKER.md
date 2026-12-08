@@ -98,8 +98,7 @@ where you would be standing. Say what reads wrong and Claude retunes it.
 
 ### The mini bosses' own models (2026-12-08)
 
-- **Mossmaul (1-3), Rowback (3-4), Gloomwing (4-5)** (docs/PROGRESSION.md, "Models of their own"): play each level's last room. Judge how hard each is (their numbers are the giants' they replaced, never played by a person), whether the borrowed sounds fit, the card pictures (3D renders of the models, where every other enemy's is a 2D drawing), and Gloomwing leaned back so its wings show from above.
-- **Thornhusk (2-3) is not in yet**: its model is locked in Design, its five clips were still building. Level 2-3 keeps its giant Bramble Boar until then.
+- **Mossmaul (1-3), Thornhusk (2-3), Rowback (3-4), Gloomwing (4-5)** (docs/PROGRESSION.md, "Models of their own"): play each level's last room. Judge how hard each is (their numbers are the giants' they replaced, never played by a person), whether the borrowed sounds fit, the card pictures (3D renders of the models, where every other enemy's is a 2D drawing), and Gloomwing leaned back so its wings show from above.
 
 ### In Frostpeak Pass (area 6, 2026-11-28: #707 and the opening PR)
 

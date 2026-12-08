@@ -10349,6 +10349,40 @@ local mossmaul: EnemyConfig = {
 	},
 }
 
+--[[ The Thornhusk, Thornwood's (2-3): a towering giant of woven bramble, a
+     glowing seed caged in its chest. It strides after the player, lifts
+     both arms and brings them down: a wider ring than the Mossmaul's, and
+     slower to come. ]]
+local thornhusk: EnemyConfig = {
+	displayName = "Thornhusk",
+	turnRate = 130,
+	health = 2240,
+	moveSpeed = 4.2,
+	attackRange = 6,
+	attackDamage = 70,
+	attackCooldown = 3.4,
+	knockback = 0.8,
+	hitboxSize = Vector3.new(6.4, 5.2, 4.4),
+	color = Color3.fromRGB(60, 110, 60),
+	xpReward = 64,
+	shot = nil,
+	lunges = {
+		{
+			minRange = 0,
+			maxRange = 9,
+			--[[ Its arms land 0.3 s into Slam (`EnemyDesigns` `strike`),
+			     after the 1.1 s it takes to lift them. ]]
+			telegraph = 1.6,
+			tell = "Flash" :: EnemyTell,
+			distance = 0,
+			speed = 0,
+			damageScale = 1,
+			spot = 10,
+			inPlace = true,
+		},
+	},
+}
+
 --[[ The Rowback, the Drowned Village's (3-4): an alligator under a wrecked
      rowing boat. It snaps up close and charges most of the room's length
      from afar, jaws open (its Charge clip). ]]
@@ -11379,6 +11413,7 @@ local Balance = {
 	Benched = {
 		Lancer = _lineSniper,
 		Mossmaul = mossmaul,
+		Thornhusk = thornhusk,
 		Rowback = rowback,
 		Gloomwing = gloomwing,
 	} :: { [string]: EnemyConfig },

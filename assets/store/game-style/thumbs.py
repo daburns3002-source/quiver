@@ -25,17 +25,11 @@ C, HERO, BOSS, FOREST = base.C, base.HERO, base.BOSS, base.FOREST
 egg, chest, pet, enemy, card = base.egg, base.chest, base.pet, base.enemy, base.card
 
 W = base.U / "shop" / "icons"
-F = base.U / "glow_toy_cards" / "cards"
 
 
 def weapon(name: str) -> Path:
     """A weapon skin's own 2D picture."""
     return W / f"{name}.png"
-
-
-def frame(rarity: str) -> Path:
-    """The level-up card of one rarity, blank."""
-    return F / f"{rarity}.png"
 
 
 A = C / "arenas"
@@ -90,6 +84,8 @@ HEAD = (
 )
 
 # name: (what, [references, THE PLACE last])
+# 11 (the level-up cards) and 20 (the Mythic skins) are not drawn: compose.py lays them out
+# from the game's own art, after Codex redrew a card icon with its bow backwards.
 JOBS: dict[str, tuple[str, list[Path]]] = {
     "01-king-bloblin-chase": (
         "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
@@ -191,23 +187,6 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "wide-eyed. Words: 'PHOENIX ARROW!' at the top.",
         [HERO["ranger"], card("phoenixarrow"), enemy("bramble_boar"), enemy("bramble_lurker"), PLACE["thornwood"]],
     ),
-    "11-level-up-cards": (
-        "THE PLACE is the Mossy Glade arena, dimmed and out of focus behind. This shows the game's "
-        "level-up choice. In the middle three of the game's real upgrade cards float side by side, "
-        "each drawn EXACTLY in the attached card frames, keeping the frame's shape: a TALL, narrow "
-        "banner card nearly three times as tall as it is wide (never a short shield or badge), "
-        "with a spiked crown top, a name ribbon across it near the top, one square framed icon "
-        "below the ribbon, a long plain panel of the frame's colour below the icon, and crystals "
-        "hanging from the bottom edge. The cards stand as tall as two thirds of the picture. Left "
-        "card, the gold LEGENDARY frame, ribbon 'MULTISHOT', "
-        "icon the first attached icon (arrows). Middle card, the MYTHIC frame, bigger, tilted "
-        "towards us and glowing with a sweep of light across it, ribbon 'PHOENIX ARROW', icon the "
-        "second attached icon (the fire phoenix). Right card, the MYTHIC frame, ribbon 'DUAL "
-        "BOWS', icon the third attached icon (two bows). No other writing on the cards. In front "
-        "of them, seen from behind and small, the RANGER hero reaches up towards the middle card. "
-        "Words: 'LEVEL UP!' at the top, and the three ribbon names.",
-        [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("dualbows"), HERO["ranger"], PLACE["glade"]],
-    ),
     "12-pet-parade": (
         "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
         "lines, a round fountain, little voxel shops, voxel trees, painted blue sky with big "
@@ -287,18 +266,6 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "curls with pale blue crystals) and points up at the whale with an amazed face. Words: "
         "'MYTHIC PET!' at the top left (MYTHIC hot pink, PET gold).",
         [pet("ZephyrWhale"), egg("WindsweptCliffs"), HERO["ranger_f"], PLACE["cliffs"]],
-    ),
-    "20-weapon-skins": (
-        "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
-        "lines, the little voxel weapon shop with a red roof behind, voxel trees, painted blue sky "
-        "with big clouds. The four heroes stand in a row in bold poses, big, cut at the knees, "
-        "each showing off the weapon of the game's NEON CIRCUIT set (the four attached weapon "
-        "pictures, in this order; copy each exactly: matte graphite blocks, cyan and magenta light "
-        "strips, a yellow block accent): the RANGER with the bow, the ARCANIST with the staff, the "
-        "WARDEN with the blade, the ASSASSIN with one dagger in each hand. Every weapon glows cyan "
-        "and magenta and sheds small square pixel chips. Words: 'WEAPON SKINS!' across the top. No "
-        "other words.",
-        [weapon("LivewireBow"), weapon("MainframeStaff"), weapon("OverclockBlade"), weapon("GlitchDaggers"), HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"]],
     ),
     "21-dash-dodge": (
         "THE PLACE is the Thornwood arena at dusk: dark checkered grass with dirt paths, thick "

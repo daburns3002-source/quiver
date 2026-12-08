@@ -319,37 +319,19 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
     ),
 }
 
-SK = C / "weapons" / "skins"
-
-JOBS["20-mythic-skins"] = (
+# The owner's pick of three (2026-12-08: "First one back"): the classes with the Neon Circuit set.
+# A drawn MYTHIC SKINS! and a layout of real weapon pictures were both turned down for it.
+JOBS["20-weapon-skins"] = (
     "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
     "lines, the little voxel weapon shop with a red roof behind, voxel trees, painted blue sky "
-    "with big clouds. The four heroes stand in a row in bold poses, big, cut at the knees, each "
-    "showing off one of the game's MYTHIC weapons. The FIRST FOUR attached images are those "
-    "weapons, in this order, each a front view on a plain background. Copy each weapon EXACTLY, "
-    "block for block and colour for colour, at a believable size in the hand; do not simplify, "
-    "redesign, recolour or swap them, and add no other weapons. "
-    "1) The RANGER holds the SKYRENDER BOW upright in his front hand with an arrow on the string: "
-    "its limbs are golden-yellow feathered wings on a cream body with navy diamond studs. The "
-    "string runs on the Ranger's side of the bow and the limbs curve outward, away from him. "
-    "2) The ARCANIST raises the NORTHERN LIGHT staff: a pale ice-blue shaft with gold bands, "
-    "topped by a big round pearl orb that shimmers pink, green and violet round a white "
-    "four-point star. "
-    "3) The WARDEN holds the NEBULA BLADE point up: a broad blade that is a slab of deep purple "
-    "starry space with a wavy violet-pink streak down it, a pale lilac stepped edge, a small "
-    "ringed planet at the crossguard, a purple wrapped grip and a round purple gem pommel. "
-    "4) The ASSASSIN holds one BOREALIS FANG dagger in each hand, blades up: faceted crystal "
-    "blades shading mint green to pink to violet, gold snowflake crossguards with a blue gem, "
-    "white wrapped grips. "
-    "Every hand closes round its grip: no floating weapons, no extra fingers, no merged hands. "
-    "Each weapon has a soft round hot pink glow and a few plus-shaped sparkles, and hot pink "
-    "pixel-stepped rays fan out behind the group. Words: 'MYTHIC SKINS!' across the top (MYTHIC "
-    "hot pink, SKINS! gold). No other words.",
-    [
-        SK / "windswept" / "skyrender_bow.png", SK / "frostpeak" / "northern_light.png",
-        SK / "sets" / "voidglass" / "nebula_blade.png", SK / "frostpeak" / "borealis_fang.png",
-        HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"],
-    ],
+    "with big clouds. The four heroes stand in a row in bold poses, big, cut at the knees, "
+    "each showing off the weapon of the game's NEON CIRCUIT set (the four attached weapon "
+    "pictures, in this order; copy each exactly: matte graphite blocks, cyan and magenta light "
+    "strips, a yellow block accent): the RANGER with the bow, the ARCANIST with the staff, the "
+    "WARDEN with the blade, the ASSASSIN with one dagger in each hand. Every weapon glows cyan "
+    "and magenta and sheds small square pixel chips. Words: 'WEAPON SKINS!' across the top. No "
+    "other words.",
+    [weapon("LivewireBow"), weapon("MainframeStaff"), weapon("OverclockBlade"), weapon("GlitchDaggers"), HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"]],
 )
 
 F = base.U / "glow_toy_cards" / "cards"

@@ -130,26 +130,34 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | # | Words on it | What it shows | Was |
 |---|---|---|---|
 | 10 | PHOENIX ARROW! | The Ranger's Mythic upgrade burning through boars and lurkers in Thornwood | Multishot (drawn as a fan, which Multishot is not) |
-| 11 | LEVEL UP!, the three card names and their card words | The level-up choice: Multishot, Phoenix Arrow and Dual Bows as the draft shows them. **Laid out from the game's art, not drawn** (below) | three made-up cards, PICK 1! |
+| 11 | LEVEL UP!, the three card names and their card words | The Ranger looking up at Multishot, Phoenix Arrow and Dual Bows. **The scene is drawn, the cards are the game's real ones** (below) | three made-up cards, PICK 1! |
 | 13 | NOOB, PRO | Twig Bow against the Neon Circuit set's Livewire Bow, with Glimmerhorn | a made-up golden bow |
 | 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
 | 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
 | 17 | ENDLESS MODE | The Warden raising the Nebula Blade (Endless room 100's Mythic) as toads and Glowcaps pour in | a tower of floors, which the game does not have |
-| 20 | MYTHIC SKINS! and five weapon names | Five Mythic weapons: Glade Spirit Bow, Northern Light, Nebula Blade, Borealis Fang, Petalfall Blade. **Laid out from the game's art, not drawn** (below) | the Rimeheart chest nap (the same joke as 03) |
+| 20 | MYTHIC SKINS! | The four classes each with a Mythic weapon: Skyrender Bow, Northern Light, Nebula Blade, Borealis Fang, by the weapon shop | the Rimeheart chest nap (the same joke as 03) |
 | 22 | BLACK HOLE! | The Arcanist's Mythic upgrade dragging Harpies and Cliff Goats in on the cliffs | Freeze |
 | 23 | EARTHBREAKER! | The Warden's Mythic upgrade cracking the Drowned Village's path under zombies and Shellbacks | Slam |
 
-**11 and 20 are built, not drawn** (owner, same day, on the drawn ones: "the bow on the upgrade thumbnail
-is backwards, also the skins thumbnail looks weird. include mythic skins and make it look not so ai").
-Codex had redrawn the Multishot card's icon with the bow facing away from its arrows (the game's icon is
-right) and made up the shapes of the Neon Circuit weapons in the heroes' hands. A drawn picture cannot be
-trusted with a card icon or a weapon, so `assets/store/game-style/compose.py` lays these two out from the
-real pieces with PIL: the card body, banner and icon tile of `assets/ui/glow_toy_cards/`, each card's
-name and words from `Config/Abilities`, the Mythic weapons' shop pictures, a store capture blurred and
-dimmed behind (the fight for 11, the lobby for 20), pixel-stepped rays, cross sparkles, and Fredoka One.
-`python -I assets/store/game-style/compose.py <FredokaOne.ttf>` rebuilds both; the font file is not in
-the repo (Google Fonts, OFL). The weapon pictures are 256 px enlarged about twice, so they are a little
-soft at full size. If another drawn one shows a real icon or weapon wrongly, build it here instead.
+**11's cards are the real ones; 20 was drawn three times.** The owner on the first drawn pair: "the bow on
+the upgrade thumbnail is backwards, also the skins thumbnail looks weird. include mythic skins and make
+it look not so ai": Codex had redrawn the Multishot card's icon with the bow facing away from its arrows
+(the game's icon is right) and made up the Neon Circuit weapons in the heroes' hands. A second pair laid
+out wholly from the game's art (PR #796) fixed both but had no heroes, and the owner: "i liked the style
+of the pictures before with the player models just execute them better". So:
+
+- **11** is two layers. Codex draws the glade and the Ranger with the right side left empty (`BACKDROPS`
+  in `thumbs.py`, drawn by `draw 11`, never cut on its own), and `compose.py` cuts it and sets on it the
+  real card bodies, banners and icon tiles of `assets/ui/glow_toy_cards/`, each card's name and words
+  from `Config/Abilities`, and the headline, in Fredoka One.
+  `python -I assets/store/game-style/compose.py <FredokaOne.ttf>` rebuilds it; the font file is not in
+  the repo (Google Fonts, OFL).
+- **20** is drawn again, with Mythics, from each weapon's large front view (`.../weapons/skins/`) rather
+  than its 256 px shop picture, each weapon also described in words, and told which side of the bow the
+  string is on. Seen at 1280 px: the bow, blade and daggers match their sheets; the Northern Light's orb
+  came out as an eight-sided gem ring round the star where the model has a round pearl.
+
+A drawn picture cannot be trusted with a card icon: set real ones on it as 11 does.
 
 `assets/store/game-style/thumbs.py` holds this set's style prompt and scenes and runs the first set's
 drawing and cutting code (same `draw`, `cut`, `sheet` commands). The place reference goes last in each

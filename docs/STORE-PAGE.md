@@ -96,3 +96,41 @@ are not either and are read from the main checkout.
 **Not checked:** each picture was looked at on the contact sheet only (384 px wide), where every word
 reads right; none was read at full size for a small drawing slip. They are an artist's picture of the
 game: a model in them can differ in detail from the one in game.
+
+## Drawn thumbnails, the game's own look, 1920 x 1080 (2026-12-08)
+
+Owner, on the set above: "those are good starts, make it more in the style of my game", "but still eye
+catching". The same 25 moments, same numbers and names, redrawn in `assets/store/game-style/`
+(`contact-sheet.jpg` shows all 25). The first set stays where it is; the owner picks from either.
+
+What changed from the simulator look:
+
+- **The place is the game's.** Each fight is in its own area's arena, rebuilt from the arena sheet
+  (`assets/concepts/blocky/arenas/`): Mossy Glade's checkered grass and mossy block walls, Thornwood's
+  thorn hedges at dusk, the Drowned Village's turquoise water and blue-roofed houses, Bogheart's dark
+  cave and cyan mushrooms, the Windswept Cliffs' slate platforms and bridge over the clouds, Frostpeak's
+  blue ice. Hatching, classes, pets, the six portals and the egg row are on the lobby plaza (from the
+  store capture `thumb-1-lobby.png`). The sky is the game's painted blue with big clouds.
+- **Voxel, matte.** Cubes with visible steps and flat colours as on the model sheets, not glossy toys.
+- **The game's lettering.** Fredoka One capitals in the gold-to-orange of the lobby signs with a navy
+  outline; MYTHIC in its hot pink, LEGENDARY in gold. No rainbow words, no YOU! labels, no pointing
+  arrows, no "!!". The only words are each picture's headline (the first word or words of its row in
+  the table above), plus ZZZ on 03 and 20.
+- **The game's effects.** Red warning circles under a boss attack, arrows as streaks with white trails,
+  cross sparkles, cube debris, the pixel-stepped rays of the hatch reveal, the navy and cyan card of
+  the interface on 11.
+- **Still loud:** a low, close camera so the subjects fill the frame, rim light, one moment a picture.
+
+`assets/store/game-style/thumbs.py` holds this set's style prompt and scenes and runs the first set's
+drawing and cutting code (same `draw`, `cut`, `sheet` commands). The place reference goes last in each
+picture's list.
+
+**A fault to know when redrawing:** asking Codex to keep the top and bottom 12% "plain" made it paint a
+separate strip of sky across the top with a visible seam (two of the first three). The prompt now asks
+for one continuous picture with the words clear of the edges, and none of the 25 has the strip (checked
+by a row-jump scan of the top of every uncut picture, and by eye on the sheet).
+
+**Not checked:** looked at on the contact sheet (384 px wide) and along the top and bottom edges of ten
+of them at half size; no picture was read whole at full size. Some headlines sit close to the top edge
+(05's outline touches it). Drawn, not captured: the Endless tower on 17 is not a thing in the game, and
+a model can differ in detail from the one in game.

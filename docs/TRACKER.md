@@ -24,6 +24,7 @@ before this one.
 
 ## Waiting on the owner - a decision
 
+- **25 drawn thumbnails (2026-12-08), yours to pick and upload:** `assets/store/egg-style/` (`contact-sheet.jpg` shows them all), in the Steal an Egg look you asked for, drawn by Codex from the game's own sheets. Roblox shows at most ten on an experience. Say which to redo or what to add (`docs/STORE-PAGE.md`).
 - **The rename to Arrowborne (2026-11-04), the part only you can do:** on the Creator Dashboard, the experience and place name and description, the group if it carries the old name, and the icon and thumbnails.
 
 Nothing moves on these until you answer, so they keep their full detail.

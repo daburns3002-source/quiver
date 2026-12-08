@@ -135,7 +135,7 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
 | 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
 | 17 | ENDLESS MODE | The Warden raising the Nebula Blade (Endless room 100's Mythic) as toads and Glowcaps pour in | a tower of floors, which the game does not have |
-| 20 | WEAPON SKINS! | The four classes each with its Neon Circuit weapon, by the weapon shop. **The first of three, the owner's pick** (below) | the Rimeheart chest nap (the same joke as 03) |
+| 20 | WEAPON SKINS! | The four classes by the weapon shop: the Ranger drawing the Mythic Skyrender Bow, the Arcanist with the Mainframe Staff, the Warden with the Mythic Nebula Blade, the Assassin with the Glitch Daggers. **The first of three, the owner's pick, with two holds redrawn** (below) | the Rimeheart chest nap (the same joke as 03) |
 | 22 | BLACK HOLE! | The Arcanist's Mythic upgrade dragging Harpies and Cliff Goats in on the cliffs | Freeze |
 | 23 | EARTHBREAKER! | The Warden's Mythic upgrade cracking the Drowned Village's path under zombies and Shellbacks | Slam |
 
@@ -169,6 +169,11 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
    **20 is WEAPON SKINS! again**, the first drawn one, the file itself taken back from PR #795. The
    drawn MYTHIC SKINS! is gone from the set (its uncut picture is kept in `raw/`). Both 11 and 20 are
    now the owner's own picks.
+7. Owner, on the restored skins picture: "no make it better". **One Codex edit of that same picture**,
+   fixing only its two awkward holds: the Ranger's bow string ran across his face with no arrow, and
+   the Warden's arms were crossed over his sword. He now draws an arrow on the Mythic Skyrender Bow
+   and the Warden holds the Mythic Nebula Blade upright, fist on hip. The Arcanist, the Assassin, the
+   lobby and the lettering are as they were. The first try is in git (PR #801) and in `raw/first/`.
 
 Lessons for the next one: show the owner the first try before "improving" it; fix the one fault named
 and nothing else; keep every earlier picture (`raw/` held this one); a redraw can break what the last

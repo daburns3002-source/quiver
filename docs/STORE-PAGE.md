@@ -135,7 +135,7 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
 | 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
 | 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
 | 17 | ENDLESS MODE | The Warden raising the Nebula Blade (Endless room 100's Mythic) as toads and Glowcaps pour in | a tower of floors, which the game does not have |
-| 20 | MYTHIC SKINS! | The four classes each with a Mythic weapon: Skyrender Bow, Northern Light, Nebula Blade, Borealis Fang, by the weapon shop | the Rimeheart chest nap (the same joke as 03) |
+| 20 | WEAPON SKINS! | The four classes each with its Neon Circuit weapon, by the weapon shop. **The first of three, the owner's pick** (below) | the Rimeheart chest nap (the same joke as 03) |
 | 22 | BLACK HOLE! | The Arcanist's Mythic upgrade dragging Harpies and Cliff Goats in on the cliffs | Freeze |
 | 23 | EARTHBREAKER! | The Warden's Mythic upgrade cracking the Drowned Village's path under zombies and Shellbacks | Slam |
 
@@ -164,6 +164,11 @@ skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/ic
    picture in `raw/edit/`). Checked against the first try: same hero, cards, lettering and backdrop,
    the picture a touch larger in its frame; the Multishot bow still right; the new icon matches the
    game's.
+
+6. Owner, asked which skins picture to keep: "First one back and that upgrade card one looks good".
+   **20 is WEAPON SKINS! again**, the first drawn one, the file itself taken back from PR #795. The
+   drawn MYTHIC SKINS! is gone from the set (its uncut picture is kept in `raw/`). Both 11 and 20 are
+   now the owner's own picks.
 
 Lessons for the next one: show the owner the first try before "improving" it; fix the one fault named
 and nothing else; keep every earlier picture (`raw/` held this one); a redraw can break what the last

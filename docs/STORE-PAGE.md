@@ -121,6 +121,24 @@ What changed from the simulator look:
   the interface on 11.
 - **Still loud:** a low, close camera so the subjects fill the frame, rim light, one moment a picture.
 
+**Nine redone with real upgrades and weapon skins** (owner, same day: "redo some with some of the
+upgrades that are in the game and skins"). These nine no longer match the table above; the other
+sixteen do. Each upgrade is a card in `Config/Abilities` drawn from its own card picture, each weapon a
+skin in `Config/WeaponStats` drawn from its own shop picture (`assets/ui/shop/icons/`), and the cards on
+11 are the game's own frames (`assets/ui/glow_toy_cards/cards/`).
+
+| # | Words on it | What it shows | Was |
+|---|---|---|---|
+| 10 | PHOENIX ARROW! | The Ranger's Mythic upgrade burning through boars and lurkers in Thornwood | Multishot (drawn as a fan, which Multishot is not) |
+| 11 | LEVEL UP!, MULTISHOT, PHOENIX ARROW, DUAL BOWS | The level-up choice: three real cards in their Legendary and Mythic frames | three made-up cards, PICK 1! |
+| 13 | NOOB, PRO | Twig Bow against the Neon Circuit set's Livewire Bow, with Glimmerhorn | a made-up golden bow |
+| 14 | LEGENDARY! | The glade's Legendary Ember Fang Bow rising from the Mossy Glade chest | a made-up golden bow |
+| 15 | THOUSAND CUTS! | The Assassin's Mythic upgrade: a shadow striking each of eight Yetis and Snow Sprites | Survive |
+| 17 | ENDLESS MODE | The Warden raising the Nebula Blade (Endless room 100's Mythic) as toads and Glowcaps pour in | a tower of floors, which the game does not have |
+| 20 | WEAPON SKINS! | The four classes each with its Neon Circuit weapon, by the weapon shop | the Rimeheart chest nap (the same joke as 03) |
+| 22 | BLACK HOLE! | The Arcanist's Mythic upgrade dragging Harpies and Cliff Goats in on the cliffs | Freeze |
+| 23 | EARTHBREAKER! | The Warden's Mythic upgrade cracking the Drowned Village's path under zombies and Shellbacks | Slam |
+
 `assets/store/game-style/thumbs.py` holds this set's style prompt and scenes and runs the first set's
 drawing and cutting code (same `draw`, `cut`, `sheet` commands). The place reference goes last in each
 picture's list.

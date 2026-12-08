@@ -24,6 +24,20 @@ spec.loader.exec_module(base)
 C, HERO, BOSS, FOREST = base.C, base.HERO, base.BOSS, base.FOREST
 egg, chest, pet, enemy, card = base.egg, base.chest, base.pet, base.enemy, base.card
 
+W = base.U / "shop" / "icons"
+F = base.U / "glow_toy_cards" / "cards"
+
+
+def weapon(name: str) -> Path:
+    """A weapon skin's own 2D picture."""
+    return W / f"{name}.png"
+
+
+def frame(rarity: str) -> Path:
+    """The level-up card of one rarity, blank."""
+    return F / f"{rarity}.png"
+
+
 A = C / "arenas"
 PLACE = {
     "glade": A / "area01_mossy_glade.jpg",
@@ -165,24 +179,34 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "green, blue, red, purple. Words: 'PICK YOUR CLASS!' across the top. No other words.",
         [HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"]],
     ),
-    "10-multishot-horde": (
-        "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
-        "flowers, voxel trees beyond, painted blue sky. On the left the RANGER hero fires his bow "
-        "and a wide fan of seven arrows, each a bright golden streak with a white trail, spreads "
-        "across the picture. On the right a huge crowd of small green MOSS SLIMES with worried "
-        "faces, the nearest ones flashing white and bursting into cubes as the arrows hit. Words: "
-        "'MULTISHOT!' at the top.",
-        [HERO["ranger"], enemy("moss_slime"), card("doubleshot"), PLACE["glade"]],
+    "10-phoenix-arrow": (
+        "THE PLACE is the Thornwood arena at dusk: dark checkered grass with dirt paths, thick "
+        "hedge walls laced with purple thorn vines and pink buds, gnarled voxel trees, a violet "
+        "evening sky. This shows the game's Mythic upgrade PHOENIX ARROW (its card picture is "
+        "attached: take the phoenix's shape and colours from it). On the left the RANGER hero has "
+        "just loosed his bow. From it a huge blazing voxel phoenix of orange, gold and white fire "
+        "cubes flies across the picture with wings spread, an arrow at its heart, leaving a trail "
+        "of flame along the floor. It burns straight through a line of BRAMBLE BOARS and BRAMBLE "
+        "LURKERS: the ones behind it flash white and burst into cubes, the ones ahead stare "
+        "wide-eyed. Words: 'PHOENIX ARROW!' at the top.",
+        [HERO["ranger"], card("phoenixarrow"), enemy("bramble_boar"), enemy("bramble_lurker"), PLACE["thornwood"]],
     ),
-    "11-pick-a-card": (
-        "THE PLACE is the Mossy Glade arena, dimmed and out of focus behind. In the middle three "
-        "giant upgrade cards float side by side in the game's own interface look: each a chunky "
-        "rounded dark navy card with a glowing cyan edge and a darker well holding ONE big voxel "
-        "icon and no words: a blazing fire arrow, a blue frost orb, a bolt of chain lightning. The "
-        "middle card is bigger, tilted and shining, with a sweep of light across it. In front of "
-        "them, seen from behind and small, the RANGER hero reaches up towards the middle card. "
-        "Words: 'PICK 1!' at the top.",
-        [card("blaze"), card("deepfreeze"), card("chainlightning"), HERO["ranger"], PLACE["glade"]],
+    "11-level-up-cards": (
+        "THE PLACE is the Mossy Glade arena, dimmed and out of focus behind. This shows the game's "
+        "level-up choice. In the middle three of the game's real upgrade cards float side by side, "
+        "each drawn EXACTLY in the attached card frames, keeping the frame's shape: a TALL, narrow "
+        "banner card nearly three times as tall as it is wide (never a short shield or badge), "
+        "with a spiked crown top, a name ribbon across it near the top, one square framed icon "
+        "below the ribbon, a long plain panel of the frame's colour below the icon, and crystals "
+        "hanging from the bottom edge. The cards stand as tall as two thirds of the picture. Left "
+        "card, the gold LEGENDARY frame, ribbon 'MULTISHOT', "
+        "icon the first attached icon (arrows). Middle card, the MYTHIC frame, bigger, tilted "
+        "towards us and glowing with a sweep of light across it, ribbon 'PHOENIX ARROW', icon the "
+        "second attached icon (the fire phoenix). Right card, the MYTHIC frame, ribbon 'DUAL "
+        "BOWS', icon the third attached icon (two bows). No other writing on the cards. In front "
+        "of them, seen from behind and small, the RANGER hero reaches up towards the middle card. "
+        "Words: 'LEVEL UP!' at the top, and the three ribbon names.",
+        [frame("legendary"), frame("mythic"), card("multishot"), card("phoenixarrow"), card("dualbows"), HERO["ranger"], PLACE["glade"]],
     ),
     "12-pet-parade": (
         "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
@@ -196,29 +220,35 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
     "13-noob-vs-pro": (
         "THE PLACE is the Mossy Glade arena, on both halves. The picture is split down the middle "
         "by a jagged white lightning line. LEFT half, grey and washed out under a dull sky: the "
-        "RANGER hero small and nervous with a tiny wooden bow, facing one small MOSS SLIME. RIGHT "
-        "half, bright and golden with pixel-stepped gold rays: the same RANGER hero big and "
-        "confident, his bow now golden and glowing, with the glowing mythic pet GLIMMERHORN beside "
-        "him. Words: 'NOOB' in plain white with a navy outline at the top of the left half; 'PRO' "
-        "in gold at the top of the right half. No other words.",
-        [HERO["ranger"], FOREST / "12_glimmerhorn_views.png", enemy("moss_slime"), PLACE["glade"]],
+        "RANGER hero small and nervous, holding the plain wooden TWIG BOW (first attached weapon "
+        "picture), facing one small MOSS SLIME. RIGHT half, bright with pixel-stepped cyan and "
+        "magenta rays: the same RANGER hero big and confident, drawing the LIVEWIRE BOW (second "
+        "attached weapon picture, copy it exactly: matte graphite blocks with cyan and magenta "
+        "light strips), the bow glowing and shedding small square pixel chips, with the glowing "
+        "mythic pet GLIMMERHORN beside him. Words: 'NOOB' in plain white with a navy outline at "
+        "the top of the left half; 'PRO' in gold at the top of the right half. No other words.",
+        [HERO["ranger"], weapon("TwigBow"), weapon("LivewireBow"), FOREST / "12_glimmerhorn_views.png", enemy("moss_slime"), PLACE["glade"]],
     ),
     "14-legendary-chest": (
         "THE PLACE is the Mossy Glade arena at golden hour: checkered grass, mossy stone block "
         "walls with flowers, voxel trees beyond, a warm sky. In the middle the MOSSY GLADE CHEST "
-        "stands wide open and a glowing golden bow rises out of it in front of a burst of gold "
+        "stands wide open and the game's Legendary EMBER FANG BOW (attached weapon picture, copy "
+        "it exactly) rises out of it, wreathed in small ember cubes, in front of a burst of gold "
         "pixel-stepped rays with a round golden glow and plus-shaped sparkles. On the left the "
         "RANGER hero jumps for joy with both fists up. Words: 'LEGENDARY!' at the top in bright "
         "gold.",
-        [chest("MossyGlade"), HERO["ranger"], PLACE["glade"]],
+        [chest("MossyGlade"), weapon("EmberFangBow"), HERO["ranger"], PLACE["glade"]],
     ),
-    "15-surrounded": (
-        "THE PLACE is the Mossy Glade arena, seen from a little above this once: its ring of flat "
-        "stones with glowing blue mushrooms in the checkered grass, mossy block walls round it. In "
-        "the middle of the ring the RANGER hero stands with bow drawn and a determined grin. All "
-        "round him, in a full circle closing in, a crowd of monsters: green MOSS SLIMES, brown "
-        "BRAMBLE BOARS and SPORE PUFFS. Words: 'SURVIVE!' at the top.",
-        [HERO["ranger"], enemy("moss_slime"), enemy("bramble_boar"), enemy("spore_puff"), PLACE["glade"]],
+    "15-thousand-cuts": (
+        "THE PLACE is the Frostpeak Pass arena, seen from a little above this once: a floor of "
+        "bright blue checkered ice with white snow banks, walls of blocky ice and snowy grey "
+        "rocks. This shows the game's Mythic upgrade THOUSAND CUTS (its card picture is attached). "
+        "In the middle the ASSASSIN hero crouches with her two daggers crossed and a fierce grin. "
+        "All round her a ring of eight monsters closes in, YETIS and SNOW SPRITES, and at every "
+        "one of them a dark violet shadow copy of the Assassin strikes at the same instant, each "
+        "with a bright white-violet slash streak; the struck monsters flash white and reel back. "
+        "Words: 'THOUSAND CUTS!' at the top.",
+        [HERO["assassin"], card("thousandcuts"), enemy("yeti"), enemy("snow_sprite"), PLACE["frostpeak"]],
     ),
     "16-play-with-friends": (
         "THE PLACE is the Mossy Glade arena: bright checkered grass, mossy stone block walls with "
@@ -228,14 +258,15 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "raised, eyes glowing. Words: 'PLAY WITH FRIENDS!' across the top.",
         [HERO["ranger"], HERO["warden"], BOSS["bloblin"][0], PLACE["glade"]],
     ),
-    "17-endless-tower": (
-        "Night. A deep navy sky whose stars are small plus-shaped crosses, a round glowing moon. A "
-        "tall voxel stone tower of stacked arena floors rises up the middle of the picture into "
-        "the clouds; THE PLACE shows what one floor looks like, and each floor up is lit a "
-        "different colour (green, violet, teal, icy blue) with monsters peeking over its walls. At "
-        "the bottom the ASSASSIN hero looks up at it with a daring grin, daggers ready, rim-lit by "
-        "the moon. Words: 'ENDLESS MODE' at the top left.",
-        [HERO["assassin"], enemy("yeti"), enemy("harpy"), PLACE["glade"]],
+    "17-endless-mode": (
+        "THE PLACE is the Bogheart Caverns arena: a dark slate cave floor of checkered tiles with "
+        "patches of moss, jagged dark rock walls with two cave mouths, tall glowing cyan "
+        "mushrooms. In the middle the WARDEN hero holds the Mythic NEBULA BLADE (attached weapon "
+        "picture, copy it exactly) high over his head, the blade glowing deep-space violet and "
+        "blue with plus-shaped sparkles and lighting him from above. From both cave mouths a "
+        "never-ending crowd of monsters pours in towards him, TOXIC TOADS and GLOWCAPS, row after "
+        "row fading into the dark. Words: 'ENDLESS MODE' at the top.",
+        [HERO["warden"], weapon("NebulaBlade"), enemy("toxic_toad"), enemy("glowcap"), PLACE["caverns"]],
     ),
     "18-six-worlds": (
         "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
@@ -257,14 +288,17 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "'MYTHIC PET!' at the top left (MYTHIC hot pink, PET gold).",
         [pet("ZephyrWhale"), egg("WindsweptCliffs"), HERO["ranger_f"], PLACE["cliffs"]],
     ),
-    "20-rimeheart-chest-nap": (
-        "THE PLACE is the Frostpeak Pass arena: a floor of bright blue checkered ice with white "
-        "snow banks, walls of blocky ice and snowy grey rocks, a cold pale sky. On the right the "
-        "enormous white yeti boss RIMEHEART sleeps sitting up against the ice wall, snoring, with "
-        "white 'Z Z Z' letters floating from him, one big hand resting beside the FROSTPEAK CHEST. "
-        "On the left the ASSASSIN hero sneaks in on tiptoe reaching for the chest with a "
-        "mischievous grin. Words: 'GRAB THE LOOT!' across the top; 'Z Z Z' over the yeti.",
-        [BOSS["rimeheart"][0], chest("FrostpeakPass"), HERO["assassin"], PLACE["frostpeak"]],
+    "20-weapon-skins": (
+        "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "
+        "lines, the little voxel weapon shop with a red roof behind, voxel trees, painted blue sky "
+        "with big clouds. The four heroes stand in a row in bold poses, big, cut at the knees, "
+        "each showing off the weapon of the game's NEON CIRCUIT set (the four attached weapon "
+        "pictures, in this order; copy each exactly: matte graphite blocks, cyan and magenta light "
+        "strips, a yellow block accent): the RANGER with the bow, the ARCANIST with the staff, the "
+        "WARDEN with the blade, the ASSASSIN with one dagger in each hand. Every weapon glows cyan "
+        "and magenta and sheds small square pixel chips. Words: 'WEAPON SKINS!' across the top. No "
+        "other words.",
+        [weapon("LivewireBow"), weapon("MainframeStaff"), weapon("OverclockBlade"), weapon("GlitchDaggers"), HERO["ranger"], HERO["arcanist"], HERO["warden"], HERO["assassin"], PLACE["lobby"]],
     ),
     "21-dash-dodge": (
         "THE PLACE is the Thornwood arena at dusk: dark checkered grass with dirt paths, thick "
@@ -275,22 +309,27 @@ JOBS: dict[str, tuple[str, list[Path]]] = {
         "just left, throwing up cube debris. Words: 'DODGE!' at the top.",
         [HERO["assassin"], enemy("bramble_boar"), PLACE["thornwood"]],
     ),
-    "22-deep-freeze": (
-        "THE PLACE is the Frostpeak Pass arena: a floor of bright blue checkered ice with white "
-        "snow banks, walls of blocky ice and snowy grey rocks, a cold pale blue painted sky. On "
-        "the left the ARCANIST hero thrusts her crystal staff forward and a big glowing blue frost "
-        "orb flies from it. On the right three YETIS mid-charge are frozen solid inside big clear "
-        "ice cubes, with surprised faces. Words: 'FREEZE!' at the top.",
-        [HERO["arcanist"], enemy("yeti"), card("deepfreeze"), PLACE["frostpeak"]],
+    "22-black-hole": (
+        "THE PLACE is the Windswept Cliffs arena: a round grey slate platform on tall stone spires "
+        "above a sea of white clouds, strings of coloured flags, painted blue sky. This shows the "
+        "game's Mythic upgrade BLACK HOLE (its card picture is attached). On the left the ARCANIST "
+        "hero thrusts her crystal staff forward, hair and robe pulled towards the middle. In the "
+        "middle of the platform hangs a big black sphere ringed with swirling violet and blue "
+        "voxel light, and it drags HARPIES and CLIFF GOATS off their feet into a spiral round it, "
+        "tumbling with shocked faces, with cube debris and the flags streaming towards it. Words: "
+        "'BLACK HOLE!' at the top.",
+        [HERO["arcanist"], card("blackhole"), enemy("harpy"), enemy("cliff_goat"), PLACE["cliffs"]],
     ),
-    "23-warden-slam": (
-        "THE PLACE is the Thornwood arena: checkered grass with dirt paths, thick hedge walls "
-        "laced with purple thorn vines and pink buds, gnarled voxel trees, a warm sunset sky. In "
-        "the middle the WARDEN hero lands from a jump and slams his big sword into the ground; a "
-        "flat round golden shockwave ring bursts out across the floor and breaks tiles into flying "
-        "cubes. All round him BRAMBLE BOARS and MOSS SLIMES are thrown high into the air, "
-        "tumbling, flashing white, with dizzy faces. Words: 'SLAM!' at the top.",
-        [HERO["warden"], enemy("bramble_boar"), enemy("moss_slime"), PLACE["thornwood"]],
+    "23-earthbreaker": (
+        "THE PLACE is the Drowned Village arena: a floor of shallow turquoise checkered water with "
+        "a stone path down the middle, timber houses with blue slate roofs and glowing lanterns "
+        "along the walls, painted blue sky. This shows the game's Mythic upgrade EARTHBREAKER (its "
+        "card picture is attached). In the middle the WARDEN hero comes down from a great leap and "
+        "slams his big sword into the stone path; the ground splits into glowing orange cracks "
+        "that erupt in cubes of stone and water all round him. DROWNED ZOMBIES and SHELLBACKS are "
+        "thrown high into the air, tumbling, flashing white, with dizzy faces. Words: "
+        "'EARTHBREAKER!' at the top.",
+        [HERO["warden"], card("earthbreaker"), enemy("drowned_zombie"), enemy("shellback"), PLACE["village"]],
     ),
     "24-egg-wall": (
         "THE PLACE is the game's lobby plaza: pale pink and cream checkered paving with red carpet "

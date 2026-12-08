@@ -11,28 +11,52 @@
 	an entry without `driftClouds` or `windStreaks` draws none of either.
 	Only on this client, and at the device tier's share.
 
-	The clouds travel at the cloud sea's height, below the room's floor, so
-	one passing under the plateau goes behind its cliff and under the floor,
-	which hide it; each is a few white blocks with a blue-grey underside, in
+	The clouds travel just over the cloud sea's highest banks, below the
+	room's floor; each is a few white blocks with a blue-grey underside, in
 	the voxel look of the cloud sea below it. The streaks only ever run
 	inside the strips past the walls (`Util/AmbienceVolumes`), so none
 	crosses the fight.
+
+	Neither ever passes through the scenery (`Util/SkyLanes`, 2026-12-07;
+	owner, on a phone: "there is still major clipping on the arena and
+	outer arena"): a cloud lives in one stretch of clear air, between two
+	spires or a spire and the plateau's cliff, fading in at its upwind end
+	and out before the downwind one, and a streak only starts where its
+	whole run is clear. They used to blow straight across, through the
+	slate.
 ]]
 
 local Workspace = game:GetService("Workspace")
 
 local AmbienceVolumes = require(game:GetService("ReplicatedStorage").Shared.Util.AmbienceVolumes)
+local SkyLanes = require(game:GetService("ReplicatedStorage").Shared.Util.SkyLanes)
 
 local SkyDrift = {}
 
 type Volume = AmbienceVolumes.Volume
 
-type Cloud = { parts: { Part }, offsets: { Vector3 }, at: Vector3, speed: number }
+type Cloud = {
+	parts: { Part },
+	offsets: { Vector3 },
+	size: number,
+	at: Vector3,
+	speed: number,
+	--[[ The stretch of clear air it lives in (its centre's X), whether it
+	     has one, how hidden it is drawn (1 = not at all) and how long
+	     until it looks for air again. ]]
+	from: number,
+	to: number,
+	live: boolean,
+	hidden: number,
+	retry: number,
+}
 type Streak = { parts: { Part }, live: boolean, t: number, from: Vector3 }
 
 export type State = {
 	config: any,
 	volumes: { Volume },
+	--[[ What nothing here may pass through: the scenery and the room. ]]
+	boxes: { SkyLanes.Box },
 	clouds: { Cloud },
 	cloudParts: { BasePart },
 	cloudFrames: { CFrame },
@@ -61,13 +85,40 @@ local function part(parent: Instance, size: Vector3, colour: Color3): Part
 	return p
 end
 
---[[ A fresh place for a cloud: anywhere across the sky, at the cloud sea's
-     height; `upwind` starts it past the sky's upwind edge, to blow in. ]]
-local function place(cloud: Cloud, c: any, upwind: boolean)
+--[[ A fresh stretch of clear air for a cloud, somewhere across the sky:
+     `anywhere` starts it part-way along (the sky as a room opens),
+     otherwise at the stretch's upwind end, to fade in. A few tries; with
+     none found it stays hidden and looks again in a second. ]]
+local function place(state: State, cloud: Cloud, anywhere: boolean)
+	local c = state.config
 	local span: { number } = c.driftSpan
-	local x = if upwind then -span[1] else (math.random() * 2 - 1) * span[1]
-	cloud.at = Vector3.new(x, between(c.driftHeight), (math.random() * 2 - 1) * span[2])
-	cloud.speed = between(c.driftSpeed)
+	cloud.live = false
+	cloud.retry = 1
+	for _ = 1, 6 do
+		local y = between(c.driftHeight)
+		local z = (math.random() * 2 - 1) * span[2]
+		local runs = SkyLanes.cloudRuns(state.boxes, c, cloud.size, y, z)
+		if #runs > 0 then
+			local run = runs[math.random(1, #runs)]
+			cloud.from = run.from
+			cloud.to = run.to
+			local x = if anywhere then run.from + math.random() * (run.to - run.from) else run.from
+			cloud.at = Vector3.new(x, y, z)
+			cloud.speed = between(c.driftSpeed)
+			cloud.live = true
+			return
+		end
+	end
+end
+
+--[[ How hidden a cloud is where it stands: fading in over the first
+     `driftFade` studs of its stretch and out over the last. ]]
+local function hiddenAt(cloud: Cloud, c: any): number
+	if not cloud.live then
+		return 1
+	end
+	local edge = math.min(cloud.at.X - cloud.from, cloud.to - cloud.at.X)
+	return 1 - math.clamp(edge / c.driftFade, 0, 1)
 end
 
 local function makeCloud(parent: Instance, c: any): Cloud
@@ -84,7 +135,9 @@ local function makeCloud(parent: Instance, c: any): Cloud
 	     puffs "looks ai"): a flat white body, its blue-grey underside a
 	     step in from its edge, and two or three smaller blocks heaped on
 	     top, each a little whiter. ]]
-	local depth = size * 0.6
+	--[[ Its reach is `Util/SkyLanes`' cloud box, which keeps it clear of
+	     the scenery: change the two together. ]]
+	local depth = size * SkyLanes.cloudDepth
 	block(Vector3.new(size, 1.2, depth), c.driftColor, Vector3.zero)
 	block(Vector3.new(size * 0.8, 0.8, depth * 0.75), c.driftShade, Vector3.new(0, -1, 0))
 	for i = 1, math.random(2, 3) do
@@ -101,16 +154,29 @@ local function makeCloud(parent: Instance, c: any): Cloud
 			)
 		)
 	end
-	local cloud = { parts = parts, offsets = offsets, at = Vector3.zero, speed = 0 }
-	place(cloud, c, false)
-	return cloud
+	for _, p in parts do
+		p.Transparency = 1
+	end
+	return {
+		parts = parts,
+		offsets = offsets,
+		size = size,
+		at = Vector3.zero,
+		speed = 0,
+		from = 0,
+		to = 0,
+		live = false,
+		hidden = 1,
+		retry = 0,
+	}
 end
 
 function SkyDrift.build(
 	parent: Instance,
 	c: any,
 	share: (number) -> number,
-	volumes: { Volume }
+	volumes: { Volume },
+	boxes: { SkyLanes.Box }
 ): State?
 	local cloudCount = share(c.driftClouds or 0)
 	local streakCount = share(c.windStreaks or 0)
@@ -120,6 +186,7 @@ function SkyDrift.build(
 	local state: State = {
 		config = c,
 		volumes = volumes,
+		boxes = boxes,
 		clouds = {},
 		cloudParts = {},
 		cloudFrames = {},
@@ -128,6 +195,7 @@ function SkyDrift.build(
 	}
 	for _ = 1, cloudCount do
 		local cloud = makeCloud(parent, c)
+		place(state, cloud, true)
 		table.insert(state.clouds, cloud)
 		for _, p in cloud.parts do
 			table.insert(state.cloudParts, p)
@@ -151,7 +219,7 @@ end
 
 --[[ A strip past the walls, weighted by its floor, and a start in it from
      which the whole run downwind stays inside it. ]]
-local function streakStart(state: State, length: number): Vector3?
+local function streakPick(state: State, length: number): Vector3?
 	local total = 0
 	for _, v in state.volumes do
 		total += v.size.X * v.size.Z
@@ -175,15 +243,46 @@ local function streakStart(state: State, length: number): Vector3?
 	return nil
 end
 
+--[[ A start whose whole run meets no scenery, or none this time. ]]
+local function streakStart(state: State, length: number): Vector3?
+	for _ = 1, 5 do
+		local from = streakPick(state, length)
+		if from then
+			local min, max = SkyLanes.streakBox(from, length, state.config.streakTravel)
+			if SkyLanes.clear(state.boxes, min, max) then
+				return from
+			end
+		end
+	end
+	return nil
+end
+
 function SkyDrift.step(state: State, dt: number)
 	local c = state.config
 
-	-- Clouds: downwind at their own pace, back in upwind once past the sky.
+	--[[ Clouds: downwind at their own pace along their stretch of clear
+	     air, then to a fresh one. ]]
 	local k = 0
 	for _, cloud in state.clouds do
-		cloud.at += WIND * cloud.speed * dt
-		if cloud.at.X > c.driftSpan[1] then
-			place(cloud, c, true)
+		if cloud.live then
+			cloud.at += WIND * cloud.speed * dt
+			if cloud.at.X >= cloud.to then
+				place(state, cloud, false)
+			end
+		else
+			cloud.retry -= dt
+			if cloud.retry <= 0 then
+				place(state, cloud, false)
+			end
+		end
+		local hidden = hiddenAt(cloud, c)
+		if
+			math.abs(hidden - cloud.hidden) > 0.01 or (hidden ~= cloud.hidden and hidden % 1 == 0)
+		then
+			cloud.hidden = hidden
+			for _, p in cloud.parts do
+				p.Transparency = hidden
+			end
 		end
 		for i, p in cloud.parts do
 			k += 1

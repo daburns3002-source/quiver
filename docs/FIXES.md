@@ -16,6 +16,88 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## Phones drew every mesh as a rougher, shifted copy; and in the Windswept Cliffs clouds and wind blew through the spires, the path's tiles lay over each other (2026-12-07)
+
+**Seen** by the owner on a real phone, in every room of area 5: "there is still major clipping on the
+arena and outer arena". Asked what it looks like, all three: pieces stuck in each other, pieces sliding
+through each other as they walk, and flicker.
+
+**Phones drew a rougher copy of every mesh (the whole game, not only area 5).** Every mesh was made
+`RenderFidelity.Automatic` (`Server/Util/MeshTemplates`, the one loader behind every arena, kit, enemy,
+pet, weapon, lobby and effect model). At the top graphics quality (21, a desktop) Automatic draws the
+mesh as uploaded. Below it, which is every phone, the engine draws its own reduced copy: seen in Studio's
+phone view of 5-1 at quality 1, 6 and 12, the voxel slabs of the floor tiles, the bridge's planks and
+ropes and the spires' blocks sit shifted against each other and poke into their neighbours, differently
+at each level; at 21 they are clean. That is "stuck in each other" on a phone, most likely the sliding
+too (the copy is picked by distance), and why a desktop never showed it. Proved with two copies of one tile side by side, one made
+Automatic and one Precise: only the Automatic one changes with the quality level. **Fix:** the loader
+and the bolt template (`Fx/ProjectileRenderer`) make every mesh `RenderFidelity.Precise`, which draws
+the uploaded mesh at every quality and distance; `tools/check.sh` ("mesh detail") fails the build on an
+Automatic or Performance in `src`. After it, 5-1 at quality 1 and 21 show the same tiles, bridge and
+blocks (grabbed at both), and 247 of the 248 meshes in the room are Precise (the other is the player's
+own avatar head). Cost, read from the engine's own counters in that room: about 100,000 to 107,000
+triangles after against about 93,500 before (the two readings had different enemies on screen), 71 to
+102 draw calls. The in-Roblox suite passes with it (1,686 of 1,686).
+
+Two things that mislead here. Setting `RenderFidelity` on a mesh that already exists changes nothing in
+Play, and neither does forcing `MeshPartDetailLevel`: only a mesh *made* Precise draws clean. That is why
+the 2026-12-05 entry below ("drawn at Automatic and Precise fidelity ... looked the same") ruled this
+cause out wrongly. And the editor's quality level is not the phone's: check at `settings().Rendering
+.QualityLevel` 1 to 12 in the phone simulator.
+
+**Not changed:** 973 meshes saved in the place itself under `ServerStorage` are still Automatic
+(`HatcheryPetIcons` 928, `WeaponChestIcons` 25, `CommonChestEmblems` 11, and eight old import leftovers).
+They are the pictures' sources, not what a room draws, and they live in the place, not in this repo.
+
+**The moving sky went through the scenery.** `Fx/SkyDrift` (the outer arena's second pass, 2026-12-05)
+sent eight block clouds straight across the sky at the cloud sea's height and wind streaks across the
+strips past the walls, neither looking at what stood in the way. Measured against the outer arena's own
+blocks (`windswept_cliffs_outer_arena_roblox.glb`, 4,286 of them): 367 of 400 cloud crossings passed
+through the slate of a spire, a floating rock, the next plateau or the room's own cliff; a cloud was
+inside slate 33% of the time and inside the cloud sea's banks 43% of it, so of eight clouds two or three
+were always in something; and 740 of 2,000 streak runs (37%) went through a spire, a flag line or a
+floating rock. **Fix:** `Shared/Util/SkyLanes` reads the scenery's pieces (`Config/WindsweptForest`) and
+the room as boxes. A cloud now lives in one stretch of clear air (at least `driftRun` 16 studs for its
+centre, `driftGap` 1 stud to spare all round), fades in over `driftFade` 4 studs at the upwind end and
+out before the downwind one, then takes a fresh stretch; they drift at -3.4 to -3.3, where a cloud's
+underside clears the banks' tops (-5) and its heap stays under the room's floor (they were at -9 to
+-4.5). A streak starts only where its whole run is clear. 92% of depths across the sky still have a
+stretch to drift along, 40 studs long on average.
+
+**The path's slate tiles overlapped at one height.** A path stone is its kit piece at 0.9 of its size:
+3.645 studs for the Cliffs' floor tile, at a spacing of 3.6, each turned up to a quarter radian. Every
+tile lay over the next (61 pairs across the six rooms' layouts), two faces in one plane, which is what
+flickers; and in the bridge rooms one tile lay in the gap the bridge stands in, inside its deck.
+**Fix:** `KitLayout.stoneFit` makes a stone no bigger than fits short of the next at its furthest turn
+(0.1 studs to spare), the Cliffs' tiles lie square to the room as the sheet's do (`ArenaKits`
+`pathTurn = 0`; 3.5 studs now), and the stones stop at a bridge. No other kit's stones change size or
+place (every kit room compared before and after).
+
+**Looked for and not found:** flush faces inside the outer arena's model and the ten kit pieces
+(`clipping-tools/zfight.py`: none but the wind streak's own two layers, 0.02 studs apart in game, and
+the floor tile's moss, the same); kit pieces inside the outer arena's blocks (none in any of the six
+rooms).
+
+**Held by** `tests/SkyLanes.spec` (every stretch a cloud is given, and every streak start that passes,
+checked against every piece along its whole length; the clouds over the sea and under the floor; enough
+clear air left) and `tests/KitLayout.spec` ("no path stone lies over the next or under a bridge", every
+kit room).
+
+**In Studio Play (phone simulator, 5-1, this branch):** a recorder ran for 30 s: 25,155 samples of a
+drifting cloud's blocks and 4,576 of a wind streak, none inside a piece of scenery or the room; the
+clouds stayed between -4.79 and -0.71. The room's path was 10 tiles of 3.5 by 3.5 studs, 3.6 apart, none
+under the bridge.
+
+**Left alone:** the outer arena's own mesh has a few blocks set a little into each other as it was built
+(a wind curl 0.18 studs into a spire, the cliff 0.39 into a spire's foot); changing them means a new
+upload. A wind streak lies up to 0.26 studs under a wall block and a grass tuft up to 0.10 into one.
+What still moves against the room as you walk is depth, not clipping: the camera travels 16 studs along
+a room, so a spire top 19 studs down slides about 3.7 studs across the view.
+
+**Not seen:** a real phone. Everything above is Studio's phone simulator on a desktop's graphics card.
+
+---
+
 ## Co-op: a teammate had no name over their head on a phone, and nothing under them to tell them from you (2026-12-06)
 
 **Seen** by the owner playing with a friend: "there needs to be the name of your teammate ingame and

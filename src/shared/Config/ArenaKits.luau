@@ -56,6 +56,10 @@ export type Kit = {
 	     apart, swaying this far either side. ]]
 	pathSpacing: number,
 	pathSway: number,
+	--[[ How far a path stone may be turned either way, in radians (a
+	     quarter without it): 0 where the sheet's are square to the room,
+	     as the Cliffs' slate tiles are. ]]
+	pathTurn: number?,
 	--[[ Plants along the inside of the walls, this far in at most, and
 	     how many of each per side of the room. ]]
 	edgeDepth: number,
@@ -603,6 +607,10 @@ local ArenaKits: { [string]: Kit } = {
 		bank = Color3.fromRGB(92, 104, 132),
 		pathSpacing = 3.6,
 		pathSway = 0.5,
+		--[[ Square to the room, as the sheet's tiles are. Turned, each
+		     3.6-stud tile lay over the next at the same height and the
+		     strip between them flickered (2026-12-07). ]]
+		pathTurn = 0,
 		edgeDepth = 2.4,
 		plants = { GrassTuft = 3, FlagPost = 1, WindStreak = 2 },
 		thicketSpacing = 2.4,

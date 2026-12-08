@@ -20,6 +20,17 @@
 	network hiccup used to leave a model built without that piece for as
 	long as the server lived with it. Only a mesh that fails every try is
 	warned about and left out.
+
+	Every template is drawn at its true shape (`RenderFidelity.Precise`,
+	2026-12-07). Left to `Automatic`, Roblox draws a rougher copy of a mesh
+	whenever the graphics quality is under its top level, which is every
+	phone: the blocks of a voxel model move against each other, so a slate
+	tile's four slabs no longer line up, a bridge's ropes wobble and
+	pieces poke into their neighbours, and it changes as the camera travels
+	(owner, on a real phone: "there is still major clipping on the arena
+	and outer arena"; docs/FIXES.md). The triangle count is the same either
+	way (93,500 in a Cliffs room at quality 1, 6, 12 and 21), so nothing is
+	saved by the rough copy. `tools/check.sh` keeps `Automatic` out.
 ]]
 
 local AssetService = game:GetService("AssetService")
@@ -60,7 +71,7 @@ local function request(id: string, precise: boolean): Entry
 					CollisionFidelity = if precise
 						then Enum.CollisionFidelity.PreciseConvexDecomposition
 						else Enum.CollisionFidelity.Box,
-					RenderFidelity = Enum.RenderFidelity.Automatic,
+					RenderFidelity = Enum.RenderFidelity.Precise,
 				})
 			end)
 			if ok and result then

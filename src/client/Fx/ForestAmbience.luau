@@ -32,6 +32,8 @@ local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Device = require(script.Parent.Parent.Device)
 local ForestChunks = require(ReplicatedStorage.Shared.Config.ForestChunks)
 local SkyDrift = require(script.Parent.SkyDrift)
+local SkyLanes = require(ReplicatedStorage.Shared.Util.SkyLanes)
+local WindsweptForest = require(ReplicatedStorage.Shared.Config.WindsweptForest)
 
 local ForestAmbience = {}
 
@@ -84,6 +86,11 @@ local flock: Flock? = nil
 --[[ The Cliffs' drifting clouds and wind streaks (`Fx/SkyDrift`), for an
      entry that asks for them. ]]
 local sky: SkyDrift.State? = nil
+--[[ The scenery each such entry's sky moves through, which its clouds and
+     streaks keep clear of (`Util/SkyLanes`). ]]
+local SKY_SCENERY: { [string]: { SkyLanes.Piece } } = {
+	Windswept = WindsweptForest :: any,
+}
 local nextFlock = 5
 local clock = 0
 local leafDebt = 0
@@ -351,7 +358,13 @@ local function build()
 		)
 	end
 	placeShafts()
-	sky = SkyDrift.build(made, c, share, volumes)
+	sky = SkyDrift.build(
+		made,
+		c,
+		share,
+		volumes,
+		SkyLanes.scenery(SKY_SCENERY[entry] or {}, Balance.Arena)
+	)
 
 	flock = nil
 	nextFlock = 5

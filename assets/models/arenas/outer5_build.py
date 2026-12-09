@@ -274,7 +274,7 @@ def cloud_sea(s, feet):
 
 def cliff_skirt(s):
     """The plateau's own cliff under the walls: slate blocks stepping down
-    from the floor to the cloud, ragged, with grass on the lip."""
+    from the floor to the cloud, ragged, bare slate to the lip."""
     rng = s.rng
     rx, rz = HOLE
 
@@ -290,13 +290,13 @@ def cliff_skirt(s):
             hh = depth / steps
             o.cube(x, y - hh, z, w * f, hh, d * f, jit(rng, SLATE[rng.randrange(4)], 6))
             y -= hh
+        # No grass on the lip (owner, 2026-12-08: "its the green patches on
+        # the edges of the arena ... take that off"): a band of green round
+        # the walls that slid against them on a phone. Its draws are kept,
+        # so every other piece builds exactly as before.
         if rng.random() < 0.7:
-            o.cube(x, TOP - 0.3, z, w * 0.9, 0.3, d * 0.9, GRASS[rng.randrange(3)])
-            # grass hanging over the lip, outward
-            if rng.random() < 0.6:
-                ox = 0 if abs(z) > rz else (1 if x > 0 else -1)
-                oz = 0 if ox else (1 if z > 0 else -1)
-                o.cube(x + ox * w * 0.5, TOP - 1.4, z + oz * d * 0.5, 0.7 if ox == 0 else 0.25, 1.1, 0.7 if oz == 0 else 0.25, GRASS_DARK)
+            rng.randrange(3)
+            rng.random()
 
     a = -rx - 2
     while a < rx + 2:

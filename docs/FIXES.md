@@ -16,6 +16,29 @@ start from the cause recorded here rather than from the code.
 
 ---
 
+## In the Windswept Cliffs, green patches clipped along the room's edges on a phone (2026-12-08)
+
+**Seen** by the owner on a real phone after the fix below went live (v1390): "its the green patches
+on the edges of the arena", and "take that off".
+
+**What they were.** Two kinds of grass met the walls. Outside them, the plateau's own cliff
+(`assets/models/arenas/outer5_build.py`, `cliff_skirt`) capped 70% of its blocks with a green slab
+0.3 studs thick just under the floor's edge, and hung green strips over the lip: a jagged green band
+right round the room, under the rim walls (in the builder's own preview it drew as a ring of green
+triangles round the floor). Inside them, three grass tufts a wall (`ArenaKits.Windswept.plants`)
+lay on the floor within 2.4 studs of it. Not measured on a phone: the owner named the piece, and it
+was taken off.
+
+**Fix.** The cliff's blocks are bare slate to the lip (the builder still draws the same random
+numbers, so every other piece of the outer arena builds byte for byte as before: 39 of the 46 cliff
+blocks changed, nothing else). The rebuilt GLB and the outer chunks went up through Open Cloud;
+only `WindsweptPlain_1` and `_2` took new mesh ids (the glow and cloud chunks came back with the ids
+they had). The tufts are out of the kit's wall plants (the flag posts and wind streaks stay). After
+it, the outer chunks' nearest green is a spire's grass top 3.2 studs past the wall, where it was
+0 before.
+
+---
+
 ## Phones drew every mesh as a rougher, shifted copy; and in the Windswept Cliffs clouds and wind blew through the spires, the path's tiles lay over each other (2026-12-07)
 
 **Seen** by the owner on a real phone, in every room of area 5: "there is still major clipping on the

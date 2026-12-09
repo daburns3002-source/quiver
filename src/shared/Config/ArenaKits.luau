@@ -517,8 +517,8 @@ local ArenaKits: { [string]: Kit } = {
 	     rims and pillars on a plateau in the sky, boulders for cover, the
 	     drops into the cloud (`void` boxes, lowCover "Water") drawn as the
 	     cloud gap with a plank bridge over the middle, slate tiles up the
-	     middle, grass tufts, prayer flags and glowing wind streaks along
-	     the walls, a stone gate. Built in Python from the sheet
+	     middle, prayer flags and glowing wind streaks along the walls, a
+	     stone gate. Built in Python from the sheet
 	     (assets/concepts/blocky/arenas/area05_windswept_cliffs.jpg,
 	     `windswept_kit/`), bundled by kit_bundle.py, uploaded through Open
 	     Cloud. ]]
@@ -612,7 +612,10 @@ local ArenaKits: { [string]: Kit } = {
 		     strip between them flickered (2026-12-07). ]]
 		pathTurn = 0,
 		edgeDepth = 2.4,
-		plants = { GrassTuft = 3, FlagPost = 1, WindStreak = 2 },
+		--[[ No grass tufts along the walls (owner, 2026-12-08: "its the
+		     green patches on the edges of the arena ... take that off"),
+		     nor on the plateau's lip outside them (outer5_build.py). ]]
+		plants = { FlagPost = 1, WindStreak = 2 },
 		thicketSpacing = 2.4,
 		southGate = true,
 	},

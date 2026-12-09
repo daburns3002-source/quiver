@@ -387,6 +387,18 @@ local SPAWN_GRID_STEP = 2
 	the server's own published attribute, never from a client
 	(`Util/CurrentStage.endlessFloor`).
 ]]
+--[[ How often the stage's area's enemies attack (`Balance.AreaAttackPace`):
+     below 1, every gap between attacks is that much longer. An area not
+     listed, a stage with none (the Mossy Glade's) and Endless's are 1. ]]
+local function areaPace(): number
+	if CurrentStage.endlessFloor() then
+		return 1
+	end
+	local stage = CurrentStage.config()
+	local area = stage and stage.area
+	return if area then Balance.AreaAttackPace[area] or 1 else 1
+end
+
 local function difficulty(): { damage: number, health: number, fireRate: number }
 	local stage = CurrentStage.config()
 	local floor = CurrentStage.endlessFloor()
@@ -428,8 +440,9 @@ local function difficulty(): { damage: number, health: number, fireRate: number 
 			* healthScale
 			* tough.health
 			* curseScale.health,
-		-- FAST FORWARD (a Daily Run's twist) attacks as much sooner
-		fireRate = DailyTwist.pace(),
+		-- FAST FORWARD (a Daily Run's twist) attacks as much sooner; the
+		-- later areas' enemies attack less often (`areaPace`)
+		fireRate = DailyTwist.pace() * areaPace(),
 	}
 end
 
@@ -3229,7 +3242,8 @@ local function stepBoss(enemy: Enemy, state: BossState, now: number)
 
 	if done then
 		state.move = nil
-		state.restUntil = now + BossMoves.restAfter(move.kind, boss)
+		-- a later area's boss rests longer between moves (`areaPace`)
+		state.restUntil = now + BossMoves.restAfter(move.kind, boss) / areaPace()
 		state.next = state.next % #BossMoves.loopOf(boss) + 1
 		state.moves += 1
 		local summon = boss.summon

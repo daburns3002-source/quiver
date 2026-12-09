@@ -96,10 +96,6 @@ Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
 
-### The area cutscenes' music (2026-12-09)
-
-- **Each area cutscene plays its own theme** (owner, on the audition page that plays the finished cutscenes with both takes: "pick b for all", then "make them"): take B, the chip voicing, of `assets/audio/music/area_cutscene_themes.py`, scored to each cutscene's shots. All five are one upload, `area_cutscenes_sprite_r37.mp3` (`rbxassetid://92863994378577`, stereo, `sprite.py --stereo`), each cutscene playing only its own part (`Config/Music.areas`, `Track.region`), from the top on the cutscene's clock as the King's story does, with the picture following the music. The room's or lobby's music fades out under it and back in as it ends (`MusicFx.setCutscene`). Audio uploads left: 13. **Not seen:** any of it played in Studio or the game (Studio was held by another session; the upload was still in Roblox's review when shipped). The theme script still names the shots as they were before the port (it reads `Config/AreaCutscenes` cue names), so a re-render needs its names brought up to date first; the holds are unchanged, so the uploaded takes are on time.
-
 ### The area cutscenes' heroes on-model (2026-12-08)
 
 - **Drowned Village and Bogheart Caverns** (owner: keep the pictures, "just make sure the models look consistent"): 11 frames had a hero off-model and were fixed as Codex edits of the same pictures, nothing else changed: the three heroes in Drowned Village's shot at the water's edge (another, older style), and the Warden in ten Bogheart frames (blond hair under a beret, or a pointed hood, where every other cutscene gives him brown hair and a red knit cap). Then (owner: "do that for all the cutscenes") every cutscene was checked the same way: the opening (landscape and tall), the six boss story beats and all five area cutscenes. 30 more frames fixed the same way: the Warden's beret in four Thornwood frames and the Ranger's blond hair in two, Thornwood's shot of the three in the forest (another, older style, like Drowned Village's was), the Warden's headband in two Frostpeak frames, and in 23 frames across Thornwood, Drowned Village, Bogheart and Windswept Cliffs a brown-topped hat where the opening and Frostpeak give him an all-red knit cap. The opening, the story beats and every boss were already consistent. The originals are kept in the gitignored `areas_raw/v1/`. Seen: the first pass's 22 new halves load in Studio. **Not seen:** the second pass's 60 halves loading in Studio (it was in someone's Play), and any of it played in the game.
@@ -304,6 +300,7 @@ a backlog. What is genuinely not built is the last three.
 
 ## Known rough edges
 
+- `assets/audio/music/area_cutscene_themes.py` still names the area cutscenes' shots as they were before the port to `Config/AreaCutscenes`, so a re-render of any area's theme needs its shot names brought up to date first. The uploaded themes (#810, owner 2026-12-09: "they are good") are on time: the holds did not change.
 - `tools/imports_to_luau.py` deletes every PetModels/ImportedModels module it does not regenerate, and most pets (Thornwood, the Tripo pets) are not in `model_clips.json`: after a run, restore the modules it removed with `git checkout`, as the 2026-11-11 pet remakes did.
 - The blocky Mossy Glade has no blocky forest or boulder yet: the trees past the walls are still the round models, and boulders are drawn as mossy stone pillars, whose moss tops read as lawn from above. A blocky tree and boulder in the kit would fix both.
 

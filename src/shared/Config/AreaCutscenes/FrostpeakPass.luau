@@ -562,10 +562,10 @@ return {
 		picture = { width = 1536, height = 864, half = 772, rightFrom = 764 },
 		--[[ Uploaded halves, by frame (2026-12-08). ]]
 		pictures = {
-			p01 = { left = "rbxassetid://122111710493165", right = "rbxassetid://111710805615622" },
+			p01 = { left = "rbxassetid://127726571549875", right = "rbxassetid://88562786715244" },
 			p02a = { left = "rbxassetid://121910895504563", right = "rbxassetid://89640522563531" },
 			p02b = { left = "rbxassetid://75739017056002", right = "rbxassetid://99235957654491" },
-			p03 = { left = "rbxassetid://138291867363159", right = "rbxassetid://139229730206909" },
+			p03 = { left = "rbxassetid://119952622024818", right = "rbxassetid://78129253087604" },
 			p04 = { left = "rbxassetid://93785704383120", right = "rbxassetid://83747906211127" },
 			p05 = { left = "rbxassetid://105143589991621", right = "rbxassetid://89958815721348" },
 			p06 = { left = "rbxassetid://117724788167650", right = "rbxassetid://92175583136622" },

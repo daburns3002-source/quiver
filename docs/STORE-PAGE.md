@@ -209,7 +209,7 @@ keep "so far", and: "Do one with trails as well and another with secrets".
 and mushrooms on its head, no crown, too big), so the edit redrew only the slime as the game's
 Golden Bloblin, a little plain gold slime in a crown. The first try is in `raw/first/`.
 
-**Kept so far** (23, all in `assets/store/game-style/`; nothing else has been deleted, since the
+**Kept so far** (25, all in `assets/store/game-style/`; nothing else has been deleted, since the
 owner said "so far"):
 
 - From the set as it stands: `t02`, `t05`, `t07`, `t08`, `t09`, `t11` (Arrow Storm), `t12`, `t13`,
@@ -217,6 +217,7 @@ owner said "so far"):
 - Earlier versions, brought back into the folder from git for it: `t10-multishot-horde`,
   `t13-noob-vs-pro-first`, `t15-surrounded`, `t17-endless-tower`, `t20-rimeheart-chest-nap`,
   `t22-deep-freeze`, `t23-warden-slam`, `t11-level-up-dual-bows`.
+- The two new ones, `t26-trails` and `t27-secrets` (owner, shown both: "Keep both").
 
 Not picked so far: every screenshot, every simulator-style picture, and `t01`, `t03`, `t04`, `t06`,
 `t10` (Phoenix Arrow), `t17` (Endless Mode), `t18`, `t19`, `t20` (Weapon Skins), `t23`

@@ -589,14 +589,14 @@ return {
 			c08b = { left = "rbxassetid://94787114474461", right = "rbxassetid://132232857518741" },
 			c09 = { left = "rbxassetid://82966691742134", right = "rbxassetid://118233559664095" },
 			c10 = { left = "rbxassetid://93848007989906", right = "rbxassetid://106768718656779" },
-			c11 = { left = "rbxassetid://83597661973822", right = "rbxassetid://140362904742978" },
+			c11 = { left = "rbxassetid://88103271092566", right = "rbxassetid://133206212293480" },
 			c12 = { left = "rbxassetid://78392838429452", right = "rbxassetid://137524142426528" },
 			c13a = { left = "rbxassetid://90707342979258", right = "rbxassetid://76389031661926" },
 			c13b = { left = "rbxassetid://110382936435182", right = "rbxassetid://73876583341388" },
 			c14a = { left = "rbxassetid://117065016976881", right = "rbxassetid://128379623745422" },
 			c14b = { left = "rbxassetid://92826882609738", right = "rbxassetid://100535090872939" },
 			c15 = { left = "rbxassetid://123804151674551", right = "rbxassetid://115485187408660" },
-			c16 = { left = "rbxassetid://74515068891579", right = "rbxassetid://108190473455549" },
+			c16 = { left = "rbxassetid://75578610705745", right = "rbxassetid://140219919463119" },
 		},
 		--[[ Grandmother Gulp's own game sounds (`Config/Sounds`) on the big
 		     moments, at seconds into a shot. ]]

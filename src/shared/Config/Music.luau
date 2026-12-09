@@ -29,7 +29,15 @@ export type Track = {
 	--[[ A scored track's own beats, in seconds from its start. ]]
 	cues: { [string]: number }?,
 	ding: number?,
+	--[[ Where the track sits in a sprite of several (`assets/audio/sprite.py`):
+	     its start and length in seconds. It plays only that part, and its own
+	     seconds count from the start. ]]
+	region: { number }?,
 }
+
+--[[ The area cutscenes' sprite (`area_cutscenes_sprite_r37.mp3`): all five
+	themes in one upload (rule: one sprite per batch). ]]
+local AREA_SPRITE = "rbxassetid://92863994378577"
 
 local Music = {
 	--[[ Loudness under the sound effects, which carry the fight. ]]
@@ -99,6 +107,36 @@ local Music = {
 		},
 		ding = 22.7,
 	} :: Track,
+	--[[ Each area cutscene's own theme (`UI/StoryCutscene.playArea`, by
+	     `Config/AreaCutscenes` `area`), scored to its shots by
+	     `area_cutscene_themes.py`: from the top on the cutscene's clock (its
+	     `lead` of black first, as the story's), once. The room's music waits
+	     under it (`MusicFx.setCutscene`). Take B, the chip voicing, for all
+	     five (owner, 2026-12-08: "pick b for all"), picked on the audition page
+	     that plays the finished cutscenes. An area missing here plays none. ]]
+	areas = {
+		Thornwood = { id = AREA_SPRITE, name = "Thornwood (B, chip)", region = { 0.0, 33.86 } },
+		DrownedVillage = {
+			id = AREA_SPRITE,
+			name = "Drowned Village (B, chip)",
+			region = { 34.3, 32.86 },
+		},
+		BogheartCaverns = {
+			id = AREA_SPRITE,
+			name = "Bogheart Caverns (B, chip)",
+			region = { 67.6, 31.86 },
+		},
+		WindsweptCliffs = {
+			id = AREA_SPRITE,
+			name = "Windswept Cliffs (B, chip)",
+			region = { 99.9, 29.86 },
+		},
+		FrostpeakPass = {
+			id = AREA_SPRITE,
+			name = "Frostpeak Pass (B, chip)",
+			region = { 130.2, 29.56 },
+		},
+	} :: { [string]: Track },
 	playlists = {
 		Rooms = {
 			-- ours, 77 s, made to loop: a lone track loops in the engine

@@ -33,6 +33,9 @@ local players: { [string]: Player } = {}
 local current = "Rooms"
 --[[ Everything faded out: the intro's title plays its own music. ]]
 local quiet = false
+--[[ Everything faded out: an area cutscene plays its own theme. Its own flag,
+     so the end of a cutscene never lets the title's music in. ]]
+local cutscene = false
 --[[ Something is on screen to read (a tutorial prompt): the music drops to
      `Music.readDuck` of itself and comes back after, on the duck's own fade. ]]
 local reading = false
@@ -114,7 +117,7 @@ local function step(dt: number)
 		if not p then
 			continue
 		end
-		local target = if name == current and not quiet then 1 else 0
+		local target = if name == current and not quiet and not cutscene then 1 else 0
 		p.level = math.clamp(p.level + (if target > p.level then rate else -rate), 0, 1)
 		if p.level > 0 and not p.sound.IsPlaying then
 			if p.index == 0 then
@@ -136,6 +139,12 @@ end
      the run's music waits, then fades in when it ends. ]]
 function MusicFx.setQuiet(value: boolean)
 	quiet = value
+end
+
+--[[ While a cutscene plays its own theme (`UI/StoryCutscene`, an area's,
+     `Config/Music.areas`): the room's music fades out, and back in as it ends. ]]
+function MusicFx.setCutscene(value: boolean)
+	cutscene = value
 end
 
 --[[ While there is something to read (`UI/TutorialPrompts`): quieter, not

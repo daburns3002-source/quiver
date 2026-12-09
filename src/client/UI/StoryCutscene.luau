@@ -21,7 +21,9 @@
 
 	It also plays each area's cutscene (`Config/AreaCutscenes`, made the same
 	way; `StoryCutscene.playArea`), over that area's loading screen
-	(`UI/AreaLoading`), with the area's own frames, motion and sounds.
+	(`UI/AreaLoading`), with the area's own frames, motion and sounds, and
+	its own theme (`Config/Music.areas`, a part of one sprite) while the
+	room's music waits (`MusicFx.setCutscene`).
 ]]
 
 local GuiService = game:GetService("GuiService")
@@ -33,6 +35,7 @@ local SoundService = game:GetService("SoundService")
 local AreaCutscenes = require(ReplicatedStorage.Shared.Config.AreaCutscenes)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Music = require(ReplicatedStorage.Shared.Config.Music)
+local MusicFx = require(script.Parent.Parent.Fx.MusicFx)
 local Options = require(script.Parent.Parent.Options)
 local Story = require(ReplicatedStorage.Shared.Config.Story)
 local StoryMotion = require(ReplicatedStorage.Shared.Util.StoryMotion)
@@ -56,7 +59,7 @@ local FACE = Color3.fromRGB(46, 40, 34)
 local FACE_HOVER = Color3.fromRGB(78, 70, 60)
 
 --[[ A cutscene to play: what it shows (`story`, the shape of `Config/Story`),
-     how it moves (`look`), its music (none: the game's own plays on), and
+     how it moves (`look`), its music (with none, the game's own plays on), and
      where its screen sits (the King's under the title, an area's over its
      loading screen). `key` names its frames' loading. ]]
 type Play = {
@@ -80,11 +83,12 @@ local KING: Play = {
 local AREA_ORDER = 901
 
 local function areaPlay(cutscene: AreaCutscenes.Cutscene): Play
+	local track = (Music.areas :: { [string]: Music.Track })[cutscene.area]
 	return {
 		key = cutscene.area,
 		story = cutscene.story,
 		look = cutscene.look,
-		music = nil,
+		music = if track and track.id ~= "" then track else nil,
 		displayOrder = AREA_ORDER,
 	}
 end
@@ -147,8 +151,12 @@ end
      (`DeviceTiers.warmStoryFrames`). ]]
 local WARM = "Story"
 local warmHeld: { [string]: boolean } = {}
---[[ The story's music (`Config/Music.story`), or nil when it has no id. ]]
+--[[ The cutscene's music (`Config/Music.story`, or the area's), or nil when
+     it has none; and where its own seconds start in the file and how long
+     it runs (a sprite's part, `Track.region`; else the whole file). ]]
 local music: Sound? = nil
+local musicFrom = 0
+local musicLength = math.huge
 --[[ How long SKIP takes the music down (the picture cuts to black at once). ]]
 local MUSIC_OUT = 0.5
 
@@ -739,7 +747,7 @@ local function clock(): number
 	end
 	local sound = music
 	if sound and sound.IsPlaying and not skippedAt then
-		local heard = sound.TimePosition
+		local heard = sound.TimePosition - musicFrom
 		if math.abs((os.clock() - started) - heard) > DRIFT then
 			started = os.clock() - heard
 			startedAt = started
@@ -774,7 +782,7 @@ local function startClock(built: Parts)
 	-- track not loaded yet starts where the picture is when it is (`follow`)
 	local sound = music
 	if sound and sound.IsLoaded then
-		sound.TimePosition = 0
+		sound.TimePosition = musicFrom
 		sound:Play()
 	end
 end
@@ -808,14 +816,25 @@ local function begin(play: Play, done: () -> ())
 	skippedAt = nil
 	played = {}
 	local track = play.music
+	musicFrom, musicLength = 0, math.huge
 	if track then
 		local sound = Instance.new("Sound")
 		sound.Name = "Music_Story"
 		sound.SoundId = track.id
 		sound.Volume = Music.volume * Options.music()
+		local region = track.region
+		if region then
+			-- only its own part of the sprite, so it never runs on into the next
+			musicFrom, musicLength = region[1], region[2]
+			sound.PlaybackRegionsEnabled = true
+			sound.PlaybackRegion = NumberRange.new(region[1], region[1] + region[2])
+		end
 		sound.Parent = SoundService
 		music = sound
 	end
+	-- the room's music waits under a cutscene's own (the King's waits already,
+	-- under the title)
+	MusicFx.setCutscene(track ~= nil)
 	connection = RunService.RenderStepped:Connect(function()
 		--[[ The clock and the music run on together and never stop (a frame
 		     still loading keeps the last one up instead); SKIP takes the music
@@ -825,8 +844,8 @@ local function begin(play: Play, done: () -> ())
 		-- a track that loaded late joins the picture where it is
 		if sound and startedAt and not skipped and sound.IsLoaded and not sound.IsPlaying then
 			local at = clock()
-			if at < sound.TimeLength then
-				sound.TimePosition = at
+			if at < math.min(musicLength, sound.TimeLength - musicFrom) then
+				sound.TimePosition = musicFrom + at
 				sound:Play()
 			end
 		end
@@ -887,11 +906,14 @@ function StoryCutscene.stop()
 	music = nil
 	if sound then
 		-- the last chord rings on into the lobby rather than cutting off
-		local left = if sound.IsPlaying then sound.TimeLength - sound.TimePosition else 0
+		local ends = math.min(sound.TimeLength, musicFrom + musicLength)
+		local left = if sound.IsPlaying then ends - sound.TimePosition else 0
 		task.delay(math.clamp(left, 0, 3), function()
 			sound:Destroy()
 		end)
 	end
+	-- the room's music fades back in under the last chord
+	MusicFx.setCutscene(false)
 	RunPaused.setStory(false)
 end
 

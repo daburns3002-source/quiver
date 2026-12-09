@@ -7,8 +7,10 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AreaCutscenes = require(ReplicatedStorage.Shared.Config.AreaCutscenes)
 local Intro = require(ReplicatedStorage.Shared.Config.Intro)
 local Music = require(ReplicatedStorage.Shared.Config.Music)
+local StoryTimeline = require(ReplicatedStorage.Shared.Util.StoryTimeline)
 local TestRunner = require(script.Parent.TestRunner)
 
 local function isAsset(id: string): boolean
@@ -33,6 +35,44 @@ return function(t: TestRunner.Helper)
 			end
 		end
 	end)
+
+	t.test(
+		"every area cutscene has its theme, a part of the sprite that lasts to the black",
+		function()
+			local parts: { { number } } = {}
+			for area, cutscene in AreaCutscenes do
+				local track = (Music.areas :: { [string]: Music.Track })[area]
+				t.isTrue(track ~= nil, `{area}'s cutscene has no theme`)
+				if not track then
+					continue
+				end
+				t.isTrue(
+					isAsset(track.id) and track.id ~= "",
+					`{area}'s theme id {track.id} is not an asset id`
+				)
+				local region = track.region
+				t.isTrue(region ~= nil and #region == 2, `{area}'s theme has no part of the sprite`)
+				if region then
+					t.isTrue(region[1] >= 0 and region[2] > 0, `{area}'s part runs backwards`)
+					local black = StoryTimeline.blackAt(cutscene.story :: any)
+					t.isTrue(
+						region[2] >= black,
+						`{area}'s theme ends at {region[2]} s, before the black at {black} s`
+					)
+					table.insert(parts, region)
+				end
+			end
+			table.sort(parts, function(a, b)
+				return a[1] < b[1]
+			end)
+			for i = 2, #parts do
+				t.isTrue(
+					parts[i - 1][1] + parts[i - 1][2] <= parts[i][1],
+					"two area themes' parts overlap"
+				)
+			end
+		end
+	)
 
 	t.test("the title theme loops only after the cut, round a long region", function()
 		local intro = Music.intro

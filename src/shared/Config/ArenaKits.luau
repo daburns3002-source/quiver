@@ -517,23 +517,26 @@ local ArenaKits: { [string]: Kit } = {
 	     rims and pillars on a plateau in the sky, boulders for cover, the
 	     drops into the cloud (`void` boxes, lowCover "Water") drawn as the
 	     cloud gap with a plank bridge over the middle, slate tiles up the
-	     middle, grass tufts, prayer flags and glowing wind streaks along
-	     the walls, a stone gate. Built in Python from the sheet
+	     middle, prayer flags and glowing wind streaks along the walls, a
+	     stone gate. Built in Python from the sheet
 	     (assets/concepts/blocky/arenas/area05_windswept_cliffs.jpg,
 	     `windswept_kit/`), bundled by kit_bundle.py, uploaded through Open
 	     Cloud. ]]
 	Windswept = {
 		scale = 3,
 		pieces = {
+			--[[ The rim and the corner pillars bare slate on top: their
+			     grass caps were the green patches round the room's edge
+			     (owner, 2026-12-08: "take that off"). ]]
 			RimWall = {
-				meshId = "rbxassetid://134906625503709",
-				size = Vector3.new(1.3, 1.2, 0.7),
-				centre = Vector3.new(0, 0.6, 0),
+				meshId = "rbxassetid://132094498619271",
+				size = Vector3.new(1.3, 1.1, 0.7),
+				centre = Vector3.new(0, 0.55, 0),
 			},
 			CornerPillar = {
-				meshId = "rbxassetid://87795848692483",
-				size = Vector3.new(0.8, 1.8, 0.8),
-				centre = Vector3.new(0, 0.9, 0),
+				meshId = "rbxassetid://104551216727800",
+				size = Vector3.new(0.8, 1.7, 0.8),
+				centre = Vector3.new(0, 0.85, 0),
 			},
 			Boulder = {
 				meshId = "rbxassetid://132051884591720",
@@ -612,7 +615,10 @@ local ArenaKits: { [string]: Kit } = {
 		     strip between them flickered (2026-12-07). ]]
 		pathTurn = 0,
 		edgeDepth = 2.4,
-		plants = { GrassTuft = 3, FlagPost = 1, WindStreak = 2 },
+		--[[ No grass tufts along the walls (owner, 2026-12-08: "its the
+		     green patches on the edges of the arena ... take that off"),
+		     nor on the plateau's lip outside them (outer5_build.py). ]]
+		plants = { FlagPost = 1, WindStreak = 2 },
 		thicketSpacing = 2.4,
 		southGate = true,
 	},

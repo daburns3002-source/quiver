@@ -389,13 +389,13 @@ local forests: { [string]: Forest } = {
 			},
 			{
 				name = "WindsweptPlain_1",
-				meshId = "rbxassetid://117206867744995",
+				meshId = "rbxassetid://101234063875400",
 				size = Vector3.new(81.429, 36.127, 126.401),
 				offset = Vector3.new(-38.064, 1.063, -1.230),
 			},
 			{
 				name = "WindsweptPlain_2",
-				meshId = "rbxassetid://131715724675838",
+				meshId = "rbxassetid://88549295211991",
 				size = Vector3.new(91.625, 33.960, 131.576),
 				offset = Vector3.new(31.813, -0.092, 2.588),
 			},

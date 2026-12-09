@@ -534,7 +534,7 @@ return {
 			d07b = { left = "rbxassetid://127320369522985", right = "rbxassetid://127297976078406" },
 			d07c = { left = "rbxassetid://79774660559881", right = "rbxassetid://103281982730841" },
 			d08 = { left = "rbxassetid://114058643368236", right = "rbxassetid://88720526616710" },
-			d09 = { left = "rbxassetid://132599595899651", right = "rbxassetid://79063476855706" },
+			d09 = { left = "rbxassetid://128599978617780", right = "rbxassetid://133427347662343" },
 			d10 = { left = "rbxassetid://125474209464882", right = "rbxassetid://109280790838853" },
 			d11 = { left = "rbxassetid://100030881032769", right = "rbxassetid://86139241408503" },
 			d12a = { left = "rbxassetid://121149223656579", right = "rbxassetid://100433341486528" },

@@ -96,6 +96,10 @@ Each of these is **built and passing its tests, and nobody has looked at it**.
 Nothing is blocked on them; they are a checklist of things to judge, grouped by
 where you would be standing. Say what reads wrong and Claude retunes it.
 
+### The area cutscenes' heroes on-model (2026-12-08)
+
+- **Drowned Village and Bogheart Caverns** (owner: keep the pictures, "just make sure the models look consistent"): 11 frames had a hero off-model and were fixed as Codex edits of the same pictures, nothing else changed: the three heroes in Drowned Village's shot at the water's edge (another, older style), and the Warden in ten Bogheart frames (blond hair under a beret, or a pointed hood, where every other cutscene gives him brown hair and a red knit cap). Windswept Cliffs and the two bosses were checked frame by frame and needed nothing. The originals are kept in the gitignored `areas_raw/v1/`. Seen: all 22 new halves load in Studio. **Not seen:** played in the game.
+
 ### The area cutscenes on a phone (2026-12-08)
 
 - **All five area cutscenes, held upright** (docs/STORY.md, "Area cutscenes", "On a tall screen"): each shot is framed again for a tall screen, which shows only a strip of each picture: one subject is centred, and a wide shot (the three heroes side by side, the village, the bridge) is panned across, mage to knight. Claude Design made no phone versions of these five, so the framing is Claude's, by the rules of the King's phone version. Seen in Studio 2026-12-08 on a phone-shaped screen (iPhone 16 upright in the device simulator): all five play through and end on time, and moments of three were looked at (the village's first pan, the flooded street, the heroes in the Roc's eye, Rimeheart standing). **Not seen:** on a real phone, or any of them start to finish by a person. Judge whether any pan is too fast to read a face, and two shots where the strip loses the picture's idea: the Roc's eye (the eye's outline does not fit, so it reads as the heroes on the bridge under a yellow rim) and the mage's hat blowing off (the strip stays on her face; the hat is out of it).

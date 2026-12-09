@@ -543,7 +543,7 @@ return {
 			d14a = { left = "rbxassetid://99216858458669", right = "rbxassetid://111118326569285" },
 			d14b = { left = "rbxassetid://80083460993128", right = "rbxassetid://132289284207635" },
 			d15 = { left = "rbxassetid://75103868407822", right = "rbxassetid://137415867107480" },
-			d16 = { left = "rbxassetid://138582072137421", right = "rbxassetid://101731442293102" },
+			d16 = { left = "rbxassetid://100076363205365", right = "rbxassetid://114469899911300" },
 		},
 		--[[ Old Tollcrab's own game sounds (`Config/Sounds`) on the big
 		     moments, at seconds into a shot. ]]

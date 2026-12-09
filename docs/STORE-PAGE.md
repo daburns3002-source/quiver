@@ -8,6 +8,8 @@ side, with each icon at small sizes too.
 
 ## Thumbnails, 1920 x 1080
 
+**Removed 2026-12-08:** the owner picked from numbered sheets of every thumbnail, picked none of these, and said "Final, remove rest". `thumb-1-lobby.png` alone stays, because `game-style/thumbs.py` and `community/community.py` read it as their picture of the lobby. The others are in git: `git show 89c2afbd:assets/store/<file> > <file>`. `contact-sheet.jpg` still shows them beside the icons.
+
 | File | What it shows |
 |---|---|
 | `thumb-1-lobby.png` | The lobby from above the fountain: the Weapon Shop, the Egg Hatchery and the portal hall. No HUD. |
@@ -46,6 +48,8 @@ the pet's own colour with pixel + stars. There are no words on them.
   below them, and the class screen's corner is refilled from its own header.
 
 ## Drawn thumbnails, simulator style, 1920 x 1080 (2026-12-08)
+
+**All 25 removed 2026-12-08** with their contact sheet: none was picked ("Final, remove rest"). They are in git at 89c2afbd. `egg-style/thumbs.py` stays, because the game-look script is built on it.
 
 Owner: "i need 25 thumbnails made in the style of steal an egg", then "codex", "in this session". They
 are in `assets/store/egg-style/` (`t01-...jpg` to `t25-...jpg`; `contact-sheet.jpg` shows all 25). Unlike
@@ -98,6 +102,8 @@ reads right; none was read at full size for a small drawing slip. They are an ar
 game: a model in them can differ in detail from the one in game.
 
 ## Drawn thumbnails, the game's own look, 1920 x 1080 (2026-12-08)
+
+**Ten of these 25 removed 2026-12-08;** what is kept is listed under "the owner's picks" below.
 
 Owner, on the set above: "those are good starts, make it more in the style of my game", "but still eye
 catching". The same 25 moments, same numbers and names, redrawn in `assets/store/game-style/`
@@ -193,7 +199,7 @@ of them at half size; no picture was read whole at full size. Some headlines sit
 (05's outline touches it). Drawn, not captured: the Endless tower on 17 is not a thing in the game, and
 a model can differ in detail from the one in game.
 
-## Two more, and the owner's picks so far (2026-12-08)
+## Two more, and the owner's picks (2026-12-08)
 
 The owner was sent numbered sheets of all 72 thumbnails ever made (screenshots 1-6, simulator
 style 7-31, the game look 32-56, earlier versions 57-72; the sheets, their key and the script are
@@ -209,8 +215,8 @@ keep "so far", and: "Do one with trails as well and another with secrets".
 and mushrooms on its head, no crown, too big), so the edit redrew only the slime as the game's
 Golden Bloblin, a little plain gold slime in a crown. The first try is in `raw/first/`.
 
-**Kept so far** (25, all in `assets/store/game-style/`; nothing else has been deleted, since the
-owner said "so far"):
+**Kept** (25, all in `assets/store/game-style/`, shown together on its `contact-sheet.jpg`; the
+owner, asked whether the list was final: "Final, remove rest"):
 
 - From the set as it stands: `t02`, `t05`, `t07`, `t08`, `t09`, `t11` (Arrow Storm), `t12`, `t13`,
   `t14`, `t15`, `t16`, `t21`, `t22`, `t24`, `t25`.
@@ -219,9 +225,13 @@ owner said "so far"):
   `t22-deep-freeze`, `t23-warden-slam`, `t11-level-up-dual-bows`.
 - The two new ones, `t26-trails` and `t27-secrets` (owner, shown both: "Keep both").
 
-Not picked so far: every screenshot, every simulator-style picture, and `t01`, `t03`, `t04`, `t06`,
-`t10` (Phoenix Arrow), `t17` (Endless Mode), `t18`, `t19`, `t20` (Weapon Skins), `t23`
-(Earthbreaker). Roblox shows at most ten.
+**Removed** (2026-12-08, all in git at 89c2afbd): the screenshots `thumb-2` to `thumb-5` and `thumb-3b`,
+all 25 simulator-style pictures, and from the game look `t01`, `t03`, `t04`, `t06`, `t10` (Phoenix
+Arrow), `t17` (Endless Mode), `t18`, `t19`, `t20` (Weapon Skins), `t23` (Earthbreaker). Their
+scenes are still in the two `thumbs.py`, and `cut` with no numbers cuts every picture it finds in
+`raw/`, so give `cut` its numbers or the removed ones come back.
+
+Roblox shows at most ten, so ten of the 25 go up; the owner picks and uploads them.
 
 ## The community's icon and banner (2026-12-08)
 

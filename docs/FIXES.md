@@ -21,7 +21,11 @@ start from the cause recorded here rather than from the code.
 **Seen** by the owner on a real phone after the fix below went live (v1390): "its the green patches
 on the edges of the arena", and "take that off".
 
-**What they were.** Two kinds of grass met the walls. Outside them, the plateau's own cliff
+**What they were.** Mostly the walls' own grass: the kit's rim wall and corner pillar
+(`assets/models/arenas/windswept_kit/`, from Claude Design: "stacked slate blocks ... with grass tufts
+on top") each carried bright green caps, so every one of the 42 wall blocks and 4 pillars round a
+room wore a patch of green along its top (seen in Studio's phone view of 5-1 at quality 1). Two more
+kinds of grass met the walls. Outside them, the plateau's own cliff
 (`assets/models/arenas/outer5_build.py`, `cliff_skirt`) capped 70% of its blocks with a green slab
 0.3 studs thick just under the floor's edge, and hung green strips over the lip: a jagged green band
 right round the room, under the rim walls (in the builder's own preview it drew as a ring of green
@@ -29,13 +33,19 @@ triangles round the floor). Inside them, three grass tufts a wall (`ArenaKits.Wi
 lay on the floor within 2.4 studs of it. Not measured on a phone: the owner named the piece, and it
 was taken off.
 
-**Fix.** The cliff's blocks are bare slate to the lip (the builder still draws the same random
+**Fix.** The grass primitives are stripped out of the two pieces' GLBs (11 from the rim wall, 4
+from the pillar; everything else in the files byte for byte) and the kit re-bundled with `--srgb`,
+as it was first made (the old bundle rebuilds byte for byte from the old pieces); the upload gave the
+two pieces new mesh ids and every other piece its old one. Both stand 0.1 kit units lower (1.1 and
+1.7), their caps gone. The cliff's blocks are bare slate to the lip (the builder still draws the same random
 numbers, so every other piece of the outer arena builds byte for byte as before: 39 of the 46 cliff
 blocks changed, nothing else). The rebuilt GLB and the outer chunks went up through Open Cloud;
 only `WindsweptPlain_1` and `_2` took new mesh ids (the glow and cloud chunks came back with the ids
 they had). The tufts are out of the kit's wall plants (the flag posts and wind streaks stay). After
-it, the outer chunks' nearest green is a spire's grass top 3.2 studs past the wall, where it was
-0 before.
+it, 5-1 in Studio's phone view at quality 1 shows the walls bare slate all round (a before and after
+capture), and the outer chunks' nearest green is a spire's grass top 3.2 studs past the wall, where
+it was 0 before. Still green inside the room: the boulders' foot grass and a few specks on the path
+tiles.
 
 ---
 

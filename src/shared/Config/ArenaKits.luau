@@ -525,15 +525,18 @@ local ArenaKits: { [string]: Kit } = {
 	Windswept = {
 		scale = 3,
 		pieces = {
+			--[[ The rim and the corner pillars bare slate on top: their
+			     grass caps were the green patches round the room's edge
+			     (owner, 2026-12-08: "take that off"). ]]
 			RimWall = {
-				meshId = "rbxassetid://134906625503709",
-				size = Vector3.new(1.3, 1.2, 0.7),
-				centre = Vector3.new(0, 0.6, 0),
+				meshId = "rbxassetid://132094498619271",
+				size = Vector3.new(1.3, 1.1, 0.7),
+				centre = Vector3.new(0, 0.55, 0),
 			},
 			CornerPillar = {
-				meshId = "rbxassetid://87795848692483",
-				size = Vector3.new(0.8, 1.8, 0.8),
-				centre = Vector3.new(0, 0.9, 0),
+				meshId = "rbxassetid://104551216727800",
+				size = Vector3.new(0.8, 1.7, 0.8),
+				centre = Vector3.new(0, 0.85, 0),
 			},
 			Boulder = {
 				meshId = "rbxassetid://132051884591720",

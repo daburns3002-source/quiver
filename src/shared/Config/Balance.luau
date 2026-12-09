@@ -12609,6 +12609,22 @@ local Balance = {
 		eliteHealth = 2.5,
 	},
 
+	--[[
+		How often each area's enemies attack, as a multiplier on their fire
+		rate (owner, 2026-12-08: "make area 4, 5, and 6 easier", "make the
+		enemies not attack as often"). Every archetype's `attackCooldown`
+		(its shots, swings and lunges) and a boss's rest between moves are
+		divided by it, so 0.7 leaves about 1.4 times as long between
+		attacks: three attacks where there were four or so. Keyed by a
+		stage's `area`, its daily stages too, normal and hard alike; an
+		area not listed, and Endless, keep 1 (`EnemyManager.areaPace`).
+	]]
+	AreaAttackPace = {
+		BogheartCaverns = 0.7,
+		WindsweptCliffs = 0.7,
+		FrostpeakPass = 0.7,
+	} :: { [string]: number },
+
 	Endless = {
 		--[[ A floor is one wave: a Waves stage is 20 waves at 8-12 minutes
 		     (`docs/PROGRESSION.md`), so a floor is about 30 seconds and

@@ -290,6 +290,19 @@ So 1-10 on hard is enemy health 2.0 x 2.5 = 5.0 and damage 1.02 x 1.8 =
 first guesses, set high on the owner's word ("Archero-hard": a wall for
 players who have not gone back to upgrade). Tune from timed hard clears.
 
+## Fewer attacks in areas 4 to 6 (2026-12-08)
+
+The owner: "make area 4, 5, and 6 easier", then "make the enemies not
+attack as often". `Balance.AreaAttackPace` multiplies an area's enemy fire
+rate, keyed by a stage's `area`: 0.7 for the Bogheart Caverns, the
+Windswept Cliffs and the Frostpeak Pass. Every archetype's `attackCooldown`
+(shots, swings, lunges) and a boss's rest between moves are divided by it
+(`EnemyManager.areaPace`), so each gap is about 1.4 times as long: a Gust
+Shaman fires every 4.3 s instead of 3. Health and damage are unchanged;
+hard mode and the daily stages of those areas get it too, Endless does not.
+The Mossy Glade, Thornwood and the Drowned Village keep 1
+(`tests/AreaAttackPace.spec`). A smaller number is easier.
+
 ## Open
 
 Once this is in, the per-level baselines in the table above are worth a second look. The

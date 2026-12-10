@@ -82,7 +82,9 @@ function LevelUpNotice.present(layer: ScreenGui, gain: ClassLevelRules.Gain, cle
 	     the card the player closes first. ]]
 	local gifts = gain.prizes
 	local owed = if type(gifts) == "table" and #gifts > 0 then Reveal.owe(120) else nil
-	local ok, problem = pcall(show, layer, gain, clear)
+	local ok, problem = pcall(function()
+		show(layer, gain, clear)
+	end)
 	if owed then
 		owed()
 	end

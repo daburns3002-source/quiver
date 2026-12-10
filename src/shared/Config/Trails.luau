@@ -454,55 +454,60 @@ local Trails = {
 			earn = "Boss",
 			design = "https://claude.ai/design/p/6cf664c1-451a-4c28-9251-c339baf79599",
 			-- a cube-tall jelly, five across and lumpy at both edges, lime
-			-- brightest in its core; held clear of the feet, it grows up
-			-- in steps from the core out and dissolves edges first
+			-- brightest in its core; it grows up in steps from the core out
+			-- and dissolves edges first. The build held it clear of the
+			-- feet (its core from row 3.75, its goo and crowns 6.5 rows and
+			-- more back); in game that read as lagging behind (owner,
+			-- 2026-12-09: "the trails are delayed behind the player"), so
+			-- the whole of it is 3.75 rows nearer: the core starts at the
+			-- feet and the pieces keep their places along it
 			ribbon = {
 				columns = {
 					{
 						colour = hex("5fbf15"),
 						height = 1,
 						chance = 0.38,
-						from = 4.8,
+						from = 1.05,
 						dissolve = { 27.85, 29.05 },
 					},
 					{
 						colour = hex("78d81e"),
 						height = 1,
 						chance = 0.82,
-						from = 4.45,
+						from = 0.7,
 						dissolve = { 29.35, 30.55 },
 					},
 					{
 						colour = hex("a8f536"),
 						height = 1,
-						from = 4.1,
+						from = 0.35,
 						dissolve = { 30.85, 32.05 },
 					},
 					{
 						colour = hex("7fd424"),
 						height = 1,
 						neon = true,
-						from = 3.75,
+						from = 0,
 						dissolve = { 32.35, 33.55 },
 					},
 					{
 						colour = hex("a8f536"),
 						height = 1,
-						from = 4.1,
+						from = 0.35,
 						dissolve = { 30.85, 32.05 },
 					},
 					{
 						colour = hex("78d81e"),
 						height = 1,
 						chance = 0.82,
-						from = 4.45,
+						from = 0.7,
 						dissolve = { 29.35, 30.55 },
 					},
 					{
 						colour = hex("5fbf15"),
 						height = 1,
 						chance = 0.38,
-						from = 4.8,
+						from = 1.05,
 						dissolve = { 27.85, 29.05 },
 					},
 				},
@@ -538,7 +543,7 @@ local Trails = {
 					size = { 0.35, 0.6 },
 					rate = 2.8,
 					life = { 1.05, 1.6 },
-					back = { 6.6, 9.5 },
+					back = { 2.85, 5.75 },
 					side = { 2.7, 3.6 },
 					out = { 0.6, 1.5 },
 					outAt = { 0.27, 0.45 },
@@ -589,7 +594,7 @@ local Trails = {
 					size = { 0.3, 0.3 },
 					rate = 2.4,
 					life = { 1.8, 2 },
-					back = { 6.5, 7.6 },
+					back = { 2.75, 3.85 },
 					side = { 0, 5.2 },
 					height = { 1.45, 1.75 },
 					bob = 0.125,

@@ -309,24 +309,21 @@ local Lobby = {
 		{ name = "Shattered Kingdom" },
 		{ name = "Void Rift" },
 		--[[ Endless (`docs/ENDLESS.md`, `Balance.endlessStage`): one
-		     "level", opened by beating Mossy Glade 1-10 (`requires`). Last
-		     of the arches so the ten areas keep their order in the rows.
+		     "level", open to everyone. Last of the arches so the ten areas keep their order in the rows.
 		     It stands apart (owner, 2026-11-19: "endless should be off to
 		     the side"): on the courtyard floor by the east balustrade, in
 		     the open gap between the Hatch Eggs and the Dex Hall, turned
 		     toward the fountain, so it shows from the spawn when a player
 		     turns east. (Tucked behind the Hatch Eggs at first, its door
 		     faced that building's back wall and only its sign showed.) ]]
-		--[[ Open to everyone while the game is in playtest (owner,
-		     2026-10-28: "since its still in playtest phase, that should
-		     just be unlocked for now"). At launch (`Config/Launch.locks`)
-		     it waits on 1-10 again: with no cards and no gear Endless is
-		     a death at floor 6 (`docs/ENDLESS.md`). ]]
+		--[[ Open to everyone from the first join, at launch too (owner,
+		     2026-12-09: "endless should be unlocked off of launch. you
+		     shouldnt have to beat area 1 first"). It waited on 1-5 at
+		     launch before. ]]
 		{
 			name = "Endless",
 			levels = { 17 },
 			tint = CYAN,
-			atLaunch = { requires = "1-5" },
 			aside = { at = plan(61.5, 4.6), turn = -1.65 },
 		},
 	} :: { Portal },

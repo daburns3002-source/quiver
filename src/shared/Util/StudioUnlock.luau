@@ -78,6 +78,12 @@ function StudioUnlock.apply(profile: SaveSchema.Profile)
 	     first boss this has just marked beaten: a playtest profile has read
 	     it, or it would come up on every Play. ]]
 	profile.tipsSeen[EndlessGuide.tip] = true
+	--[[ Class select likewise: Studio keeps no profile, so it came up on
+	     every Play (owner, 2026-12-09: "choose class needs to not show up
+	     once the player clicks it once"). A playtest profile has chosen. ]]
+	if profile.look == nil then
+		profile.look = SaveSchema.LOOKS[1]
+	end
 end
 
 return StudioUnlock

@@ -39,6 +39,7 @@ return function(t: TestRunner.Helper)
 		t.isTrue(p.coins >= StudioUnlock.COINS and p.gems >= StudioUnlock.GEMS)
 		t.isTrue(p.tutorialDone)
 		t.isTrue(p.tipsSeen.EndlessGuide, "the Endless guide read")
+		t.equal(p.look, SaveSchema.LOOKS[1], "class select passed")
 	end)
 
 	t.test("it only adds: nothing held is lowered", function()

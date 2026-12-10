@@ -567,8 +567,8 @@ function ShopScreen.start()
 			title = holds.name .. " CHEST",
 			price = crate.price,
 			picker = crate.name,
-			onPick = function()
-				selected = selected % #Shop.crates + 1
+			onPick = function(direction: number)
+				selected = (selected - 1 + direction) % #Shop.crates + 1
 				rememberCrate()
 				s.open()
 			end,

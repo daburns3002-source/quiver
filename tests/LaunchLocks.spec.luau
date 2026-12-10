@@ -46,13 +46,17 @@ return function(t: TestRunner.Helper)
 		end
 	end)
 
-	t.test("locked, only the first area is open to a new player", function()
+	t.test("locked, only the first area and Endless are open to a new player", function()
 		local portals = built()
 		t.isTrue(#portals >= 2, "there are areas to lock")
 		for i, portal in portals do
 			local open = LaunchLocks.portalOpen(portal, {}, {}, true)
 			if i == 1 then
 				t.isTrue(open, "the first area is always open")
+			elseif portal.name == "Endless" then
+				-- open from the first join (owner, 2026-12-09)
+				t.isTrue(open, "Endless is open to a brand-new player")
+				t.equal(LaunchLocks.portalWords(portal, true), "")
 			else
 				t.isFalse(open, `{portal.name} is open to a brand-new player at launch`)
 				t.isTrue(
@@ -90,8 +94,9 @@ return function(t: TestRunner.Helper)
 		if thornwood and endless then
 			t.equal(LaunchLocks.portalWords(thornwood, true), "BEAT 1-5")
 			t.isFalse(LaunchLocks.portalOpen(thornwood, { ["1-9"] = true }, {}, true))
-			t.isFalse(LaunchLocks.portalOpen(endless, {}, { MossyGlade = true }, true))
-			t.isTrue(LaunchLocks.portalOpen(endless, { ["1-5"] = true }, {}, true))
+			-- Endless is open from the first join (owner, 2026-12-09)
+			t.isTrue(LaunchLocks.portalOpen(endless, {}, {}, true))
+			t.isTrue(LaunchLocks.portalOpen(endless, nil, nil, true))
 		end
 	end)
 

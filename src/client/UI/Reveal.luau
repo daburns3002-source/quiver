@@ -167,6 +167,37 @@ function Reveal.request(action: () -> ())
 	pendingUntil = os.clock() + 5
 	action()
 end
+--[[ A screen that will play a reveal in a moment (the end screen's free
+     egg, Victory's chest, a class level's gifts) says so here, for at most
+     `seconds`, and calls what it is given once the reveal has begun or will
+     not come. Unlike `request` it holds nothing back: only `coming` reads
+     it, so a NEW DEX ENTRY waits for the picture it names (owner,
+     2026-12-09: "make sure the dex entries dont come up until the picture
+     of the weapon or pet shows up on the players screen"). ]]
+local owed: { [number]: number } = {}
+local nextOwed = 0
+function Reveal.owe(seconds: number): () -> ()
+	nextOwed += 1
+	local id = nextOwed
+	owed[id] = os.clock() + seconds
+	return function()
+		owed[id] = nil
+	end
+end
+--[[ Whether a reveal is playing, asked for, or owed by a screen. ]]
+function Reveal.coming(): boolean
+	if Reveal.busy() then
+		return true
+	end
+	local now = os.clock()
+	for id, before in owed do
+		if now < before then
+			return true
+		end
+		owed[id] = nil
+	end
+	return false
+end
 local INK = Color3.fromRGB(58, 36, 18)
 --[[ A full-screen layer for the reveals: its dimmer, the shaken frame and
      its canvas, a white flash over it and a tap catcher over everything. ]]

@@ -1187,6 +1187,12 @@ local function startButton(s: StationScreen.Screen)
 	end)
 end
 
+--[[ How a Dex entry's line starts (`Data/DexPay`), the moment a reveal is
+     given to begin, and the longest a Dex line waits for one. ]]
+local DEX_LINE = "NEW DEX ENTRY"
+local DEX_GRACE = 0.75
+local DEX_HOLD_MAX = 120
+
 --[[ A reward that landed by itself. Several at once (ten eggs, ten new
      pets) come up as one line. ]]
 local function startToasts()
@@ -1209,6 +1215,26 @@ local function startToasts()
 		-- let the rest of a burst arrive
 		task.wait(0.25)
 		while #waiting > 0 do
+			--[[ A NEW DEX ENTRY waits for its picture (owner, 2026-12-09:
+			     "make sure the dex entries dont come up until the picture
+			     of the weapon or pet shows up on the players screen"): the
+			     server pays it as the pet or weapon is granted, before the
+			     hatch, the chest or the end screen has shown it. So it
+			     gives a reveal on its way a moment to begin, then waits
+			     while one plays or a screen owes one (`Reveal.coming`). ]]
+			local dex = false
+			for _, entry in waiting do
+				if string.sub(entry.words, 1, #DEX_LINE) == DEX_LINE then
+					dex = true
+				end
+			end
+			if dex then
+				local began = os.clock()
+				task.wait(DEX_GRACE)
+				while Reveal.coming() and os.clock() - began < DEX_HOLD_MAX do
+					task.wait(0.2)
+				end
+			end
 			local batch = waiting
 			waiting = {}
 			--[[ A quest's line can arrive in the same burst and pays

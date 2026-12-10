@@ -21,6 +21,24 @@ local TestRunner = require(script.Parent.TestRunner)
 local TournamentRules = require(ReplicatedStorage.Shared.Util.TournamentRules)
 
 return function(t: TestRunner.Helper)
+	t.test("class select never comes back to a player who played on past it", function()
+		-- a new player, and one who has only won the tutorial, choose
+		t.isNil(SaveSchema.default().look)
+		t.isNil(SaveSchema.migrate({ version = 39, levelsBeaten = { ["1-1"] = true } }).look)
+		-- one who played on has chosen, whatever the record kept
+		t.equal(
+			SaveSchema.migrate({ version = 39, levelsBeaten = { ["1-1"] = true, ["1-2"] = true } }).look,
+			SaveSchema.LOOKS[1]
+		)
+		t.equal(SaveSchema.migrate({ version = 39, bossesBeaten = { MossyGlade = true } }).look, SaveSchema.LOOKS[1])
+		t.equal(SaveSchema.migrate({ version = 39, endlessBest = 3 }).look, SaveSchema.LOOKS[1])
+		-- a look that was kept stays as it was
+		t.equal(
+			SaveSchema.migrate({ version = 39, look = "female", levelsBeaten = { ["1-2"] = true } }).look,
+			"female"
+		)
+	end)
+
 	t.test("a new player owns the classes' own weapons and nothing else", function()
 		local p = SaveSchema.migrate(nil)
 		t.equal(p.version, SaveSchema.VERSION)

@@ -11,8 +11,9 @@ local EndlessGuide = require(script.Parent.Parent.Config.EndlessGuide)
 
 local EndlessGuideRules = {}
 
---[[ The area whose boss opens Endless: the first (`Config/Lobby`'s
-     `requires` is its last level). ]]
+--[[ The area whose boss's fall brings the guide: the first. Endless is
+     open from the first join (owner, 2026-12-09); the guide still waits for
+     King Bloblin, when a player is ready for it. ]]
 EndlessGuideRules.area = Balance.Stages[Balance.campaign[1]].area :: string
 
 --[[ Whether a player who has beaten `bossesBeaten` is owed the guide: the

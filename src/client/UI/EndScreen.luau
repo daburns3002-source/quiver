@@ -1363,12 +1363,19 @@ function EndScreen.show(summary: Summary)
 	     the three chests of a level won come up to be picked. ]]
 	local egg = summary.egg
 	if won and (egg or chestsOwed) then
+		-- its Dex line waits for the pet's picture (`Reveal.owe`)
+		local eggOwed = if egg then Reveal.owe(30) else nil
 		task.spawn(function()
 			while gui == screen and not played.ready() do
 				task.wait(0.1)
 			end
 			if gui == screen and egg then
 				Reveal.eggs(egg.key, { { pet = egg.pet, new = egg.new } })
+			end
+			if eggOwed then
+				eggOwed()
+			end
+			if gui == screen and egg then
 				task.wait(0.2)
 				while gui == screen and Reveal.busy() do
 					task.wait(0.1)

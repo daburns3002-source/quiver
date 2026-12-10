@@ -134,15 +134,15 @@ return function(t: TestRunner.Helper)
 		t.isTrue(playtest[4] and playtest[5], "an unbuilt or gated portal opened")
 	end)
 
-	t.test("a new player's lobby: every portal locked but Mossy Glade's", function()
+	t.test("a new player's lobby: every portal locked but Mossy Glade's and Endless's", function()
 		local list = PlayPortal.locked(LobbyConfig.portals, {}, {}, true)
 		t.equal(#list, #LobbyConfig.portals)
 		for index, portal in LobbyConfig.portals do
-			t.equal(list[index], index ~= 1, `{portal.name}`)
+			t.equal(list[index], index ~= 1 and portal.name ~= "Endless", `{portal.name}`)
 		end
 	end)
 
-	t.test("each area's boss lights the next portal, and 1-10 Endless", function()
+	t.test("each area's boss lights the next portal; Endless is open from the start", function()
 		local order = {
 			"Mossy Glade",
 			"Thornwood",
@@ -162,7 +162,8 @@ return function(t: TestRunner.Helper)
 				-- area `place` is open once the `place - 1` areas before it are done
 				t.equal(list[indexOf(name)], place > steps + 1, `{name} after {steps} areas`)
 			end
-			t.equal(list[endless], steps < 1, `Endless after {steps} areas`)
+			-- open from the first join (owner, 2026-12-09)
+			t.equal(list[endless], false, `Endless after {steps} areas`)
 			for index, portal in LobbyConfig.portals do
 				if not portal.levels then
 					t.isTrue(list[index], `{portal.name} is not in the game yet`)

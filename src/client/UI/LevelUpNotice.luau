@@ -41,7 +41,7 @@ local SETTLE = 0.4
      until nothing else is up, and answers false when `layer` is no longer
      the place to show it (the end screen has gone). Yields; call it in its
      own thread. ]]
-function LevelUpNotice.present(layer: ScreenGui, gain: ClassLevelRules.Gain, clear: () -> boolean)
+local function show(layer: ScreenGui, gain: ClassLevelRules.Gain, clear: () -> boolean)
 	local notice = ClassLevelRules.notice(gain)
 	if notice then
 		if not clear() then
@@ -74,6 +74,22 @@ function LevelUpNotice.present(layer: ScreenGui, gain: ClassLevelRules.Gain, cle
 	local weapon = gain.weapon
 	if weapon and clear() then
 		ClassLevelPlate.unlock(layer, weapon)
+	end
+end
+
+function LevelUpNotice.present(layer: ScreenGui, gain: ClassLevelRules.Gain, clear: () -> boolean)
+	--[[ Its gifts' Dex lines wait for their pictures (`Reveal.owe`), over
+	     the card the player closes first. ]]
+	local gifts = gain.prizes
+	local owed = if type(gifts) == "table" and #gifts > 0 then Reveal.owe(120) else nil
+	local ok, problem = pcall(function()
+		show(layer, gain, clear)
+	end)
+	if owed then
+		owed()
+	end
+	if not ok then
+		warn("[LevelUpNotice] " .. tostring(problem))
 	end
 end
 

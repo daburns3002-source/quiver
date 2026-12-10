@@ -521,6 +521,18 @@ local OLD_PET_SLOTS = 2
      prints it reads this one string. ]]
 SaveSchema.SOULSTONES = "SOULSTONES"
 
+--[[ Whether `profile` has played on past class select: beaten a level
+     other than the tutorial's 1-1, beaten a boss, or reached an Endless
+     floor. ]]
+function SaveSchema.pastClassSelect(profile: Profile): boolean
+	for level, won in profile.levelsBeaten do
+		if won == true and level ~= "1-1" then
+			return true
+		end
+	end
+	return next(profile.bossesBeaten) ~= nil or profile.endlessBest > 0
+end
+
 function SaveSchema.default(): Profile
 	local weapons = {}
 	local weaponTiers = {}
@@ -770,6 +782,17 @@ function SaveSchema.migrate(raw: unknown): Profile
 	     1-1 came through it; anyone else plays it once more before they
 	     may skip. ]]
 	profile.tutorialDone = data.tutorialDone == true or profile.levelsBeaten["1-1"] == true
+	--[[ Class select shows to a player with no `look` (`UI/ClassScreen`),
+	     right after the tutorial. A player who has played on past it (a
+	     level after 1-1, a boss, any Endless) chose there already, whatever
+	     the record kept, so it never comes back for them (owner,
+	     2026-12-09: "choose class needs to not show up once the player
+	     clicks it once"; it came back on a rejoin). Every player wears their
+	     own avatar (PR #572), so the look is the class cards' pictures only:
+	     the first is as good as any. ]]
+	if profile.look == nil and SaveSchema.pastClassSelect(profile) then
+		profile.look = SaveSchema.LOOKS[1]
+	end
 	--[[ 8 → 9: no settings were kept, so an older profile has the defaults. ]]
 	profile.settings = SettingsRules.read(data.settings)
 	--[[ 9 -> 10: what was owned is held at C -- one copy of each weapon

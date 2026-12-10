@@ -44,6 +44,23 @@ local function cuesOf(cutscene: AreaCutscenes.Cutscene): StoryMotion.Cues
 end
 
 return function(t: TestRunner.Helper)
+	t.test("taken out (owner, 2026-12-09): none plays, none is owed", function()
+		t.isFalse(CutsceneRules.on)
+		for area in AreaCutscenes do
+			t.isNil(CutsceneRules.of(area), `{area} plays nothing`)
+			t.isFalse(CutsceneRules.owed(area, {}), `{area} is not owed`)
+			t.isFalse(
+				CutsceneRules.mayMark(area, { MossyGlade = true }, {}),
+				`{area} is not marked`
+			)
+		end
+		t.isNil(CutsceneRules.after("MossyGlade", {}), "the King's fall owes nothing")
+	end)
+
+	-- what follows pins the cutscenes and their rules as they play with the
+	-- switch on, so they come back as they were
+	local wasOn = CutsceneRules.on
+	CutsceneRules.on = true
 	t.test("every area cutscene belongs to an area after Mossy Glade", function()
 		for area, cutscene in AreaCutscenes do
 			t.notNil(Economy.areas[area], `{area} is an area`)
@@ -498,4 +515,5 @@ return function(t: TestRunner.Helper)
 		t.isTrue(old.cutscenesSeen.Thornwood)
 		t.isNil(old.cutscenesSeen.Bad, "only a yes is kept")
 	end)
+	CutsceneRules.on = wasOn
 end

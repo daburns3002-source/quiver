@@ -34,9 +34,20 @@ function CutsceneRules.playable(cutscene: AreaCutscenes.Cutscene): boolean
 	return true
 end
 
+--[[ Whether the area cutscenes play at all. Off (owner, 2026-12-09: "lets
+     take the cutscenes out of the game besides the king bloblin one"):
+     none plays, after a boss or over a loading screen, and none is owed or
+     fetched. King Bloblin's opening story (`UI/StoryCutscene`, `Config/
+     Story`) and the story beats after each boss (`UI/StoryBeat`) are not
+     area cutscenes and stay. The cutscenes themselves are kept in
+     `Config/AreaCutscenes`; this switched back on plays them again, to a
+     player who has not seen them. A spec may switch it on to pin the
+     rules. ]]
+CutsceneRules.on = false
+
 --[[ The area's cutscene, if it has one that can play. ]]
 function CutsceneRules.of(area: unknown): AreaCutscenes.Cutscene?
-	if type(area) ~= "string" then
+	if not CutsceneRules.on or type(area) ~= "string" then
 		return nil
 	end
 	local cutscene = AreaCutscenes[area]

@@ -72,7 +72,8 @@ export type Spec = {
 	title: string,
 	price: number,
 	picker: string,
-	onPick: () -> (),
+	--[[ The picker's arrows: -1 for the one before, 1 for the next. ]]
+	onPick: (direction: number) -> (),
 	tiles: { Tile },
 	--[[ Why nothing can be opened, if so ("BEAT KING BLOBLIN", ...). ]]
 	locked: string?,
@@ -318,6 +319,55 @@ function HatchStand.draw(
 		rays.Rotation = (t * 6) % 360
 	end)
 
+	--[[ The picker: its name between a < and a > (owner, 2026-12-09: "the
+	     left and right arrows in the shops should go forward or back to
+	     the next or previous crate"; it was one button, and a press on
+	     either arrow went forward). The name between them, on its blue
+	     plate as before, still steps forward. ]]
+	local function picker(x: number, top: number, w: number, h: number)
+		local arrow = math.min(100, w * 0.25)
+		local gap = 10
+		Chunky.button(
+			sheet,
+			"<",
+			Chunky.blue,
+			x,
+			top,
+			arrow,
+			h,
+			guard(function()
+				spec.onPick(-1)
+			end)
+		).Name =
+			"PickBack"
+		Chunky.button(
+			sheet,
+			spec.picker,
+			Chunky.blue,
+			x + arrow + gap,
+			top,
+			w - 2 * (arrow + gap),
+			h,
+			guard(function()
+				spec.onPick(1)
+			end)
+		).Name =
+			"PickName"
+		Chunky.button(
+			sheet,
+			">",
+			Chunky.blue,
+			x + w - arrow,
+			top,
+			arrow,
+			h,
+			guard(function()
+				spec.onPick(1)
+			end)
+		).Name =
+			"PickNext"
+	end
+
 	-- the picker row: the chests as tabs, or the one picker for an egg
 	local y = cy
 	if #spec.tabs > 0 then
@@ -336,7 +386,7 @@ function HatchStand.draw(
 			)
 		end
 	else
-		Chunky.button(sheet, `<  {spec.picker}  >`, Chunky.blue, cx, y, cw, 84, guard(spec.onPick))
+		picker(cx, y, cw, 84)
 	end
 	y += 100
 
@@ -369,16 +419,7 @@ function HatchStand.draw(
 	-- the price, and beside it the area picker when the chests took the tabs
 	if #spec.tabs > 0 then
 		Chunky.pill(sheet, ShopAssets.coin, Chunky.commas(spec.price), cx, y, 250, 82)
-		Chunky.button(
-			sheet,
-			`<  {spec.picker}  >`,
-			Chunky.blue,
-			cx + 270,
-			y,
-			cw - 270,
-			82,
-			guard(spec.onPick)
-		)
+		picker(cx + 270, y, cw - 270, 82)
 	else
 		Chunky.pill(
 			sheet,

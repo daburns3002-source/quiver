@@ -26,7 +26,7 @@ return function(t: TestRunner.Helper)
 		t.isTrue(EndlessGuideRules.owed({ MossyGlade = true }))
 	end)
 
-	t.test("the boss it waits for is the one that opens the Endless gate", function()
+	t.test("it waits for the first area's boss; the gate itself is open from the start", function()
 		local gate = nil
 		for _, portal in Lobby.portals do
 			if portal.name == "Endless" then
@@ -34,10 +34,11 @@ return function(t: TestRunner.Helper)
 			end
 		end
 		t.notNil(gate, "an Endless portal")
+		-- open from the first join (owner, 2026-12-09)
+		t.isNil((gate :: any).atLaunch, "Endless waits on nothing")
+		t.isNil((gate :: any).requires, "Endless waits on nothing")
 		local first = Lobby.portals[1]
 		local levels = first.levels :: { number }
-		local lock = (gate :: any).atLaunch
-		t.equal(lock.requires, `1-{#levels}`, "Endless opens on the first area's last level")
 		t.equal(Balance.Stages[levels[#levels]].area, EndlessGuideRules.area)
 	end)
 

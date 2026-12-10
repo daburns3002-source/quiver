@@ -150,6 +150,8 @@ local function answer(chosen: unknown, prizes: unknown, reveal: unknown)
 		return
 	end
 	v.answered = true
+	-- its Dex line waits for the prize's picture (`Reveal.owe`)
+	local owed = Reveal.owe(SHOWN + 3)
 	for at, card in v.cards do
 		local prize = (prizes :: { any })[at]
 		if
@@ -176,10 +178,12 @@ local function answer(chosen: unknown, prizes: unknown, reveal: unknown)
 	end
 	task.delay(SHOWN, function()
 		if view ~= v then
+			owed()
 			return
 		end
 		VictoryChests.close()
 		if type(reveal) ~= "table" or type((reveal :: any).results) ~= "table" then
+			owed()
 			return
 		end
 		local r = reveal :: any
@@ -188,6 +192,7 @@ local function answer(chosen: unknown, prizes: unknown, reveal: unknown)
 		elseif r.kind == "Crate" and type(r.key) == "number" then
 			Reveal.crates(r.key, r.results)
 		end
+		owed()
 	end)
 end
 

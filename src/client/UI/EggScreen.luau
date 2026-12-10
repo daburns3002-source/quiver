@@ -165,8 +165,8 @@ function EggScreen.start()
 			title = egg.name,
 			price = egg.price,
 			picker = egg.name,
-			onPick = function()
-				selected = selected % #Eggs.list + 1
+			onPick = function(direction: number)
+				selected = (selected - 1 + direction) % #Eggs.list + 1
 				-- kept in the save, so the screen opens here again
 				Remotes.event(Remotes.PickRemember):FireServer("egg", Eggs.list[selected].key)
 				s.open()

@@ -5,8 +5,9 @@
 	showing them how to get there, how the mode works, and about the shop
 	as well").
 
-	Beating King Bloblin opens the Endless gate (`Config/Lobby`,
-	`Config/Launch.locks`). The next time the player stands in the lobby a
+	The Endless gate is open from the first join (owner, 2026-12-09: "you
+	shouldnt have to beat area 1 first"); the guide still waits for King
+	Bloblin's fall. The next time the player stands in the lobby after it a
 	card comes up, once ever, with three pages: where the gate is, how the
 	mode works, and what Soulstones buy. When it closes a gold path runs
 	from the player to the gate (`Fx/EndlessPointer`), until they reach it.
@@ -33,7 +34,7 @@ local EndlessGuide = {
 	pages = {
 		{
 			title = "THE RIFT GATE",
-			words = "A new gate glows east of the fountain. *Follow the gold path* to it and press [PLAY].",
+			words = "The Endless gate glows east of the fountain. *Follow the gold path* to it and press [PLAY].",
 		},
 		{
 			title = "HOW IT WORKS",

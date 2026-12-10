@@ -30,7 +30,10 @@ return function(t: TestRunner.Helper)
 			SaveSchema.migrate({ version = 39, levelsBeaten = { ["1-1"] = true, ["1-2"] = true } }).look,
 			SaveSchema.LOOKS[1]
 		)
-		t.equal(SaveSchema.migrate({ version = 39, bossesBeaten = { MossyGlade = true } }).look, SaveSchema.LOOKS[1])
+		t.equal(
+			SaveSchema.migrate({ version = 39, bossesBeaten = { MossyGlade = true } }).look,
+			SaveSchema.LOOKS[1]
+		)
 		t.equal(SaveSchema.migrate({ version = 39, endlessBest = 3 }).look, SaveSchema.LOOKS[1])
 		-- a look that was kept stays as it was
 		t.equal(

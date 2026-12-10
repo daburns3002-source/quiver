@@ -327,9 +327,19 @@ function HatchStand.draw(
 	local function picker(x: number, top: number, w: number, h: number)
 		local arrow = math.min(100, w * 0.25)
 		local gap = 10
-		Chunky.button(sheet, "<", Chunky.blue, x, top, arrow, h, guard(function()
-			spec.onPick(-1)
-		end)).Name = "PickBack"
+		Chunky.button(
+			sheet,
+			"<",
+			Chunky.blue,
+			x,
+			top,
+			arrow,
+			h,
+			guard(function()
+				spec.onPick(-1)
+			end)
+		).Name =
+			"PickBack"
 		Chunky.button(
 			sheet,
 			spec.picker,
@@ -343,9 +353,19 @@ function HatchStand.draw(
 			end)
 		).Name =
 			"PickName"
-		Chunky.button(sheet, ">", Chunky.blue, x + w - arrow, top, arrow, h, guard(function()
-			spec.onPick(1)
-		end)).Name = "PickNext"
+		Chunky.button(
+			sheet,
+			">",
+			Chunky.blue,
+			x + w - arrow,
+			top,
+			arrow,
+			h,
+			guard(function()
+				spec.onPick(1)
+			end)
+		).Name =
+			"PickNext"
 	end
 
 	-- the picker row: the chests as tabs, or the one picker for an egg

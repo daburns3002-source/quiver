@@ -49,7 +49,10 @@ return function(t: TestRunner.Helper)
 		for area in AreaCutscenes do
 			t.isNil(CutsceneRules.of(area), `{area} plays nothing`)
 			t.isFalse(CutsceneRules.owed(area, {}), `{area} is not owed`)
-			t.isFalse(CutsceneRules.mayMark(area, { MossyGlade = true }, {}), `{area} is not marked`)
+			t.isFalse(
+				CutsceneRules.mayMark(area, { MossyGlade = true }, {}),
+				`{area} is not marked`
+			)
 		end
 		t.isNil(CutsceneRules.after("MossyGlade", {}), "the King's fall owes nothing")
 	end)

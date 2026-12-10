@@ -523,7 +523,8 @@ and a phone.
   client's memory. An option below.
 - `Config/ModelClips` (6.1 MB of source, 142 modules) is sent to every
   client and only read when a model plays; sending each on demand would
-  need a new remote path for no visible gain today.
+  need a new remote path for no visible gain today. Packed since
+  2026-12-09 ("Packed clips" below): still sent, at a fifth of the size.
 - The audio files: re-encoding means re-uploading, and uploads are scarce
   (14 left).
 - Meshes and textures: the models are already lean (above), and Roblox
@@ -632,6 +633,83 @@ fixed with nothing seen to change:
 Left alone: `Fx/SkyDrift` (100 ms per 8 s in the Windswept Cliffs; stepping it
 less often would show).
 
+## Packed clips (2026-12-09)
+
+Owner, checking the live game on launch day: "everything needs to be
+compacted more so everything will load faster".
+
+**What was still big at a join.** Every join (the lobby, and every portal,
+since a run is its own server) sends the client all of `Shared` and all of
+the client's code, compiled. Measured with Luau's own compiler (Lune 0.11,
+optimisation 1), each module also compressed with zstd as a stand-in for
+what goes down the wire:
+
+| | compiled | compressed |
+| --- | --- | --- |
+| `Shared` | 10.25 MB | 2.00 MB |
+| of which `Config/ModelClips` (153 modules) | 6.63 MB | 1.03 MB |
+| the client's code | 1.91 MB | 0.92 MB |
+
+The clips were two thirds of it: 441,920 numbers written out as Luau
+tables, each costing an instruction and an eight-byte constant.
+
+**What was done.** Each clip module is now one string
+(`Util/ClipPack`): a list of numbers is kept as whole numbers of one, two
+or four bytes with the count of decimal places they were written to, and
+every name is written once. The module unpacks it into the same tables the
+first time its model is used, so nothing that reads a clip changed.
+
+| | before | after |
+| --- | --- | --- |
+| `Config/ModelClips`, source | 6.42 MB | 3.11 MB |
+| `Config/ModelClips`, compiled | 6.63 MB | 1.34 MB |
+| `Config/ModelClips`, compressed | 1.03 MB | 0.44 MB |
+| all of `Shared`, compiled | 10.25 MB | 4.96 MB |
+| code sent at a join, compiled | 12.15 MB | 6.87 MB |
+| code sent at a join, compressed | 2.93 MB | 2.33 MB |
+| the place file (`rojo build`) | 4.98 MB | 4.79 MB |
+
+**Nothing is rounded.** `0.4773` in a source file is the double nearest
+4773 / 10000, and 4773 / 10000 computes that same double, so a packed list
+unpacks to the numbers it was given. `tools/pack_clips.luau` loads each
+module before and after and replaces the file only if every key, string and
+number is the same; a second script compared all 153 against `main`'s:
+441,920 numbers, 38,734 tables and 6,413 strings, none different. The
+models look and move exactly as before, because the data is the same data.
+
+**What it costs.** Unpacking takes longer than running a table
+constructor: on the test PC all 153 modules load in 41 ms packed, where
+they took 6 ms; the largest (Glimmerhorn) 4.5 ms where it took 0.8 ms, the
+average a quarter of a millisecond. Each is paid once, the first time that
+model is shown, and no client shows them all.
+
+**Keeping it packed.** The generators (`glb_clips_to_luau.py`,
+`pet_motions.py`) still write tables;
+`lune run tools/pack_clips.luau` packs whatever is not packed, and
+`tools/check.sh` fails on a module left unpacked ("clips packed").
+`tests/ClipPack.spec` pins the packing and that every module unpacks into
+a model.
+
+**Not measured:** the join itself, live or in Studio (Studio was in use
+for the launch fixes), and a phone. The saving is in bytes sent and
+parsed, about 0.6 MB compressed of 2.9 MB at every join; on a slow phone
+connection that is the better part of a second, on a fast one little.
+
+**Looked at and left alone:**
+
+- `Config/PetModels` and `Config/ImportedModels` (1.36 MB compiled, 0.35 MB
+  compressed together): the client reads both (pets at heel, the hatch
+  stand, a room's preload), so they cannot move to the server.
+- `Config/Balance` (0.51 MB compiled) and `Config/WeaponAnimations`
+  (0.40 MB): both compress to under 50 KB as they are.
+- A run's server: it already builds no weapon previews and only the
+  party's own pets.
+- The lobby's 464 pictures and 251 preview models: still fetched behind
+  the lobby at every arrival, as the owner asked on 2026-11-08. They do
+  not hold the loading screen (it lifts on the lobby's world and first 36
+  pictures), but they are most of a lobby client's downloads and memory.
+  The three options above still stand, and each would be seen.
+
 ## Not covered yet
 
 - The Thornwood outer forest was being changed by another session during
@@ -647,6 +725,10 @@ less often would show).
 - `tools/studio/perf_room.luau` (Client, playing, Studio focused): jumps to a
   room, then the triangles and draws drawn, GPU and render-thread ms, the
   visible parts, and the busiest client scripts.
+- What a join sends in code: compile every module of `src/shared` and
+  `src/client` with Lune's `luau.compile` and add up the bytecode, and the
+  same again through `serde.compress("zstd", …)`. An estimate of the wire:
+  Roblox's own compression is not ours to see.
 - Phones' budgets: set `DevTier` on the Workspace to "Low" in Edit, then Play.
 - A run's own server: set `DevRunServer` on the Workspace to "portal:level"
   ("1:1") and `SkipIntro` to true in Edit, then Play: the server boots as

@@ -50,5 +50,11 @@ echo "== mesh detail"
 bad=$(grep -rnE "RenderFidelity\.(Automatic|Performance)" src || true)
 if [ -n "$bad" ]; then echo "$bad"; echo "Meshes are made RenderFidelity.Precise (Util/MeshTemplates)."; exit 1; fi
 echo "all Precise"
+echo "== clips packed"
+# A clip module is one packed string (Util/ClipPack): as Luau tables the folder was 6.6 MB of the
+# 10.2 MB of compiled shared code every client is sent at every join (docs/PERFORMANCE.md).
+bad=$(grep -L "ClipPack.unpack(" src/shared/Config/ModelClips/*.luau || true)
+if [ -n "$bad" ]; then echo "$bad"; echo "Not packed: lune run tools/pack_clips.luau"; exit 1; fi
+echo "all packed"
 echo "== rojo build"; rojo build -o "${TMPDIR:-/tmp}/check.rbxl" | tail -1
 echo "All gates pass."

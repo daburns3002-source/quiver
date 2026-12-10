@@ -69,6 +69,10 @@ into `Config/ModelClips/<Name>`; a model tagged `ModelClips` (attribute of
 the same name = the data's name, `ModelClip` = the clip) is played by
 `Fx/ModelAnimator`, which reads the import's scale and turn from its parts
 (`Shared/Util/ModelClip`, pinned by `tests/ModelClip.spec`). PIPELINES.md §10.
+A clip module is **packed** (2026-12-09, `Util/ClipPack`): one string that
+unpacks into the generator's tables on first use. After any generator that
+writes `Config/ModelClips`, run `lune run tools/pack_clips.luau`;
+`tools/check.sh` fails on a module left unpacked.
 
 **The game opens on the intro cutscene** (`UI/IntroCutscene`, `Config/Intro`,
 owner 2026-10-25, after Pixel Lineage's): black, DYL.DEVS in dark gold with

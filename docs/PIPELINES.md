@@ -18,6 +18,7 @@ What is in flight right now is in [TRACKER.md](TRACKER.md).
 | `tools/studio/run_tests.luau` | Runs the in-Roblox suite (Server, playing). |
 | `tools/check.sh` | Every gate: StyLua, Selene, strict types, `rojo build`. |
 | `python -I tools/glb_clips_to_luau.py` | The clips inside the Claude Design GLBs listed in `assets/models/model_clips.json` → one data module each in `Config/ModelClips/`. See 10. |
+| `lune run tools/pack_clips.luau` | Packs every module of `Config/ModelClips/` a generator has just written into one string (`Util/ClipPack`), after checking it unpacks to the same tables. `--check` only says which are not packed. Lune is not a rokit tool here (0.11.0 was used). |
 | `tools/ship.sh "<title>" <body.md>` | Gates, push, PR, waits for CI, updates the branch if main moved, merges. |
 | `python -I tools/glb_stats.py <file.glb>…` | What a GLB costs: triangles, primitives (each a MeshPart once imported), materials, animated joints, clips, and how many parts would remain if those riding one joint were merged. See 11. |
 | `tools/studio/perf_room.luau` | Run on the Client while playing, Studio focused: jumps to a room, then its triangles, draw calls, GPU and render-thread ms, visible parts and busiest client scripts. See 11. |
@@ -173,7 +174,7 @@ Claude Design's 3D models carry their clips (Idle, Hop, Follow, an attack…) in
 
 **Claude:**
 1. Keep the GLB in the repo (`assets/models/pets/forest/<name>.glb`, `assets/models/enemies/...`) and list it in `assets/models/model_clips.json` under the game's name for it (`EmberWilfPet`).
-2. `python -I tools/glb_clips_to_luau.py` → `Config/ModelClips/<Name>.luau`: the joints, each mesh's rest place and size, and every clip's keys (thinned to the keys a straight line cannot stand in for). Regenerate, never hand-edit.
+2. `python -I tools/glb_clips_to_luau.py` → `Config/ModelClips/<Name>.luau`: the joints, each mesh's rest place and size, and every clip's keys (thinned to the keys a straight line cannot stand in for). Regenerate, never hand-edit. Then `lune run tools/pack_clips.luau`: the game ships each module packed (`docs/PERFORMANCE.md`, "Packed clips"), and `tools/check.sh` fails on one that is not.
 3. In the game, the model carries the CollectionService tag `ModelClips` and the attribute `ModelClips = "<Name>"`; its `ModelClip` attribute names the clip to play (the server can set it; it replicates), `ModelClipSpeed` its pace. `Fx/ModelAnimator` does the rest on the client.
 4. The animator reads how the import scaled and turned the model from its parts' rest places (`Shared/Util/ModelClip.fit`), so a re-import at another size needs no change. If the parts do not line up with the data (renamed, merged, another model) it leaves the model alone and logs `ModelAnimator` a warning.
 5. `tests/ModelClip.spec` pins the data's shape, the fit and how a joint's move reaches its parts.
